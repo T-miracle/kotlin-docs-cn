@@ -1,42 +1,30 @@
-[//]: # (title: Kotlin/JS reflection)
+[//]: # (title: Kotlin/JS 反射)
 
-Kotlin/JS provides a limited support for the Kotlin [reflection API](reflection.md). The only supported parts of the API
-are:
+Kotlin/JS 对 Kotlin [反射 API](reflection.md) 的支持有限，目前只支持以下部分。
 
-* [Class references](reflection.md#class-references) (`::class`)
-* [`KType` and `typeof()`](#ktype-and-typeof)
-* [`KClass` and `createInstance()`](#kclass-and-createinstance)
+* [类引用](reflection.md#obtain-a-runtime-class)（`::class`）
+* [`KType` 和 `typeOf()`](#ktype-and-typeof)
+* [`KClass` 和 `createInstance()`](#kclass-and-createinstance)
 
-## Class references
+## 类引用 {id="class-references"}
 
-The `::class` syntax returns a reference to the class of an instance, or the class corresponding to the given type.
-In Kotlin/JS, the value of a `::class` expression is a stripped-down [KClass](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-class/)
-implementation that supports only:
-* [simpleName](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-class/simple-name.html)
-and [isInstance()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-class/is-instance.html) members.
-* [cast()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/cast.html) and 
-[safeCast()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/safe-cast.html) extension functions.
+`::class` 语法会返回一个类引用，指向实例所属的类或指定类型对应的类。在 Kotlin/JS 中，`::class` 表达式的值是 [KClass](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-class/) 的精简实现，仅支持以下功能。
+* [simpleName](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-class/simple-name.html) 和 [isInstance()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-class/is-instance.html) 成员。
+* [cast()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/cast.html) 和 [safeCast()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/safe-cast.html) 扩展函数。
 
-In addition to that, you can use [KClass.js](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/js.html) to access the
-[JsClass](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/-js-class/index.html) instance corresponding to the class.
-The `JsClass` instance itself is a reference to the constructor function.
-This can be used to interoperate with JS functions that expect a reference to a constructor.
+此外，还可以通过 [KClass.js](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/js.html) 访问类对应的 [JsClass](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/-js-class/index.html) 实例。`JsClass` 实例本身就是对构造函数的引用，可以将它传给需要构造函数引用的 JavaScript 函数。
 
-## KType and typeOf()
+## KType 和 typeOf() {id="ktype-and-typeof"}
 
-The [`typeof()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/type-of.html) function constructs an instance 
-of [`KType`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-type/) for a given type.
-The `KType` API is fully supported in Kotlin/JS except for Java-specific parts.
+[`typeOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/type-of.html) 函数为指定类型构造一个 [`KType`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-type/) 实例。除 Java 特有的部分外，Kotlin/JS 完整支持 `KType` API。
 
-## KClass and createInstance()
+## KClass 和 createInstance() {id="kclass-and-createinstance"}
 
-The [`createInstance()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect.full/create-instance.html) function
-from the [KClass](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-class/) interface creates a new instance
-of the specified class, which is useful for getting the runtime reference to a Kotlin class.
+[`createInstance()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect.full/create-instance.html) 函数可以根据 [KClass](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-class/) 类引用创建指定类的新实例，便于在运行时使用 Kotlin 类引用。
 
-## Example
+## 示例 {id="example"}
 
-Here is an example of the reflection usage in Kotlin/JS.
+以下示例展示了如何在 Kotlin/JS 中使用反射。
 
 ```kotlin
 open class Shape

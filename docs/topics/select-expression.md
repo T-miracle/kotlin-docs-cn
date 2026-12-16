@@ -1,20 +1,17 @@
 <!--- TEST_NAME SelectGuideTest --> 
 <contribute-url>https://github.com/Kotlin/kotlinx.coroutines/edit/master/docs/topics/</contribute-url>
 
-[//]: # (title: Select expression \(experimental\))
+[//]: # (title: select 表达式（实验性）)
 
-Select expression makes it possible to await multiple suspending functions simultaneously and _select_
-the first one that becomes available.
+`select` 表达式可以同时等待多个挂起操作，并 _选择_ 最先就绪的一个。
 
-> Select expressions are an experimental feature of `kotlinx.coroutines`. Their API is expected to 
-> evolve in the upcoming updates of the `kotlinx.coroutines` library with potentially
-> breaking changes.
+> `select` 表达式是 `kotlinx.coroutines` 的实验性功能。在该库后续更新中，相关 API 可能会继续演进，并引入不兼容的变更。
 >
 {style="note"}
 
-## Selecting from channels
+## 在多个通道中选择接收 {id="selecting-from-channels"}
 
-Let us have two producers of strings: `fizz` and `buzz`. The `fizz` produces "Fizz" string every 500 ms:
+假设有两个字符串生产者 `fizz` 和 `buzz`。其中，`fizz` 每隔 500 毫秒产生一个字符串 “Fizz”。
 
 ```kotlin
 fun CoroutineScope.fizz() = produce<String> {
@@ -25,7 +22,7 @@ fun CoroutineScope.fizz() = produce<String> {
 }
 ```
 
-And the `buzz` produces "Buzz!" string every 1000 ms:
+`buzz` 每隔 1,000 毫秒产生一个字符串 “Buzz!”。
 
 ```kotlin
 fun CoroutineScope.buzz() = produce<String> {
@@ -36,9 +33,7 @@ fun CoroutineScope.buzz() = produce<String> {
 }
 ```
 
-Using [receive][ReceiveChannel.receive] suspending function we can receive _either_ from one channel or the
-other. But [select] expression allows us to receive from _both_ simultaneously using its
-[onReceive][ReceiveChannel.onReceive] clauses:
+调用挂起函数 [receive][ReceiveChannel.receive] 时，一次只能等待一个通道。使用 [select] 表达式的 [onReceive][ReceiveChannel.onReceive] 子句，就可以同时等待两个通道，从最先就绪的通道接收元素。
 
 ```kotlin
 suspend fun selectFizzBuzz(fizz: ReceiveChannel<String>, buzz: ReceiveChannel<String>) {
@@ -53,7 +48,7 @@ suspend fun selectFizzBuzz(fizz: ReceiveChannel<String>, buzz: ReceiveChannel<St
 }
 ```
 
-Let us run it all seven times:
+接下来重复执行七次。
 
 <!--- CLEAR -->
 
@@ -100,11 +95,11 @@ fun main() = runBlocking<Unit> {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-select-01.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-select-01.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-select-01.kt).
 >
 {style="note"}
 
-The result of this code is: 
+执行结果如下。
 
 ```text
 fizz -> 'Fizz'
@@ -118,12 +113,9 @@ fizz -> 'Fizz'
 
 <!--- TEST -->
 
-## Selecting on close
+## 选择时处理通道关闭 {id="selecting-on-close"}
 
-The [onReceive][ReceiveChannel.onReceive] clause in `select` fails when the channel is closed causing the corresponding
-`select` to throw an exception. We can use [onReceiveCatching][ReceiveChannel.onReceiveCatching] clause to perform a
-specific action when the channel is closed. The following example also shows that `select` is an expression that returns 
-the result of its selected clause:
+如果通道已关闭且没有剩余元素，`select` 中的 [onReceive][ReceiveChannel.onReceive] 子句会失败，导致对应的 `select` 抛出异常。要在通道关闭时执行特定操作，可以使用 [onReceiveCatching][ReceiveChannel.onReceiveCatching] 子句。下面的示例还展示了 `select` 作为表达式如何返回所选子句的结果。
 
 ```kotlin
 suspend fun selectAorB(a: ReceiveChannel<String>, b: ReceiveChannel<String>): String =
@@ -148,8 +140,7 @@ suspend fun selectAorB(a: ReceiveChannel<String>, b: ReceiveChannel<String>): St
 ```
 
 
-Let's use it with channel `a` that produces "Hello" string four times and 
-channel `b` that produces "World" four times:
+现在使用两个通道进行测试。通道 `a` 产生四次 “Hello”，通道 `b` 产生四次 “World”。
 
 <!--- CLEAR -->
 
@@ -195,11 +186,11 @@ fun main() = runBlocking<Unit> {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-select-02.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-select-02.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-select-02.kt).
 >
 {style="note"}
 
-The result of this code is quite interesting, so we'll analyze it in more detail:
+下面仔细分析这段代码的运行结果。
 
 ```text
 a -> 'Hello 0'
@@ -214,23 +205,17 @@ Channel 'a' is closed
 
 <!--- TEST -->
 
-There are a couple of observations to make out of it. 
+从输出中可以观察到两点。
 
-First of all, `select` is _biased_ to the first clause. When several clauses are selectable at the same time, 
-the first one among them gets selected. Here, both channels are constantly producing strings, so `a` channel,
-being the first clause in select, wins. However, because we are using unbuffered channel, the `a` gets suspended from
-time to time on its [send][SendChannel.send] invocation and gives a chance for `b` to send, too.
+首先，`select` 对靠前的子句有 _偏向性_。多个子句同时就绪时，会选中其中位置最靠前的一个。这里两个通道都在不断产生字符串，通道 `a` 对应第一个子句，因此会被优先选中。不过，由于使用的是无缓冲通道，`a` 的生产者偶尔会在调用 [send][SendChannel.send] 时挂起，让 `b` 的生产者也有机会发送元素。
 
-The second observation, is that [onReceiveCatching][ReceiveChannel.onReceiveCatching] gets immediately selected when the 
-channel is already closed.
+其次，通道已经关闭且没有剩余元素时，[onReceiveCatching][ReceiveChannel.onReceiveCatching] 子句会立即就绪。
 
-## Selecting to send
+## 选择发送通道 {id="selecting-to-send"}
 
-Select expression has [onSend][SendChannel.onSend] clause that can be used for a great good in combination 
-with a biased nature of selection.
+`select` 表达式的 [onSend][SendChannel.onSend] 子句可以充分利用选择操作的偏向性。
 
-Let us write an example of a producer of integers that sends its values to a `side` channel when 
-the consumers on its primary channel cannot keep up with it:
+下面编写一个整数生产者。当主通道的消费者跟不上时，生产者会把值发送到备用通道 `side`。
 
 ```kotlin
 fun CoroutineScope.produceNumbers(side: SendChannel<Int>) = produce<Int> {
@@ -244,7 +229,7 @@ fun CoroutineScope.produceNumbers(side: SendChannel<Int>) = produce<Int> {
 }
 ```
 
-Consumer is going to be quite slow, taking 250 ms to process each number:
+这里让消费者放慢速度，每处理一个数耗时 250 毫秒。
 
 <!--- CLEAR -->
 
@@ -280,11 +265,11 @@ fun main() = runBlocking<Unit> {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-select-03.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-select-03.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-select-03.kt).
 >
 {style="note"}
   
-So let us see what happens:
+观察运行结果。
  
 ```text
 Consuming 1
@@ -302,11 +287,9 @@ Done consuming
 
 <!--- TEST -->
 
-## Selecting deferred values
+## 在多个 Deferred 中选择 {id="selecting-deferred-values"}
 
-Deferred values can be selected using [onAwait][Deferred.onAwait] clause. 
-Let us start with an async function that returns a deferred string value after 
-a random delay:
+可以通过 [onAwait][Deferred.onAwait] 子句在多个 `Deferred` 中进行选择。先编写一个异步函数，返回一个在随机延迟后提供字符串结果的 `Deferred`。
 
 ```kotlin
 fun CoroutineScope.asyncString(time: Int) = async {
@@ -315,7 +298,7 @@ fun CoroutineScope.asyncString(time: Int) = async {
 }
 ```
 
-Let us start a dozen of them with a random delay.
+启动十二个这样的异步任务，每个任务的延迟时间都是随机的。
 
 ```kotlin
 fun CoroutineScope.asyncStringsList(): List<Deferred<String>> {
@@ -324,10 +307,7 @@ fun CoroutineScope.asyncStringsList(): List<Deferred<String>> {
 }
 ```
 
-Now the main function awaits for the first of them to complete and counts the number of deferred values
-that are still active. Note that we've used here the fact that `select` expression is a Kotlin DSL, 
-so we can provide clauses for it using an arbitrary code. In this case we iterate over a list
-of deferred values to provide `onAwait` clause for each deferred value.
+主函数等待其中第一个任务完成，然后统计仍处于活动状态的 `Deferred` 数量。这里利用了 `select` 表达式是 Kotlin DSL 这一特点，可以用任意代码为它添加子句。本例遍历 `Deferred` 列表，为每个对象添加一个 `onAwait` 子句。
 
 <!--- CLEAR -->
 
@@ -364,11 +344,11 @@ fun main() = runBlocking<Unit> {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-select-04.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-select-04.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-select-04.kt).
 >
 {style="note"}
 
-The output is:
+输出如下。
 
 ```text
 Deferred 4 produced answer 'Waited for 128 ms'
@@ -377,11 +357,9 @@ Deferred 4 produced answer 'Waited for 128 ms'
 
 <!--- TEST -->
 
-## Switch over a channel of deferred values
+## 在通道中切换等待的 Deferred {id="switch-over-a-channel-of-deferred-values"}
 
-Let us write a channel producer function that consumes a channel of deferred string values, waits for each received
-deferred value, but only until the next deferred value comes over or the channel is closed. This example puts together 
-[onReceiveCatching][ReceiveChannel.onReceiveCatching] and [onAwait][Deferred.onAwait] clauses in the same `select`:
+下面编写一个通道生产者函数，从另一个通道接收 `Deferred<String>`，并等待收到的每个对象产生结果。如果在等待期间收到下一个对象或通道关闭，就停止等待当前结果。这个示例在同一个 `select` 中同时使用了 [onReceiveCatching][ReceiveChannel.onReceiveCatching] 和 [onAwait][Deferred.onAwait] 子句。
 
 ```kotlin
 fun CoroutineScope.switchMapDeferreds(input: ReceiveChannel<Deferred<String>>) = produce<String> {
@@ -406,7 +384,7 @@ fun CoroutineScope.switchMapDeferreds(input: ReceiveChannel<Deferred<String>>) =
 }
 ```
 
-To test it, we'll use a simple async function that resolves to a specified string after a specified time:
+为了测试这个函数，先定义一个简单的异步函数，在指定时间后产生给定的字符串。
 
 ```kotlin
 fun CoroutineScope.asyncString(str: String, time: Long) = async {
@@ -415,8 +393,7 @@ fun CoroutineScope.asyncString(str: String, time: Long) = async {
 }
 ```
 
-The main function just launches a coroutine to print results of `switchMapDeferreds` and sends some test
-data to it:
+主函数启动一个协程打印 `switchMapDeferreds` 的结果，并向它发送一些测试数据。
 
 <!--- CLEAR -->
 
@@ -473,11 +450,11 @@ fun main() = runBlocking<Unit> {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-select-05.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-select-05.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-select-05.kt).
 >
 {style="note"}
 
-The result of this code:
+这段代码的运行结果如下。
 
 ```text
 BEGIN

@@ -1,21 +1,16 @@
 [//]: # (title: 扩展)
 
-Kotlin _extensions_ let you extend a class or an interface with new functionality without using inheritance or
-design patterns like _Decorator_. They are useful when working with third-party libraries you can't modify 
-directly. Once created, you call these extensions as if they were members of the original class or interface.
+Kotlin 的 _扩展_ 机制让你无需使用继承或 _装饰器_ 等设计模式，就能为类或接口添加新功能。使用无法直接修改的第三方库时，这一点尤其有用。定义扩展后，你可以像使用原有的类或接口成员一样使用它。
 
-The most common forms of extensions are [_extension functions_](#extension-functions) and [_extension properties_](#extension-properties).
+最常见的两种扩展是[_扩展函数_](#extension-functions)和[_扩展属性_](#扩展属性)。
 
-Importantly, extensions don't modify the classes or interfaces they extend. When you define an extension, you don't add new members.
-You make new functions callable or new properties accessible using the same syntax.
+定义扩展不会修改被扩展的类或接口，也不会向其中添加成员。扩展让你能用与访问成员相同的语法调用新函数或访问新属性。
 
-## Receivers
+## 接收者 {id="receivers"}
 
-Extensions are always called on a receiver. The receiver has to have the same type as the class or interface being extended.
-To use an extension, prefix it with the receiver followed by a `.` and the function or property name.
+使用扩展时总会有一个接收者。接收者的类型必须与被扩展的类或接口兼容。使用扩展时，先写接收者，再写点号 `.` 和函数名或属性名。
 
-For example, the [`.appendLine()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/append-line.html) extension function from the standard library extends the `StringBuilder` class.
-So in this case, the receiver is a `StringBuilder` instance, and the _receiver type_ is `StringBuilder`:
+例如，标准库中的 [`.appendLine()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/append-line.html) 扩展函数扩展了 `StringBuilder` 类。因此，接收者是一个 `StringBuilder` 实例，_接收者类型_ 为 `StringBuilder`。
 
 ```kotlin
 fun main() { 
@@ -33,19 +28,17 @@ fun main() {
 }
 //sampleEnd
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-stringbuilder"}
+{kotlin-runnable="true" id="kotlin-extension-function-stringbuilder"}
 
 ## 扩展函数 {id=extension-functions}
 
-Before creating your own extension functions, see if what you are looking for is already available in the Kotlin [standard library](https://kotlinlang.org/api/core/kotlin-stdlib/).
-The standard library provides many useful extension functions for:
+在自己编写扩展函数之前，可以先查看 Kotlin [标准库](https://kotlinlang.org/api/core/kotlin-stdlib/)，看看是否已有所需的功能。标准库提供了许多实用的扩展函数。
 
-* Operating on collections: [`.map()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/map.html), [`.filter()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/filter.html), [`.reduce()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/reduce.html), [`.fold()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/fold.html), [`.groupBy()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/group-by.html).
-* Converting to strings: [`.joinToString()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/join-to-string.html).
-* Working with null values: [`.filterNotNull()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/filter-not-null.html).
+* 操作集合，例如 [`.map()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/map.html)、[`.filter()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/filter.html)、[`.reduce()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/reduce.html)、[`.fold()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/fold.html) 和 [`.groupBy()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/group-by.html)。
+* 转换为字符串，例如 [`.joinToString()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/join-to-string.html)。
+* 处理空值，例如 [`.filterNotNull()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/filter-not-null.html)。
 
-To create your own extension function, prefix its name with a receiver type followed by a `.`. In this example, the `.truncate()`
-function extends the `String` class, so the receiver type is `String`:
+要声明扩展函数，请在函数名前加上接收者类型和点号 `.`。下面的 `.truncate()` 函数扩展了 `String` 类，因此接收者类型为 `String`。
 
 ```kotlin
 fun String.truncate(maxLength: Int): String {
@@ -62,12 +55,11 @@ fun main() {
     // JetBrainsLov...
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-truncate"}
+{kotlin-runnable="true" id="kotlin-extension-function-truncate"}
 
-The `.truncate()` function truncates any string that it's called on by the number in the `maxLength` argument and adds an ellipsis `...`.
-If the string is shorter than `maxLength`, the function returns the original string.
+如果字符串长度超过 `maxLength`，`.truncate()` 会截取前 `maxLength - 3` 个字符，再加上省略号 `...`。如果长度不超过 `maxLength`，函数会返回原字符串。
 
-In this example, the `.displayInfo()` function extends the `User` interface:
+下面的 `.displayInfo()` 函数扩展了 `User` 接口。
 
 ```kotlin
 interface User {
@@ -86,13 +78,11 @@ fun main() {
     // User(name=Alice, email=alice@example.com)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-interface"}
+{kotlin-runnable="true" id="kotlin-extension-function-interface"}
 
-The `.displayInfo()` function returns a string containing the `name` and `email` of a `RegularUser` instance. Defining 
-an extension on an interface like this is useful when you want to add functionality to all types that implement an interface
-only once.
+`.displayInfo()` 返回一个包含 `RegularUser` 实例的 `name` 和 `email` 的字符串。只需在接口上定义一次扩展，就能为实现该接口的所有类型提供相同的功能。
 
-In this example, the `.mostVoted()` function extends the `Map<String, Int>` class:
+下面的 `.mostVoted()` 函数扩展了 `Map<String, Int>` 类型。
 
 ```kotlin
 fun Map<String, Int>.mostVoted(): String? {
@@ -110,18 +100,13 @@ fun main() {
     // Dogs
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-mostvoted"}
+{kotlin-runnable="true" id="kotlin-extension-function-mostvoted"}
 
-The `.mostVoted()` function iterates through the key-value pairs of the map it's called on and uses the [`maxByOrNull()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/max-by-or-null.html)
-function to return the key of the pair containing the highest value. If the map is empty, the `maxByOrNull()` function
-returns `null`. The `mostVoted()` function uses a safe call `?.` to only access the `key` property when the `maxByOrNull()` function
-returns a non-null value.
+`.mostVoted()` 使用 [`maxByOrNull()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/max-by-or-null.html) 函数遍历映射中的键值对，找出值最大的键值对并返回对应的键。如果映射为空，`maxByOrNull()` 会返回 `null`。`mostVoted()` 使用安全调用 `?.`，仅在 `maxByOrNull()` 返回非空值时访问 `key` 属性。
 
-### Generic extension functions
+### 泛型扩展函数 {id="generic-extension-functions"}
 
-To create generic extension functions, declare the generic type parameter before the function name
-to make it available in the receiver type expression. In this example, the `.endpoints()` function extends `List<T>` 
-where `T` can be any type:
+要创建泛型扩展函数，请在接收者类型之前声明类型参数，这样就能在接收者类型中使用它。下面的 `.endpoints()` 函数扩展了 `List<T>`，其中 `T` 可以是任意类型。
 
 ```kotlin
 fun <T> List<T>.endpoints(): Pair<T, T> {
@@ -141,22 +126,17 @@ fun main() {
     // (21.0, 22.3)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-endpoints"}
+{kotlin-runnable="true" id="kotlin-extension-function-endpoints"}
 
-The `.endpoints()` function returns a pair containing the first and last elements of the list that it's called on.
-Inside the function body, it calls the `first()` and `last()` functions and combines their returned values into a `Pair`
-using the `to` infix function.
+`.endpoints()` 返回一个包含列表首尾元素的二元组。它先调用 `first()` 和 `last()`，再用中缀函数 `to` 将两个返回值组合成一个 `Pair`。
 
-For more information about generics, see [generic functions](generics.md).
+有关泛型的更多信息，请参阅[泛型函数](generics.md)。
 
-### Nullable receivers
+### 可空接收者 {id="nullable-receivers"}
 
-You can define extension functions with a nullable receiver type, which allows you to call them on a variable
-even if its value is null. When the receiver is `null`, `this` is also `null`. Make sure to handle nullability correctly
-within your functions. For example, use `this == null` checks inside function bodies, [safe calls `?.`](null-safety.md#safe-call-operator), or the [Elvis operator `?:`](null-safety.md#elvis-operator).
+如果将扩展函数的接收者类型声明为可空类型，即使变量的值为 `null`，也可以在该变量上调用扩展函数。当接收者为 `null` 时，`this` 也是 `null`。请在函数体内妥善处理这种情况，例如检查 `this == null`，使用[安全调用 `?.`](null-safety.md#safe-call-operator) 或 [Elvis 运算符 `?:`](null-safety.md#elvis-operator)。
 
-In this example, you can call the `.toString()` function without checking for `null` because the check already happens inside
-the extension function:
+在下面的例子中，调用 `.toString()` 前无需检查接收者是否为 `null`，因为扩展函数内部已经做了检查。
 
 ```kotlin
 fun main() {
@@ -179,13 +159,11 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-nullable-receiver"}
+{kotlin-runnable="true" id="kotlin-extension-function-nullable-receiver"}
 
-### Extension or member functions?
+### 如何选择扩展函数和成员函数 {id="extension-or-member-functions"}
 
-Since extension and member function calls have the same notation, how does the compiler know which one to use?
-Extension functions are dispatched _statically_, meaning the compiler determines which function to call based on the
-receiver type at compile time. For example:
+扩展函数和成员函数的调用语法相同，编译器如何决定调用哪一个？扩展函数采用 _静态分派_，即编译器在编译时根据接收者的类型确定要调用的函数。
 
 ```kotlin
 fun main() {
@@ -205,17 +183,13 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-shape"}
+{kotlin-runnable="true" id="kotlin-extension-function-shape"}
 
-In this example, the compiler calls the `Shape.getName()` extension function because the parameter `shape` is declared
-as type `Shape`. Because extension functions are resolved statically, the compiler chooses the function based on the declared
-type, not the actual instance.
+在这个例子中，参数 `shape` 声明为 `Shape` 类型，因此编译器选择了 `Shape.getName()` 扩展函数。静态解析扩展函数时，编译器依据的是接收者的声明类型。
 
-So even though the example passes a `Rectangle` instance, the `.getName()` function resolves to `Shape.getName()` since the 
-variable is declared as type `Shape`.
+因此，即使实际传入的是 `Rectangle` 实例，只要变量声明为 `Shape` 类型，`.getName()` 仍会解析为 `Shape.getName()`。
 
-If a class has a member function and there's an extension function with the same receiver type,
-the same name, and compatible arguments, the member function takes precedence. For example:
+如果某个类的成员函数与该类的扩展函数同名，而且两者都能接收传入的实参，成员函数优先。
 
 ```kotlin
 fun main() {
@@ -231,9 +205,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-member-function"}
+{kotlin-runnable="true" id="kotlin-extension-function-member-function"}
 
-However, extension functions can overload member functions that have the same name but a _different_ signature:
+不过，扩展函数可以通过 _不同_ 的签名重载同名成员函数。
 
 ```kotlin
 fun main() {
@@ -250,17 +224,15 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-member-function-overload"}
+{kotlin-runnable="true" id="kotlin-extension-function-member-function-overload"}
 
-In this example, since an `Int` is passed to the `.printFunctionType()` function, the compiler chooses the extension
-function because it matches the signature. The compiler ignores the member function, which takes no arguments.
+上例调用 `.printFunctionType()` 时传入了一个 `Int` 实参。编译器会选择签名匹配的扩展函数，忽略不接收实参的成员函数。
 
-### Anonymous extension functions
+### 匿名扩展函数 {id="anonymous-extension-functions"}
 
-You can define extension functions without giving them a name. This is useful when you want to avoid cluttering the global
-namespace or when you need to pass some extension behavior as a parameter.
+声明扩展函数时也可以不为它命名。如果希望避免占用全局命名空间，或需要把某种扩展行为作为参数传递，就可以使用匿名扩展函数。
 
-For example, suppose you want to extend a data class with a one-time function to calculate shipping, without giving it a name:
+例如，可以为数据类定义一个只用一次的匿名扩展函数来计算运费。
 
 ```kotlin
 fun main() {
@@ -274,10 +246,9 @@ fun main() {
     // Shipping cost: 7.5
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-anonymous"}
+{kotlin-runnable="true" id="kotlin-extension-function-anonymous"}
 
-To pass extension behavior as a parameter, use a [lambda expression](lambdas.md#lambda-expression-syntax) with a type annotation.
-For example, let's say you want to check if a number is within a range without defining a named function:
+要把扩展行为作为参数传递，可以使用带类型标注的 [Lambda 表达式](lambdas.md#lambda-expression-syntax)。例如，下面的代码无需声明具名函数，就能检查一个数是否位于指定区间内。
 
 ```kotlin
 fun main() {
@@ -289,25 +260,21 @@ fun main() {
     // false
 }
 ```
- {kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-anonymous-lambda"}
+ {kotlin-runnable="true" id="kotlin-extension-function-anonymous-lambda"}
 
-In this example, the `isInRange` variable holds a function of type `Int.(min: Int, max: Int) -> Boolean`. The type is
-an extension function on the `Int` class that takes `min` and `max` parameters and returns a `Boolean`.
+变量 `isInRange` 存储了一个类型为 `Int.(min: Int, max: Int) -> Boolean` 的函数。这是一个以 `Int` 为接收者类型的扩展函数，接收 `min` 和 `max` 两个参数，返回 `Boolean` 值。
 
-The lambda body `{ min, max -> this in min..max }` checks whether the `Int` value the function is called on falls within the
-range between `min` and `max` parameters. If the check is successful, the lambda returns `true`.
+Lambda 表达式 `{ min, max -> this in min..max }` 检查作为接收者的 `Int` 值是否在从 `min` 到 `max` 的闭区间内。如果在这个区间内，就返回 `true`。
 
-For more information, see [Lambda expressions and anonymous functions](lambdas.md).
+详情请参阅 [Lambda 表达式和匿名函数](lambdas.md)。
 
 ## 扩展属性 {id=扩展属性}
 
-Kotlin supports extension properties, which are useful for performing data transformations or creating UI display helpers
-without cluttering the class you're working with. 
+Kotlin 支持扩展属性。你可以用扩展属性转换数据或辅助界面显示，让原有的类保持简洁。
 
-To create an extension property, write the name of the class that you want to extend, followed by a `.` and the name of your property.
+声明扩展属性时，先写要扩展的类名，再写点号 `.` 和属性名。
 
-For example, suppose you have a data class that represents a user with a first and last name, and you want to create a 
-property that returns an email-style username when accessed. Your code might look like this:
+假设有一个表示用户的数据类，分别存储用户的名和姓。要添加一个属性，让它在读取时返回类似电子邮件地址的用户名，可以这样写。
 
 ```kotlin
 data class User(val firstName: String, val lastName: String)
@@ -323,11 +290,9 @@ fun main() {
     // Generated email username: mickey.mouse
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-property"}
+{kotlin-runnable="true" id="kotlin-extension-function-property"}
 
-Since extensions don't actually add members to classes, there's no efficient way for an extension
-property to have a [backing field](properties.md#backing-fields). That's why initializers are not allowed for
-extension properties. You can define their behavior only by explicitly providing getters and setters. For example:
+由于扩展不会向类中添加成员，扩展属性无法高效地使用[幕后字段](properties.md#backing-fields)，因此不能为它编写初始化表达式。要定义扩展属性的行为，必须显式提供 getter，可变属性还需要提供 setter。
 
 ```kotlin
 data class House(val streetName: String)
@@ -360,17 +325,13 @@ fun main() {
     // Updated number: 99 Maple Street
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-property-error"}
+{kotlin-runnable="true" id="kotlin-extension-function-property-error"}
 
-In this example, the getter uses the [Elvis operator](null-safety.md#elvis-operator) to return the house number if it exists in the `houseNumbers` map or
-`1`. To learn more about how to write getters and setters, see [Custom getters and setters](properties.md#custom-getters-and-setters).
+上例中的 getter 使用 [Elvis 运算符](null-safety.md#elvis-operator)。如果在 `houseNumbers` 映射中找到对应的门牌号，就返回该门牌号，否则返回 `1`。有关访问器的写法，请参阅[自定义 getter 和 setter](properties.md#custom-getters-and-setters)。
 
 ## 伴生对象扩展
 
-If a class defines a [companion object](object-declarations.md#companion-objects), you can also define extension
-functions and properties for the companion object. Just like regular members of the companion object,
-you can call them using only the class name as the qualifier. The compiler names the companion object `Companion` by
-default:
+如果类定义了[伴生对象](object-declarations.md#companion-objects)，你也可以为它定义扩展函数和扩展属性。和访问伴生对象的普通成员一样，使用这些扩展时只需用类名作为限定符。编译器为伴生对象指定的默认名称是 `Companion`。
 
 ```kotlin
 class Logger {
@@ -386,17 +347,16 @@ fun main() {
     // Application started.
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-companion-object"}
+{kotlin-runnable="true" id="kotlin-extension-function-companion-object"}
 
-## 将扩展声明为成员
+## 将扩展声明为成员 {id=declaring-extensions-as-members}
 
-You can declare extensions for one class inside another. Extensions like this have multiple _implicit receivers_.
-An implicit receiver is an object whose members you can access without qualifying them with [`this`](this-expressions.md#qualified-this):
+可以在一个类中为另一个类声明扩展。这类扩展有多个 _隐式接收者_。如果无需用 [`this`](this-expressions.md#qualified-this) 限定就能直接访问某个对象的成员，该对象就是隐式接收者。
 
-* The class where you declare the extension is the _dispatch receiver_.
-* The extension function's receiver type is the _extension receiver_.
+* 声明扩展的类的实例是 _分派接收者_。
+* 调用扩展函数时的接收者对象是 _扩展接收者_。
 
-Consider this example where the `Connection` class has an extension function for the `Host` class called `printConnectionString()`:
+在下面的示例中，`Connection` 类为 `Host` 类声明了扩展函数 `printConnectionString()`。
 
 ```kotlin
 class Host(val hostname: String) {
@@ -435,13 +395,11 @@ fun main() {
     // Unresolved reference 'printConnectionString'.
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-function-members"}
+{kotlin-runnable="true" id="kotlin-extension-function-members"}
 
-This example declares the `printConnectionString()` function inside the `Connection` class, so the `Connection` class is the
-dispatch receiver. The extension function's receiver type is the `Host` class, so the `Host` class is the extension receiver.
+`printConnectionString()` 声明在 `Connection` 类中，因此 `Connection` 实例是分派接收者。该函数的接收者类型为 `Host`，因此 `Host` 实例是扩展接收者。
 
-If the dispatch receiver and the extension receiver have members with the same name, the extension receiver's member takes
-precedence. To access the dispatch receiver explicitly, use the [qualified `this` syntax](this-expressions.md#qualified-this):
+如果分派接收者和扩展接收者有同名成员，扩展接收者的成员优先。要显式访问分派接收者，请使用[带限定符的 `this` 表达式](this-expressions.md#qualified-this)。
 
 ```kotlin
 class Connection {
@@ -454,19 +412,16 @@ class Connection {
 }
 ```
 
-### Overriding member extensions
+### 重写成员扩展 {id="overriding-member-extensions"}
 
-You can declare member extensions as `open` and override them in subclasses, which is useful when you want
-to customize the extension's behavior for each subclass. The compiler handles each receiver type differently:
+可以将成员扩展声明为 `open`，然后在子类中重写它，从而为不同子类定制扩展行为。编译器对两种接收者的处理方式有所不同。
 
-| Receiver type      | Resolution time | Dispatch type |
+| 接收者类型 | 解析时机 | 分派方式 |
 |--------------------|-----------------|---------------|
-| Dispatch receiver  | Runtime         | Virtual       |
-| Extension receiver | Compile time    | Static        |
+| 分派接收者 | 运行时 | 虚分派 |
+| 扩展接收者 | 编译时 | 静态分派 |
 
-Consider this example, where the `User` class is `open` and the `Admin` class inherits from it. The `NotificationSender`
-class defines `sendNotification()` extension functions for both `User` and `Admin` classes, and the
-`SpecialNotificationSender` class overrides them:
+在下面的示例中，`User` 类声明为 `open`，`Admin` 类继承自它。`NotificationSender` 类分别为 `User` 和 `Admin` 定义了 `sendNotification()` 扩展函数，`SpecialNotificationSender` 类则重写了这两个函数。
 
 ```kotlin
 open class User
@@ -518,18 +473,15 @@ fun main() {
     // Sending user notification from special sender 
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-open"}
+{kotlin-runnable="true" id="kotlin-extension-open"}
 
-The dispatch receiver is resolved at runtime using virtual dispatch, which makes the behavior in the `main()` function
-easier to follow. What may surprise you is that when you call the `notify()` function on an `Admin` instance, the 
-compiler chooses the extension based on the declared type: `user: User`, because it resolves the extension receiver statically.
+前两次调用的结果不同，是因为分派接收者在运行时通过虚分派确定。第三次调用虽然向 `notify()` 传入了 `Admin` 实例，但编译器会静态解析扩展接收者。因此，它根据形参声明 `user: User` 选择了为 `User` 定义的扩展函数。
 
-## Extensions and visibility modifiers
+## 扩展和可见性修饰符 {id="extensions-and-visibility-modifiers"}
 
-Extensions use the same [visibility modifiers](visibility-modifiers.md) as regular functions declared in the same scope, including extensions
-declared as members of other classes.
+扩展与同一作用域中的普通函数使用相同的[可见性修饰符](visibility-modifiers.md)。作为其他类的成员声明的扩展也遵循这一规则。
 
-For example, an extension declared at the top level of a file can access other `private` top-level declarations in the same file:
+例如，在文件顶层声明的扩展可以访问同一文件中的其他 `private` 顶层声明。
 
 ```kotlin
 // File: StringUtils.kt
@@ -553,9 +505,9 @@ fun main() {
     // Looks like an email: true
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-visibility-top-level"}
+{kotlin-runnable="true" id="kotlin-extension-visibility-top-level"}
 
-And if an extension is declared outside its receiver type, it can't access the receiver's `private` or `protected` members:
+如果扩展声明在接收者类型之外，就不能访问接收者的 `private` 或 `protected` 成员。
 
 ```kotlin
 class User(private val password: String) {
@@ -578,9 +530,9 @@ fun main() {
     // Is user secure: true
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-extension-visibility-outside-receiver"}
+{kotlin-runnable="true" id="kotlin-extension-visibility-outside-receiver"}
 
-If an extension is marked as `internal`, it's only accessible within its [module](visibility-modifiers.md#modules):
+如果将扩展标记为 `internal`，就只能在它所属的[模块](visibility-modifiers.md#modules)中访问它。
 
 ```kotlin
 // Networking module
@@ -590,9 +542,9 @@ internal fun String.parseJson(): Map<String, Any> {
 }
 ```
 
-## Scope of extensions
+## 扩展的作用域 {id="scope-of-extensions"}
 
-In most cases, you define extensions on the top level, directly under packages:
+通常在文件顶层声明扩展，使其直接属于某个包。
 
 ```kotlin
 package org.example.declarations
@@ -600,7 +552,7 @@ package org.example.declarations
 fun List<String>.getLongestString() { /*...*/}
 ```
 
-To use an extension outside its declaring package, import it at the call site:
+要在其他包中使用扩展，请在调用处所在的文件中导入它。
 
 ```kotlin
 package org.example.usage
@@ -613,4 +565,4 @@ fun main() {
 }
 ```
 
-For more information, see [Imports](packages.md#imports).
+详情请参阅[导入](packages.md#导入)。

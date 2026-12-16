@@ -8,9 +8,9 @@
 
 Kotlin 属性会被编译为以下 Java 元素：
 
- * a getter method, with the name calculated by prepending the `get` prefix.
- * a setter method, with the name calculated by prepending the `set` prefix (only for `var` properties).
- * a private field, with the same name as the property name (only for properties with backing fields).
+ * 一个 getter 方法，名称是在属性名前加上前缀 `get`。
+ * 一个 setter 方法，名称是在属性名前加上前缀 `set`（仅适用于 `var` 属性）。
+ * 一个与属性同名的私有字段（仅适用于具有幕后字段的属性）。
 
 例如，`var firstName: String` 会编译为以下 Java 声明：
 
@@ -26,10 +26,7 @@ public void setFirstName(String firstName) {
 }
 ```
 
-If the name of the property starts with `is`, a different name mapping rule is used: the name of the getter is
-the same as the property name, and the name of the setter is obtained by replacing `is` with `set`.
-For example, for a property `isOpen`, the getter is called `isOpen()` and the setter is called `setOpen()`.
-This rule applies for properties of any type, not just `Boolean`.
+如果属性名以 `is` 开头，命名规则会有所不同。getter 与属性同名，setter 的名称则通过将开头的 `is` 替换为 `set` 得到。例如，属性 `isOpen` 对应的 getter 为 `isOpen()`，setter 为 `setOpen()`。此规则适用于所有类型的属性，包括 `Boolean`。
 
 ## 包级函数 {id=package-level-functions}
 
@@ -105,12 +102,11 @@ org.example.Utils.getDate();
 
 ## 实例字段 {id=instance-fields}
 
-If you need to expose a Kotlin property as a field in Java, annotate it with the [`@JvmField`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvm-field/index.html) annotation.
-The field has the same visibility as the underlying property. You can annotate a property with `@JvmField` if it:
-* has a backing field
-* is not private
-* does not have `open`, `override` or `const` modifiers
-* is not a delegated property
+要将 Kotlin 属性作为字段暴露给 Java，可以为其添加 [`@JvmField`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvm-field/index.html) 注解。生成的字段与属性的可见性相同。要使用 `@JvmField`，属性必须满足以下条件：
+* 具有幕后字段
+* 非私有
+* 不带 `open`、`override` 或 `const` 修饰符
+* 非委托属性
 
 ```kotlin
 class User(id: String) {
@@ -127,15 +123,13 @@ class JavaClient {
 }
 ```
 
-[Late-Initialized](properties.md#late-initialized-properties-and-variables) properties are also exposed as fields. 
-The visibility of the field is the same as the visibility of the `lateinit` property setter.
+[延迟初始化](properties.md#late-initialized-properties-and-variables)的属性也会作为字段暴露。字段的可见性与 `lateinit` 属性的 setter 相同。
 
 ## 静态字段 {id=static-fields}
 
-Kotlin properties declared in a named object or a companion object have static backing fields
-either in that named object or in the class containing the companion object.
+在具名对象或伴生对象中声明的 Kotlin 属性具有静态幕后字段。该字段分别位于具名对象本身或包含伴生对象的类中。
 
-Usually these fields are private, but they can be exposed in one of the following ways:
+这些字段通常是私有的，可以通过以下任一方式对外公开：
 
 - [`@JvmField`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvm-field/index.html) 注解
 - `lateinit` 修饰符
@@ -167,7 +161,6 @@ object Singleton {
 ```
 
 ```java
-
 // Java
 Singleton.provider = new Provider();
 // 在 Singleton 类中的 public static 非-final 字段
@@ -194,7 +187,6 @@ const val MAX = 239
 在 Java 中:
 
 ```java
-
 int constant = Obj.CONST;
 int max = ExampleKt.MAX;
 int version = C.VERSION;
@@ -202,13 +194,12 @@ int version = C.VERSION;
 
 ## 静态方法 {id=static-methods}
 
-As mentioned above, Kotlin represents package-level functions as static methods.
-Kotlin can also generate static methods for functions defined in named objects or companion objects if you annotate those
-functions as [`@JvmStatic`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvm-static/index.html).
-If you use this annotation, the compiler generates both a static method in the enclosing class of the object and
-an instance method in the object itself. For example:
+Kotlin 将包级函数编译为静态方法。对于具名对象或伴生对象中的函数，也可以添加 [`@JvmStatic`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/) 注解来生成静态方法。
+
+如果为伴生对象中的函数添加 `@JvmStatic`，编译器会同时在外围类中生成静态方法，在伴生对象中生成实例方法：
 
 ```kotlin
+// Kotlin
 class C {
     companion object {
         @JvmStatic fun callStatic() {}
@@ -217,35 +208,36 @@ class C {
 }
 ```
 
-现在，`callStatic()` 在 Java 中是静态的，而 `callNonStatic()` 不是：
+在 Java 中，既可以通过外层类调用 `callStatic()`，也可以通过伴生对象调用它，而 `callNonStatic()` 只能通过伴生对象调用：
 
 ```java
-C.callStatic(); // 正常工作
-C.callNonStatic(); // 错误：不是静态方法
-C.Companion.callStatic(); // 实例方法保持不变
-C.Companion.callNonStatic(); // 这是唯一有效的方式
+// Java
+C.callStatic();              // Success
+C.callNonStatic();           // Error: not a static method
+C.Companion.callStatic();    // Instance method remains
+C.Companion.callNonStatic(); // Success
 ```
 
-Similarly, for named objects:
+对于具名对象（单例），`@JvmStatic` 会将函数编译为对象所属类的静态方法，不会另行生成实例方法：
 
 ```kotlin
+// Kotlin
 object Obj {
     @JvmStatic fun callStatic() {}
     fun callNonStatic() {}
 }
 ```
 
-在 Java 中：
+在 Java 中，可以通过具名对象调用 `callStatic()` 方法，而 `callNonStatic()` 只能通过单例实例调用：
 
 ```java
-Obj.callStatic(); // 正常工作
-Obj.callNonStatic(); // 错误
-Obj.INSTANCE.callNonStatic(); // 工作，通过单例实例调用
-Obj.INSTANCE.callStatic(); // 也可以工作
+// Java
+Obj.callStatic();             // Success
+Obj.callNonStatic();          // Error: not a static method
+Obj.INSTANCE.callNonStatic(); // Success, the call passed through the singleton instance
 ```
 
-从 Kotlin 1.3 开始，`@JvmStatic` 注解也适用于接口中伴生对象中定义的函数。  
-这样的函数会被编译成接口中的静态方法。请注意，接口中的静态方法是在 Java 1.8 中引入的，因此确保使用相应的目标版本。
+你还可以使用 `@JvmStatic` 注解接口伴生对象中的函数。这些函数会编译为接口中的静态方法：
 
 ```kotlin
 interface ChatBot {
@@ -257,13 +249,11 @@ interface ChatBot {
 }
 ```
 
-You can also apply `@JvmStatic` annotation to the property of an object or a companion object making its getter and setter
-methods static members in that object or the class containing the companion object.
+也可以为具名对象或伴生对象的属性添加 `@JvmStatic` 注解，使其 getter 和 setter 成为具名对象或包含该伴生对象的类的静态成员。
 
 ## 接口中的默认方法 {id=default-methods-in-interfaces}
 
-When targeting the JVM, Kotlin compiles functions declared in interfaces to [default methods](https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html) unless [configured otherwise](#compatibility-modes-for-default-methods).
-These are concrete methods in interfaces that Java classes can inherit directly, without reimplementation.
+以 JVM 为目标平台时，Kotlin 会将接口中有实现的函数编译为[默认方法](https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html)，除非[另有配置](#compatibility-modes-for-default-methods)。Java 类可以直接继承接口中的这些具体方法，无需重新实现。
 
 以下是一个带有默认方法的 Kotlin 接口示例：
 
@@ -311,14 +301,13 @@ public class BB8 implements Robot {
 }
 ```
 
-### Compatibility modes for default methods
+### 默认方法的兼容模式 {id=compatibility-modes-for-default-methods}
 
-Kotlin provides three modes for controlling how functions in interfaces are compiled to JVM default methods.
-These modes determine whether the compiler generates compatibility bridges and static methods in `DefaultImpls` classes.
+Kotlin 提供三种模式来控制如何将接口中的函数编译为 JVM 默认方法。这些模式决定了编译器是否生成兼容性桥接方法以及 `DefaultImpls` 类中的静态方法。
 
-You can control this behavior using the `-jvm-default` compiler option:
+可以通过 `-jvm-default` 编译器选项选择模式：
 
-> The `-jvm-default` compiler option replaces the deprecated `-Xjvm-default` option.
+> `-jvm-default` 编译器选项取代了已弃用的 `-Xjvm-default` 选项。
 >
 {style="note"}
 
@@ -326,39 +315,35 @@ You can control this behavior using the `-jvm-default` compiler option:
 
 #### enable {initial-collapse-state="collapsed" collapsible="true"}
 
-Default behavior.
-Generates default implementations in interfaces and includes compatibility bridges and `DefaultImpls` classes.
-This mode maintains compatibility with older compiled Kotlin code.
+这是默认模式。编译器会在接口中生成默认实现，并生成兼容性桥接方法和 `DefaultImpls` 类，以兼容旧版编译器生成的 Kotlin 代码。
 
 #### no-compatibility {initial-collapse-state="collapsed" collapsible="true"}
 
-Generates only default implementations in interfaces.
-Skips compatibility bridges and `DefaultImpls` classes.
-Use this mode for new codebases that don't interact with code that relies on `DefaultImpls` classes.
-This can break binary compatibility with older Kotlin code.
+仅在接口中生成默认实现，跳过兼容性桥接方法和 `DefaultImpls` 类。如果新项目无需与依赖 `DefaultImpls` 类的代码交互，可以使用此模式。它可能破坏与旧版 Kotlin 代码的二进制兼容性。
 
-> If interface delegation is used, all interface methods are delegated.
+> 使用接口委托时，所有接口方法都会委托给相应的对象。
 >
 {style="note"}
 
 #### disable {initial-collapse-state="collapsed" collapsible="true"}
 
-Disables default implementations in interfaces.
-Only compatibility bridges and `DefaultImpls` classes are generated.
+禁用接口中的默认实现，仅生成兼容性桥接方法和 `DefaultImpls` 类。
 
 ## 可见性 {id=visibility}
 
-Kotlin 的可见性修饰符在 Java 中的映射如下：
+Kotlin 的可见性修饰符映射到 Java 时遵循以下规则：
 
-* `private` members are compiled to `private` members.
-* `private` top-level declarations are compiled to `private` top-level declarations. Package-private accessors are also included,
-if accessed from within a class. 
-* `protected` remains `protected`. (Note that Java allows accessing protected members from other classes in the same package
-and Kotlin doesn't, so Java classes will have broader access to the code.)
-* `internal` declarations become `public` in Java. Members of `internal` classes go through name mangling, to make
-it harder to accidentally use them from Java and to allow overloading for members with the same signature that don't see
-each other according to Kotlin rules.
-* `public` remains `public`.
+* `private` 成员仍为 `private`。
+* `private` 顶层声明在 Java 中仍为 `private` 顶层声明。如果从类内部访问，还会生成包私有的访问器。
+* `protected` 成员仍为 `protected`。
+
+  Java 允许同一包中的其他类访问受保护成员，Kotlin 则不允许。
+* `internal` 声明在 Java 中变为 `public`。
+
+  Kotlin 编译器会在字节码中改编 `internal` 成员的名称。这既能避免意外的跨模块重写（例如从 Java 继承 Kotlin 类时），也允许对签名相同的成员进行重载。
+
+  `internal` 类的公有成员名称保持不变，仍可从 Java 调用。
+* `public` 成员仍为 `public`。
 
 ## KClass {id=kclass}
 
@@ -372,8 +357,7 @@ kotlin.jvm.JvmClassMappingKt.getKotlinClass(MainView.class)
 
 ## 使用 @JvmName 处理签名冲突 {id=handling-signature-clashes-with-jvmname}
 
-Sometimes we have a named function in Kotlin, for which we need a different JVM name in bytecode.
-The most prominent example happens due to *type erasure*:
+有时需要为 Kotlin 具名函数在 JVM 字节码中指定不同的名称。最典型的场景与*类型擦除*有关：
 
 ```kotlin
 fun List<String>.filterValid(): List<String>
@@ -392,9 +376,9 @@ fun List<String>.filterValid(): List<String>
 fun List<Int>.filterValid(): List<Int>
 ```
 
-From Kotlin, they are accessible by the same name `filterValid`, but from Java it is `filterValid` and `filterValidInt`.
+在 Kotlin 中，这两个函数都可以通过 `filterValid` 调用。在 Java 中，它们的名称分别为 `filterValid` 和 `filterValidInt`。
 
-The same trick applies when we need to have a property `x` along with a function `getX()`:
+如果需要同时声明属性 `x` 和函数 `getX()`，也可以使用相同的技巧：
 
 ```kotlin
 val x: Int
@@ -415,11 +399,61 @@ var x: Int = 23
 
 ## 重载生成 {id=overloads-generation}
 
-Normally, if you write a Kotlin function with default parameter values, it is visible in Java only as a full
-signature, with all parameters present. If you wish to expose multiple overloads to Java callers, you can use the
-[`@JvmOverloads`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvm-overloads/index.html) annotation.
+通常，即使 Kotlin 函数的参数有默认值，Java 也只能看到包含所有参数的完整签名。
 
-这个注解同样适用于构造函数、静态方法等。但是，它不能用于抽象方法，包括在接口中定义的方法。
+可以使用 [`@IntroducedAt`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-introduced-at/) 或 [`@JvmOverloads`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvm-overloads/index.html) 注解为可选参数生成重载。
+
+为已发布的 API 添加可选参数时，如果希望按各参数的引入版本生成重载，请使用 `@IntroducedAt`。编译器会根据版本信息自动生成相应的隐藏重载。
+
+按版本生成重载有助于保持二进制兼容性，让针对旧版库编译的调用方仍能正常工作。
+
+在下面的示例中，`Button()` 函数在多个 API 版本中陆续增加了可选参数：
+
+```kotlin
+fun Button(
+    label: String = "",
+    color: Color = DefaultColor,
+    @IntroducedAt("1.1") borderColor: Color = DefaultBorderColor,
+    @IntroducedAt("1.2") borderStyle: Style = DefaultBorderStyle,
+    @IntroducedAt("1.2") borderWidth: Int = 1,
+    onClick: () -> Unit
+) {
+    // Function body
+}
+```
+
+根据这些版本信息，编译器会为原始 API 和每个引入新可选参数的 API 版本生成隐藏重载：
+
+```kotlin
+// Original API
+Button(
+    label: String,
+    color: Color,
+    onClick: () -> Unit
+)
+
+// Version 1.1
+Button(
+    label: String,
+    color: Color,
+    borderColor: Color,
+    onClick: () -> Unit
+)
+
+// Version 1.2
+Button(
+    label: String,
+    color: Color,
+    borderColor: Color,
+    borderStyle: Style,
+    borderWidth: Int,
+    onClick: () -> Unit
+)
+```
+
+要向 Java 调用方公开多个重载，也可以使用 [`@JvmOverloads`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvm-overloads/index.html) 注解。
+
+这个注解同样适用于构造函数、静态方法等。但是，它不能用于抽象方法，包括在接口中定义的方法。例如，考虑以下具有默认参数值的 `Circle` 类：
 
 ```kotlin
 class Circle @JvmOverloads constructor(centerX: Int, centerY: Int, radius: Double = 1.0) {
@@ -427,8 +461,7 @@ class Circle @JvmOverloads constructor(centerX: Int, centerY: Int, radius: Doubl
 }
 ```
 
-For every parameter with a default value, this generates one additional overload, which has this parameter and
-all parameters to the right of it in the parameter list removed. In this example, the following is generated:
+对于每个有默认值的参数，编译器都会额外生成一个重载，省略该参数及其右侧所有带默认值的参数。本例会生成以下代码：
 
 ```java
 // 构造函数：
@@ -441,9 +474,9 @@ void draw(String label, int lineWidth) { }
 void draw(String label) { }
 ```
 
-Note that, as described in [Secondary constructors](classes.md#secondary-constructors), if a class has default
-values for all constructor parameters, a public constructor with no arguments is generated for it. This works even
-if the `@JvmOverloads` annotation is not specified.
+`@IntroducedAt` 和 `@JvmOverloads` 都会生成重载，同时使用可能导致重载冲突，因此编译器会发出警告。如果抑制了警告，编译器会优先采用 `@IntroducedAt` 生成的重载。
+
+如[次构造函数](classes.md#secondary-constructors)一节所述，如果类的主构造函数的所有参数都有默认值，即使没有添加 `@JvmOverloads` 注解，编译器也会生成一个公有的无参构造函数。
 
 ## 受检异常 {id=checked-exceptions}
 
@@ -464,7 +497,6 @@ fun writeToFile() {
 并且你想从 Java 中调用它并捕获这个异常：
 
 ```java
-
 // Java
 try {
     demo.Example.writeToFile();
@@ -575,37 +607,32 @@ fun emptyList(): List<Nothing> = listOf()
 // List emptyList() { ... }
 ```
 
-## Inline value classes
+## 内联值类 {id=inline-value-classes}
 
 <primary-label ref="experimental-general"/>
 
-If you want Java code to work smoothly with Kotlin's [inline value classes](inline-classes.md), you can use the
-[`@JvmExposeBoxed`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-expose-boxed/) annotation or the `-Xjvm-expose-boxed` compiler option. These approaches ensure Kotlin generates the 
-necessary boxed representations for Java interoperability.
+为了让 Java 代码能够方便地使用 Kotlin 的[内联值类](inline-classes.md)，可以使用 [`@JvmExposeBoxed`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-expose-boxed/) 注解或 `-Xjvm-expose-boxed` 编译器选项，让 Kotlin 为 Java 互操作生成所需的装箱表示。
 
-By default, Kotlin compiles inline value classes to use **unboxed representations**, which are often inaccessible from Java.
-For example, you can't call the constructor for the `MyInt` class from Java:
+默认情况下，Kotlin 编译内联值类时使用**未装箱表示**，Java 通常无法直接访问。例如，无法从 Java 调用 `MyInt` 类的构造函数：
 
 ```kotlin
 @JvmInline
 value class MyInt(val value: Int)
 ```
 
-So the following Java code fails:
+因此以下 Java 代码会编译失败：
 
 ```java
 MyInt input = new MyInt(5);
 ```
 
-You can use the `@JvmExposeBoxed` annotation so that Kotlin generates a public constructor that you can call from Java directly.
-You can apply the annotation at the following levels to ensure fine-grained control over what's exposed to Java:
+可以使用 `@JvmExposeBoxed` 注解让 Kotlin 生成可从 Java 直接调用的公有构造函数。可以在以下层级应用此注解，精确控制向 Java 公开的内容：
 
-* Class
-* Constructor
-* Function
+* 类
+* 构造函数
+* 函数
 
-Before using the `@JvmExposeBoxed` annotation in your code, you must opt in by using `@OptIn(ExperimentalStdlibApi::class)`.
-For example:
+使用 `@JvmExposeBoxed` 前，必须先通过 `@OptIn(ExperimentalStdlibApi::class)` 显式选择使用这项实验性 API。例如：
 
 ```kotlin
 @OptIn(ExperimentalStdlibApi::class)
@@ -618,22 +645,20 @@ value class MyInt(val value: Int)
 fun MyInt.timesTwoBoxed(): MyInt = MyInt(this.value * 2)
 ```
 
-With these annotations, Kotlin generates a Java-accessible constructor for the `MyInt` class **and** a variant for the 
-extension function that uses the boxed form of the value class. So the following Java code runs successfully:
+添加这些注解后，Kotlin 会为 `MyInt` 类生成 Java 可访问的构造函数，**还会**为扩展函数生成使用值类装箱表示的版本。因此以下 Java 代码可以正常运行：
 
 ```java
 MyInt input = new MyInt(5);
 MyInt output = ExampleKt.timesTwoBoxed(input);
 ```
 
-To apply this behavior to all inline value classes and the functions that use them within a module, compile it with the `-Xjvm-expose-boxed` option. 
-Compiling with this option has the same effect as if every declaration in the module has the `@JvmExposeBoxed` annotation.
+要对模块中的所有内联值类以及使用这些类的函数应用此行为，请使用 `-Xjvm-expose-boxed` 选项编译模块。其效果相当于为模块中的每个声明添加 `@JvmExposeBoxed` 注解。
 
-### Inherited functions
+### 继承的函数 {id=inherited-functions}
 
-The `@JvmExposeBoxed` annotation doesn't automatically generate boxed representations for inherited functions.
+`@JvmExposeBoxed` 注解不会自动为继承的函数生成装箱表示。
  
-To generate the necessary representation for an inherited function, override it in the implementing or extending class:
+要为继承的函数生成所需的装箱表示，请在实现类或子类中重写该函数：
  
 ```kotlin
 interface IdTransformer {
@@ -653,4 +678,4 @@ class DefaultTransformer : IdTransformer {
 }
 ```
 
-To learn how inheritance works in Kotlin and how to call superclass implementations using the `super` keyword, see [Inheritance](inheritance.md#calling-the-superclass-implementation).
+要了解 Kotlin 的继承机制以及如何用 `super` 关键字调用超类的实现，请参阅[继承](inheritance.md#调用超类实现)。

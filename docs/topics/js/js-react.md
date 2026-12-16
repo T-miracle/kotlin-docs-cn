@@ -1,55 +1,55 @@
-[//]: # (title: 使用 React 和 Kotlin/JS 构建 Web 应用程序 — 教程)
+[//]: # (title: 使用 React 和 Kotlin/JS 构建 Web 应用)
 
 <no-index/>
 
-本教程将教您如何使用 Kotlin/JS 和 [React](https://reactjs.org/) 构建浏览器应用程序
-框架。你会：
+本教程介绍如何使用 Kotlin/JS 和 [React](https://reactjs.org/) 框架构建在浏览器中运行的应用。你将学习以下内容。
 
-* 完成与构建典型 React 应用程序相关的常见任务。
-* 了解如何利用 [Kotlin 的 DSL](type-safe-builders.md) 来简洁、一致地表达概念，同时保持可读性，从而实现全面采用 Kotlin
-  编写成熟应用程序的目标。
-* 学习如何使用现成的 npm 组件，使用外部库，并发布最终应用程序。
+* 完成构建 React 应用时的常见任务。
+* 使用[Kotlin DSL](type-safe-builders.md)简洁、一致地表达概念，同时保持代码的可读性，从而完全用 Kotlin 编写功能完善的应用。
+* 使用现成的 npm 组件，集成外部库并发布应用。
 
-这个输出将是一个专门用于 [KotlinConf](https://kotlinconf.com/) 活动的 **KotlinConf Explorer** web 应用程序，其中包含会议演讲的链接。
-用户将能够在一个页面上观看所有演讲，并将其标记为已观看或未观看。
+最终，你将构建一个名为 **KotlinConf Explorer** 的 Web 应用，汇集 [KotlinConf](https://kotlinconf.com/) 大会的演讲视频链接。用户可以在同一页面观看所有演讲，并将视频标记为已观看或未观看。
 
-本教程假设您具有 Kotlin 的先前知识和基本的 HTML 和 CSS 知识。了解 React 背后的基本概念可能有助于理解一些示例代码，但并不是严格要求。
+本教程假设你已经了解 Kotlin，并具备基本的 HTML 和 CSS 知识。熟悉 React 的基本概念有助于理解部分示例代码，但没有 React 基础也可以跟着操作。
 
-> 您可以在[这里](https://github.com/kotlin-hands-on/web-app-react-kotlin-js-gradle/tree/finished)获取最终的应用程序。
+> 可以在[这里](https://github.com/kotlin-hands-on/web-app-react-kotlin-js-gradle/tree/finished)获取最终的应用。
 >
 {style="note"}
 
 ## 开始之前
 
-1. 下载并安装最新版本的 [IntelliJ IDEA](https://www.jetbrains.com/idea/download/index.html)。
-2. 克隆 [项目模板](https://github.com/kotlin-hands-on/web-app-react-kotlin-js-gradle) 并在 IntelliJ IDEA 中打开。
-   模板包括一个基本的 Kotlin 跨平台 Gradle 项目，具有所有必需的配置和依赖项。
+1. 下载并安装最新版本的 [IntelliJ IDEA](https://www.jetbrains.com/idea/download/)。
+2. 克隆[项目模板](https://github.com/kotlin-hands-on/web-app-react-kotlin-js-gradle)并在 IntelliJ IDEA 中打开。模板包含一个基本的 Kotlin Multiplatform Gradle 项目，已配置好必要的设置和依赖项。
 
     * `build.gradle.kts` 文件中的依赖项和任务：
 
    ```kotlin
-   dependencies {
-       // React、React DOM + 包装器
-       implementation(enforcedPlatform("org.jetbrains.kotlin-wrappers:kotlin-wrappers-bom:1.0.0-pre.430"))
-       implementation("org.jetbrains.kotlin-wrappers:kotlin-react")
-       implementation("org.jetbrains.kotlin-wrappers:kotlin-react-dom")
+   kotlin {
+       sourceSets {
+           jsMain.dependencies {
+               // React、React DOM + 包装器
+               implementation(enforcedPlatform("org.jetbrains.kotlin-wrappers:kotlin-wrappers-bom:2026.11.5"))
+               implementation("org.jetbrains.kotlin-wrappers:kotlin-react")
+               implementation("org.jetbrains.kotlin-wrappers:kotlin-react-dom")
    
-       // Kotlin React Emotion (CSS)
-       implementation("org.jetbrains.kotlin-wrappers:kotlin-emotion")
+               // Kotlin React Emotion (CSS)
+               implementation("org.jetbrains.kotlin-wrappers:kotlin-emotion")
    
-       // 视频播放器
-       implementation(npm("react-player", "2.12.0"))
+               // 视频播放器
+               npm("react-player", "^2.12.0")
    
-       // 分享按钮
-       implementation(npm("react-share", "4.4.1"))
+               // 分享按钮
+               npm("react-share", "^4.4.1")
    
-       // 协程和序列化
-       implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4")
-       implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.0")
+               // 协程和序列化
+               implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:%coroutinesEapVersion%")
+               implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:%serializationVersion%")
+           }
+       }
    }
    ```
 
-    * `src/jsMain/resources/index.html` 中的 HTML 模板页面，用于插入此教程中将要使用的 JavaScript 代码：
+    * `src/jsMain/resources/index.html` 中的 HTML 页面模板，用于加载本教程的 JavaScript 代码。
 
    ```html
    <!doctype html>
@@ -66,11 +66,9 @@
    ```
    {validate="false"}
 
-   当您构建 Kotlin/JS 项目时，您的所有代码及其依赖项将自动捆绑到一个名为 `confexplorer.js` 的单个 JavaScript 文件中。
-   作为典型的 [JavaScript 约定](https://faqs.skillcrush.com/article/176-where-should-js-script-tags-be-linked-in-html-documents)
-   ，body 的内容（包括 `root` div）首先加载，以确保浏览器在加载所有页面元素之前加载脚本。
+   构建 Kotlin/JS 项目时，所有代码及其依赖项会自动打包成一个名为 `confexplorer.js` 的 JavaScript 文件。按照常见的[JavaScript 惯例](https://faqs.skillcrush.com/article/176-where-should-js-script-tags-be-linked-in-html-documents)，脚本标签放在 `body` 的末尾，确保浏览器先加载页面元素（包括 ID 为 `root` 的 `div`），再加载脚本。
 
-* `src/jsMain/kotlin/Main.kt` 中的代码片段：
+    * `src/jsMain/kotlin/Main.kt` 中的代码片段：
 
    ```kotlin
    import kotlinx.browser.document
@@ -82,23 +80,21 @@
 
 ### 运行开发服务器
 
-默认情况下，Kotlin 跨平台 Gradle 插件带有对内嵌的 `webpack-dev-server` 的支持，允许您在 IDE 中运行应用程序，而无需手动设置任何服务器。
+Kotlin Multiplatform Gradle 插件默认支持内嵌的 `webpack-dev-server`，因此可以直接在 IDE 中运行应用，无需手动设置服务器。
 
-为了测试程序在浏览器中成功运行，通过在 IntelliJ IDEA 内的 Gradle 工具窗口中调用
-`run` 或 `browserDevelopmentRun` 任务（在 `other` 或 `kotlin browser` 目录中可用）来启动开发服务器：
+要验证程序能否在浏览器中正常运行，请在 IntelliJ IDEA 的 Gradle 工具窗口中执行 `run` 或 `browserDevelopmentRun` 任务，启动开发服务器。可以在 `other` 或 `kotlin browser` 分组下找到这些任务。
 
 ![Gradle 任务列表](browser-development-run.png){width=700}
 
-要从终端运行程序，使用 `./gradlew run`。
+也可以在终端中执行 `./gradlew run` 运行程序。
 
-当项目编译并捆绑完成时，在浏览器窗口中将会显示一个空白的红色页面：
+项目编译并打包完成后，浏览器窗口中会显示一个红色的空白页面。
 
 ![空白的红色页面](red-page.png){width=700}
 
-### 启用热重载 / 连续模式
+### 启用热重载和持续构建 {id="启用热重载-连续模式"}
 
-配置 _[连续编译](dev-server-continuous-compilation.md)_ 模式，这样您就不必每次更改后手动编译和执行项目。
-在继续之前，请确保停止所有正在运行的开发服务器实例。
+配置[持续编译](dev-server-continuous-compilation.md)模式后，每次更改代码就无需再手动编译和运行项目。继续操作之前，请停止所有正在运行的开发服务器实例。
 
 1. 编辑 IntelliJ IDEA 在第一次运行 Gradle `run` 任务后自动生成的运行配置：
 
@@ -106,30 +102,29 @@
 
 2. 在 **Run/Debug Configurations** 对话框中，将 `--continuous` 选项添加到运行配置的参数中：
 
-   ![启用连续模式](continuous-mode.png){width=700}
+   ![启用持续构建模式](continuous-mode.png){width=700}
 
-   应用更改后，您可以使用 IntelliJ IDEA 中的 **Run** 按钮重新启动开发服务器。
-   要从终端运行连续 Gradle 构建，请改用 `./gradlew run --continuous`。
+   应用更改后，可以使用 IntelliJ IDEA 中的 **Run** 按钮重新启动开发服务器。要在终端中启动 Gradle 持续构建，请执行 `./gradlew run --continuous`。
 
-3. 要测试此功能，请在 Gradle 任务正在运行时将页面颜色更改为蓝色，位于 `Main.kt` 文件中：
+3. 要测试此功能，请在 Gradle 任务运行期间修改 `Main.kt` 文件，将页面颜色改为蓝色。
 
    ```kotlin
    document.bgColor = "blue"
    ```
 
-   项目然后重新编译，在重新加载页面后，浏览器页面将显示新颜色。
+   项目会重新编译。浏览器重新加载页面后，就会显示新的颜色。
 
-您可以在开发过程中保持开发服务器以连续模式运行。当您进行更改时，它将自动重新构建和重新加载页面。
+开发期间，可以让开发服务器一直以持续构建模式运行。每次修改代码后，服务器都会自动重新构建项目并重新加载页面。
 
-> 您可以在 `master` 分支 [这里](https://github.com/kotlin-hands-on/web-app-react-kotlin-js-gradle/tree/master)找到项目的此状态。
+> 可以在[项目的 `master` 分支](https://github.com/kotlin-hands-on/web-app-react-kotlin-js-gradle/tree/master)查看此阶段的代码。
 >
 {style="note"}
 
-## 创建一个 web 应用草稿
+## 搭建 Web 应用原型 {id="web"}
 
-### 添加第一个使用 React 的静态页面
+### 使用 React 添加第一个静态页面 {id="react"}
 
-为了让您的应用程序显示一个简单的消息，将 `Main.kt` 文件中的代码替换为以下内容：
+要让应用显示一条简单的消息，请将 `Main.kt` 文件中的代码替换为以下内容。
 
 ```kotlin
 import kotlinx.browser.document
@@ -157,12 +152,9 @@ fun main() {
 
 {validate="false"}
 
-* `render()` 函数指示 [kotlin-react-dom](https://github.com/JetBrains/kotlin-wrappers/tree/master/kotlin-react-dom)
-  在 [fragment](https://reactjs.org/docs/fragments.html) 内部将第一个 HTML 元素渲染到 `root`
-  元素上。这个元素是在模板中包含的 `src/jsMain/resources/index.html` 中定义的容器。
-* 内容是一个 `<h1>` 标题，并使用类型安全的 DSL 渲染 HTML。
-* `h1` 是一个接受 lambda 参数的函数。当您在字符串字面量前面添加 `+` 符号时，实际上调用了 `unaryPlus()`
-  函数，这是使用 [运算符重载](operator-overloading.md) 实现的。它将字符串附加到封闭的 HTML 元素上。
+* `render()` 函数指示 [kotlin-react-dom](https://github.com/JetBrains/kotlin-wrappers/tree/master/kotlin-react-dom) 将 [fragment](https://reactjs.org/docs/fragments.html) 中的第一个 HTML 元素渲染到 `root` 容器中。这个容器定义在模板的 `src/jsMain/resources/index.html` 文件中。
+* 这里使用类型安全的 DSL 渲染 HTML，页面内容是一个 `<h1>` 标题。
+* `h1` 函数接受一个 Lambda 表达式作为实参。字符串字面量前面的 `+` 通过[运算符重载](operator-overloading.md)调用 `unaryPlus()` 函数，将字符串追加到包围它的 HTML 元素中。
 
 项目重新编译后，浏览器将显示这个 HTML 页面：
 
@@ -170,12 +162,9 @@ fun main() {
 
 ### 将 HTML 转换为 Kotlin 的类型安全 HTML DSL
 
-Kotlin 对 React 的 [wrappers](https://github.com/JetBrains/kotlin-wrappers/blob/master/kotlin-react/README.md)
-包含了一种 [领域特定语言 (DSL)](type-safe-builders.md)，可以让您在纯 Kotlin 代码中编写 HTML。
-这种方式类似于 JavaScript 中的 [JSX](https://reactjs.org/docs/introducing-jsx.html)。
-但是，由于这个标记是 Kotlin，您将获得静态类型语言的所有好处，比如自动完成或类型检查。
+React 的[Kotlin 封装库](https://github.com/JetBrains/kotlin-wrappers/blob/master/kotlin-react/README.md)提供了一种[领域特定语言（DSL）](type-safe-builders.md)，让你可以用纯 Kotlin 代码编写 HTML。它的用法类似于 JavaScript 中的 [JSX](https://reactjs.org/docs/introducing-jsx.html)。由于这些标记本身就是 Kotlin 代码，你还可以享受静态类型语言的优势，例如代码自动补全和类型检查。
 
-比较一下经典的 HTML 代码和其在 Kotlin 中类型安全的变体：
+对比一下传统 HTML 代码与类型安全的 Kotlin 写法。
 
 <tabs>
 <tab title="HTML">
@@ -236,19 +225,19 @@ div {
 </tab>
 </tabs>
 
-复制 Kotlin 代码，并更新 `main()` 函数中的 `Fragment.create()` 函数调用，替换之前的 `h1` 标签。
+复制 Kotlin 选项卡中的代码，在 `main()` 函数的 `Fragment.create()` 调用中替换原来的 `h1` 标签。
 
 等待浏览器重新加载。页面现在应该是这样的：
 
-![web 应用草稿](website-draft.png){width=700}
+![Web 应用原型](website-draft.png){width=700}
 
-### 使用 Kotlin 构造在标记中添加视频
+### 使用 Kotlin 语法在页面中添加视频 {id="kotlin"}
 
-使用这种 DSL 在 Kotlin 中编写 HTML 有一些优势。您可以使用常规的 Kotlin 构造来操作您的应用程序，比如循环、条件、集合和字符串插值。
+使用这种 DSL 编写 HTML 的好处之一是可以在页面中直接使用循环、条件表达式、集合和字符串插值等常规 Kotlin 语法和功能。
 
-现在，您可以用 Kotlin 对象的列表来替换硬编码的视频列表：
+现在，你可以用 Kotlin 对象的列表来替换硬编码的视频列表：
 
-1. 在 `Main.kt` 中，创建一个 `Video` [数据类](data-classes.md)，将所有视频属性集中在一个地方：
+1. 在 `Main.kt` 中创建[数据类](data-classes.md) `Video`，集中存放视频的所有属性。
 
    ```kotlin
    data class Video(
@@ -259,7 +248,7 @@ div {
    )
    ```
 
-2. 填充两个列表，分别用于未观看的视频和已观看的视频。在 `Main.kt` 中的文件级别添加以下声明：
+2. 分别为未观看和已观看的视频创建并填充列表。在 `Main.kt` 的文件顶层添加以下声明。
 
    ```kotlin
    val unwatchedVideos = listOf(
@@ -273,8 +262,7 @@ div {
    )
    ```
 
-3. 要在页面上使用这些视频，编写一个 Kotlin 的 `for` 循环来遍历未观看的 `Video` 对象的集合。
-   将 "Videos to watch" 下面的三个 `p` 标签替换为以下代码片段：
+3. 要在页面上显示视频，请使用 Kotlin 的 `for` 循环遍历未观看的 `Video` 对象。将“Videos to watch”下的三个 `p` 标签替换为以下代码。
 
    ```kotlin
    for (video in unwatchedVideos) {
@@ -284,7 +272,7 @@ div {
    }
    ```
 
-4. 对 "Videos watched" 下的单个标签应用相同的流程：
+4. 同样，将“Videos watched”下的单个标签替换为以下代码。
 
    ```kotlin
    for (video in watchedVideos) {
@@ -294,16 +282,13 @@ div {
    }
    ```
 
-等待浏览器重新加载。布局应该与之前保持一致。您可以向列表中添加更多视频以确保循环正常工作。
+等待浏览器重新加载，页面布局应与之前一致。可以向列表中添加更多视频，验证循环是否正常工作。
 
 ### 使用类型安全的 CSS 添加样式
 
-[kotlin-emotion](https://github.com/JetBrains/kotlin-wrappers/blob/master/kotlin-emotion/) 对
-[Emotion](https://emotion.sh/docs/introduction) 库的包装使得可以直接在 HTML 中指定 CSS 属性，甚至是动态属性。
-从概念上讲，这使得它类似于 [CSS-in-JS](https://reactjs.org/docs/faq-styling.html#what-is-css-in-js) —— 但是针对的是 Kotlin。
-使用 DSL 的好处是您可以使用 Kotlin 代码构造来表达格式规则。
+[kotlin-emotion](https://github.com/JetBrains/kotlin-wrappers/blob/master/kotlin-emotion/) 是 [Emotion](https://emotion.sh/docs/introduction) 库的 Kotlin 封装，支持直接在 HTML 中指定 CSS 属性，包括动态属性。这类似于 Kotlin 版的 [CSS-in-JS](https://reactjs.org/docs/faq-styling.html#what-is-css-in-js)。使用这种 DSL，可以用 Kotlin 语法编写样式规则。
 
-此教程的模板项目已经包含了使用 `kotlin-emotion` 所需的依赖关系：
+本教程的模板项目已包含 `kotlin-emotion` 所需的依赖项。
 
 ```kotlin
 dependencies {
@@ -314,9 +299,9 @@ dependencies {
 }
 ```
 
-使用 `kotlin-emotion`，您可以在 HTML 元素 `div` 和 `h3` 内指定一个 `css` 块，其中您可以定义样式。
+使用 `kotlin-emotion` 时，可以在 `div` 和 `h3` 等 HTML 元素中添加 `css` 块来定义样式。
 
-要将视频播放器移动到页面的右上角，请使用 CSS 并调整视频播放器的代码（片段中的最后一个 `div`）：
+要使用 CSS 将视频播放器移到页面右上角，请修改播放器的代码（片段中的最后一个 `div`）。
 
 ```kotlin
 div {
@@ -334,31 +319,28 @@ div {
 }
 ```
 
-随意尝试一些其他样式。例如，您可以更改 `fontFamily` 或为 UI 添加一些 `color`。
+也可以尝试其他样式，例如更改 `fontFamily` 或为界面元素设置 `color`。
 
-## 设计应用程序组件
+## 设计应用组件 {id="设计应用程序组件"}
 
-在 React 中，基本构建块被称为 **[组件](https://reactjs.org/docs/components-and-props.html)**。
-组件本身也可以由其他更小的组件组成。
-通过组合组件，您构建您的应用程序。
-如果您将组件结构化为通用且可重用的形式，您将能够在应用程序的多个部分中使用它们，而不会重复代码或逻辑。
+在 React 中，**[组件](https://reactjs.org/docs/components-and-props.html)** 是构建应用的基本单元。每个组件都可以由更小的组件组合而成。将组件设计得通用、可复用，就能在应用的多个位置使用同一组件，避免重复编写代码或实现相同的逻辑。
 
-`render()` 函数的内容通常描述一个基本组件。您当前应用程序的布局如下所示：
+`render()` 函数的内容通常描述一个基本组件。当前应用的布局如下图所示。
 
 ![当前布局](current-layout.png){width=700}
 
-如果您将应用程序分解为单独的组件，您将得到一个更结构化的布局，其中每个组件都处理其职责：
+将应用拆分成独立的组件后，布局的层次更清晰，各个组件也有了明确的职责。
 
 ![带有组件的结构化布局](structured-layout.png){width=700}
 
-组件封装了特定的功能。使用组件可以缩短源代码并使其更易于阅读和理解。
+组件封装特定的功能，有助于精简代码，让代码更易读、易懂。
 
 ### 添加主要组件
 
-为了开始创建应用程序的结构，首先明确指定 `App`，作为渲染到 `root` 元素的主要组件：
+首先，显式指定 `App` 作为渲染到 `root` 元素中的主组件，搭建应用的基本结构。
 
 1. 在 `src/jsMain/kotlin` 文件夹中创建一个新的 `App.kt` 文件。
-2. 在此文件中，添加以下代码片段，并将类型安全的 HTML 从 `Main.kt` 移动到其中：
+2. 在文件中添加以下代码，并将 `Main.kt` 中类型安全的 HTML 代码移到这里。
 
    ```kotlin
    import kotlinx.coroutines.async
@@ -382,7 +364,7 @@ div {
    }
    ```
 
-   `FC` 函数创建了一个 [函数组件](https://reactjs.org/docs/components-and-props.html#function-and-class-components)。
+   `FC` 函数会创建一个[函数组件](https://reactjs.org/docs/components-and-props.html#function-and-class-components)。
 
 3. 在 `Main.kt` 文件中，更新 `main()` 函数如下：
 
@@ -393,15 +375,15 @@ div {
    }
    ```
 
-   现在程序创建了一个 `App` 组件的实例，并将其渲染到指定的容器中。
+   现在，程序会创建 `App` 组件的实例，并将其渲染到指定容器中。
 
 要了解更多关于 React 概念的信息，请参阅[文档和指南](https://reactjs.org/docs/hello-world.html#how-to-read-this-guide)。
 
 ### 提取列表组件
 
-由于 `watchedVideos` 和 `unwatchedVideos` 列表都包含一系列视频，因此创建一个单一可重用的组件，并仅调整列表中显示的内容是有意义的。
+`watchedVideos` 和 `unwatchedVideos` 都是视频列表。可以创建一个可复用的组件，只在使用时指定各自要显示的视频。
 
-`VideoList` 组件遵循与 `App` 组件相同的模式。它使用了 `FC` 构建器函数，并包含来自 `unwatchedVideos` 列表的代码。
+`VideoList` 组件与 `App` 组件的写法相同，使用 `FC` 构建器函数，并复用渲染 `unwatchedVideos` 列表的代码。
 
 1. 在 `src/jsMain/kotlin` 文件夹中创建一个新的 `VideoList.kt` 文件，并添加以下代码：
 
@@ -420,7 +402,7 @@ div {
    }
    ```
 
-2. 在 `App.kt` 中，通过不带参数调用 `VideoList` 组件来使用它：
+2. 在 `App.kt` 中调用 `VideoList` 组件，暂时不传入实参。
 
    ```kotlin
    // . . .
@@ -440,13 +422,13 @@ div {
    // . . .
    ```
 
-   目前，`App` 组件无法控制由 `VideoList` 组件显示的内容。它是硬编码的，所以您会看到两个相同的列表。
+   目前，`VideoList` 组件的内容写死在代码中，`App` 组件无法控制它显示什么，因此页面上会出现两个相同的列表。
 
 ### 添加属性以在组件之间传递数据
 
-由于您要重用 `VideoList` 组件，您需要能够填充不同的内容到其中。您可以添加将项目列表作为属性传递给组件的功能。在 React 中，这些属性称为 _props_。当在 React 中更改组件的 props 时，框架会自动重新渲染组件。
+要复用 `VideoList` 组件，需要能为它提供不同的内容。可以将要显示的列表作为属性传给组件。React 将这类属性称为 _props_。当组件的 props 发生变化时，React 会自动重新渲染该组件。
 
-对于 `VideoList`，您需要一个包含要显示的视频列表的属性。定义一个接口，其中包含可以传递给 `VideoList` 组件的所有 props：
+`VideoList` 需要一个属性来接收要显示的视频列表。接下来，定义一个接口，声明可以传给 `VideoList` 组件的所有 props。
 
 1. 将以下定义添加到 `VideoList.kt` 文件中：
 
@@ -455,9 +437,9 @@ div {
        var videos: List<Video>
    }
    ```
-   [external](js-interop.md#external-modifier) 修饰符告诉编译器接口的实现是外部提供的，因此它不会尝试从声明生成 JavaScript 代码。
+   [external](js-interop.md#external-modifier) 修饰符告诉编译器，该接口的实现由外部提供，因此编译器不会为这条声明生成 JavaScript 代码。
 
-2. 调整 `VideoList` 的类定义，以使用传递到 `FC` 块中的 props 作为参数：
+2. 调整 `VideoList` 组件的定义，通过 `FC` 块的形参接收 props。
 
    ```kotlin
    val VideoList = FC<VideoListProps> { props ->
@@ -470,10 +452,9 @@ div {
    }
    ```
 
-   `key` 属性帮助 React 渲染器确定在 `props.videos` 的值更改时应该执行什么操作。它使用键来确定列表的哪些部分需要刷新，哪些部分保持不变。您可以在 [React 指南](https://reactjs.org/docs/lists-and-keys.html) 中找到有关列表和键的更多信息。
+   当 `props.videos` 的值发生变化时，React 渲染器会根据 `key` 属性判断列表的哪些部分需要更新，哪些部分可以保持不变。有关列表和键的更多信息，请参阅[React 指南](https://reactjs.org/docs/lists-and-keys.html)。
 
-3. 在 `App` 组件中，确保使用正确的属性实例化子组件。在 `App.kt` 中，将位于 `h3` 元素下方的两个循环替换为对 `VideoList` 的调用，以及 `unwatchedVideos` 和 `watchedVideos` 的属性。
-   在 Kotlin DSL 中，您将它们分配到属于 `VideoList` 组件的块中：
+3. 在 `App` 组件中为子组件传入正确的属性。打开 `App.kt`，将两个 `h3` 元素下方的循环分别替换为对 `VideoList` 的调用。在 Kotlin DSL 中，直接在对应的 `VideoList` 块中将 `videos` 属性分别设为 `unwatchedVideos` 和 `watchedVideos`。
 
    ```kotlin
    h3 {
@@ -490,11 +471,11 @@ div {
    }
    ```
 
-重新加载后，浏览器将显示列表现在正确地呈现。
+浏览器重新加载后，两个列表应该会分别显示正确的内容。
 
 ### 使列表可交互
 
-首先，在用户点击列表条目时添加一个弹出警告消息。在 `VideoList.kt` 中，添加一个 `onClick` 处理函数，用于触发一个包含当前视频信息的警告：
+首先，让用户单击列表项时弹出提示框。在 `VideoList.kt` 中添加 `onClick` 事件处理函数，弹出提示框显示当前视频的信息。
 
 ```kotlin
 // . . .
@@ -510,22 +491,19 @@ p {
 // . . .
 ```
 
-如果您在浏览器窗口中点击列表项之一，您将会在弹出的警告窗口中看到有关视频的信息，如下所示：
+在浏览器窗口中单击任意列表项，弹出的提示框中就会显示该视频的信息，如下图所示。
 
-![浏览器警告窗口](alert-window.png){width=700}
+![浏览器提示框](alert-window.png){width=700}
 
-> 直接将 `onClick` 函数定义为 lambda 是简洁的，对于原型设计非常有用。
-> 但是，由于目前 Kotlin/JS 中相等性的处理方式，从性能角度来看，这并不是传递点击处理程序的最优方式。
-> 如果您想要优化渲染性能，请考虑将函数存储在变量中并传递它们。
+> 直接用 Lambda 表达式定义 `onClick` 函数，写法简洁，适合快速制作原型。考虑到 Kotlin/JS 目前判断相等性的方式，如果需要优化渲染性能，可以考虑将函数保存到变量中，再通过变量传递单击事件处理函数。
 >
 {style="tip"}
 
-### 添加状态以保存数值
+### 用状态保存选中值 {id="添加状态以保存数值"}
 
-您可以添加一些功能来突出显示所选视频，并使用 ▶ 三角形标记它，而不仅仅是向用户发出警告。为此，引入此组件特定的 _状态_。
+接下来，在选中的视频前显示三角形标记 ▶，让用户一眼看出选中了哪个视频。为此，需要给组件引入自己的 _状态_。
 
-状态是 React 中的核心概念之一。在现代 React（使用所谓的 **Hooks API**）中，状态使用
-[`useState` hook](https://reactjs.org/docs/hooks-state.html) 表示。
+状态是 React 的核心概念之一。在使用 **Hooks API** 的现代 React 中，可以通过 [`useState` Hook](https://reactjs.org/docs/hooks-state.html)声明状态。
 
 1. 将以下代码添加到 `VideoList` 声明的顶部：
 
@@ -537,15 +515,13 @@ p {
    ```
    {validate="false"}
 
-   * `VideoList` 函数组件保留状态（一个与当前函数调用无关的值）。状态是可空的，并且具有 `Video?` 类型。其默认值为 `null`。
-   * `React` 中的 `useState()` 函数指示框架跟踪状态以跨多个函数调用。例如，即使您指定了默认值，React
-     也会确保默认值仅在开始时分配。当状态更改时，组件将基于新状态进行重新渲染。
-   * `by` 关键字表示 `useState()` 作为[委托属性](delegated-properties.md)。
-     与任何其他变量一样，您可以读取和写入值。`useState()` 背后的实现负责处理使状态工作所需的机制。
+   * `VideoList` 函数组件保留了一个状态值，这个值不依赖于当前这次函数调用。其类型为可空的 `Video?`，默认值为 `null`。
+   * React 的 `useState()` 函数让框架在多次函数调用之间跟踪状态。即使每次调用都传入默认值，React 也只在初始化时使用它。状态变化时，组件会根据新状态重新渲染。
+   * `by` 关键字表示这是一个[委托属性](delegated-properties.md)，其读写操作委托给 `useState()` 返回的对象。你可以像读写普通变量一样操作它，底层实现会负责管理状态。
 
-   要了解有关 State Hook 的更多信息，请查看[React 文档](https://reactjs.org/docs/hooks-state.html)。
+   有关状态 Hook 的更多信息，请参阅[React 文档](https://reactjs.org/docs/hooks-state.html)。
 
-2. 更改 `VideoList` 组件中的 `onClick` 处理程序和文本，如下所示：
+2. 更改 `VideoList` 组件中的 `onClick` 处理函数和文本，如下所示：
 
    ```kotlin
    val VideoList = FC<VideoListProps> { props ->
@@ -565,29 +541,26 @@ p {
    }
    ```
 
-   * 当用户单击视频时，其值将分配给 `selectedVideo` 变量。
-   * 当渲染所选列表条目时，三角形将被前置。
+   * 用户单击视频时，代码会将对应的 `Video` 对象赋给 `selectedVideo` 变量。
+   * 渲染选中的列表项时，代码会在其文本前加上三角形标记。
 
-请检查浏览器并点击列表中的项目，以确保一切正常工作。
+在浏览器中单击列表项，检查标记是否跟随选择变化。
 
 ## 组合组件
 
-当前，两个视频列表各自工作，这意味着每个列表都跟踪所选视频。即使只有一个播放器，用户也可以在未观看列表和观看列表中分别选择两个视频：
+目前，两个视频列表各自记录选中的视频。虽然只有一个播放器，用户却可以在未观看和已观看列表中各选中一个视频。
 
-![两个视频同时在两个列表中被选择](two-videos-select.png){width=700}
+![两个列表各选中了一个视频](two-videos-select.png){width=700}
 
-一个列表无法同时跟踪其自身以及兄弟列表中的所选视频。
-原因是所选视频不是列表状态的一部分，而是应用程序状态的一部分。
-这意味着您需要将状态从各个组件中 **提升** 出来。
+一个列表无法同时跟踪自身和兄弟列表中的选择。当前选中的视频应由整个应用统一管理，因此需要将这部分状态从各个组件中**提升**到共同的父组件中。
 
 ### 提升状态
 
-React 确保 props 只能从父组件传递给其子组件。这样可以防止组件之间相互耦合。
+在 React 中，props 只能从父组件传递给子组件。这样可以避免组件间相互耦合。
 
-如果一个组件想要改变一个兄弟组件的状态，它需要通过它们的父组件来实现。
-在这种情况下，状态也不再属于任何子组件，而是属于上级父组件。
+如果一个组件需要改变兄弟组件的状态，就必须通过两者共同的父组件来实现。此时，共享状态由父组件持有。
 
-将状态从组件迁移到它们的父组件的过程称为 _提升状态_。对于您的应用程序，将 `currentVideo` 作为状态添加到 `App` 组件中：
+将状态从子组件迁移到共同父组件的过程称为 _状态提升_。在本应用中，要把 `currentVideo` 作为状态添加到 `App` 组件中。
 
 1. 在 `App.kt` 中，在 `App` 组件的定义顶部添加以下内容：
 
@@ -599,10 +572,10 @@ React 确保 props 只能从父组件传递给其子组件。这样可以防止�
    }
    ```
 
-   `VideoList` 组件不再需要跟踪状态。它将作为属性接收当前视频。
+   `VideoList` 组件不再需要自行跟踪状态。它会通过属性接收当前视频。
 
 2. 在 `VideoList.kt` 中删除 `useState()` 调用。
-3. 准备 `VideoList` 组件接收所选视频作为属性。为此，扩展 `VideoListProps` 接口以包含 `selectedVideo`：
+3. 在 `VideoListProps` 接口中添加 `selectedVideo` 属性，让 `VideoList` 组件能够接收选中的视频。
 
    ```kotlin
    external interface VideoListProps : Props {
@@ -611,7 +584,7 @@ React 确保 props 只能从父组件传递给其子组件。这样可以防止�
    }
    ```
 
-4. 更改三角形的条件，使其使用 `props` 而不是 `state`：
+4. 修改显示三角形标记的条件，改用 `props` 中的值进行判断。
 
    ```kotlin
    if (video == props.selectedVideo) {
@@ -619,15 +592,13 @@ React 确保 props 只能从父组件传递给其子组件。这样可以防止�
    }
    ```
 
-### 传递处理程序
+### 传递处理函数
 
-目前，没有办法给属性赋值，因此 `onClick` 函数无法按照当前设置正常工作。要从子组件更改父组件的状态，您需要再次提升状态。
+目前，子组件无法直接给收到的属性赋值，所以原有的 `onClick` 函数无法正常工作。为了让子组件能够改变父组件的状态，还需要提升处理单击事件的逻辑。
 
-在 React 中，状态始终从父级流向子级。
-因此，要从一个子组件更改 _应用程序_ 状态，您需要将处理用户交互的逻辑移到父组件中，然后将逻辑作为属性传递进去。
-请记住，在 Kotlin 中，变量可以具有[函数类型](lambdas.md#function-types)。
+在 React 中，状态始终从父组件流向子组件。因此，要让子组件改变 _应用_ 状态，需要将处理用户交互的逻辑移到父组件中，再将处理函数作为属性传回子组件。Kotlin 支持声明具有[函数类型](lambdas.md#function-types)的变量。
 
-1. 再次扩展 `VideoListProps` 接口，使其包含一个名为 `onSelectVideo` 的变量，它是一个接受 `Video` 并返回 `Unit` 的函数：
+1. 再次扩展 `VideoListProps` 接口，添加名为 `onSelectVideo` 的属性。该属性是一个接受 `Video` 并返回 `Unit` 的函数。
 
    ```kotlin
    external interface VideoListProps : Props {
@@ -636,7 +607,7 @@ React 确保 props 只能从父组件传递给其子组件。这样可以防止�
    }
    ```
 
-2. 在 `VideoList` 组件中，在 `onClick` 处理程序中使用新属性：
+2. 在 `VideoList` 组件的 `onClick` 处理函数中使用新属性。
 
    ```kotlin
    onClick = {
@@ -644,9 +615,9 @@ React 确保 props 只能从父组件传递给其子组件。这样可以防止�
    }
    ```
 
-   您现在可以删除 `VideoList` 组件中的 `selectedVideo` 变量。
+   你现在可以删除 `VideoList` 组件中的 `selectedVideo` 变量。
 
-3. 回到 `App` 组件，并为两个视频列表中的每一个传递 `selectedVideo` 和 `onSelectVideo` 的处理程序：
+3. 回到 `App` 组件，为视频列表传入 `selectedVideo` 属性和 `onSelectVideo` 处理函数。
 
    ```kotlin
    VideoList {
@@ -660,13 +631,13 @@ React 确保 props 只能从父组件传递给其子组件。这样可以防止�
 
 4. 对于已观看的视频列表，重复上一步。
 
-切换回浏览器，确保在选择视频时，选择在两个列表之间跳转而不重复。
+回到浏览器，依次选择两个列表中的视频，确认选中标记会随之移动，且始终只有一个视频处于选中状态。
+
+## 添加更多组件 {id=add-more-components}
 
 ### 提取视频播放器组件
 
-您现在可以创建另一个独立的组件，视频播放器，它目前是一个占位图像。
-您的视频播放器需要知道演讲标题、演讲者和视频链接。
-这些信息已经包含在每个 `Video` 对象中，因此您可以将其作为属性传递并访问其属性。
+现在可以将暂时用占位图表示的视频播放器提取为独立组件。播放器需要演讲标题、演讲者和视频链接。每个 `Video` 对象都包含这些信息，因此只需将该对象作为属性传给组件，即可在组件中读取各个字段。
 
 1. 创建一个名为 `VideoPlayer.kt` 的新文件，并添加以下 `VideoPlayer` 组件的实现：
 
@@ -700,9 +671,9 @@ React 确保 props 只能从父组件传递给其子组件。这样可以防止�
    }
    ```
 
-2. 因为 `VideoPlayerProps` 接口指定了 `VideoPlayer` 组件接受一个非空的 `Video`，请确保在 `App` 组件中相应地处理。
+2. `VideoPlayerProps` 接口要求 `VideoPlayer` 组件接收一个非空的 `Video` 对象，因此需要在 `App` 组件中处理尚未选中视频的情况。
 
-   在 `App.kt` 中，将视频播放器的先前 `div` 代码片段替换为以下内容：
+   在 `App.kt` 中，将原先表示视频播放器的 `div` 替换为以下代码。
 
    ```kotlin
    currentVideo?.let { curr ->
@@ -712,18 +683,17 @@ React 确保 props 只能从父组件传递给其子组件。这样可以防止�
    }
    ```
 
-   [`let` 作用域函数](scope-functions.md#let)确保只有在 `state.currentVideo` 不为 null 时才添加 `VideoPlayer` 组件。
+   [`let` 作用域函数](scope-functions.md#let)确保只有在 `currentVideo` 不为 `null` 时才添加 `VideoPlayer` 组件。
 
-现在，单击列表中的条目将会显示视频播放器，并使用单击条目的信息填充它。
+现在，单击列表项就会显示视频播放器，其中包含所选视频的信息。
 
-### 添加按钮并连接
+### 添加按钮并绑定事件 {id="添加按钮并连接"}
 
-为了让用户能够将视频标记为已观看或未观看，并在两个列表之间移动，将按钮添加到 `VideoPlayer` 组件中。
+在 `VideoPlayer` 组件中添加按钮，让用户可以将视频标记为已观看或未观看，并将视频移到相应的列表。
 
-由于此按钮将在两个不同的列表之间移动视频，处理状态更改的逻辑需要从 `VideoPlayer` 中提取出来，并作为一个属性从父组件传递进来。
-该按钮的外观应基于视频是否已观看而有所不同。这也是您需要作为属性传递的信息。
+按钮需要在两个列表之间移动视频，因此应由父组件负责更新状态，并将处理函数作为属性传给 `VideoPlayer`。按钮的外观还应随观看状态变化，所以也要将视频是否已观看作为属性传入。
 
-1. 在 `VideoPlayer.kt` 中扩展 `VideoPlayerProps` 接口，包括这两种情况的属性：
+1. 在 `VideoPlayer.kt` 中扩展 `VideoPlayerProps` 接口，添加这两个属性。
 
    ```kotlin
    external interface VideoPlayerProps : Props {
@@ -733,7 +703,7 @@ React 确保 props 只能从父组件传递给其子组件。这样可以防止�
    }
    ```
 
-2. 您现在可以将按钮添加到实际组件中了。将以下代码片段复制到 `VideoPlayer` 组件的主体中，放在 `h3` 和 `img` 标签之间：
+2. 将以下代码复制到 `VideoPlayer` 组件的主体中，放在 `h3` 和 `img` 标签之间，添加按钮。
 
    ```kotlin
    button {
@@ -752,15 +722,13 @@ React 确保 props 只能从父组件传递给其子组件。这样可以防止�
    }
    ```
 
-   通过 Kotlin CSS DSL 可以动态地更改按钮的颜色，使用基本的 Kotlin `if` 表达式。
+   使用 Kotlin CSS DSL 时，只需一个简单的 Kotlin `if` 表达式即可动态更改按钮颜色。
 
-### 将视频列表移到应用程序状态中
+### 将视频列表移到应用状态中 {id="将视频列表移到应用程序状态中"}
 
-现在是时候调整 `App` 组件中的 `VideoPlayer` 使用位置了。
-当点击按钮时，视频应该从未观看列表移动到已观看列表，反之亦然。
-由于这些列表现在实际上可以改变，将它们移到应用程序状态中：
+接下来，调整 `App` 组件中调用 `VideoPlayer` 的代码。单击按钮时，视频应从未观看列表移到已观看列表，或反向移动。由于两个列表的内容都可能发生变化，需要将它们纳入应用状态。
 
-1. 在 `App.kt` 中，在 `App` 组件的顶部添加以下属性和 `useState()` 调用：
+1. 在 `App.kt` 中的 `App` 组件开头添加以下属性和 `useState()` 调用。
 
    ```kotlin
    val App = FC<Props> {
@@ -778,9 +746,8 @@ React 确保 props 只能从父组件传递给其子组件。这样可以防止�
    }
    ```
 
-2. 由于所有的演示数据都直接包含在 `watchedVideos` 和 `unwatchedVideos` 的默认值中，您不再需要文件级别的声明。
-   在 `Main.kt` 中，删除对 `watchedVideos` 和 `unwatchedVideos` 的声明。
-3. 更改属于视频播放器的 `App` 组件中 `VideoPlayer` 的调用位置，使其如下所示：
+2. 所有演示数据都已包含在 `watchedVideos` 和 `unwatchedVideos` 的默认值中。请删除 `Main.kt` 中这两个列表的顶层声明。
+3. 在 `App` 组件中，按如下方式修改对 `VideoPlayer` 的调用。
 
    ```kotlin
    VideoPlayer {
@@ -798,36 +765,39 @@ React 确保 props 只能从父组件传递给其子组件。这样可以防止�
    }
    ```
 
-返回浏览器，选择一个视频，然后多次点击按钮。视频将在两个列表之间跳转。
+回到浏览器，选中一个视频并多次单击按钮。视频应在两个列表之间来回移动。
 
 ## 使用 npm 包
 
-要使应用程序可用，您仍然需要一个实际播放视频的视频播放器以及一些按钮来帮助用户分享内容。
+要让应用真正可用，还需要能播放视频的播放器和方便用户分享内容的按钮。
 
-React 拥有丰富的生态系统，提供了许多预制的组件，您可以使用它们来替代自己构建这些功能。
+React 生态系统提供了丰富的现成组件，可以直接利用它们实现这些功能。
 
 ### 添加视频播放器组件
 
-要将占位符视频组件替换为实际的 YouTube 播放器，请使用 npm 中的 `react-player` 包。它可以播放视频并允许您控制播放器的外观。
+要将占位图替换为真正的 YouTube 播放器，请使用 npm 中的 `react-player` 包。它既能播放视频，也支持自定义播放器的外观。
 
 有关组件文档和 API 描述，请参阅其在 GitHub 上的 [README](https://www.npmjs.com/package/react-player)。
 
 1. 检查 `build.gradle.kts` 文件。`react-player` 包应该已经包含在内：
 
    ```kotlin
-   dependencies {
-       // ...
-       // 视频播放器
-       implementation(npm("react-player", "2.12.0"))
-       // ...
+   kotlin {
+       sourceSets {
+           jsMain.dependencies {
+               // ...
+               // 视频播放器
+               npm("react-player", "^2.12.0")
+               // ...
+           }
+       }
    }
    ```
 
-   正如您所见，npm 依赖项可以通过在构建文件的 `dependencies` 块中使用 `npm()` 函数添加到 Kotlin/JS 项目中。
-   然后，Gradle 插件会为你下载和安装这些依赖项。
-   为此，它使用自己的捆绑安装的 [`yarn`](https://yarnpkg.com/) 包管理器。
+   在相应源码集的 `dependencies` 块中调用 `npm()` 函数，即可为 Kotlin/JS 项目添加 npm 依赖项。
+   Gradle 插件会使用自带的 [Yarn](https://yarnpkg.com/) 包管理器下载并安装这些依赖项。
 
-2. 要在 React 应用程序内部使用 JavaScript 包，必须告诉 Kotlin 编译器要期望什么，为此需要提供[外部声明](js-interop.md)。
+2. 要在 React 应用中使用 JavaScript 包，需要通过[外部声明](js-interop.md)告知 Kotlin 编译器这个包提供了哪些接口。
 
    创建一个新的 `ReactYouTube.kt` 文件，并添加以下内容：
 
@@ -841,19 +811,15 @@ React 拥有丰富的生态系统，提供了许多预制的组件，您可以�
    external val ReactPlayer: ComponentClass<dynamic>
    ```
 
-   当编译器看到像 `ReactPlayer` 这样的外部声明时，它会假定对应类的实现由依赖项提供，并不为其生成代码。
+   遇到 `ReactPlayer` 这样的外部声明时，编译器会假定依赖项已提供相应的实现，因此不会为其生成代码。
 
-   最后两行等同于 JavaScript 的 `require("react-player").default;` 导入。
-   它们告诉编译器，在运行时，一个组件将符合 `ComponentClass<dynamic>`。
+   最后两行相当于 JavaScript 的 `require("react-player").default;` 导入。它们告诉编译器，在运行时可以使用类型为 `ComponentClass<dynamic>` 的组件。
 
-但是，在这种配置中，`ReactPlayer` 接受的 props 的泛型类型设置为 `dynamic`。
-这意味着编译器将接受任何代码，存在在运行时破坏代码的风险。
+目前，`ReactPlayer` 的 props 类型设为 `dynamic`。编译器不会检查这些属性，错误可能直到运行时才暴露出来。
 
-更好的选择是创建一个外部接口，指定属于此外部组件 props 的属性的类型。
-您可以在组件的 [README](https://www.npmjs.com/package/react-player) 中了解有关 props 接口的信息。
-在这种情况下，使用 `url` 和 `controls` props：
+更好的做法是定义外部接口，明确声明该组件接受哪些属性以及各属性的类型。可以在组件的 [README](https://www.npmjs.com/package/react-player) 中查看 props 接口的说明。本例使用 `url` 和 `controls` 两个属性。
 
-1. 通过将 `dynamic` 替换为外部接口来调整 `ReactYouTube.kt` 的内容：
+1. 修改 `ReactYouTube.kt`，将 `dynamic` 替换为外部接口。
 
    ```kotlin
    @file:JsModule("react-player")
@@ -870,8 +836,7 @@ React 拥有丰富的生态系统，提供了许多预制的组件，您可以�
    }
    ```
 
-2. 您现在可以使用新的 `ReactPlayer` 来替换 `VideoPlayer` 组件中的灰色占位符矩形。
-   在 `VideoPlayer.kt` 中，用以下代码段替换 `img` 标签：
+2. 用新的 `ReactPlayer` 替换 `VideoPlayer` 组件中的灰色矩形占位图。在 `VideoPlayer.kt` 中，将 `img` 标签替换为以下代码。
 
    ```kotlin
    ReactPlayer {
@@ -882,24 +847,24 @@ React 拥有丰富的生态系统，提供了许多预制的组件，您可以�
 
 ### 添加社交分享按钮
 
-分享应用程序内容的简便方法是为 Messenger 和电子邮件添加社交分享按钮。
-您也可以使用现成的 React 组件，例如 [react-share](https://github.com/nygardk/react-share/blob/master/README.md)：
+要方便用户通过 Messenger 和电子邮件分享应用内容，可以使用 [react-share](https://github.com/nygardk/react-share/blob/master/README.md) 等现成的 React 组件添加分享按钮。
 
 1. 检查 `build.gradle.kts` 文件。这个 npm 库应该已经包含在内：
 
    ```kotlin
-   dependencies {
-       // ...
-       // 分享按钮
-       implementation(npm("react-share", "4.4.1"))
-       // ...
+   kotlin {
+       sourceSets {
+           jsMain.dependencies {
+               // ...
+               // 分享按钮
+               npm("react-share", "^4.4.1")
+               // ...
+           }
+       }
    }
    ```
 
-2. 要从 Kotlin 中使用 `react-share`，您需要编写更基本的外部声明。
-   GitHub 上的 [示例](https://github.com/nygardk/react-share/blob/master/demo/Demo.tsx#L61) 显示，一个分享按钮由两个
-   React 组件组成：`EmailShareButton` 和 `EmailIcon`，例如：
-   不同类型的分享按钮和图标都具有相同的接口。您将为每个组件创建与您已经为视频播放器创建的相同方式的外部声明。
+2. 要在 Kotlin 中使用 `react-share`，只需编写一些更简单的外部声明。从 GitHub 上的[示例](https://github.com/nygardk/react-share/blob/master/demo/Demo.tsx#L61)可以看出，每个分享按钮都由两个 React 组件组成，例如 `EmailShareButton` 和 `EmailIcon`。不同平台的分享按钮共用一套接口，图标也共用一套接口。可以沿用为视频播放器编写外部声明的方法，逐个声明这些组件。
 
    将以下代码添加到一个新的 `ReactShare.kt` 文件中：
 
@@ -932,7 +897,7 @@ React 拥有丰富的生态系统，提供了许多预制的组件，您可以�
    }
    ```
 
-3. 将新组件添加到应用程序的用户界面中。在 `VideoPlayer.kt` 中，在 `ReactPlayer` 的使用之前，添加一个 `div`，其中包含两个分享按钮：
+3. 将新组件添加到应用界面。在 `VideoPlayer.kt` 中，调用 `ReactPlayer` 之前，添加一个包含两个分享按钮的 `div`。
 
    ```kotlin
    // . . .
@@ -962,38 +927,27 @@ React 拥有丰富的生态系统，提供了许多预制的组件，您可以�
    // . . .
    ```
 
-现在您可以检查您的浏览器，查看按钮是否有效。
-单击按钮时，应该会出现一个带有视频 URL 的“分享窗口”。
-如果按钮不显示或不起作用，您可能需要禁用广告和社交媒体阻止器。
+在浏览器中单击按钮，检查是否弹出包含视频 URL 的分享窗口。如果看不到按钮或单击后没有反应，请检查广告或社交媒体拦截工具是否阻止了这些组件。
 
 ![分享窗口](social-buttons.png){width=700}
 
-随意根据 [react-share](https://github.com/nygardk/react-share/blob/master/README.md#features)
-中提供的其他社交网络的分享按钮重复此步骤。
+也可以按照同样的步骤，添加 [react-share](https://github.com/nygardk/react-share/blob/master/README.md#features) 提供的其他社交平台分享按钮。
 
 ## 使用外部 REST API
 
-您现在可以在应用程序中使用来自 REST API 的真实数据来替换硬编码的演示数据。
+接下来，用 REST API 提供的真实数据替换硬编码的演示数据。
 
-对于本教程，有一个 [小型 API](https://my-json-server.typicode.com/kotlin-hands-on/kotlinconf-json/videos/1)。
-它只提供一个端点，`videos`，并接受一个数字参数以从列表中获取元素。
-如果您访问该 API，您会发现从 API 返回的对象具有与 `Video` 对象相同的结构。
+本教程提供了一个[小型 API](https://my-json-server.typicode.com/kotlin-hands-on/kotlinconf-json/videos/1)，只有一个端点 `videos`。它接受一个数字参数，用于从列表中获取指定的视频。访问该 API 后可以看到，它返回的对象与 `Video` 对象具有相同的结构。
 
-### 使用 Kotlin 调用 JS 功能
+### 在 Kotlin 中调用 JavaScript API {id="kotlin-js"}
 
-浏览器已经内置了大量的 [Web API](https://developer.mozilla.org/en-US/docs/Web/API)。
-您也可以从 Kotlin/JS 中使用它们，因为它已经包含了对这些 API 的包装器。
-一个例子是 [fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API)，用于进行 HTTP 请求。
+浏览器内置了大量 [Web API](https://developer.mozilla.org/en-US/docs/Web/API)。Kotlin/JS 已封装这些 API，因此可以直接使用它们，例如通过 [Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API)发送 HTTP 请求。
 
-第一个潜在问题是，像 `fetch()` 这样的浏览器 API 使用
-[回调](https://developer.mozilla.org/en-US/docs/Glossary/Callback_function) 执行非阻塞操作。
-当多个回调需要依次运行时，它们需要被嵌套。
-自然地，代码会被大量缩进，越来越多的功能被堆叠在一起，这使得代码变得更难阅读。
+第一个潜在问题是，使用 `fetch()` 等浏览器 API 执行非阻塞操作时，通常需要使用[回调](https://developer.mozilla.org/en-US/docs/Glossary/Callback_function)。如果多个回调依次执行，往往需要一层层嵌套。随着缩进加深，代码也会越来越难读。
 
-为了解决这个问题，您可以使用 Kotlin 的协程，这是更好的处理此类功能的方法。
+使用 Kotlin 协程可以简化这类异步代码。
 
-第二个问题源于 JavaScript 动态类型的特性。从外部 API 返回的数据类型没有任何保证。
-为了解决这个问题，您可以使用 `kotlinx.serialization` 库。
+第二个问题源于 JavaScript 的动态类型特性。外部 API 返回的数据类型没有保证。可以使用 `kotlinx.serialization` 库来解决这个问题。
 
 检查 `build.gradle.kts` 文件。相关的代码段应该已经存在：
 
@@ -1002,15 +956,15 @@ dependencies {
     // . . .
 
     // 协程 & 序列化
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:%coroutinesEapVersion%")
 }
 ```
 
 ### 添加序列化
 
-当调用外部 API 时，您会得到 JSON 格式的文本，它仍然需要转换为 Kotlin 对象，以便进行处理。
+调用外部 API 得到的是 JSON 文本，需要先将它转换为 Kotlin 对象，再进一步处理。
 
-[`kotlinx.serialization`](https://github.com/Kotlin/kotlinx.serialization) 是一个库，可以实现从 JSON 字符串到 Kotlin 对象的这种转换。
+[`kotlinx.serialization`](https://github.com/Kotlin/kotlinx.serialization) 库可以将 JSON 字符串转换为 Kotlin 对象。
 
 1. 检查 `build.gradle.kts` 文件。相关的代码段应该已经存在：
 
@@ -1024,11 +978,11 @@ dependencies {
        // . . .
 
        // 序列化
-       implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.0")
+       implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:%serializationVersion%")
    }
    ```
 
-2. 在获取第一个视频之前，需要告诉序列化库关于 `Video` 类。在 `Main.kt` 中，给其定义添加 `@Serializable` 注解：
+2. 获取第一个视频之前，需要让序列化库识别 `Video` 类。请在 `Main.kt` 中为该类添加 `@Serializable` 注解。
 
    ```kotlin
    @Serializable
@@ -1055,20 +1009,13 @@ suspend fun fetchVideo(id: Int): Video {
 }
 ```
 
-* **挂起函数** `fetch()` 从 API 中获取具有给定 `id` 的视频。
-  这个响应可能需要一段时间，因此您需要 `await()` 结果。
-  接下来，`text()` 使用回调，从响应中读取主体。然后，您等待其完成。
-* 在函数返回值之前，将其传递给 `Json.decodeFromString`，这是来自 `kotlinx.coroutines` 的函数。
-  它将您从请求中收到的 JSON 文本转换为具有适当字段的 Kotlin 对象。
-* `window.fetch` 函数调用返回一个 `Promise` 对象。
-  通常情况下，您需要定义一个回调处理程序，一旦 `Promise` 解决并且结果可用，就会调用该处理程序。
-  但是，通过协程，您可以 `await()` 这些 promises。每当调用类似 `await()` 这样的函数时，方法都会停止（挂起）执行。
-  一旦 `Promise` 可以解决，它的执行就会继续。
+* 挂起函数 `fetchVideo()` 调用 `window.fetch()`，向 API 请求指定 `id` 的视频。第一次调用 `await()` 等待响应。接着调用 `text()` 读取响应体，再次调用 `await()` 等待文本读取完毕。
+* 返回结果之前，函数调用 `kotlinx.serialization` 库的 `Json.decodeFromString()`，将响应中的 JSON 文本转换为具有相应字段的 Kotlin 对象。
+* `window.fetch()` 返回一个 `Promise` 对象。通常需要定义一个回调，在 `Promise` 成功完成、结果就绪时处理结果。使用协程时，可以直接对这些 `Promise` 对象调用 `await()`。如果结果尚未就绪，协程就会挂起，等到 `Promise` 完成后再恢复执行。
 
-为了给用户提供视频的选择，定义 `fetchVideos()` 函数，它将从上述相同的 API 中获取 25 个视频。
-要并行运行所有请求，请使用 Kotlin 协程提供的 [`async`](https://kotlin.github.io/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/async.html) 功能：
+为了给用户提供多个视频供其选择，请定义 `fetchVideos()` 函数，从同一个 API 获取 25 个视频。使用 Kotlin 协程提供的 [`async`](https://kotlin.github.io/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/async.html) 函数可以并发发起所有请求。
 
-1. 将以下实现添加到您的 `App.kt`：
+1. 将以下实现添加到你的 `App.kt`：
 
    ```kotlin
    suspend fun fetchVideos(): List<Video> = coroutineScope {
@@ -1080,11 +1027,9 @@ suspend fun fetchVideo(id: Int): Video {
    }
    ```
 
-   遵循 [结构化并发原则](https://kotlinlang.org/docs/coroutines-basics.html#structured-concurrency)，该实现包装在 `coroutineScope` 中。
-   然后，您可以启动 25 个异步任务（每个请求一个），并等待它们全部完成。
+   按照[结构化并发原则](https://kotlinlang.org/docs/coroutines-basics.html#structured-concurrency)，这段代码放在 `coroutineScope` 中。它会启动 25 个异步任务（每个请求对应一个任务），并等待所有任务完成。
 
-2. 您现在可以向应用程序添加数据了。
-   添加 `mainScope` 的定义，并更改您的 `App` 组件，使其以以下片段开头。不要忘记将演示值替换为 `emptyLists` 实例：
+2. 接下来，为应用加载数据。添加 `mainScope` 定义，并按以下代码修改 `App` 组件的开头。记得用 `emptyList()` 替换演示数据。
 
    ```kotlin
    val mainScope = MainScope()
@@ -1104,43 +1049,39 @@ suspend fun fetchVideo(id: Int): Video {
    ```
    {validate="false"}
 
-   * [`MainScope()`](https://kotlin.github.io/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-main-scope.html)
-     是 Kotlin 结构化并发模型的一部分，它创建了异步任务运行的范围。
-   * `useEffectOnce` 是另一个 React **hook**（具体来说是 [useEffect](https://reactjs.org/docs/hooks-effect.html) hook 的简化版本）。
-      它表示组件执行了 _副作用_。它不仅仅渲染自身，还通过网络进行通信。
+   * [`MainScope()`](https://kotlin.github.io/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-main-scope.html) 是 Kotlin 结构化并发模型的一部分，用于创建运行异步任务的协程作用域。
+   * `useEffectOnce` 是另一个 React **Hook**，也是 [useEffect](https://reactjs.org/docs/hooks-effect.html) Hook 的简化版本。它表示组件会执行 _副作用_，在本例中，组件除了渲染自身，还会通过网络获取数据。
 
-检查您的浏览器。应用程序应该显示实际数据：
+查看浏览器，此时应用应该会显示真实数据。
 
 ![从 API 获取的数据](website-api-data.png){width=700}
 
-当您加载页面时：
+加载页面时会发生以下事情。
 
-* `App` 组件的代码将被调用。这启动了 `useEffectOnce` 块中的代码。
-* `App` 组件以空列表作为已观看和未观看视频的参数进行渲染。
-* 当 API 请求完成时，`useEffectOnce` 块将其分配给 `App` 组件的状态。这会触发重新渲染。
-* `App` 组件的代码将再次被调用，但 `useEffectOnce` 块 _不会_ 第二次运行。
+* React 调用 `App` 组件的代码，注册 `useEffectOnce` 中的副作用。
+* `App` 组件首次渲染时，已观看和未观看的视频列表都为空。
+* `useEffectOnce` 块启动网络请求。请求完成后，代码将获取的视频列表赋给 `App` 组件中的 `unwatchedVideos` 状态，触发重新渲染。
+* React 再次调用 `App` 组件的代码，但 `useEffectOnce` 块 _不会_ 再次运行。
 
-如果您想深入了解协程的工作原理，请查看此 [协程教程](coroutines-and-channels.md)。
+要深入了解协程的工作原理，请参阅[协程教程](coroutines-and-flows-tutorial.md)。
 
 ## 部署到生产环境和云端
 
-是时候将应用程序发布到云端，并使其对其他人可访问了。
+现在可以将应用发布到云端，供其他人访问。
 
 ### 打包生产版本
 
-要打包所有资产以生产模式运行，请通过 IntelliJ IDEA 的工具窗口运行 Gradle 中的 `build` 任务，或者运行 `./gradlew build`。
-这将生成一个经过优化的项目构建，应用各种改进，如 DCE（无用代码消除）。
+要打包生产环境所需的全部资源，请在 IntelliJ IDEA 的 Gradle 工具窗口中执行 `build` 任务，或在终端中运行 `./gradlew build`。构建过程会执行死代码消除（DCE）等优化。
 
-构建完成后，您可以在 `/build/dist` 中找到部署所需的所有文件。它们包括 JavaScript 文件、HTML 文件和运行应用程序所需的其他资源。
-您可以将它们放在静态 HTTP 服务器上，使用 GitHub Pages 提供服务，或将它们托管在您选择的云提供商上。
+构建完成后，可以在 `/build/dist` 中找到部署所需的全部文件，包括 JavaScript、HTML 和运行应用所需的其他资源。可以将它们放在静态 HTTP 服务器上，通过 GitHub Pages 发布，或托管在你选择的云平台上。
 
 ### 部署到 Heroku
 
-Heroku 可以非常简单地启动一个可通过其自己的域名访问的应用程序。对于开发目的，它们的免费层应该是足够的。
+下面以 Heroku 为例，介绍如何部署应用并通过独立域名访问。实际可用的套餐和构建包请以 Heroku 当前提供的选项为准。
 
 1. [创建一个账号](https://signup.heroku.com/)。
-2. [安装并认证 CLI 客户端](https://devcenter.heroku.com/articles/heroku-cli)。
-3. 在项目根目录中，在终端中运行以下命令创建一个 Git 仓库，并附加一个 Heroku 应用：
+2. [安装 Heroku CLI 并登录](https://devcenter.heroku.com/articles/heroku-cli)。
+3. 在终端中进入项目根目录，运行以下命令创建 Git 仓库并关联 Heroku 应用。
 
    ```bash
    git init
@@ -1149,16 +1090,14 @@ Heroku 可以非常简单地启动一个可通过其自己的域名访问的应�
    git commit -m "initial commit"
    ```
 
-4. 与普通的在 Heroku 上运行的 JVM 应用程序（例如使用 Ktor 或 Spring Boot 编写的应用程序）不同，您的应用程序生成静态 HTML
-   页面和 JavaScript 文件，需要相应地进行服务。您可以调整所需的构建包以正确地提供程序：
+4. 使用 Ktor 或 Spring Boot 编写的应用通常在 Heroku 上运行 JVM 服务。本教程的应用生成静态 HTML 页面和 JavaScript 文件，因此需要调整构建包（buildpack），让 Heroku 提供静态文件服务。
 
    ```bash
    heroku buildpacks:set heroku/gradle
    heroku buildpacks:add https://github.com/heroku/heroku-buildpack-static.git
    ```
 
-5. 为了让 `heroku/gradle` 构建包正常运行，`build.gradle.kts` 文件中需要一个 `stage` 任务。
-   该任务等效于 `build` 任务，文件底部已包含相应的别名：
+5. `heroku/gradle` 构建包要求 `build.gradle.kts` 文件中有一个 `stage` 任务。本例中的 `stage` 等同于 `build`，文件底部已定义了相应的别名。
 
    ```kotlin
    // Heroku 部署
@@ -1177,7 +1116,7 @@ Heroku 可以非常简单地启动一个可通过其自己的域名访问的应�
    ```
    {validate="false"}
 
-8. 您现在可以触发部署，例如，通过运行以下命令：
+8. 运行以下命令即可触发部署。
 
    ```bash
    git add -A
@@ -1185,50 +1124,40 @@ Heroku 可以非常简单地启动一个可通过其自己的域名访问的应�
    git push heroku master
    ```
 
-> 如果您从非主分支推送，请将命令调整为推送到 `main` 远程，例如，`git push heroku feature-branch:main`。
+> 如果本地分支不是主分支，请将其推送到远端的 `main` 分支，例如 `git push heroku feature-branch:main`。
 >
 {style="tip"}
 
-如果部署成功，您将看到可以在互联网上访问该应用程序的 URL。
+部署成功后，终端会显示应用的公网访问地址。
 
 ![将 Web 应用部署到生产环境](deployment-to-production.png){width=700}
 
-> 您可以在 `finished`
-> 分支中找到项目的此状态 [此处](https://github.com/kotlin-hands-on/web-app-react-kotlin-js-gradle/tree/finished)。
+> 可以在[项目的 `finished` 分支](https://github.com/kotlin-hands-on/web-app-react-kotlin-js-gradle/tree/finished)查看此阶段的代码。
 >
 {style="note"}
 
 ## 接下来做什么
 
-### 添加更多功能 {collapsible="true" collapsible="true"}
+### 添加更多功能 {collapsible="true"}
 
-您可以使用生成的应用程序作为探索 React、Kotlin/JS 等领域更高级主题的起点。
+可以在这个应用的基础上进一步探索 React、Kotlin/JS 等领域的进阶主题。
 
-* **搜索**。您可以添加一个搜索字段来过滤演讲列表 -
-  按标题或作者进行过滤，例如。了解有关 [React 中 HTML 表单元素的工作原理](https://reactjs.org/docs/forms.html)。
-* **持久性**。目前，每次重新加载页面时，应用程序都会丢失观看者的观看列表。
-  考虑构建自己的后端，使用 Kotlin 可用的 Web 框架之一（例如 [Ktor](https://ktor.io/)）。
-  或者，探索在客户端 [存储信息的方法](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)。
-* **复杂的 API**。有大量的数据集和 API
-  可用。您可以将各种数据拉入应用程序。例如，您可以构建一个 [猫照片的可视化器](https://thecatapi.com/)
-  或 [免费的库存照片 API](https://unsplash.com/developers)。
+* **搜索**。添加搜索框，按标题或演讲者筛选演讲列表。了解[React 中 HTML 表单元素的工作原理](https://reactjs.org/docs/forms.html)。
+* **数据持久化**。目前，每次重新加载页面后，用户的观看列表都会丢失。可以使用 [Ktor](https://ktor.io/) 等 Kotlin Web 框架构建自己的后端，也可以探索[在客户端存储数据的方法](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)。
+* **更复杂的 API**。可以利用现有的数据集和 API 为应用引入更多类型的数据。例如，使用[猫咪照片 API](https://thecatapi.com/)或[免费图库 API](https://unsplash.com/developers)构建图片浏览器。
 
-### 改进样式：响应式和网格 {collapsible="true" collapsible="true"}
+### 改进样式：响应式和网格 {collapsible="true"}
 
-应用程序设计仍然非常简单，在移动设备或窄窗口中可能看起来不太好。探索更多的 CSS DSL，使应用程序更易于访问。
+应用的布局还比较简单，在移动设备或较窄的窗口中可能显示不佳。试着进一步探索 CSS DSL，让应用在不同屏幕上都方便使用。
 
-### 加入社区并获取帮助 {collapsible="true" collapsible="true"}
+### 加入社区并获取帮助 {collapsible="true"}
 
-报告问题和获取帮助的最佳途径是 [kotlin-wrappers 问题跟踪器](https://github.com/JetBrains/kotlin-wrappers/issues)。
-如果找不到与您的问题相关的票，可以随时提交新票。
-您还可以加入官方的 [Kotlin Slack](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up)。
-有 `#javascript` 和 `#react` 等频道。
+如需报告问题或寻求帮助，建议先查看[kotlin-wrappers 问题跟踪器](https://github.com/JetBrains/kotlin-wrappers/issues)。如果没有找到相关问题，可以新建一条。也可以加入官方 [Kotlin Slack](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up) 中的 `#javascript` 和 `#react` 等频道。
 
-### 了解更多关于协程的知识 {collapsible="true" collapsible="true"}
+### 了解更多关于协程的知识 {collapsible="true"}
 
-如果您对了解如何编写并发代码感兴趣，请查看关于 [协程](coroutines-and-channels.md) 的教程。
+要学习如何编写并发代码，请参阅[协程教程](coroutines-and-flows-tutorial.md)。
 
-### 了解更多关于 React 的知识 {collapsible="true" id="了解更多关于React的知识" collapsible="true"}
+### 了解更多关于 React 的知识 {collapsible="true" id="了解更多关于React的知识"}
 
-现在您已经了解了基本的 React 概念以及它们如何转换为 Kotlin，您可以将[React 文档](https://react.dev/learn)中概述的其他概念转换为
-Kotlin。
+现在你已经了解 React 的基本概念及其在 Kotlin 中的用法。接下来，可以试着用 Kotlin 实现[React 文档](https://react.dev/learn)介绍的其他概念。

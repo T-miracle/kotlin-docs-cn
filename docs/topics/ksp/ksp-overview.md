@@ -1,95 +1,60 @@
-[//]: # (title: Kotlin Symbol Processing API)
+[//]: # (title: Kotlin 符号处理 API)
 
-Kotlin Symbol Processing (_KSP_) is an API that you can use to develop lightweight compiler plugins.
-KSP provides a simplified compiler plugin API that leverages the power of Kotlin while keeping the learning curve at
-a minimum. Compared to [kapt](kapt.md), annotation processors that use KSP can run up to two times faster.
+<web-summary>了解什么是 Kotlin 符号处理（KSP）、KSP 如何在编译期间运行符号处理器生成代码，
+以及哪些常用库支持 KSP。</web-summary>
 
-* To learn more about how KSP compares to kapt, check out [why KSP](ksp-why-ksp.md).
-* To get started writing a KSP processor, take a look at the [KSP quickstart](ksp-quickstart.md).
+Kotlin 符号处理（KSP）是用于生成 Kotlin 源代码的框架。借助 KSP API，你可以创建
+处理器，查看源代码的静态信息，并据此生成新代码。最常见的用法是
+根据[注解](annotations.md)生成代码。
 
-## Overview
+KSP 旨在简化轻量级编译器插件的开发。使用 KSP 构建的编译器插件称为_符号处理器_，
+简称_处理器_。KSP 通过定义清晰的 API 屏蔽编译器内部的变化，使你无需投入过多精力
+维护处理器。不过，这种设计也有局限。例如，基于 KSP 的处理器无法
+检查表达式或语句，也无法修改源代码。
 
-The KSP API processes Kotlin programs idiomatically. KSP understands Kotlin-specific features, such as extension functions,
-declaration-site variance, and local functions. It also models types explicitly and provides basic type checking,
-such as equivalence and assign-compatibility.
+基于 KSP 的处理器有以下典型用途。
 
-The API models Kotlin program structures at the symbol level according to [Kotlin grammar](https://kotlinlang.org/docs/reference/grammar.html).
-When KSP-based plugins process source programs, constructs like classes, class members, functions, and associated parameters are accessible for the
-processors, while things like `if` blocks and `for` loops are not.
+* 依赖注入（[Dagger](https://dagger.dev/dev-guide/ksp)）
+* 序列化（[Moshi](https://github.com/square/moshi)）
+* 数据库管理（[Room](https://developer.android.com/training/data-storage/room)）
 
-Conceptually, KSP is similar to [KType](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-type/) in Kotlin reflection.
-The API allows processors to navigate from class declarations to corresponding types with specific type arguments and vice-versa.
-You can also substitute type arguments, specify variances, apply star projections, and mark nullabilities of types.
+要学习如何创建第一个基于 KSP 的处理器，请参阅 [KSP 入门](ksp-quickstart.md)。
 
-Another way to think of KSP is as a preprocessor framework of Kotlin programs. By considering KSP-based plugins as
-_symbol processors_, or simply _processors_, the data flow in a compilation can be described in the following steps:
+## 环境要求 {id=requirements}
 
-1. Processors read and analyze source programs and resources.
-2. Processors generate code or other forms of output.
-3. The Kotlin compiler compiles the source programs together with the generated code.
+最新版 KSP（%kspVersion%）支持以下版本的依赖项。
 
-Unlike a full-fledged compiler plugin, processors cannot modify the code.
-A compiler plugin that changes language semantics can sometimes be very confusing.
-KSP avoids that by treating the source programs as read-only.
+| 依赖项 | 支持的版本 |
+|---|---|
+| Kotlin Gradle 插件（KGP） | 2.3.20–2.4.x |
+| Android Gradle 插件（AGP） | 8.13.0 或更高版本 |
+| Gradle | 8.13 或更高版本。对于 Android 项目，还请查看 [AGP 与 Gradle 兼容性表](https://developer.android.com/build/releases/about-agp#updating-gradle)。 |
+| JDK | 17 或更高版本 |
 
-You can also get an overview of KSP in this video:
+## KSP 在编译期间的工作原理 {id=how-ksp-works-during-compilation}
 
-<video src="https://www.youtube.com/v/bv-VyGM3HCY" title="Kotlin Symbol Processing (KSP)"/>
+KSP 根据 [Kotlin 语法](https://kotlinlang.org/grammar/)将 Kotlin 源代码表示为符号层次结构。
+处理器通过这些符号查看类、函数、属性和类型等声明。
 
+> KSP 为声明和类型信息建模，但处理器无法通过它访问表达式或
+> 函数体。
+>
+{style="note"}
 
-## How KSP looks at source files
+KSP 按以下方式参与编译过程。
 
-Most processors navigate through the various program structures of the input source code.
-Before diving into usage of the API, let's see at how a file might look from KSP's point of view:
+1. KSP 加载并运行处理器。
+2. 处理器使用 KSP 分析源代码及其依赖项，检查符号和类型，并生成
+   源文件、资源等新文件。请注意，处理器不能修改已有文件。
+3. Kotlin 编译器将原始源代码与生成的代码一起编译。
 
-```text
-KSFile
-  packageName: KSName
-  fileName: String
-  annotations: List<KSAnnotation>  (File annotations)
-  declarations: List<KSDeclaration>
-    KSClassDeclaration // class, interface, object
-      simpleName: KSName
-      qualifiedName: KSName
-      containingFile: String
-      typeParameters: KSTypeParameter
-      parentDeclaration: KSDeclaration
-      classKind: ClassKind
-      primaryConstructor: KSFunctionDeclaration
-      superTypes: List<KSTypeReference>
-      // contains inner classes, member functions, properties, etc.
-      declarations: List<KSDeclaration>
-    KSFunctionDeclaration // top level function
-      simpleName: KSName
-      qualifiedName: KSName
-      containingFile: String
-      typeParameters: KSTypeParameter
-      parentDeclaration: KSDeclaration
-      functionKind: FunctionKind
-      extensionReceiver: KSTypeReference?
-      returnType: KSTypeReference
-      parameters: List<KSValueParameter>
-      // contains local classes, local functions, local variables, etc.
-      declarations: List<KSDeclaration>
-    KSPropertyDeclaration // global variable
-      simpleName: KSName
-      qualifiedName: KSName
-      containingFile: String
-      typeParameters: KSTypeParameter
-      parentDeclaration: KSDeclaration
-      extensionReceiver: KSTypeReference?
-      type: KSTypeReference
-      getter: KSPropertyGetter
-        returnType: KSTypeReference
-      setter: KSPropertySetter
-        parameter: KSValueParameter
-```
+观看以下视频，进一步了解 KSP。
 
-This view lists common things that are declared in the file: classes, functions, properties, and so on.
+<video src="https://www.youtube.com/v/bv-VyGM3HCY" title="Kotlin 符号处理（KSP）"/>
 
-## SymbolProcessorProvider: the entry point
+## KSP 如何运行处理器 {id=how-ksp-runs-a-processor}
 
-KSP expects an implementation of the `SymbolProcessorProvider` interface to instantiate `SymbolProcessor`:
+KSP 使用 `SymbolProcessorProvider` 的实现作为入口，创建 `SymbolProcessor` 实例。
 
 ```kotlin
 interface SymbolProcessorProvider {
@@ -97,89 +62,55 @@ interface SymbolProcessorProvider {
 }
 ```
 
-While `SymbolProcessor` is defined as:
+处理逻辑由 `SymbolProcessor` 接口的实现提供。KSP 调用 `process()` 函数并传入
+`Resolver`，处理器通过它访问源代码中的符号。
 
 ```kotlin
 interface SymbolProcessor {
-    fun process(resolver: Resolver): List<KSAnnotated> // Let's focus on this
+    fun process(resolver: Resolver): List<KSAnnotated>
     fun finish() {}
     fun onError() {}
 }
 ```
 
-A `Resolver` provides `SymbolProcessor` with access to compiler details such as symbols.
-A processor that finds all top-level functions and non-local functions in top-level classes might look something like
-the following:
+如需逐步了解如何实现并注册处理器，请参阅 [KSP 入门](ksp-quickstart.md)。
 
-```kotlin
-class HelloFunctionFinderProcessor : SymbolProcessor() {
-    // ...
-    val functions = mutableListOf<KSClassDeclaration>()
-    val visitor = FindFunctionsVisitor()
+## 支持 KSP 的库 {id=supported-libraries}
 
-    override fun process(resolver: Resolver) {
-        resolver.getAllFiles().forEach { it.accept(visitor, Unit) }
-    }
+下表列出了一些常用库及其对 KSP 的支持情况。
 
-    inner class FindFunctionsVisitor : KSVisitorVoid() {
-        override fun visitClassDeclaration(classDeclaration: KSClassDeclaration, data: Unit) {
-            classDeclaration.getDeclaredFunctions().forEach { it.accept(this, Unit) }
-        }
+| 库 | 支持状态 |
+|---|---|
+| Room 2.x | [官方支持](https://developer.android.com/jetpack/androidx/releases/room#declaring_dependencies) |
+| Room 3.x | [官方支持，必须使用 KSP](https://developer.android.com/jetpack/androidx/releases/room3#declaring_dependencies) |
+| Moshi | [官方支持](https://github.com/square/moshi#codegen) |
+| RxHttp | [官方支持](https://github.com/liujingxing/rxhttp#required) |
+| Kotshi | [官方支持](https://github.com/ansman/kotshi#download) |
+| Lyricist | [官方支持](https://github.com/adrielcafe/lyricist#import-to-your-project) |
+| Lich SavedState | [官方支持](https://github.com/line/lich/tree/master/savedstate#set-up) |
+| gRPC Dekorator | [官方支持](https://github.com/mottljan/grpc-dekorator#installation) |
+| EasyAdapter | [官方支持](https://github.com/AmrDeveloper/EasyAdapter/blob/master/docs/install.md) |
+| Glide | [官方支持](https://bumptech.github.io/glide/doc/download-setup.html#kotlin---ksp) |
+| Micronaut | [官方支持](https://docs.micronaut.io/5.2.x/core/#core-ksp) |
+| Epoxy | [官方支持](https://github.com/airbnb/epoxy#kotlin-with-ksp-recommended) |
+| Paris | [官方支持](https://github.com/airbnb/paris#installation) |
+| Auto Dagger | [官方支持](https://auto-dagger.ansman.se/latest/getting-started/#installation) |
+| SealedX | [官方支持](https://github.com/skydoves/sealedx#1-enable-ksp-in-your-module) |
+| Ktorfit | [官方支持](https://foso.github.io/Ktorfit/installation/#gradle-plugins) |
+| Mockative | [官方支持](https://github.com/mockative/mockative#installation-for-multiplatform-projects) |
+| Kotest | [官方支持](https://kotest.io/docs/framework/project-setup.html) |
+| Dagger | [官方支持](https://dagger.dev/dev-guide/ksp) |
+| Hilt | [官方支持](https://dagger.dev/dev-guide/ksp) |
+| DeepLinkDispatch | [官方支持](https://github.com/airbnb/DeepLinkDispatch#ksp) |
+| Motif            | [Alpha](https://github.com/uber/motif/blob/main/CHANGELOG.md#040-alpha01)                                                  |
+| Auto Factory | [尚不支持](https://github.com/google/auto/issues/982) |
+| Koin Annotations | [KSP 处理器已弃用，请改用 Koin 编译器插件](https://insert-koin.io/docs/setup/annotations-ksp/) |
 
-        override fun visitFunctionDeclaration(function: KSFunctionDeclaration, data: Unit) {
-            functions.add(function)
-        }
+## 另请参阅 {id=see-also}
 
-        override fun visitFile(file: KSFile, data: Unit) {
-            file.declarations.forEach { it.accept(this, Unit) }
-        }
-    }
-    // ...
-    
-    class Provider : SymbolProcessorProvider {
-        override fun create(environment: SymbolProcessorEnvironment): SymbolProcessor = TODO()
-    }
-}
-```
-
-## Resources
-
-* [Quickstart](ksp-quickstart.md)
-* [Why use KSP?](ksp-why-ksp.md)
-* [Examples](ksp-examples.md)
-* [How KSP models Kotlin code](ksp-additional-details.md)
-* [Reference for Java annotation processor authors](ksp-reference.md)
-* [Incremental processing notes](ksp-incremental.md)
-* [Multiple round processing notes](ksp-multi-round.md)
-* [KSP on multiplatform projects](ksp-multiplatform.md)
-* [Running KSP from command line](ksp-command-line.md)
-* [FAQ](ksp-faq.md)
-
-## Supported libraries
-
-The table includes a list of popular libraries on Android and their various stages of support for KSP:
-
-| Library          | Status                                                                                            |
-|------------------|---------------------------------------------------------------------------------------------------|
-| Room             | [Officially supported](https://developer.android.com/jetpack/androidx/releases/room#2.3.0-beta02) |
-| Moshi            | [Officially supported](https://github.com/square/moshi/)                                          |
-| RxHttp           | [Officially supported](https://github.com/liujingxing/rxhttp)                                     |
-| Kotshi           | [Officially supported](https://github.com/ansman/kotshi)                                          |
-| Lyricist         | [Officially supported](https://github.com/adrielcafe/lyricist)                                    |
-| Lich SavedState  | [Officially supported](https://github.com/line/lich/tree/master/savedstate)                       |
-| gRPC Dekorator   | [Officially supported](https://github.com/mottljan/grpc-dekorator)                                |
-| EasyAdapter      | [Officially supported](https://github.com/AmrDeveloper/EasyAdapter)                               |
-| Koin Annotations | [Officially supported](https://github.com/InsertKoinIO/koin-annotations)                          |
-| Glide            | [Officially supported](https://github.com/bumptech/glide)                                         | 
-| Micronaut        | [Officially supported](https://micronaut.io/2023/07/14/micronaut-framework-4-0-0-released/)       |
-| Epoxy            | [Officially supported](https://github.com/airbnb/epoxy)                                           |
-| Paris            | [Officially supported](https://github.com/airbnb/paris)                                           |
-| Auto Dagger      | [Officially supported](https://github.com/ansman/auto-dagger)                                     |
-| SealedX          | [Officially supported](https://github.com/skydoves/sealedx)                                       |
-| Ktorfit          | [Officially supported](https://github.com/Foso/Ktorfit)                                           |
-| Mockative        | [Officially supported](https://github.com/mockative/mockative)                                    |
-| DeeplinkDispatch | [Supported via airbnb/DeepLinkDispatch#323](https://github.com/airbnb/DeepLinkDispatch/pull/323)  |
-| Dagger           | [Alpha](https://dagger.dev/dev-guide/ksp)                                                         |
-| Motif            | [Alpha](https://github.com/uber/motif)                                                            |
-| Hilt             | [In progress](https://dagger.dev/dev-guide/ksp)                                                   |
-| Auto Factory     | [Not yet supported](https://github.com/google/auto/issues/982)                                    |
+* 了解如何[向项目添加处理器或创建自己的处理器](ksp-quickstart.md)。
+* 了解 [KSP 如何将源代码表示为符号以及何时解析类型](ksp-kotlin-model.md)。
+* 了解如何[在 Kotlin Multiplatform 项目中使用 KSP](ksp-multiplatform.md)。
+* 查找 [Java 注解处理 API 在 KSP 中的对应项](ksp-reference.md)。
+* 了解如何[将注解处理器从 kapt 迁移到 KSP](ksp-kapt-migration.md)。
+* 浏览 KSP 仓库中的[示例项目](https://github.com/google/ksp/tree/main/examples)。

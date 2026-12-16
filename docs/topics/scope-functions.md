@@ -1,16 +1,11 @@
-[//]: # (title: Scope functions)
+[//]: # (title: 作用域函数)
 
-The Kotlin standard library contains several functions whose sole purpose is to execute a block of code within the context
-of an object. When you call such a function on an object with a [lambda expression](lambdas.md) provided, it forms a
-temporary scope. In this scope, you can access the object without its name. Such functions are called _scope functions_.
-There are five of them: [`let`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/let.html), [`run`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/run.html)
-, [`with`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/with.html), [`apply`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/apply.html)
-, and [`also`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/also.html).
+Kotlin 标准库提供了一组专门用于在对象的上下文中执行代码块的函数。调用这些函数并传入 [Lambda 表达式](lambdas.md)时，就会形成一个临时作用域。在这个作用域中，无需写出对象的名称就能访问它。这类函数称为_作用域函数_。
+作用域函数共有五个：[`let`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/let.html)、[`run`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/run.html)、[`with`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/with.html)、[`apply`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/apply.html) 和 [`also`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/also.html)。
 
-Basically, these functions all perform the same action: execute a block of code on an object. What's different is how 
-this object becomes available inside the block and what the result of the whole expression is.
+这些函数的基本用途相同，都是围绕一个对象执行一段代码。区别在于代码块内如何引用该对象，以及整个表达式返回什么。
 
-Here's a typical example of how to use a scope function:
+下面是作用域函数的典型用法：
 
 ```kotlin
 data class Person(var name: String, var age: Int, var city: String) {
@@ -29,9 +24,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-If you write the same without `let`, you'll have to introduce a new variable and repeat its name whenever you use it. 
+如果不用 `let` 实现相同的逻辑，就需要引入一个新变量，并在每次使用它时重复写出变量名。
 
 ```kotlin
 data class Person(var name: String, var age: Int, var city: String) {
@@ -49,60 +44,50 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-Scope functions don't introduce any new technical capabilities, but they can make your code more concise and readable.
+作用域函数没有引入新的语言能力，但能让代码更简洁、更易读。
 
-Due to the many similarities between scope functions, choosing the right one for your use case can be tricky. The 
-choice mainly depends on your intent and the consistency of use in your project. Below, we provide detailed descriptions
-of the differences between scope functions and their conventions.
+作用域函数彼此相似，选择时难免犹豫。主要考虑你想表达的意图，以及项目中已有的使用习惯。下文介绍各个函数的区别和惯用写法。
 
-## Function selection
+## 选择作用域函数 {id=function-selection}
 
-To help you choose the right scope function for your purpose, we provide this table that summarizes the key differences 
-between them.
+下表汇总了各个作用域函数的主要区别，方便你按需选择。
 
-| Function |Object reference|Return value|Is extension function|
-|---|---|---|---|
-| [`let`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/let.html) |`it`|Lambda result|Yes|
-| [`run`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/run.html) |`this`|Lambda result|Yes|
-| [`run`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/run.html) |-|Lambda result|No: called without the context object|
-| [`with`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/with.html) |`this`|Lambda result|No: takes the context object as an argument.|
-| [`apply`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/apply.html) |`this`|Context object|Yes|
-| [`also`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/also.html) |`it`|Context object|Yes|
+| 函数 | 引用对象的方式 | 返回值 | 是否为扩展函数 |
+|---------------------------------------------------------------------------|------------------|----------------|----------------------------------------------|
+| [`let`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/let.html) | `it` | Lambda 的结果 | 是 |
+| [`run`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/run.html) | `this` | Lambda 的结果 | 是 |
+| [`run`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/run.html) | 无 | Lambda 的结果 | 否，调用时无需上下文对象 |
+| [`with`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/with.html) | `this` | Lambda 的结果 | 否，以上下文对象作为实参 |
+| [`apply`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/apply.html) | `this` | 上下文对象 | 是 |
+| [`also`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/also.html) | `it` | 上下文对象 | 是 |
 
-Detailed information about these functions is provided in the dedicated sections below.
+下文会逐一介绍这些函数。
 
-Here is a short guide for choosing scope functions depending on the intended purpose:
+你可以根据用途初步选择：
 
-* Executing a lambda on non-nullable objects: `let`
-* Introducing an expression as a variable in local scope: `let`
-* Object configuration: `apply`
-* Object configuration and computing the result: `run`
-* Running statements where an expression is required: non-extension `run`
-* Additional effects: `also`
-* Grouping function calls on an object: `with`
+* 仅当对象非空时执行 Lambda 表达式：配合安全调用使用 `let`。
+* 在局部作用域内用一个变量引用表达式的结果：`let`。
+* 配置对象：`apply`。
+* 配置对象并计算结果：`run`。
+* 在需要表达式的位置执行多条语句：非扩展形式的 `run`。
+* 执行附加操作：`also`。
+* 集中调用同一对象的多个函数：`with`。
 
-The use cases of different scope functions overlap, so you can choose which functions to use based on the specific 
-conventions used in your project or team.
+不同作用域函数的适用场景有所重叠，可以根据项目或团队的具体约定进行选择。
 
-Although scope functions can make your code more concise, avoid overusing them: it can make your code hard to read and 
-lead to errors. We also recommend that you avoid nesting scope functions and be careful when chaining them because it's 
-easy to get confused about the current context object and value of `this` or `it`.
+作用域函数能让代码更简洁，但过度使用会降低可读性，也容易出错。建议避免嵌套使用作用域函数，链式调用时也要谨慎，否则很容易混淆当前的上下文对象以及 `this` 或 `it` 所指的值。
 
-## Distinctions
+## 作用域函数的区别 {id=distinctions}
 
-Because scope functions are similar in nature, it's important to understand the differences between them.
-There are two main differences between each scope function: 
-* The way they refer to the context object.
-* Their return value.
+要区分这些用法相似的函数，主要看两点：
+* 如何引用上下文对象。
+* 返回什么值。
 
-### Context object: this or it
+### 上下文对象：this 还是 it {id=context-object-this-or-it}
 
-Inside the lambda passed to a scope function, the context object is available by a short reference instead of its 
-actual name. Each scope function uses one of two ways to reference the context object: as a lambda [receiver](lambdas.md#function-literals-with-receiver)
-(`this`) or as a lambda argument (`it`). Both provide the same capabilities, so we describe the pros and cons of each
-for different use cases and provide recommendations for their use.
+在传给作用域函数的 Lambda 表达式中，可以用简短的引用代替上下文对象的实际名称。上下文对象可以作为 Lambda 的[接收者](lambdas.md#function-literals-with-receiver)（`this`），也可以作为传给 Lambda 的实参（`it`）。两种方式都能完成相同的操作，下面分别介绍各自的优缺点和适用场景。
 
 ```kotlin
 fun main() {
@@ -119,17 +104,13 @@ fun main() {
     }
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
 #### this
 
-`run`, `with`, and `apply` reference the context object as a lambda [receiver](lambdas.md#function-literals-with-receiver) - 
-by keyword `this`. Hence, in their lambdas, the object is available as it would be in ordinary class functions. 
+`run`、`with` 和 `apply` 将上下文对象作为 Lambda 的[接收者](lambdas.md#function-literals-with-receiver)，通过 `this` 关键字引用。因此，在 Lambda 中访问对象的方式与在普通成员函数中相同。
 
-In most cases, you can omit `this` when accessing the members of the receiver object, making the code shorter. On the
- other hand, if `this` is omitted, it can be hard to distinguish between the receiver members and external objects or 
-functions. So having the context object as a receiver (`this`) is recommended for lambdas that mainly operate on the 
-object's members by calling its functions or assigning values to properties.
+访问接收者的成员时，大多可以省略 `this`，让代码更简短。不过，省略 `this` 后，有时很难区分哪些是接收者的成员，哪些是外部的对象或函数。因此，如果 Lambda 主要操作对象的成员，例如调用其函数或为其属性赋值，建议将上下文对象作为接收者（`this`）。
 
 ```kotlin
 data class Person(var name: String, var age: Int = 0, var city: String = "")
@@ -144,17 +125,13 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
 #### it
 
-In turn, `let` and `also` reference the context object as a lambda [argument](lambdas.md#lambda-expression-syntax). If 
-the argument name is not specified, the object is accessed by the implicit default name `it`. `it` is shorter than 
-`this` and expressions with `it` are usually easier to read. 
+`let` 和 `also` 将上下文对象作为[实参](lambdas.md#lambda-expression-syntax)传给 Lambda 表达式。没有显式指定参数名时，可以通过默认的隐式参数名 `it` 访问该对象。`it` 比 `this` 简短，使用它的表达式通常也更易读。
 
-However, when calling the object's functions or properties, you don't have the object available implicitly like `this`. 
-Hence, accessing the context object via `it` is better when the object is mostly used as an argument in function calls. 
-`it` is also better if you use multiple variables in the code block.
+但在调用对象的函数或访问属性时，不能像省略 `this` 一样省略 `it`。因此，如果主要把上下文对象作为实参传给其他函数，或代码块涉及多个变量，使用 `it` 往往更合适。
 
 ```kotlin
 import kotlin.random.Random
@@ -176,9 +153,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-The example below demonstrates referencing the context object as a lambda argument with argument name: `value`.
+下例显式指定 Lambda 参数名 `value`，用它引用上下文对象。
 
 ```kotlin
 import kotlin.random.Random
@@ -200,21 +177,19 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-### Return value
+### 返回值 {id=return-value}
 
-Scope functions differ by the result they return:
-* `apply` and `also` return the context object.
-* `let`, `run`, and `with` return the lambda result.
+根据返回值，作用域函数分为两类：
+* `apply` 和 `also` 返回上下文对象。
+* `let`、`run` 和 `with` 返回 Lambda 表达式的结果。
 
-You should consider carefully what return value you want based on what you want to do next in your code. This helps you 
-to choose the best scope function to use.
+先考虑后续代码需要什么返回值，就更容易选出合适的作用域函数。
 
-#### Context object 
+#### 上下文对象 {id=context-object}
 
-The return value of `apply` and `also` is the context object itself. Hence, they can be included into call chains as
-_side steps_: you can continue chaining function calls on the same object, one after another.  
+`apply` 和 `also` 返回上下文对象本身，因此可以在调用链中插入一些附加操作，随后继续对同一个对象进行链式调用。
 
 ```kotlin
 fun main() {
@@ -232,9 +207,9 @@ fun main() {
     println(numberList)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-They also can be used in return statements of functions returning the context object.
+如果函数需要返回上下文对象，也可以在 `return` 语句中直接调用这两个函数。
 
 ```kotlin
 import kotlin.random.Random
@@ -255,12 +230,11 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-#### Lambda result
+#### Lambda 表达式的结果 {id=lambda-result}
 
-`let`, `run`, and `with` return the lambda result. So you can use them when assigning the result to a variable, chaining
-operations on the result, and so on.
+`let`、`run` 和 `with` 返回 Lambda 表达式的结果。因此，可以将结果赋给变量，也可以对结果继续进行链式调用。
 
 ```kotlin
 fun main() {
@@ -275,9 +249,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-Additionally, you can ignore the return value and use a scope function to create a temporary scope for local variables. 
+还可以忽略返回值，只用作用域函数为局部变量创建一个临时作用域。
 
 ```kotlin
 fun main() {
@@ -291,21 +265,18 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-## Functions
+## 各个作用域函数的用法 {id=functions}
 
-To help you choose the right scope function for your use case, we describe them in detail and provide
-recommendations for use. Technically, scope functions are interchangeable in many cases, so the examples show 
-conventions for using them. 
+下面逐一介绍各个作用域函数及其推荐用法。很多情况下，这些函数经过适当改写可以相互替换，因此示例主要展示惯用写法。
 
 ### let
 
-- **The context object** is available as an argument (`it`).
-- **The return value** is the lambda result.
+- **上下文对象**作为 Lambda 的实参（`it`）。
+- **返回值**为 Lambda 表达式的结果。
 
-[`let`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/let.html) can be used to invoke one or more functions on 
-results of call chains. For example, the following code prints the results of two operations on a collection:
+使用 [`let`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/let.html) 可以对调用链的结果执行一个或多个函数。例如，以下代码会打印对集合执行两项操作后得到的结果：
 
 ```kotlin
 fun main() {
@@ -316,10 +287,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-With `let`, you can rewrite the above example so that you're not assigning the result of the list
-operations to a variable:
+使用 `let` 改写上例，就不必将列表操作的结果赋给变量：
 
 ```kotlin
 fun main() {
@@ -332,10 +302,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-If the code block passed to `let` contains a single function with `it` as an argument, you can use the method reference 
-(`::`) instead of the lambda argument:
+如果传给 `let` 的代码块只包含一次函数调用，且只传入 `it`，就可以用函数引用（`::`）替代 Lambda 表达式：
 
 ```kotlin
 fun main() {
@@ -345,10 +314,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-`let` is often used to execute a code block containing non-null values. To perform actions on a nullable object, use
-the [safe call operator `?.`](null-safety.md#safe-call-operator) on it and call `let` with the actions in its lambda.
+`let` 常用于只对非空值执行某段代码。要处理可空对象，可以通过[安全调用运算符 `?.`](null-safety.md#safe-call-operator) 调用 `let`，并在 Lambda 中写入要执行的操作。
 
 ```kotlin
 fun processNonNullString(str: String) {}
@@ -365,11 +333,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-You can also use `let` to introduce local variables with a limited scope to make your code easier to read.
-To define a new variable for the context object, provide its name as the lambda argument so that it can be used instead of
-the default `it`.
+也可以用 `let` 引入作用域有限的局部变量，让代码更易读。要为上下文对象起一个更有意义的名字，只需显式指定 Lambda 的参数名，替代默认的 `it`。
 
 ```kotlin
 fun main() {
@@ -383,18 +349,16 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
 ### with
 
-- **The context object** is available as a receiver (`this`).
-- **The return value** is the lambda result.
+- **上下文对象**作为 Lambda 的接收者（`this`）。
+- **返回值**为 Lambda 表达式的结果。
 
-As [`with`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/with.html) is not an extension function: the context
-object is passed as an argument, but inside the lambda, it's available as a receiver (`this`).
+[`with`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/with.html) 是普通函数。调用时需要把上下文对象作为实参传入，进入 Lambda 后则通过接收者（`this`）访问该对象。
 
-We recommend using `with` for calling functions on the context object when you don't need to use the returned result.
-In code, `with` can be read as "_with this object, do the following._"
+如果只需调用上下文对象的函数，无需使用返回结果，建议使用 `with`。可以把 `with` 理解为“对这个对象执行以下操作”。
 
 ```kotlin
 fun main() {
@@ -407,9 +371,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-You can also use `with` to introduce a helper object whose properties or functions are used for calculating a value.
+还可以用 `with` 引入一个辅助对象，利用它的属性或函数计算某个值。
 
 ```kotlin
 fun main() {
@@ -423,17 +387,16 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
 ### run
 
-- **The context object** is available as a receiver (`this`). 
-- **The return value** is the lambda result.
+- **上下文对象**作为 Lambda 的接收者（`this`）。
+- **返回值**为 Lambda 表达式的结果。
 
-[`run`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/run.html) does the same as `with` but it is implemented as 
-an extension function. So like `let`, you can call it on the context object using dot notation.
+[`run`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/run.html) 的作用与 `with` 相同，但它采用扩展函数的形式，因此可以像 `let` 一样通过点号在上下文对象上调用。
 
-`run` is useful when your lambda both initializes objects and computes the return value.
+当 Lambda 既要初始化对象又要计算返回值时，`run` 很有用。
 
 ```kotlin
 class MultiportService(var url: String, var port: Int) {
@@ -460,11 +423,9 @@ fun main() {
     println(letResult)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-You can also invoke `run` as a non-extension function. The non-extension variant of `run` has no context object, but it
-still returns the lambda result. Non-extension `run` lets you execute a block of several statements where an expression 
-is required. In code, non-extension `run` can be read as "_run the code block and compute the result._"
+`run` 还有一种非扩展形式。这种形式没有上下文对象，仍然返回 Lambda 的结果，适合在需要表达式的位置执行包含多条语句的代码块。可以把它理解为“运行这段代码并计算结果”。
 
 ```kotlin
 fun main() {
@@ -483,17 +444,14 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
 ### apply
 
-- **The context object** is available as a receiver (`this`). 
-- **The return value** is the object itself.
+- **上下文对象**作为 Lambda 的接收者（`this`）。
+- **返回值**为上下文对象本身。
 
-As [`apply`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/apply.html) returns the context object itself, we 
-recommend that you use it for code blocks that don't return a value and that mainly operate on the members of the 
-receiver object. The most common use case for `apply` is for object configuration. Such calls can be read as "_apply 
-the following assignments to the object._"
+[`apply`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/apply.html) 返回上下文对象本身，适用于主要操作接收者成员、无需另外返回结果的代码块。它最常用于配置对象，可以理解为“对这个对象执行以下赋值操作”。
 
 ```kotlin
 data class Person(var name: String, var age: Int = 0, var city: String = "")
@@ -508,20 +466,18 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-Another use case for `apply` is to include `apply` in multiple call chains for more complex processing.
+还可以在多段链式调用中穿插使用 `apply`，完成更复杂的处理。
 
 ### also
 
-- **The context object** is available as an argument (`it`). 
-- **The return value** is the object itself.
+- **上下文对象**作为 Lambda 的实参（`it`）。
+- **返回值**为上下文对象本身。
 
-[`also`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/also.html) is useful for performing some actions that take 
-the context object as an argument. Use `also` for actions that need a reference to the object rather than its properties
-and functions, or when you don't want to shadow the `this` reference from an outer scope.
+[`also`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/also.html) 适用于需要将上下文对象作为实参传入的操作。如果主要使用对象本身的引用，很少访问其属性或函数，或者希望避免遮蔽外层作用域中的 `this`，就可以选择 `also`。
 
-When you see `also` in code, you can read it as "_and also do the following with the object._"
+阅读代码时，可以把 `also` 理解为“顺便用这个对象执行以下操作”。
 
 ```kotlin
 fun main() {
@@ -533,21 +489,17 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-## takeIf and takeUnless
+## takeIf 和 takeUnless {id=takeif-and-takeunless}
 
-In addition to scope functions, the standard library contains the functions [`takeIf`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/take-if.html) 
-and [`takeUnless`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/take-unless.html). These functions let you embed
-checks of an object's state in call chains. 
+除了作用域函数，标准库还提供了 [`takeIf`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/take-if.html) 和 [`takeUnless`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/take-unless.html)，方便你在调用链中检查对象的状态。
 
-When called on an object along with a predicate, `takeIf` returns this object if it satisfies the given predicate.
-Otherwise, it returns `null`. So, `takeIf` is a filtering function for a single object.
+调用 `takeIf` 并传入一个谓词时，如果对象满足该谓词，就返回对象本身，否则返回 `null`。因此，`takeIf` 相当于对单个对象进行过滤。
 
-`takeUnless` has the opposite logic of `takeIf`. When called on an object along with a predicate, `takeUnless` returns 
-`null` if it satisfies the given predicate. Otherwise, it returns the object.
+`takeUnless` 的逻辑与 `takeIf` 相反。对象满足谓词时返回 `null`，否则返回对象本身。
 
-When using `takeIf` or `takeUnless`, the object is available as a lambda argument (`it`).
+使用 `takeIf` 或 `takeUnless` 时，Lambda 表达式通过参数 `it` 访问对象。
 
 ```kotlin
 import kotlin.random.*
@@ -562,10 +514,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-> When chaining other functions after `takeIf` and `takeUnless`, don't forget to perform a null check or use a safe call
-> (`?.`) because their return value is nullable.
+> `takeIf` 和 `takeUnless` 的返回值可空，因此继续链式调用其他函数之前，记得检查空值或使用安全调用（`?.`）。
 >
 {style="tip"}
 
@@ -579,12 +530,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-`takeIf` and `takeUnless` are especially useful in combination with scope functions. For example, you can chain 
-`takeIf` and `takeUnless` with `let` to run a code block on objects that match the given predicate. To do this, 
-call `takeIf` on the object and then call `let` with a safe call (`?`). For objects that don't match the predicate, 
-`takeIf` returns `null` and `let` isn't invoked.
+`takeIf` 和 `takeUnless` 特别适合与作用域函数配合使用。例如，将它们与 `let` 串联起来，就可以只对符合筛选条件的对象执行代码块。先对对象调用 `takeIf`，再通过安全调用（`?.`）调用 `let`。如果对象不满足谓词，`takeIf` 就会返回 `null`，因此不会调用 `let`。
 
 ```kotlin
 fun main() {
@@ -601,9 +549,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-For comparison, below is an example of how the same function can be written without using `takeIf` or scope functions:
+作为对照，下面展示不使用 `takeIf` 和作用域函数时，如何实现同一函数：
 
 ```kotlin
 fun main() {
@@ -621,5 +569,4 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
-
+{kotlin-runnable="true"}

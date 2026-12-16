@@ -1,29 +1,31 @@
-[//]: # (title: What's new in Kotlin 1.4.0)
+[//]: # (title: Kotlin 1.4.0 新特性)
 
-_[Released: 17 August 2020](releases.md#release-details)_
+<web-summary>阅读 Kotlin 1.4.0 发行说明，了解新的语言特性、Kotlin Multiplatform、JVM、Native 和 JS 的更新，以及对 Gradle 和 Maven 构建工具的支持。</web-summary>
 
-In Kotlin 1.4.0, we ship a number of improvements in all of its components, with the [focus on quality and performance](https://blog.jetbrains.com/kotlin/2020/08/kotlin-1-4-released-with-a-focus-on-quality-and-performance/).
-Below you will find the list of the most important changes in Kotlin 1.4.0.
+_[发布日期：2020 年 8 月 17 日](releases.md#release-history)_
 
-## Language features and improvements
+Kotlin 1.4.0 对所有组件进行了多项改进，[重点提升质量和性能](https://blog.jetbrains.com/kotlin/2020/08/kotlin-1-4-released-with-a-focus-on-quality-and-performance/)。下文介绍本次发布中最重要的变化。
 
-Kotlin 1.4.0 comes with a variety of different language features and improvements. They include:
+> 有关 Kotlin 发布周期的信息，请参阅 [Kotlin 发布流程](releases.md)。
+>
+{style="tip"}
 
-* [SAM conversions for Kotlin interfaces](#sam-conversions-for-kotlin-interfaces)
-* [Explicit API mode for library authors](#explicit-api-mode-for-library-authors)
-* [Mixing named and positional arguments](#mixing-named-and-positional-arguments)
-* [Trailing comma](#trailing-comma)
-* [Callable reference improvements](#callable-reference-improvements)
-* [break and continue inside when included in loops](#using-break-and-continue-inside-when-expressions-included-in-loops)
+## 语言新特性与改进 {id=language-features-and-improvements}
 
-### SAM conversions for Kotlin interfaces
+Kotlin 1.4.0 带来了多项语言新特性和改进，包括：
 
-Before Kotlin 1.4.0, you could apply SAM (Single Abstract Method) conversions only [when working with Java methods and Java
-interfaces from Kotlin](java-interop.md#sam-conversions). From now on, you can use SAM conversions for Kotlin interfaces as well.
-To do so, mark a Kotlin interface explicitly as functional with the `fun` modifier.
+* [Kotlin 接口支持 SAM 转换](#sam-conversions-for-kotlin-interfaces)
+* [面向库作者的显式 API 模式](#explicit-api-mode-for-library-authors)
+* [混用具名实参与位置实参](#mixing-named-and-positional-arguments)
+* [尾随逗号](#trailing-comma)
+* [可调用引用改进](#callable-reference-improvements)
+* [在循环内的 when 表达式中使用 break 和 continue](#using-break-and-continue-inside-when-expressions-included-in-loops)
 
-SAM conversion applies if you pass a lambda as an argument when an interface with only one single abstract method is expected
-as a parameter. In this case, the compiler automatically converts the lambda to an instance of the class that implements the abstract member function.
+### Kotlin 接口支持 SAM 转换 {id=sam-conversions-for-kotlin-interfaces}
+
+在 Kotlin 1.4.0 之前，只有[从 Kotlin 使用 Java 方法和 Java 接口](java-interop.md#sam-conversions)时才能执行 SAM（单一抽象方法）转换。现在，Kotlin 接口也支持 SAM 转换。只需使用 `fun` 修饰符将 Kotlin 接口显式标记为函数式接口。
+
+如果函数的形参类型是只有一个抽象方法的函数式接口，传入 lambda 表达式作为实参时就会发生 SAM 转换。编译器会自动将 lambda 表达式转换为实现了该抽象成员函数的类的实例。
 
 ```kotlin
 fun interface IntPredicate {
@@ -38,30 +40,25 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-[Learn more about Kotlin functional interfaces and SAM conversions](fun-interfaces.md).
+[详细了解 Kotlin 函数式接口和 SAM 转换](fun-interfaces.md)。
 
-### Explicit API mode for library authors
+### 面向库作者的显式 API 模式 {id=explicit-api-mode-for-library-authors}
 
-Kotlin compiler offers _explicit API mode_ for library authors. In this mode, the compiler performs additional checks that
-help make the library's API clearer and more consistent. It adds the following requirements for declarations exposed
-to the library's public API:
+Kotlin 编译器为库作者提供了_显式 API 模式_。在此模式下，编译器会执行额外检查，帮助你设计更清晰、更一致的库 API。对于通过库的公开 API 暴露的声明，此模式有以下要求：
 
-* Visibility modifiers are required for declarations if the default visibility exposes them to the public API.
-This helps ensure that no declarations are exposed to the public API unintentionally.
-* Explicit type specifications are required for properties and functions that are exposed to the public API.
-This guarantees that API users are aware of the types of API members they use.
+* 如果使用默认可见性会使声明成为公开 API 的一部分，就必须显式指定可见性修饰符，避免意外公开声明。
+* 对于公开 API 中的属性和函数，必须显式指定属性类型和函数返回类型。这样 API 用户就能明确知道所用成员的类型。
 
-Depending on your configuration, these explicit APIs can produce errors (_strict_ mode) or warnings (_warning_ mode).
-Certain kinds of declarations are excluded from such checks for the sake of readability and common sense:
+根据配置，违反上述要求会导致错误（_严格模式_）或警告（_警告模式_）。考虑到可读性和常见用法，以下声明不受这些检查的限制：
 
-* primary constructors
-* properties of data classes
-* property getters and setters
-* `override` methods
+* 主构造函数
+* 数据类的属性
+* 属性的 getter 和 setter
+* 带有 `override` 修饰符的方法
 
-Explicit API mode analyzes only the production sources of a module.
+显式 API 模式仅分析模块的生产代码。
 
-To compile your module in the explicit API mode, add the following lines to your Gradle build script:
+要在显式 API 模式下编译模块，请在 Gradle 构建脚本中添加以下内容：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -100,26 +97,21 @@ kotlin {
 </tab>
 </tabs>
 
-When using the command-line compiler, switch to explicit API mode by adding  the `-Xexplicit-api` compiler option
-with the value `strict` or `warning`.
+如果使用命令行编译器，请添加 `-Xexplicit-api` 选项并将其值设为 `strict` 或 `warning`，以切换到显式 API 模式。
 
 ```bash
 -Xexplicit-api={strict|warning}
 ```
 
-[Find more details about the explicit API mode in the KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/explicit-api-mode.md). 
+[在 KEEP 提案中详细了解显式 API 模式](https://github.com/Kotlin/KEEP/blob/master/proposals/explicit-api-mode.md)。
 
-### Mixing named and positional arguments
+### 混用具名实参与位置实参 {id=mixing-named-and-positional-arguments}
 
-In Kotlin 1.3, when you called a function with [named arguments](functions.md#named-arguments), you had to place all the
-arguments without names (positional arguments) before the first named argument. For example, you could call `f(1, y = 2)`, 
-but you couldn't call `f(x = 1, 2)`.
+在 Kotlin 1.3 中，调用函数时如果使用了[具名实参](functions.md#named-arguments)，就必须将所有未指定名称的实参（位置实参）放在第一个具名实参之前。例如，可以调用 `f(1, y = 2)`，却不能调用 `f(x = 1, 2)`。
 
-It was really annoying when all the arguments were in their correct positions but you wanted to specify a name for one argument in the middle.
-It was especially helpful for making absolutely clear which attribute a boolean or `null` value belongs to.
+如果所有实参的位置都正确，而你只想为中间的某个实参指定名称，这种限制就很不方便。指定名称尤其有助于明确布尔值或 `null` 对应的是哪个形参。
 
-In Kotlin 1.4, there is no such limitation – you can now specify a name for an argument in the middle of a set of positional 
-arguments. Moreover, you can mix positional and named arguments any way you like, as long as they remain in the correct order.
+Kotlin 1.4 取消了这一限制。现在可以为一系列位置实参中间的某个实参指定名称。只要顺序正确，就可以任意混用位置实参和具名实参。
 
 ```kotlin
 fun reformat(
@@ -134,14 +126,11 @@ fun reformat(
 reformat("This is a String!", uppercaseFirstLetter = false , '-')
 ```
 
-### Trailing comma
+### 尾随逗号 {id=trailing-comma}
 
-With Kotlin 1.4 you can now add a trailing comma in enumerations such as argument 
-and parameter lists, `when` entries, and components of destructuring declarations.
-With a trailing comma, you can add new items and change their order without adding or removing commas.
+在 Kotlin 1.4 中，实参列表、形参列表、`when` 分支的条件列表以及解构声明的分量列表等都可以添加尾随逗号。这样，在添加新项或调整顺序时就无需反复增删分隔逗号。
 
-This is especially helpful if you use multi-line syntax for parameters or values. After adding a trailing comma, you can 
-then easily swap lines with parameters or values.
+当参数或值分多行书写时，尾随逗号尤其方便，因为可以直接交换参数或值所在的行。
 
 ```kotlin
 fun reformat(
@@ -161,19 +150,18 @@ val colors = listOf(
 )
 ```
 
-### Callable reference improvements
+### 可调用引用改进 {id=callable-reference-improvements}
 
-Kotlin 1.4 supports more cases for using callable references:
+Kotlin 1.4 在更多场景下支持可调用引用：
 
-* References to functions that include parameters with default values
-* Function references in `Unit`-returning functions 
-* References that adapt based on the number of arguments in a function
-* Suspend conversion on callable references 
+* 引用带有默认参数值的函数
+* 在要求返回 `Unit` 的位置使用函数引用
+* 根据函数实参数量调整引用
+* 对可调用引用执行挂起转换
 
-#### References to functions that include parameters with default values
+#### 引用带有默认参数值的函数 {id=references-to-functions-that-include-parameters-with-default-values}
 
-Now you can use callable references to functions including parameters with default values. If the callable reference
-to the function `foo` takes no arguments, the default value `0` is used.
+现在可以引用带有默认参数值的函数。如果对函数 `foo` 的可调用引用不接受实参，就会使用默认值 `0`。
 
 ```kotlin
 fun foo(i: Int = 0): String = "$i!"
@@ -186,17 +174,16 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-Previously, you had to write an additional overload for either the `apply` or `foo` function.
+以前，必须为 `apply` 或 `foo` 函数额外编写一个重载。
 
 ```kotlin
 // some new overload
 fun applyInt(func: (Int) -> String): String = func(0) 
 ```
 
-#### Function references in Unit-returning functions 
+#### 在要求返回 Unit 的位置使用函数引用 {id=function-references-in-unit-returning-functions}
 
-In Kotlin 1.4, you can use callable references to functions returning any type in `Unit`-returning functions. 
-Before Kotlin 1.4, you could only use lambda arguments in this case. Now you can use both lambda arguments and callable references.
+在 Kotlin 1.4 中，需要返回 `Unit` 的函数类型时，可以传入对返回任意类型的函数的引用。以前这种场景下只能传入 lambda 表达式，现在二者均可。
 
 ```kotlin
 fun foo(f: () -> Unit) { }
@@ -208,10 +195,9 @@ fun main() {
 }
 ```
 
-#### References that adapt based on the number of arguments in a function
+#### 根据函数实参数量调整引用 {id=references-that-adapt-based-on-the-number-of-arguments-in-a-function}
 
-Now you can adapt callable references to functions when passing a variable number of arguments (`vararg`) . 
-You can pass any number of parameters of the same type at the end of the list of passed arguments.
+现在，编译器可以根据实参数量适配对带有可变参数（`vararg`）的函数的引用。可以在实参列表末尾传入任意数量的同类型实参。
 
 ```kotlin
 fun foo(x: Int, vararg y: String) {}
@@ -227,9 +213,9 @@ fun test() {
 }
 ```
 
-#### Suspend conversion on callable references
+#### 对可调用引用执行挂起转换 {id=suspend-conversion-on-callable-references}
 
-In addition to suspend conversion on lambdas, Kotlin now supports suspend conversion on callable references starting from version 1.4.0.
+从 Kotlin 1.4.0 开始，除了对 lambda 表达式执行挂起转换外，还可以对可调用引用执行挂起转换。
 
 ```kotlin
 fun call() {}
@@ -241,11 +227,11 @@ fun test() {
 }
 ```
 
-### Using break and continue inside when expressions included in loops
+### 在循环内的 when 表达式中使用 break 和 continue {id=using-break-and-continue-inside-when-expressions-included-in-loops}
 
-In Kotlin 1.3, you could not use unqualified `break` and `continue` inside `when` expressions included in loops. The reason was that these keywords were reserved for possible [fall-through behavior](https://en.wikipedia.org/wiki/Switch_statement#Fallthrough) in `when` expressions. 
+在 Kotlin 1.3 中，循环内的 `when` 表达式不允许使用不带标签的 `break` 和 `continue`。这些关键字被保留给 `when` 表达式将来可能支持的[分支贯穿行为](https://en.wikipedia.org/wiki/Switch_statement#Fallthrough)。
 
-That's why if you wanted to use `break` and `continue` inside `when` expressions in loops, you had to [label](returns.md#中断和继续标签) them, which became rather cumbersome.
+因此，要在循环内的 `when` 表达式中使用 `break` 和 `continue`，必须为它们指定[标签](returns.md#中断和继续标签)，写起来很繁琐。
 
 ```kotlin
 fun test(xs: List<Int>) {
@@ -259,7 +245,7 @@ fun test(xs: List<Int>) {
 }
 ```
 
-In Kotlin 1.4, you can use `break` and `continue` without labels inside `when` expressions included in loops. They behave as expected by terminating the nearest enclosing loop or proceeding to its next step.
+从 Kotlin 1.4 开始，可以在循环内的 `when` 表达式中使用不带标签的 `break` 和 `continue`。它们会分别终止最近一层外部循环或进入其下一次迭代。
 
 ```kotlin
 fun test(xs: List<Int>) {
@@ -273,103 +259,88 @@ fun test(xs: List<Int>) {
 }
 ```
 
-The fall-through behavior inside `when` is subject to further design.
+`when` 的分支贯穿行为仍有待进一步设计。
 
-## New tools in the IDE
+## IDE 中的新工具 {id=new-tools-in-the-ide}
 
-With Kotlin 1.4, you can use the new tools in IntelliJ IDEA to simplify Kotlin development:
+使用 Kotlin 1.4 时，可以借助 IntelliJ IDEA 中的新工具简化 Kotlin 开发：
 
-* [New flexible Project Wizard](#new-flexible-project-wizard)
-* [Coroutine Debugger](#coroutine-debugger)
+* [更加灵活的新项目向导](#new-flexible-project-wizard)
+* [协程调试器](#coroutine-debugger)
 
-### New flexible Project Wizard
+### 更加灵活的新项目向导 {id=new-flexible-project-wizard}
 
-With the flexible new Kotlin Project Wizard, you have a place to easily create and configure different types of Kotlin 
-projects, including multiplatform projects, which can be difficult to configure without a UI.
+新版 Kotlin 项目向导让你能够集中创建和配置不同类型的 Kotlin 项目，包括在缺少图形界面时较难配置的多平台项目。
 
-![Kotlin Project Wizard – Multiplatform project](multiplatform-project-1-wn.png)
+![Kotlin 项目向导中的多平台项目](multiplatform-project-1-wn.png)
 
-The new Kotlin Project Wizard is both simple and flexible:
+新版 Kotlin 项目向导既简单又灵活：
 
-1. *Select the project template*, depending on what you're trying to do. More templates will be added in the future.
-2. *Select the build system* – Gradle (Kotlin or Groovy DSL), Maven, or IntelliJ IDEA.  
-    The Kotlin Project Wizard will only show the build systems supported on the selected project template.
-3. *Preview the project structure* directly on the main screen.
+1. 根据需要*选择项目模板*。后续版本还会添加更多模板。
+2. *选择构建系统*，可选 Gradle（Kotlin 或 Groovy DSL）、Maven 或 IntelliJ IDEA。Kotlin 项目向导只会显示所选项目模板支持的构建系统。
+3. 直接在主界面上*预览项目结构*。
 
-Then you can finish creating your project or, optionally, *configure the project* on the next screen:
+此时可以直接完成项目创建，也可以在下一个界面中继续*配置项目*：
 
-4. *Add/remove modules and targets* supported for this project template.
-5. *Configure module and target settings*, for example, the target JVM version, target template, and test framework.
+4. *添加或移除模块和目标平台*，可选范围取决于项目模板。
+5. *配置模块和目标平台*，例如目标 JVM 版本、目标模板和测试框架。
 
-![Kotlin Project Wizard - Configure targets](multiplatform-project-2-wn.png)
+![在 Kotlin 项目向导中配置目标平台](multiplatform-project-2-wn.png)
 
-In the future, we are going to make the Kotlin Project Wizard even more flexible by adding more configuration options and templates.
+未来我们会增加更多配置选项和模板，使 Kotlin 项目向导更加灵活。
 
-You can try out the new Kotlin Project Wizard by working through these tutorials:
+可以跟随以下教程试用新版 Kotlin 项目向导：
 
-* [Create a console application based on Kotlin/JVM](jvm-get-started.md)
-* [Create a Kotlin/JS application for React](js-react.md)
-* [Create a Kotlin/Native application](native-get-started.md)
+* [创建基于 Kotlin/JVM 的控制台应用](jvm-get-started.md)
+* [创建使用 React 的 Kotlin/JS 应用](js-react.md)
+* [创建 Kotlin/Native 应用](native-get-started.md)
 
-### Coroutine Debugger
+### 协程调试器 {id=coroutine-debugger}
 
-Many people already use [coroutines](coroutines-guide.md) for asynchronous programming.
-But when it came to debugging, working with coroutines before Kotlin 1.4, could be a real pain. Since coroutines jumped between threads, 
-it was difficult to understand what a specific coroutine was doing and check its context. In some cases, tracking steps 
-over breakpoints simply didn't work. As a result, you had to rely on logging or mental effort to debug code that used coroutines. 
+许多人已经在使用[协程](coroutines-guide.md)进行异步编程。但在 Kotlin 1.4 之前，调试协程很不方便。由于协程会在线程间切换，很难判断某个协程正在做什么，也不容易检查其上下文。有时甚至无法通过断点跟踪执行步骤，只能依靠日志或在脑中推演代码的执行过程来调试。
 
-In Kotlin 1.4, debugging coroutines is now much more convenient with the new functionality shipped with the Kotlin plugin.
+在 Kotlin 1.4 中，Kotlin 插件提供了新功能，让调试协程方便了许多。
 
-> Debugging works for versions 1.3.8 or later of `kotlinx-coroutines-core`.
+> 调试功能要求使用 `kotlinx-coroutines-core` 1.3.8 或更高版本。
 >
 {style="note"}
 
-The **Debug Tool Window** now contains a new **Coroutines** tab. In this tab, you can find information about both currently 
-running and suspended coroutines. The coroutines are grouped by the dispatcher they are running on. 
+**Debug** 工具窗口新增了 **Coroutines** 标签页，可查看正在运行和已挂起的协程信息。协程按运行它们的调度器分组。
 
-![Debugging coroutines](coroutine-debugger-wn.png)
+![调试协程](coroutine-debugger-wn.png)
 
-Now you can:
-* Easily check the state of each coroutine.
-* See the values of local and captured variables for both running and suspended coroutines.
-* See a full coroutine creation stack, as well as a call stack inside the coroutine. The stack includes all frames with 
-variable values, even those that would be lost during standard debugging.
+现在可以执行以下操作：
+* 轻松检查每个协程的状态。
+* 查看运行中和已挂起协程的局部变量及捕获变量的值。
+* 查看创建协程时的完整调用栈和协程内部的调用栈。调用栈包含所有栈帧及其变量值，甚至包括在常规调试中会丢失的内容。
 
-If you need a full report containing the state of each coroutine and its stack, right-click inside the **Coroutines** tab, and then
-click **Get Coroutines Dump**. Currently, the coroutines dump is rather simple, but we're going to make it more readable 
-and helpful in future versions of Kotlin.
+要获取包含每个协程状态和调用栈的完整报告，请在 **Coroutines** 标签页中点击右键，然后选择 **Get Coroutines Dump**。目前协程转储的内容较为简单，我们计划在后续 Kotlin 版本中使其更易读、更实用。
 
-![Coroutines Dump](coroutines-dump-wn.png)
+![协程转储](coroutines-dump-wn.png)
 
-Learn more about debugging coroutines in [this blog post](https://blog.jetbrains.com/kotlin/2020/07/kotlin-1-4-rc-debugging-coroutines/)
-and [IntelliJ IDEA documentation](https://www.jetbrains.com/help/idea/debug-kotlin-coroutines.html).
+更多协程调试信息请参阅[这篇博客文章](https://blog.jetbrains.com/kotlin/2020/07/kotlin-1-4-rc-debugging-coroutines/)和 [IntelliJ IDEA 文档](https://www.jetbrains.com/help/idea/debug-kotlin-coroutines.html)。
 
-## New compiler
+## 新编译器 {id=new-compiler}
 
-The new Kotlin compiler is going to be really fast; it will unify all the supported platforms and provide 
-an API for compiler extensions. It's a long-term project, and we've already completed several steps in Kotlin 1.4.0:
+新版 Kotlin 编译器将显著提高编译速度，为所有受支持的平台提供统一的编译架构，并提供编译器扩展 API。这是一项长期工作，在 Kotlin 1.4.0 中已经完成了以下几步：
 
-* [New, more powerful type inference algorithm](#new-more-powerful-type-inference-algorithm) is enabled by default. 
-* [New JVM and JS IR backends](#unified-backends-and-extensibility). They will become the default once we stabilize them.
+* 默认启用[功能更强大的新类型推断算法](#new-more-powerful-type-inference-algorithm)。
+* 引入[新的 JVM 和 JS IR 后端](#unified-backends-and-extensibility)。这两个后端稳定后将默认启用。
 
-### New more powerful type inference algorithm
+### 功能更强大的新类型推断算法 {id=new-more-powerful-type-inference-algorithm}
 
-Kotlin 1.4 uses a new, more powerful type inference algorithm. This new algorithm was already available to try in 
-Kotlin 1.3 by specifying a compiler option, and now it's used by default. You can find the full list of issues fixed in 
-the new algorithm in [YouTrack](https://youtrack.jetbrains.com/issues/KT?q=Tag:%20fixed-in-new-inference%20). Here
-you can find some of the most noticeable improvements:
+Kotlin 1.4 使用了功能更强大的新类型推断算法。在 Kotlin 1.3 中，可以通过编译器选项试用新算法，现在已默认启用。[YouTrack](https://youtrack.jetbrains.com/issues/KT?q=Tag:%20fixed-in-new-inference%20) 列出了新算法修复的全部问题。下面是其中一些显著改进：
 
-* [More cases where type is inferred automatically](#more-cases-where-type-is-inferred-automatically)
-* [Smart casts for a lambda's last expression](#smart-casts-for-a-lambda-s-last-expression)
-* [Smart casts for callable references](#smart-casts-for-callable-references)
-* [Better inference for delegated properties](#better-inference-for-delegated-properties)
-* [SAM conversion for Java interfaces with different arguments](#sam-conversion-for-java-interfaces-with-different-arguments)
-* [Java SAM interfaces in Kotlin](#java-sam-interfaces-in-kotlin)
+* [更多场景下可以自动推断类型](#more-cases-where-type-is-inferred-automatically)
+* [对 lambda 表达式的最后一个表达式执行智能转换](#smart-casts-for-a-lambda-s-last-expression)
+* [对可调用引用执行智能转换](#smart-casts-for-callable-references)
+* [改进委托属性的类型推断](#better-inference-for-delegated-properties)
+* [支持不同实参类型的 Java 接口 SAM 转换](#sam-conversion-for-java-interfaces-with-different-arguments)
+* [在 Kotlin 中使用 Java SAM 接口](#java-sam-interfaces-in-kotlin)
 
-#### More cases where type is inferred automatically
+#### 更多场景下可以自动推断类型 {id=more-cases-where-type-is-inferred-automatically}
 
-The new inference algorithm infers types for many cases where the old algorithm required you to specify them explicitly. 
-For instance, in the following example the type of the lambda parameter `it` is correctly inferred to `String?`:
+新算法可以在许多以前需要显式指定类型的场景下推断出类型。例如，在以下示例中，它能正确推断出 lambda 形参 `it` 的类型为 `String?`：
 
 ```kotlin
 //sampleStart
@@ -388,13 +359,11 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-In Kotlin 1.3, you needed to introduce an explicit lambda parameter or replace `to` with a `Pair` constructor with 
-explicit generic arguments to make it work.
+在 Kotlin 1.3 中，必须显式声明 lambda 形参，或将 `to` 替换为显式指定泛型实参的 `Pair` 构造函数，代码才能编译通过。
 
-#### Smart casts for a lambda's last expression
+#### 对 lambda 表达式的最后一个表达式执行智能转换 {id=smart-casts-for-a-lambda-s-last-expression}
 
-In Kotlin 1.3, the last expression inside a lambda wasn't  smart cast unless you specified the expected type. Thus, in the 
-following example, Kotlin 1.3 infers `String?` as the type of the `result` variable:
+在 Kotlin 1.3 中，除非显式指定预期类型，否则编译器不会对 lambda 表达式中的最后一个表达式执行智能转换。因此，在以下示例中，Kotlin 1.3 会将变量 `result` 的类型推断为 `String?`：
 
 ```kotlin
 val result = run {
@@ -407,15 +376,13 @@ val result = run {
 // The type of 'result' is String? in Kotlin 1.3 and String in Kotlin 1.4
 ```
 
-In Kotlin 1.4, thanks to the new inference algorithm, the last expression inside a lambda gets smart cast, and this new, 
-more precise type is used to infer the resulting lambda type. Thus, the type of the `result` variable becomes `String`.
+在 Kotlin 1.4 中，新的推断算法会对 lambda 表达式中的最后一个表达式执行智能转换，再根据转换后更精确的类型推断 lambda 的返回类型。因此，变量 `result` 的类型变为 `String`。
 
-In Kotlin 1.3, you often needed to add explicit casts (either `!!` or type casts like `as String`) to make such cases work, 
-and now these casts have become unnecessary.
+在 Kotlin 1.3 中，遇到这种情况时往往需要显式添加非空断言（`!!`）或类型转换（如 `as String`）。现在这些操作都可以省略了。
 
-#### Smart casts for callable references
+#### 对可调用引用执行智能转换 {id=smart-casts-for-callable-references}
 
-In Kotlin 1.3, you couldn't access a member reference of a smart cast type. Now in Kotlin 1.4 you can:
+在 Kotlin 1.3 中，无法获取对象经智能转换后的成员引用。Kotlin 1.4 现在支持这种用法：
 
 ```kotlin
 import kotlin.reflect.KFunction
@@ -449,14 +416,11 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-You can use different member references `animal::meow` and `animal::woof` after the animal variable has been smart cast 
-to specific types `Cat` and `Dog`. After type checks, you can access member references corresponding to subtypes.
+变量 `animal` 分别智能转换为 `Cat` 和 `Dog` 后，就可以使用不同的成员引用 `animal::meow` 和 `animal::woof`。也就是说，经过类型检查后，可以获取对应子类型的成员引用。
 
-#### Better inference for delegated properties
+#### 改进委托属性的类型推断 {id=better-inference-for-delegated-properties}
 
-The type of a delegated property wasn't taken into account while analyzing the delegate expression which follows the `by` 
-keyword. For instance, the following code didn't compile before, but now the compiler correctly infers the types of the 
-`old` and `new` parameters as `String?`:
+以前，编译器在分析 `by` 关键字之后的委托表达式时不会考虑委托属性的类型。例如，以下代码以前无法编译，现在编译器可以正确推断出 `old` 和 `new` 两个形参的类型为 `String?`：
 
 ```kotlin
 import kotlin.properties.Delegates
@@ -471,15 +435,11 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-#### SAM conversion for Java interfaces with different arguments
+#### 支持不同实参类型的 Java 接口 SAM 转换 {id=sam-conversion-for-java-interfaces-with-different-arguments}
 
-Kotlin has supported SAM conversions for Java interfaces from the beginning, but there was one case that wasn't supported, 
-which was sometimes annoying when working with existing Java libraries. If you called a Java method that took two SAM interfaces 
-as parameters, both arguments needed to be either lambdas or regular objects. You couldn't pass one argument as a lambda and 
-another as an object. 
+Kotlin 从一开始就支持 Java 接口的 SAM 转换，但有一种情况例外，给使用现有 Java 库带来了不便。如果调用的 Java 方法有两个 SAM 接口类型的形参，传入的两个实参必须同为 lambda 表达式或同为普通对象，不能一个是 lambda 表达式，另一个是对象。
 
-The new algorithm fixes this issue, and you can pass a lambda instead of a SAM interface in any case, 
-which is the way you'd naturally expect it to work.
+新算法解决了这个问题。现在，只要需要传入 SAM 接口实例，都可以传入 lambda 表达式。
 
 ```java
 // FILE: A.java
@@ -495,9 +455,9 @@ fun test(r1: Runnable) {
 }
 ```
 
-#### Java SAM interfaces in Kotlin
+#### 在 Kotlin 中使用 Java SAM 接口 {id=java-sam-interfaces-in-kotlin}
 
-In Kotlin 1.4, you can use Java SAM interfaces in Kotlin and apply SAM conversions to them. 
+在 Kotlin 1.4 中，可以在 Kotlin 代码里使用 Java SAM 接口并对其应用 SAM 转换。
 
 ```kotlin
 import java.lang.Runnable
@@ -509,112 +469,83 @@ fun test() {
 }
 ```
 
-In Kotlin 1.3, you would have had to declare the function `foo` above in Java code to perform a SAM conversion.
+在 Kotlin 1.3 中，要执行 SAM 转换，必须在 Java 代码中声明上面的 `foo` 函数。
 
-### Unified backends and extensibility
+### 统一后端与可扩展性 {id=unified-backends-and-extensibility}
 
-In Kotlin, we have three backends that generate executables: Kotlin/JVM, Kotlin/JS, and Kotlin/Native. Kotlin/JVM and Kotlin/JS 
-don't share much code since they were developed independently of each other. Kotlin/Native is based on a new 
-infrastructure built around an intermediate representation (IR) for Kotlin code. 
+Kotlin 有三个生成可执行代码的后端，分别是 Kotlin/JVM、Kotlin/JS 和 Kotlin/Native。Kotlin/JVM 和 Kotlin/JS 是各自独立开发的，共享的代码很少。Kotlin/Native 则采用了围绕 Kotlin 代码的中间表示（IR）构建的新基础架构。
 
-We are now migrating Kotlin/JVM and Kotlin/JS to the same IR. As a result, all three backends
-share a lot of logic and have a unified pipeline. This allows us to implement most features, optimizations, and bug fixes 
-only once for all platforms. Both new IR-based back-ends are in [Alpha](components-stability.md).
+我们正在将 Kotlin/JVM 和 Kotlin/JS 迁移到同一套 IR。这样，三个后端就可以共享大量逻辑，采用统一的编译流程。大多数特性、优化和错误修复只需实现一次，即可应用于所有平台。这两个基于 IR 的新后端都处于 [Alpha 阶段](components-stability.md)。
 
-A common backend infrastructure also opens the door for multiplatform compiler extensions. You will be able to plug into the 
-pipeline and add custom processing and transformations that will automatically work for all platforms.
+共用的后端基础架构还让多平台编译器扩展成为可能。你将可以在编译流程中加入自定义处理和转换逻辑，这些逻辑会自动适用于所有平台。
 
-We encourage you to use our new [JVM IR](#new-jvm-ir-backend) and [JS IR](#new-js-ir-backend) backends, which are currently in Alpha, and 
-share your feedback with us.
+欢迎试用目前处于 Alpha 阶段的 [JVM IR](#new-jvm-ir-backend) 和 [JS IR](#new-js-ir-backend) 后端，并向我们反馈。
 
-## Kotlin/JVM
+## Kotlin/JVM {id=kotlin-jvm}
 
-Kotlin 1.4.0 includes a number of JVM-specific improvements, such as:
+Kotlin 1.4.0 针对 JVM 平台做了多项改进，包括：
  
-* [New JVM IR backend](#new-jvm-ir-backend)
-* [New modes for generating default methods in interfaces](#new-modes-for-generating-default-methods)
-* [Unified exception type for null checks](#unified-exception-type-for-null-checks)
-* [Type annotations in the JVM bytecode](#type-annotations-in-the-jvm-bytecode)
+* [新的 JVM IR 后端](#new-jvm-ir-backend)
+* [生成接口默认方法的新模式](#new-modes-for-generating-default-methods)
+* [统一空值检查的异常类型](#unified-exception-type-for-null-checks)
+* [JVM 字节码中的类型注解](#type-annotations-in-the-jvm-bytecode)
 
-### New JVM IR backend
+### 新的 JVM IR 后端 {id=new-jvm-ir-backend}
 
-Along with Kotlin/JS, we are migrating Kotlin/JVM to the [unified IR backend](#unified-backends-and-extensibility), 
-which allows us to implement most features and bug fixes once for all platforms. You will also be able to benefit from this 
-by creating multiplatform extensions that will work for all platforms.
+与 Kotlin/JS 一样，我们正在将 Kotlin/JVM 迁移到[统一的 IR 后端](#unified-backends-and-extensibility)。这样，大多数特性和错误修复只需实现一次，就能应用于所有平台。你也可以借此创建适用于所有平台的多平台扩展。
 
-Kotlin 1.4.0 does not provide a public API for such extensions yet, but we are working closely with our partners, 
-including [Jetpack Compose](https://developer.android.com/jetpack/compose), who are already building their compiler plugins 
-using our new backend.
+Kotlin 1.4.0 尚未为此类扩展提供公开 API，但我们正在与 [Jetpack Compose](https://developer.android.com/jetpack/compose) 等合作伙伴密切合作。他们已经在使用新后端构建自己的编译器插件。
 
-We encourage you to try out the new Kotlin/JVM backend, which is currently in Alpha, and to file any issues and feature requests to our [issue tracker](https://youtrack.jetbrains.com/issues/KT). 
-This will help us to unify the compiler pipelines and bring compiler extensions like Jetpack Compose to the Kotlin community more quickly.
+欢迎试用目前处于 Alpha 阶段的新版 Kotlin/JVM 后端，并通过[问题跟踪系统](https://youtrack.jetbrains.com/issues/KT)报告问题或提交功能请求。这将帮助我们统一编译流程，让 Kotlin 社区更早用上 Jetpack Compose 等编译器扩展。
 
-To enable the new JVM IR backend, specify an additional compiler option in your Gradle build script:
+要启用新的 JVM IR 后端，请在 Gradle 构建脚本中添加以下编译器选项：
 
 ```kotlin
 kotlinOptions.useIR = true
 ```
 
-> If you [enable Jetpack Compose](https://developer.android.com/jetpack/compose/setup?hl=en), you will automatically be 
-> opted in to the new JVM backend without needing to specify the compiler option in `kotlinOptions`.
+> 如果[启用了 Jetpack Compose](https://developer.android.com/jetpack/compose/setup?hl=en)，就会自动启用新的 JVM 后端，无需在 `kotlinOptions` 中指定编译器选项。
 >
 {style="note"}
 
-When using the command-line compiler, add the compiler option `-Xuse-ir`.
+使用命令行编译器时，请添加 `-Xuse-ir` 选项。
 
-> You can use code compiled by the new JVM IR backend only if you've enabled the new backend. Otherwise, you will get an error.
-> Considering this, we don't recommend that library authors switch to the new backend in production.
+> 只有启用了新后端，才能使用由新 JVM IR 后端编译的代码，否则会报错。因此，不建议库作者在生产环境中切换到新后端。
 >
 {style="note"}
 
-### New modes for generating default methods
+### 生成默认方法的新模式 {id=new-modes-for-generating-default-methods}
 
-When compiling Kotlin code to targets JVM 1.8 and above, you could compile non-abstract methods of Kotlin interfaces into
-Java's `default` methods. For this purpose, there was a mechanism that includes the `@JvmDefault` annotation for marking
-such methods and the `-Xjvm-default` compiler option that enables processing of this annotation.
+将 Kotlin 代码编译为面向 JVM 1.8 及更高版本的字节码时，已经可以将 Kotlin 接口中的非抽象方法编译为 Java 的 `default` 方法。以前需要用 `@JvmDefault` 注解标记这些方法，并使用 `-Xjvm-default` 编译器选项启用该注解的处理。
 
-In 1.4.0, we've added a new mode for generating default methods: `-Xjvm-default=all` compiles *all* non-abstract methods of Kotlin
-interfaces to `default` Java methods. For compatibility with the code that uses the interfaces compiled without `default`, 
-we also added `all-compatibility` mode. 
+1.4.0 新增了生成默认方法的模式。使用 `-Xjvm-default=all` 会将 Kotlin 接口中的*所有*非抽象方法编译为 Java 的 `default` 方法。为了兼容依赖于旧接口的代码（这些接口编译时未生成 `default` 方法），还新增了 `all-compatibility` 模式。
 
-For more information about default methods in the Java interop, see the [interoperability documentation](java-to-kotlin-interop.md#default-methods-in-interfaces) and 
-[this blog post](https://blog.jetbrains.com/kotlin/2020/07/kotlin-1-4-m3-generating-default-methods-in-interfaces/). 
+有关 Java 互操作中默认方法的更多信息，请参阅[互操作文档](java-to-kotlin-interop.md#default-methods-in-interfaces)和[这篇博客文章](https://blog.jetbrains.com/kotlin/2020/07/kotlin-1-4-m3-generating-default-methods-in-interfaces/)。
 
-### Unified exception type for null checks
+### 统一空值检查的异常类型 {id=unified-exception-type-for-null-checks}
 
-Starting from Kotlin 1.4.0, all runtime null checks will throw a `java.lang.NullPointerException` instead of `KotlinNullPointerException`,
-`IllegalStateException`, `IllegalArgumentException`, and `TypeCastException`. This applies to: the `!!` operator, parameter
-null checks in the method preamble, platform-typed expression null checks, and the `as` operator with a non-nullable type.
-This doesn't apply to `lateinit` null checks and explicit library function calls like `checkNotNull` or `requireNotNull`.
+从 Kotlin 1.4.0 开始，运行时空值检查失败时统一抛出 `java.lang.NullPointerException`，取代原来的 `KotlinNullPointerException`、`IllegalStateException`、`IllegalArgumentException` 和 `TypeCastException`。这项变化适用于 `!!` 运算符、方法开头的参数空值检查、平台类型表达式的空值检查，以及目标为非空类型的 `as` 运算符。`lateinit` 空值检查和显式调用 `checkNotNull`、`requireNotNull` 等库函数的情况不受影响。
 
-This change increases the number of possible null check optimizations that can be performed either by the Kotlin compiler
-or by various kinds of bytecode processing tools, such as the Android [R8 optimizer](https://developer.android.com/studio/build/shrink-code).
+这项变化使 Kotlin 编译器和多种字节码处理工具（例如 Android 的 [R8 优化器](https://developer.android.com/studio/build/shrink-code)）能够对空值检查执行更多优化。
 
-Note that from a developer's perspective, things won't change that much: the Kotlin code will throw exceptions with the
-same error messages as before. The type of exception changes, but the information passed stays the same.
+对开发者而言，变化并不大。虽然抛出的异常类型发生了变化，但异常携带的错误消息与以往相同。
 
-### Type annotations in the JVM bytecode
+### JVM 字节码中的类型注解 {id=type-annotations-in-the-jvm-bytecode}
 
-Kotlin can now generate type annotations in the JVM bytecode (target version 1.8+), so that they become available in Java reflection at runtime.
-To emit the type annotation in the bytecode, follow these steps:
+Kotlin 现在可以在 JVM 字节码（目标版本为 1.8 或更高）中生成类型注解，以便在运行时通过 Java 反射访问。要在字节码中生成类型注解，请执行以下步骤：
 
-1. Make sure that your declared annotation has a proper annotation target (Java's `ElementType.TYPE_USE` or Kotlin's
-`AnnotationTarget.TYPE`) and retention (`AnnotationRetention.RUNTIME`).
-2. Compile the annotation class declaration to JVM bytecode target version 1.8+. You can specify it with `-jvm-target=1.8`
-compiler option.
-3. Compile the code that uses the annotation to JVM bytecode target version 1.8+ (`-jvm-target=1.8`) and add the
-`-Xemit-jvm-type-annotations` compiler option.
+1. 确保声明的注解具有正确的目标（Java 的 `ElementType.TYPE_USE` 或 Kotlin 的 `AnnotationTarget.TYPE`）和保留策略（`AnnotationRetention.RUNTIME`）。
+2. 将注解类声明编译为目标版本为 1.8 或更高的 JVM 字节码。可以用 `-jvm-target=1.8` 编译器选项指定版本。
+3. 将使用该注解的代码也编译为目标版本为 1.8 或更高的 JVM 字节码（`-jvm-target=1.8`），同时添加 `-Xemit-jvm-type-annotations` 编译器选项。
 
-Note that the type annotations from the standard library aren't emitted in the bytecode for now because the standard library is compiled
-with the target version 1.6.
+目前，标准库以 JVM 1.6 为目标版本编译，因此标准库中的类型注解尚不会写入字节码。
 
-So far, only the basic cases are supported:
+目前仅支持以下基本场景：
 
-- Type annotations on method parameters, method return types and property types;
-- Invariant projections of type arguments, such as `Smth<@Ann Foo>`, `Array<@Ann Foo>`.
+- 方法形参、方法返回类型和属性类型上的类型注解。
+- 类型实参的不变投影，例如 `Smth<@Ann Foo>` 和 `Array<@Ann Foo>`。
 
-In the following example, the `@Foo` annotation on the `String` type can be emitted to the bytecode and then used by the
-library code:
+在以下示例中，`String` 类型上的 `@Foo` 注解可以写入字节码，随后由库代码使用：
 
 ```kotlin
 @Target(AnnotationTarget.TYPE)
@@ -625,27 +556,27 @@ class A {
 }
 ```
 
-## Kotlin/JS
+## Kotlin/JS {id=kotlin-js}
 
-On the JS platform, Kotlin 1.4.0 provides the following improvements:
+在 JS 平台上，Kotlin 1.4.0 提供了以下改进：
 
-- [New Gradle DSL](#new-gradle-dsl)
-- [New JS IR backend](#new-js-ir-backend)
+- [新的 Gradle DSL](#new-gradle-dsl)
+- [新的 JS IR 后端](#new-js-ir-backend)
 
-### New Gradle DSL
+### 新的 Gradle DSL {id=new-gradle-dsl}
 
-The `kotlin.js` Gradle plugin comes with an adjusted Gradle DSL, which provides a number of new configuration options and is more closely aligned to the DSL used by the `kotlin-multiplatform` plugin. Some of the most impactful changes include:
+`kotlin.js` Gradle 插件调整了 Gradle DSL，提供了多项新的配置选项，并与 `kotlin-multiplatform` 插件使用的 DSL 更加一致。主要变化包括：
 
-- Explicit toggles for the creation of executable files via `binaries.executable()`. Read more about the [executing Kotlin/JS and its environment here](js-project-setup.md#execution-environments).
-- Configuration of webpack's CSS and style loaders from within the Gradle configuration via `cssSupport`. Read more about [using CSS and style loaders here](js-project-setup.md#css).
-- Improved management for npm dependencies, with mandatory version numbers or [semver](https://docs.npmjs.com/about-semantic-versioning) version ranges, as well as support for _development_, _peer_, and _optional_ npm dependencies using `devNpm`, `optionalNpm` and `peerNpm`. [Read more about dependency management for npm packages directly from Gradle here](js-project-setup.md#npm-dependencies).
-- Stronger integrations for [Dukat](https://github.com/Kotlin/dukat), the generator for Kotlin external declarations. External declarations can now be generated at build time, or can be manually generated via a Gradle task.
+- 通过 `binaries.executable()` 显式启用可执行文件生成。详细了解[如何运行 Kotlin/JS 及其运行环境](js-project-setup.md#execution-environments)。
+- 在 Gradle 配置中通过 `cssSupport` 配置 webpack 的 CSS 和样式加载器。详细了解[如何使用 CSS 和样式加载器](js-project-setup.md#css)。
+- 改进了 npm 依赖项管理。现在必须指定版本号或[语义化版本（semver）](https://docs.npmjs.com/about-semantic-versioning)范围。还可以通过 `devNpm`、`peerNpm` 和 `optionalNpm` 分别声明 npm 的_开发依赖_、_对等依赖_和_可选依赖_。[详细了解如何直接在 Gradle 中管理 npm 包依赖项](js-project-setup.md#npm-dependencies)。
+- 加强了与 Kotlin 外部声明生成器 [Dukat](https://github.com/Kotlin/dukat) 的集成。现在既可以在构建时生成外部声明，也可以通过 Gradle 任务手动生成。
 
-### New JS IR backend
+### 新的 JS IR 后端 {id=new-js-ir-backend}
 
-The [IR backend for Kotlin/JS](js-ir-compiler.md), which currently has [Alpha](components-stability.md) stability, provides some new functionality specific to the Kotlin/JS target which is focused around the generated code size through dead code elimination, and improved interoperation with JavaScript and TypeScript, among others.
+[Kotlin/JS 的 IR 后端](js-ir-compiler.md)目前处于 [Alpha 阶段](components-stability.md)。它为 Kotlin/JS 目标平台提供了多项新功能，重点包括通过消除无用代码来减小生成代码的体积，以及改善与 JavaScript 和 TypeScript 的互操作性。
 
-To enable the Kotlin/JS IR backend, set the key `kotlin.js.compiler=ir` in your `gradle.properties`, or pass the `IR` compiler type to the `js` function of your Gradle build script:
+要启用 Kotlin/JS IR 后端，请在 `gradle.properties` 中设置 `kotlin.js.compiler=ir`，或将编译器类型 `IR` 传给 Gradle 构建脚本中的 `js` 函数：
 
 <!--suppress ALL -->
 
@@ -658,37 +589,34 @@ kotlin {
 }
 ```
 
-For more detailed information about how to configure the new backend, check out the [Kotlin/JS IR compiler documentation](js-ir-compiler.md).
+配置新后端的详细方法请参阅 [Kotlin/JS IR 编译器文档](js-ir-compiler.md)。
 
-With the new [@JsExport](js-to-kotlin-interop.md#jsexport-annotation) annotation and the ability to **[generate TypeScript definitions](js-project-setup.md#generation-of-typescript-declaration-files-d-ts) from Kotlin code**, the Kotlin/JS IR compiler backend improves JavaScript & TypeScript interoperability. This also makes it easier to integrate Kotlin/JS code with existing tooling, to create **hybrid applications** and leverage code-sharing functionality in multiplatform projects.
+借助新的 [@JsExport](js-to-kotlin-interop.md#jsexport-annotation) 注解以及**根据 Kotlin 代码[生成 TypeScript 定义](js-project-setup.md#generation-of-typescript-declaration-files-d-ts)**的能力，Kotlin/JS IR 编译器后端改进了与 JavaScript 和 TypeScript 的互操作性。这也让你更容易将 Kotlin/JS 代码与现有工具集成、创建**混合应用**，并利用多平台项目的代码共享功能。
 
-[Learn more about the available features in the Kotlin/JS IR compiler backend](js-ir-compiler.md).
+[详细了解 Kotlin/JS IR 编译器后端提供的功能](js-ir-compiler.md)。
 
-## Kotlin/Native
+## Kotlin/Native {id=kotlin-native}
 
-In 1.4.0, Kotlin/Native got a significant number of new features and improvements, including: 
+在 1.4.0 版中，Kotlin/Native 新增了大量特性和改进，包括：
 
-* [Support for suspending functions in Swift and Objective-C](#support-for-kotlin-s-suspending-functions-in-swift-and-objective-c)
-* [Objective-C generics support by default](#objective-c-generics-support-by-default)
-* [Exception handling in Objective-C/Swift interop](#exception-handling-in-objective-c-swift-interop)
-* [Generate release .dSYMs on Apple targets by default](#generate-release-dsyms-on-apple-targets-by-default)
-* [Performance improvements](#performance-improvements)
-* [Simplified management of CocoaPods dependencies](#simplified-management-of-cocoapods-dependencies)
+* [在 Swift 和 Objective-C 中支持挂起函数](#support-for-kotlin-s-suspending-functions-in-swift-and-objective-c)
+* [默认支持 Objective-C 泛型](#objective-c-generics-support-by-default)
+* [与 Objective-C 和 Swift 互操作时的异常处理](#exception-handling-in-objective-c-swift-interop)
+* [默认在 Apple 目标平台上生成发行版的 .dSYM 文件](#generate-release-dsyms-on-apple-targets-by-default)
+* [性能改进](#performance-improvements)
+* [简化 CocoaPods 依赖项管理](#simplified-management-of-cocoapods-dependencies)
 
-### Support for Kotlin's suspending functions in Swift and Objective-C
+### 在 Swift 和 Objective-C 中支持 Kotlin 挂起函数 {id=support-for-kotlin-s-suspending-functions-in-swift-and-objective-c}
 
-In 1.4.0, we add the basic support for suspending functions in Swift and Objective-C. Now, when you compile a Kotlin module
-into an Apple framework, suspending functions are available in it as functions with callbacks (`completionHandler` in 
-the Swift/Objective-C terminology). When you have such functions in the generated framework's header, you can call them
-from your Swift or Objective-C code and even override them.
+1.4.0 增加了在 Swift 和 Objective-C 中使用挂起函数的基本支持。现在，将 Kotlin 模块编译为 Apple 框架时，挂起函数会以带有回调的函数形式提供（在 Swift 和 Objective-C 中称为 `completionHandler`）。如果生成的框架头文件中包含此类函数，就可以在 Swift 或 Objective-C 代码中调用它们，甚至重写它们。
 
-For example, if you write this Kotlin function:
+例如，编写以下 Kotlin 函数后：
 
 ```kotlin
 suspend fun queryData(id: Int): String = ...
 ```
 
-...then you can call it from Swift like so:
+可以在 Swift 中这样调用：
 
 ```swift
 queryData(id: 17) { result, error in
@@ -700,13 +628,11 @@ queryData(id: 17) { result, error in
 }
 ```
 
-[Learn more about using suspending functions in Swift and Objective-C](native-objc-interop.md).
+[详细了解如何在 Swift 和 Objective-C 中使用挂起函数](native-objc-interop.md)。
 
-### Objective-C generics support by default
+### 默认支持 Objective-C 泛型 {id=objective-c-generics-support-by-default}
 
-Previous versions of Kotlin provided experimental support for generics in Objective-C interop. Since 1.4.0, Kotlin/Native 
-generates Apple frameworks with generics from Kotlin code by default. In some cases, this may break existing Objective-C
-or Swift code calling Kotlin frameworks. To have the framework header written without generics, add the `-Xno-objc-generics` compiler option.
+早期 Kotlin 版本为 Objective-C 互操作中的泛型提供了实验性支持。从 1.4.0 开始，Kotlin/Native 默认根据 Kotlin 代码生成支持泛型的 Apple 框架。在某些情况下，这会导致调用 Kotlin 框架的现有 Objective-C 或 Swift 代码失效。要生成不带泛型的框架头文件，请添加 `-Xno-objc-generics` 编译器选项。
 
 ```kotlin
 kotlin {
@@ -718,27 +644,19 @@ kotlin {
 }
 ```
 
-Please note that all specifics and limitations listed in the [documentation on interoperability with Objective-C](native-objc-interop.md#generics) are still valid.
+请注意，[Objective-C 互操作文档](native-objc-interop.md#generics)中列出的所有细节和限制仍然适用。
 
-### Exception handling in Objective-C/Swift interop
+### 与 Objective-C 和 Swift 互操作时的异常处理 {id=exception-handling-in-objective-c-swift-interop}
 
-In 1.4.0, we slightly change the Swift API generated from Kotlin with respect to the way exceptions are translated. There is
-a fundamental difference in error handling between Kotlin and Swift. All Kotlin exceptions are unchecked, while Swift has
-only checked errors. Thus, to make Swift code aware of expected exceptions, Kotlin functions should be marked with a `@Throws`
-annotation specifying a list of potential exception classes.
+1.4.0 对 Kotlin 生成的 Swift API 中的异常转换方式做了小幅调整。Kotlin 和 Swift 的错误处理机制有根本区别。Kotlin 的异常都是非受检异常，而 Swift 只有受检错误。因此，要让 Swift 代码知道可能出现哪些异常，应使用 `@Throws` 注解标记 Kotlin 函数，并列出可能抛出的异常类。
 
-When compiling to Swift or the Objective-C framework, functions that have or are inheriting `@Throws` annotation are represented
-as `NSError*`-producing methods in Objective-C and as `throws` methods in Swift.
+编译为 Swift 或 Objective-C 框架时，带有或继承了 `@Throws` 注解的函数在 Objective-C 中表示为可产生 `NSError*` 的方法，在 Swift 中表示为 `throws` 方法。
 
-Previously, any exceptions other than `RuntimeException` and `Error` were propagated as `NSError`. Now this behavior changes: 
-now `NSError` is thrown only for exceptions that are instances of classes specified as parameters of `@Throws` annotation 
-(or their subclasses). Other Kotlin exceptions that reach Swift/Objective-C are considered unhandled and cause program termination.
+以前，除 `RuntimeException` 和 `Error` 外，所有异常都以 `NSError` 的形式传播。现在，只有 `@Throws` 注解参数中列出的异常类及其子类的实例才会转换为 `NSError`。其他传播到 Swift 或 Objective-C 的 Kotlin 异常将被视为未处理的异常，导致程序终止。
 
-### Generate release .dSYMs on Apple targets by default
+### 默认在 Apple 目标平台上生成发行版的 .dSYM 文件 {id=generate-release-dsyms-on-apple-targets-by-default}
 
-Starting with 1.4.0, the Kotlin/Native compiler produces [debug symbol files](https://developer.apple.com/documentation/xcode/building_your_app_to_include_debugging_information)
-(`.dSYM`s) for release binaries on Darwin platforms by default. This can be disabled with the `-Xadd-light-debug=disable`
-compiler option. On other platforms, this option is disabled by default. To toggle this option in Gradle, use:
+从 1.4.0 开始，Kotlin/Native 编译器默认会为 Darwin 平台上的发行版二进制文件生成[调试符号文件](https://developer.apple.com/documentation/xcode/building_your_app_to_include_debugging_information)（`.dSYM`）。使用 `-Xadd-light-debug=disable` 编译器选项即可禁用此功能。在其他平台上，此功能默认关闭。要在 Gradle 中切换此选项，请使用：
 
 ```kotlin
 kotlin {
@@ -750,100 +668,71 @@ kotlin {
 }
 ```
 
-[Learn more about crash report symbolication](native-debugging.md#debug-ios-applications).
+[详细了解崩溃报告的符号化处理](native-debugging.md#debug-ios-applications)。
 
-### Performance improvements
+### 性能改进 {id=performance-improvements}
 
-Kotlin/Native has received a number of performance improvements that speed up both the development process and execution.
-Here are some examples:
+Kotlin/Native 的多项性能改进同时提升了开发效率和程序运行速度。下面是几个例子：
 
-- To improve the speed of object allocation, we now offer the [mimalloc](https://github.com/microsoft/mimalloc)
-memory allocator as an alternative to the system allocator. mimalloc works up to two times faster on some benchmarks.
-Currently, the usage of mimalloc in Kotlin/Native is experimental; you can switch to it using the `-Xallocator=mimalloc` compiler option.
+- 为加快对象分配速度，除了系统分配器，现在还可以选择 [mimalloc](https://github.com/microsoft/mimalloc) 内存分配器。在部分基准测试中，mimalloc 的速度可达到系统分配器的两倍。目前，Kotlin/Native 对 mimalloc 的支持仍处于实验阶段。使用 `-Xallocator=mimalloc` 编译器选项即可切换。
 
-- We've reworked how C interop libraries are built. With the new tooling, Kotlin/Native produces interop libraries up to
-4 times as fast as before, and artifacts are 25% to 30% the size they used to be.
+- 我们重新设计了 C 互操作库的构建方式。借助新工具，Kotlin/Native 生成互操作库的速度最高可达原来的 4 倍，构件体积则缩小至原来的 25% 至 30%。
 
-- Overall runtime performance has improved because of optimizations in GC. This improvement will be especially apparent
-in projects with a large number of long-lived objects. `HashMap` and `HashSet` collections now work faster by escaping redundant boxing.
+- 垃圾回收（GC）优化提升了整体运行时性能，在包含大量长生命周期对象的项目中尤其明显。`HashMap` 和 `HashSet` 集合通过避免多余的装箱操作提高了运行速度。
 
-- In 1.3.70 we introduced two new features for improving the performance of Kotlin/Native compilation:
-[caching project dependencies and running the compiler from the Gradle daemon](https://blog.jetbrains.com/kotlin/2020/03/kotlin-1-3-70-released/#kotlin-native).
-Since that time, we've managed to fix numerous issues and improve the overall stability of these features.
+- 1.3.70 引入了两项提高 Kotlin/Native 编译性能的新特性：[缓存项目依赖项以及从 Gradle 守护进程运行编译器](https://blog.jetbrains.com/kotlin/2020/03/kotlin-1-3-70-released/#kotlin-native)。此后，我们修复了许多问题，提高了这两项特性的整体稳定性。
 
-### Simplified management of CocoaPods dependencies
+### 简化 CocoaPods 依赖项管理 {id=simplified-management-of-cocoapods-dependencies}
 
-Previously, once you integrated your project with the dependency manager CocoaPods, you could build an iOS, macOS, watchOS, 
-or tvOS part of your project only in Xcode, separate from other parts of your multiplatform project. These other parts could 
-be built in IntelliJ IDEA. 
+以前，将项目与依赖管理工具 CocoaPods 集成后，多平台项目中的 iOS、macOS、watchOS 或 tvOS 部分只能在 Xcode 中单独构建，其余部分则可以在 IntelliJ IDEA 中构建。
 
-Moreover, every time you added a dependency on an Objective-C library stored in CocoaPods (Pod library), you had to switch 
-from IntelliJ IDEA to Xcode, call `pod install`, and run the Xcode build there. 
+此外，每次添加对 CocoaPods 中的 Objective-C 库（Pod 库）的依赖时，都必须从 IntelliJ IDEA 切换到 Xcode，执行 `pod install` 并在 Xcode 中运行构建。
 
-Now you can manage Pod dependencies right in IntelliJ IDEA while enjoying the benefits it provides for working with code, 
-such as code highlighting and completion. You can also build the whole Kotlin project with Gradle, without having to 
-switch to Xcode. This means you only have to go to Xcode when you need to write Swift/Objective-C code or run your application 
-on a simulator or device.
+现在，可以直接在 IntelliJ IDEA 中管理 Pod 依赖项，同时享受代码高亮、补全等功能。还可以通过 Gradle 构建整个 Kotlin 项目，无需切换到 Xcode。只有在编写 Swift 或 Objective-C 代码，或者在模拟器和设备上运行应用时，才需要打开 Xcode。
 
-Now you can also work with Pod libraries stored locally.
+现在还可以使用存储在本地的 Pod 库。
 
-Depending on your needs, you can add dependencies between:
-* A Kotlin project and Pod libraries stored remotely in the CocoaPods repository or stored locally on your machine.
-* A Kotlin Pod (Kotlin project used as a CocoaPods dependency) and an Xcode project with one or more targets.
+可以根据需要在以下项目之间添加依赖关系：
+* Kotlin 项目与远程 CocoaPods 仓库或本机存储的 Pod 库。
+* Kotlin Pod（用作 CocoaPods 依赖项的 Kotlin 项目）与包含一个或多个构建目标的 Xcode 项目。
 
-Complete the initial configuration, and when you add a new dependency to `cocoapods`, just re-import the project in IntelliJ IDEA. 
-The new dependency will be added automatically. No additional steps are required.
+完成初始配置后，每次向 `cocoapods` 添加新依赖项，只需在 IntelliJ IDEA 中重新导入项目即可。新依赖项会自动添加，无需额外操作。
 
-[Learn how to add dependencies](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-libraries.html).
+[了解如何添加依赖项](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-libraries.html)。
 
 ## Kotlin Multiplatform
 
-> Support for multiplatform projects is in [Alpha](components-stability.md). It may change incompatibly and require manual migration in the future.
-> We appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issues/KT).
+> 多平台项目支持处于 [Alpha 阶段](components-stability.md)。将来可能会出现不兼容的更改，需要手动迁移。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issues/KT) 反馈。
 >
 {style="warning"}
 
-[Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform/get-started.html) reduces time spent writing and maintaining the same code for [different platforms](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html#targets) 
-while retaining the flexibility and benefits of native programming. We continue investing our effort in multiplatform features
-and improvements:
+[Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform/get-started.html) 可以减少为[不同平台](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html#targets)重复编写和维护相同代码所需的时间，同时保留原生编程的灵活性和优势。我们继续投入精力开发和改进多平台特性：
 
-* [Sharing code in several targets with the hierarchical project structure](#sharing-code-in-several-targets-with-the-hierarchical-project-structure)
-* [Leveraging native libs in the hierarchical structure](#leveraging-native-libs-in-the-hierarchical-structure)
-* [Specifying kotlinx dependencies only once](#specifying-dependencies-only-once)
+* [利用分层项目结构在多个目标平台之间共享代码](#sharing-code-in-several-targets-with-the-hierarchical-project-structure)
+* [在分层结构中使用原生库](#leveraging-native-libs-in-the-hierarchical-structure)
+* [只需声明一次 kotlinx 依赖项](#specifying-dependencies-only-once)
 
-> Multiplatform projects require Gradle 6.0 or later.
+> 多平台项目需要 Gradle 6.0 或更高版本。
 >
 {style="note"}
 
-### Sharing code in several targets with the hierarchical project structure
+### 利用分层项目结构在多个目标平台之间共享代码 {id=sharing-code-in-several-targets-with-the-hierarchical-project-structure}
 
-With the new hierarchical project structure support, you can share code among [several platforms](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html#targets)
- in a [multiplatform project](https://kotlinlang.org/docs/multiplatform/multiplatform-discover-project.html).
+借助新增的分层项目结构支持，可以在[多个平台](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html#targets)之间共享[多平台项目](https://kotlinlang.org/docs/multiplatform/multiplatform-discover-project.html)中的代码。
 
-Previously, any code added to a multiplatform project could be placed either in a platform-specific source set, which is 
-limited to one target and can't be reused by any other platform, or in a common source set, like `commonMain` or `commonTest`, 
-which is shared across all the platforms in the project. In the common source set, you could only call a platform-specific 
-API by using an [`expect` declaration that needs platform-specific `actual` implementations](https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html).
+以前，添加到多平台项目中的代码只能放在两种源码集中。一种是平台专用源码集，只能供一个目标平台使用，其他平台无法复用。另一种是公共源码集，如 `commonMain` 或 `commonTest`，由项目中的所有平台共享。在公共源码集中，只有通过 [`expect` 声明及相应的平台专用 `actual` 实现](https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html)才能调用平台专用 API。
 
-This made it easy to [share code on all platforms](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#share-code-on-all-platforms), but it was
-not so easy to [share between only some of the targets](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#share-code-on-similar-platforms), 
-especially similar ones that could potentially reuse a lot of the common logic and third-party APIs.
+这种方式很容易实现[在所有平台间共享代码](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#share-code-on-all-platforms)，却很难[仅在部分目标平台间共享代码](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#share-code-on-similar-platforms)。对于能够复用大量公共逻辑和第三方 API 的相似平台，这一点尤为不便。
 
-For example, in a typical multiplatform project targeting iOS, there are two iOS-related targets: one for iOS ARM64 devices, 
-and the other for the x64 simulator. They have separate platform-specific source sets, but in practice, there is rarely 
-a need for different code for the device and simulator, and their dependencies are much alike. So iOS-specific code could 
-be shared between them.
+例如，面向 iOS 的典型多平台项目包含两个与 iOS 有关的目标平台，分别用于 iOS ARM64 设备和 x64 模拟器。两者各有独立的平台专用源码集，但实际开发中很少需要为设备和模拟器编写不同的代码，而且两者的依赖项也非常相似，因此可以共享 iOS 专用代码。
 
-Apparently, in this setup, it would be desirable to have a *shared source set for two iOS targets*, with Kotlin/Native 
-code that could still directly call any of the APIs that are common to both the iOS device and the simulator.
+在这种情况下，理想的方式是让*两个 iOS 目标平台共享一个源码集*，其中的 Kotlin/Native 代码仍可直接调用 iOS 设备和模拟器都支持的 API。
 
-![Code shared for iOS targets](iosmain-hierarchy.png){width=300}
+![iOS 目标平台之间共享的代码](iosmain-hierarchy.png){width=300}
 
-Now you can do this with the [hierarchical project structure support](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#share-code-on-similar-platforms), which infers and adapts the API and language features 
-available in each source set based on which targets consume them.
+现在，[分层项目结构](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#share-code-on-similar-platforms)可以满足这一需求。它会根据使用各源码集的目标平台，推断并调整每个源码集中可用的 API 和语言特性。
 
-For common combinations of targets, you can create a hierarchical structure with target shortcuts.
-For example, create two iOS targets and the shared source set shown above with the `ios()` shortcut:
+对于常见的目标平台组合，可以使用快捷函数创建分层结构。例如，使用 `ios()` 快捷函数就能创建上图中的两个 iOS 目标平台及其共享源码集：
 
 ```kotlin
 kotlin {
@@ -851,10 +740,9 @@ kotlin {
 }
 ```
 
-For other combinations of targets, [create a hierarchy manually](https://kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html#manual-configuration)
-by connecting the source sets with the `dependsOn` relation.
+对于其他目标平台组合，可以使用 `dependsOn` 关系连接源码集，[手动创建层次结构](https://kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html#manual-configuration)。
 
-![Hierarchical structure](manual-hierarchical-structure.svg)
+![分层结构](manual-hierarchical-structure.svg)
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -904,23 +792,19 @@ kotlin {
 </tab>
 </tabs>
 
-Thanks to the hierarchical project structure, libraries can also provide common APIs for a subset of targets. Learn more
-about [sharing code in libraries](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#share-code-in-libraries).
+借助分层项目结构，库也能为部分目标平台提供通用 API。详细了解[如何在库中共享代码](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#share-code-in-libraries)。
 
-### Leveraging native libs in the hierarchical structure 
+### 在分层结构中使用原生库 {id=leveraging-native-libs-in-the-hierarchical-structure}
 
-You can use platform-dependent libraries, such as Foundation, UIKit, and POSIX, in source sets shared among several 
-native targets. This can help you share more native code without being limited by platform-specific dependencies. 
+在多个原生目标平台共享的源码集中，可以使用 Foundation、UIKit 和 POSIX 等平台相关库。这样，平台专用依赖项带来的限制更少，能够共享的原生代码也更多。
 
-No additional steps are required – everything is done automatically. IntelliJ IDEA will help you detect common declarations 
-that you can use in the shared code.
+整个过程自动完成，无需额外操作。IntelliJ IDEA 会帮助你找出可以在共享代码中使用的公共声明。
 
-[Learn more about usage of platform-dependent libraries](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#connect-platform-specific-libraries).
+[详细了解如何使用平台相关库](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#connect-platform-specific-libraries)。
 
-### Specifying dependencies only once
+### 只需声明一次依赖项 {id=specifying-dependencies-only-once}
 
-From now on, instead of specifying dependencies on different variants of the same library in shared and platform-specific 
-source sets where it is used, you should specify a dependency only once in the shared source set.
+现在，同一个库的依赖项只需在共享源码集中声明一次，无需再分别在共享源码集和使用该库的平台专用源码集中声明对不同变体的依赖。
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -955,119 +839,95 @@ kotlin {
 </tab>
 </tabs>
 
-Don't use kotlinx library artifact names with suffixes specifying the platform, such as  `-common`, `-native`, or similar, 
-as they are NOT supported anymore. Instead, use the library base artifact name, which in the example above is `kotlinx-coroutines-core`. 
+请勿使用带有 `-common`、`-native` 等平台后缀的 kotlinx 库构件名，因为这些名称已不再受支持。请改用库的基本构件名，例如上例中的 `kotlinx-coroutines-core`。
 
-However, the change doesn't currently affect:
-* The `stdlib` library – starting from Kotlin 1.4.0, [the stdlib dependency is added automatically](#dependency-on-the-standard-library-added-by-default).
-* The `kotlin.test` library – you should still use `test-common` and `test-annotations-common`. These dependencies will be
-addressed later.
+目前此项变化不影响以下库：
+* `stdlib`：从 Kotlin 1.4.0 开始，[自动添加标准库依赖项](#dependency-on-the-standard-library-added-by-default)。
+* `kotlin.test`：仍需使用 `test-common` 和 `test-annotations-common`。我们将在后续版本中处理这些依赖项。
 
-If you need a dependency only for a specific platform, you can still use platform-specific variants of standard and kotlinx 
-libraries with such suffixes as `-jvm` or` -js`, for example `kotlinx-coroutines-core-jvm`. 
+如果只有某个特定平台需要某项依赖，仍可使用带有 `-jvm` 或 `-js` 等后缀的标准库和 kotlinx 库的平台专用变体，例如 `kotlinx-coroutines-core-jvm`。
 
-[Learn more about configuring dependencies](gradle-configure-project.md#configure-dependencies).
+[详细了解如何配置依赖项](gradle-configure-project.md#configure-dependencies)。
 
-## Gradle project improvements
+## Gradle 项目改进 {id=gradle-project-improvements}
 
-Besides Gradle project features and improvements that are specific to [Kotlin Multiplatform](#kotlin-multiplatform), [Kotlin/JVM](#kotlin-jvm), 
-[Kotlin/Native](#kotlin-native), and [Kotlin/JS](#kotlin-js), there are several changes applicable to all Kotlin Gradle projects:
+除了针对 [Kotlin Multiplatform](#kotlin-multiplatform)、[Kotlin/JVM](#kotlin-jvm)、[Kotlin/Native](#kotlin-native) 和 [Kotlin/JS](#kotlin-js) 的 Gradle 项目新特性及改进，还有以下适用于所有 Kotlin Gradle 项目的变化：
 
-* [Dependency on the standard library is now added by default](#dependency-on-the-standard-library-added-by-default)
-* [Kotlin projects require a recent version of Gradle](#minimum-gradle-version-for-kotlin-projects)
-* [Improved support for Kotlin Gradle DSL in the IDE](#improved-gradle-kts-support-in-the-ide)
+* [默认添加标准库依赖项](#dependency-on-the-standard-library-added-by-default)
+* [Kotlin 项目要求使用较新版本的 Gradle](#minimum-gradle-version-for-kotlin-projects)
+* [改进 IDE 对 Gradle Kotlin DSL 的支持](#improved-gradle-kts-support-in-the-ide)
 
-### Dependency on the standard library added by default
+### 默认添加标准库依赖项 {id=dependency-on-the-standard-library-added-by-default}
 
-You no longer need to declare a dependency on the `stdlib` library in any Kotlin Gradle project, including a multiplatform one.
-The dependency is added by default. 
+现在所有 Kotlin Gradle 项目（包括多平台项目）都会默认添加 `stdlib` 依赖项，无需手动声明。
 
-The automatically added standard library will be the same version of the Kotlin Gradle plugin, 
-since they have the same versioning.
+标准库和 Kotlin Gradle 插件采用相同的版本编号，因此自动添加的标准库版本与插件版本一致。
 
-For platform-specific source sets, the corresponding platform-specific variant of the library is used, while a common standard 
-library is added to the rest. The Kotlin Gradle plugin will select the appropriate JVM standard library depending on 
-the `kotlinOptions.jvmTarget` [compiler option](gradle-compiler-options.md) of your Gradle build script.
+对于平台专用源码集，插件会使用相应平台的标准库变体。其余源码集则会添加公共标准库。Kotlin Gradle 插件会根据 Gradle 构建脚本中的 `kotlinOptions.jvmTarget` [编译器选项](gradle-compiler-options.md)选择合适的 JVM 标准库。
 
-[Learn how to change the default behavior](gradle-configure-project.md#dependency-on-the-standard-library).
+[了解如何更改默认行为](gradle-configure-project.md#dependency-on-the-standard-library)。
 
-### Minimum Gradle version for Kotlin projects
+### Kotlin 项目要求的最低 Gradle 版本 {id=minimum-gradle-version-for-kotlin-projects}
 
-To enjoy the new features in your Kotlin projects, update Gradle to the [latest version](https://gradle.org/releases/). 
-Multiplatform projects require Gradle 6.0 or later, while other Kotlin projects work with Gradle 5.4 or later.
+要在 Kotlin 项目中使用新特性，请将 Gradle 更新到[最新版本](https://gradle.org/releases/)。多平台项目要求使用 Gradle 6.0 或更高版本，其他 Kotlin 项目则可以使用 Gradle 5.4 或更高版本。
 
-### Improved *.gradle.kts support in the IDE 
+### 改进 IDE 对 *.gradle.kts 的支持 {id=improved-gradle-kts-support-in-the-ide}
 
-In 1.4.0, we continued improving the IDE support for Gradle Kotlin DSL scripts (`*.gradle.kts` files). Here is what the new
-version brings:
+在 1.4.0 中，我们继续改进 IDE 对 Gradle Kotlin DSL 脚本（`*.gradle.kts` 文件）的支持。新版本带来了以下变化：
 
-- _Explicit loading of script configurations_ for better performance. Previously, the changes you make to the build script
-were loaded automatically in the background. To improve the performance, we've disabled the automatic loading of build script
-configuration in 1.4.0. Now the IDE loads the changes only when you explicitly apply them.
+- _显式加载脚本配置_以提高性能。以前，IDE 会在后台自动加载对构建脚本的更改。为提高性能，1.4.0 禁用了构建脚本配置的自动加载。现在，只有显式应用更改时，IDE 才会加载这些更改。
 
-  In Gradle versions earlier than 6.0, you need to manually load the script configuration by clicking **Load Configuration** in the editor.
+  如果使用低于 6.0 的 Gradle 版本，需要在编辑器中点击 **Load Configuration** 手动加载脚本配置。
 
-  ![*.gradle.kts – Load Configuration](gradle-kts-load-config.png)
+  ![加载 *.gradle.kts 配置](gradle-kts-load-config.png)
 
-  In Gradle 6.0 and above, you can explicitly apply changes by clicking **Load Gradle Changes** or by reimporting the
-Gradle project.
+  使用 Gradle 6.0 或更高版本时，可以点击 **Load Gradle Changes** 或重新导入 Gradle 项目，显式应用更改。
  
-  We've added one more action in IntelliJ IDEA 2020.1 with Gradle 6.0 and above – **Load Script Configurations**, which loads changes
-to the script configurations without updating the whole project. This takes much less time than reimporting the whole project.
+  在搭配 Gradle 6.0 或更高版本使用的 IntelliJ IDEA 2020.1 中，我们还添加了 **Load Script Configurations** 操作。它只加载脚本配置的更改，无需更新整个项目，耗时远少于重新导入整个项目。
 
-  ![*.gradle.kts – Load Script Changes and Load Gradle Changes](gradle-kts.png)
+  ![加载 *.gradle.kts 脚本更改与 Gradle 更改](gradle-kts.png)
 
-  You should also **Load Script Configurations** for newly created scripts or when you open a project with new Kotlin plugin for the first time.
+  对于新建的脚本，或首次使用新版 Kotlin 插件打开项目时，也应执行 **Load Script Configurations** 操作。
   
-  With Gradle 6.0 and above, you are now able to load all scripts at once as opposed to the previous implementation where
-  they were loaded individually. Since each request requires the Gradle configuration phase to be executed, this could be
-  resource-intensive for large Gradle projects. 
+  使用 Gradle 6.0 或更高版本时，现在可以一次加载所有脚本。以前需要逐个加载，每次请求都要运行 Gradle 配置阶段，对大型 Gradle 项目而言可能消耗大量资源。
   
-  Currently, such loading is limited to `build.gradle.kts` and `settings.gradle.kts` files (please vote for the related [issue](https://github.com/gradle/gradle/issues/12640)).
-  To enable highlighting for `init.gradle.kts` or applied [script plugins](https://docs.gradle.org/current/userguide/plugins.html#sec:script_plugins),
-  use the old mechanism – adding them to standalone scripts. Configuration for that scripts will be loaded separately when you need it.
-  You can also enable auto-reload for such scripts.
+  目前，批量加载仅适用于 `build.gradle.kts` 和 `settings.gradle.kts` 文件（欢迎为相关[问题](https://github.com/gradle/gradle/issues/12640)投票）。要为 `init.gradle.kts` 或已应用的[脚本插件](https://docs.gradle.org/current/userguide/plugins.html#sec:script_plugins)启用语法高亮，请沿用原来的方式，将它们添加到独立脚本列表中。IDE 会按需单独加载这些脚本的配置。也可以为它们启用自动重新加载。
     
-  ![*.gradle.kts – Add to standalone scripts](gradle-kts-standalone.png)
+  ![将 *.gradle.kts 添加到独立脚本列表](gradle-kts-standalone.png)
   
-- _Better error reporting_. Previously you could only see errors from the Gradle Daemon in separate log files. Now the
-Gradle Daemon returns all the information about errors directly and shows it in the Build tool window. This saves you both
-time and effort.
+- _改进错误报告_。以前，只能在单独的日志文件中查看 Gradle 守护进程的错误。现在，Gradle 守护进程会直接返回所有错误信息，并显示在 **Build** 工具窗口中，方便排查。
 
-## Standard library
+## 标准库 {id=standard-library}
 
-Here is the list of the most significant changes to the Kotlin standard library in 1.4.0: 
+Kotlin 1.4.0 标准库的主要变化如下：
 
-- [Common exception processing API](#common-exception-processing-api)
-- [New functions for arrays and collections](#new-functions-for-arrays-and-collections)
-- [Functions for string manipulations](#functions-for-string-manipulations)
-- [Bit operations](#bit-operations)
-- [Delegated properties improvements](#delegated-properties-improvements)
-- [Converting from KType to Java Type](#converting-from-ktype-to-java-type)
-- [Proguard configurations for Kotlin reflection](#proguard-configurations-for-kotlin-reflection)
-- [Improving the existing API](#improving-the-existing-api)
-- [module-info descriptors for stdlib artifacts](#module-info-descriptors-for-stdlib-artifacts)
-- [Deprecations](#deprecations)
-- [Exclusion of the deprecated experimental coroutines](#exclusion-of-the-deprecated-experimental-coroutines)
+- [通用异常处理 API](#common-exception-processing-api)
+- [新增数组和集合函数](#new-functions-for-arrays-and-collections)
+- [字符串操作函数](#functions-for-string-manipulations)
+- [位运算](#bit-operations)
+- [委托属性改进](#delegated-properties-improvements)
+- [从 KType 转换为 Java Type](#converting-from-ktype-to-java-type)
+- [Kotlin 反射的 ProGuard 配置](#proguard-configurations-for-kotlin-reflection)
+- [现有 API 改进](#improving-the-existing-api)
+- [标准库构件的 module-info 描述符](#module-info-descriptors-for-stdlib-artifacts)
+- [弃用项](#deprecations)
+- [移除已弃用的实验性协程](#exclusion-of-the-deprecated-experimental-coroutines)
 
-### Common exception processing API
+### 通用异常处理 API {id=common-exception-processing-api}
 
-The following API elements have been moved to the common library:
+以下 API 已移至公共库：
 
-* `Throwable.stackTraceToString()` extension function, which returns the detailed description of this throwable with its
-stack trace, and `Throwable.printStackTrace()`, which prints this description to the standard error output.
-* `Throwable.addSuppressed()` function, which lets you specify the exceptions that were suppressed in order to deliver
-the exception, and the `Throwable.suppressedExceptions` property, which returns a list of all the suppressed exceptions.
-* `@Throws` annotation, which lists exception types that will be checked when the function is compiled to a platform method
-(on JVM or native platforms). 
+* 扩展函数 `Throwable.stackTraceToString()` 返回包含栈跟踪信息的异常详细说明，`Throwable.printStackTrace()` 将该说明打印到标准错误输出。
+* 函数 `Throwable.addSuppressed()` 用于指定为了传递当前异常而被抑制的其他异常，属性 `Throwable.suppressedExceptions` 返回所有被抑制异常的列表。
+* `@Throws` 注解列出函数编译为平台方法（JVM 或原生平台）时需要检查的异常类型。
 
-### New functions for arrays and collections
+### 新增数组和集合函数 {id=new-functions-for-arrays-and-collections}
 
-#### Collections
+#### 集合 {id=collections}
 
-In 1.4.0, the standard library includes a number of useful functions for working with **collections**:
+在 1.4.0 中，标准库新增了多个用于处理**集合**的实用函数：
 
-* `setOfNotNull()`, which makes a set consisting of all the non-null items among the provided arguments.
+* `setOfNotNull()` 将传入实参中的所有非空值组成一个集合。
 
     ```kotlin
     fun main() {
@@ -1079,7 +939,7 @@ In 1.4.0, the standard library includes a number of useful functions for working
     ```
     {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-* `shuffled()` for sequences.
+* 序列也支持 `shuffled()`。
 
     ```kotlin
     fun main() {
@@ -1092,8 +952,7 @@ In 1.4.0, the standard library includes a number of useful functions for working
     ```
     {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-* `*Indexed()` counterparts for `onEach()` and `flatMap()`.
-The operation that they apply to the collection elements has the element index as a parameter.
+* `onEach()` 和 `flatMap()` 新增了相应的 `*Indexed()` 版本。它们对集合元素执行的操作会额外接收元素索引作为参数。
 
     ```kotlin
     fun main() {
@@ -1112,8 +971,7 @@ The operation that they apply to the collection elements has the element index a
     ```
     {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-* `*OrNull()` counterparts `randomOrNull()`, `reduceOrNull()`, and `reduceIndexedOrNull()`. 
-They return `null` on empty collections.
+* 新增 `*OrNull()` 版本，包括 `randomOrNull()`、`reduceOrNull()` 和 `reduceIndexedOrNull()`。集合为空时，这些函数返回 `null`。
 
     ```kotlin
     fun main() {
@@ -1126,8 +984,7 @@ They return `null` on empty collections.
     ```
     {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-* `runningFold()`, its synonym `scan()`, and `runningReduce()` apply the given operation to the collection elements sequentially,
- similarly to`fold()` and `reduce()`; the difference is that these new functions return the whole sequence of intermediate results.
+* `runningFold()`、其同义函数 `scan()` 和 `runningReduce()` 与 `fold()` 和 `reduce()` 类似，会依次对集合元素执行指定操作。区别在于，这些新函数会按顺序返回所有中间结果。
 
     ```kotlin
     fun main() {
@@ -1142,8 +999,7 @@ They return `null` on empty collections.
     ```
     {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-* `sumOf()` takes a selector function and returns a sum of its values for all elements of a collection.
-`sumOf()` can produce sums of the types `Int`, `Long`, `Double`, `UInt`, and `ULong`. On the JVM, `BigInteger` and `BigDecimal` are also available.
+* `sumOf()` 接受一个选择器函数，对集合中的每个元素应用该函数，并返回结果之和。求和结果可以是 `Int`、`Long`、`Double`、`UInt` 或 `ULong` 类型，在 JVM 上还可以是 `BigInteger` 或 `BigDecimal`。
 
     ```kotlin
     data class OrderItem(val name: String, val price: Double, val count: Int)
@@ -1163,12 +1019,8 @@ They return `null` on empty collections.
     ```
     {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-* The `min()` and `max()` functions have been renamed to `minOrNull()` and `maxOrNull()` to comply with the naming
-  convention used across the Kotlin collections API. An `*OrNull` suffix in the function name means that it returns `null`
-  if the receiver collection is empty. The same applies to `minBy()`, `maxBy()`, `minWith()`, `maxWith()` – in 1.4, 
-  they have `*OrNull()` synonyms.
-* The new `minOf()` and `maxOf()` extension functions return the minimum and the maximum value of the given selector function
-  on the collection items.
+* 为遵循 Kotlin 集合 API 的统一命名约定，`min()` 和 `max()` 分别更名为 `minOrNull()` 和 `maxOrNull()`。函数名中的 `*OrNull` 后缀表示接收者集合为空时返回 `null`。同样，1.4 还为 `minBy()`、`maxBy()`、`minWith()` 和 `maxWith()` 添加了对应的 `*OrNull()` 同义函数。
+* 新增的扩展函数 `minOf()` 和 `maxOf()` 会对集合元素应用给定的选择器函数，并分别返回结果中的最小值和最大值。
 
     ```kotlin
     data class OrderItem(val name: String, val price: Double, val count: Int)
@@ -1186,12 +1038,11 @@ They return `null` on empty collections.
     ```
     {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-    There are also `minOfWith()` and `maxOfWith()`, which take a `Comparator` as an argument, and `*OrNull()` versions
-of all four functions that return `null` on empty collections.
+    此外还有接受 `Comparator` 实参的 `minOfWith()` 和 `maxOfWith()`。这四个函数都提供了对应的 `*OrNull()` 版本，在集合为空时返回 `null`。
 
-* New overloads for `flatMap` and `flatMapTo` let you use transformations with return types that don't match the receiver type, namely:
-    * Transformations to `Sequence` on `Iterable`, `Array`, and `Map`
-    * Transformations to `Iterable` on `Sequence`
+* `flatMap` 和 `flatMapTo` 新增了重载，允许转换函数的返回类型与接收者的类型不同。具体包括：
+    * 在 `Iterable`、`Array` 和 `Map` 上使用返回 `Sequence` 的转换函数
+    * 在 `Sequence` 上使用返回 `Iterable` 的转换函数
 
     ```kotlin
     fun main() {
@@ -1206,19 +1057,18 @@ of all four functions that return `null` on empty collections.
     ```
     {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-* `removeFirst()` and `removeLast()` shortcuts for removing elements from mutable lists, and `*orNull()` counterparts
-of these functions.
+* 提供了从可变列表中移除首尾元素的快捷函数 `removeFirst()` 和 `removeLast()`，以及相应的 `*OrNull()` 版本。
 
-#### Arrays
+#### 数组 {id=arrays}
 
-To provide a consistent experience when working with different container types, we've also added new functions for **arrays**:
+为了使不同容器类型的操作体验更加一致，我们还为**数组**添加了以下函数：
 
-* `shuffle()` puts the array elements in a random order.
-* `onEach()` performs the given action on each array element and returns the array itself.
-* `associateWith()` and `associateWithTo()` build maps with the array elements as keys.
-* `reverse()` for array subranges reverses the order of the elements in the subrange.
-* `sortDescending()` for array subranges sorts the elements in the subrange in descending order.
-* `sort()` and `sortWith()` for array subranges are now available in the common library.
+* `shuffle()` 随机打乱数组元素的顺序。
+* `onEach()` 对每个数组元素执行指定操作，并返回数组本身。
+* `associateWith()` 和 `associateWithTo()` 以数组元素为键构建映射。
+* `reverse()` 可以反转数组指定区间内的元素顺序。
+* `sortDescending()` 可以按降序排列数组指定区间内的元素。
+* 公共库现在也提供了对数组指定区间进行排序的 `sort()` 和 `sortWith()` 函数。
 
 ```kotlin
 fun main() {
@@ -1240,9 +1090,9 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-Additionally, there are new functions for conversions between `CharArray`/`ByteArray` and `String`:
-* `ByteArray.decodeToString()` and `String.encodeToByteArray()`
-* `CharArray.concatToString()` and `String.toCharArray()`
+此外，还新增了在 `CharArray`、`ByteArray` 与 `String` 之间相互转换的函数：
+* `ByteArray.decodeToString()` 和 `String.encodeToByteArray()`
+* `CharArray.concatToString()` 和 `String.toCharArray()`
 
 ```kotlin
 fun main() {
@@ -1257,9 +1107,7 @@ fun main() {
 
 #### ArrayDeque
 
-We've also added the `ArrayDeque` class – an implementation of a double-ended queue.
-A double-ended queue lets you add or remove elements both at the beginning or end of the queue in an amortized
-constant time. You can use a double-ended queue by default when you need a queue or a stack in your code.
+我们还新增了双端队列实现 `ArrayDeque` 类。双端队列允许在队首和队尾添加或移除元素，这些操作的摊销时间复杂度为常数。需要队列或栈时，可以优先考虑双端队列。
 
 ```kotlin
 fun main() {
@@ -1279,15 +1127,13 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-The `ArrayDeque` implementation uses a resizable array underneath: it stores the contents in a circular buffer, an `Array`,
-and resizes this `Array` only when it becomes full.
+`ArrayDeque` 的底层使用可调整大小的数组。它将元素存储在由 `Array` 实现的环形缓冲区中，仅在数组已满时扩容。
 
-### Functions for string manipulations
+### 字符串操作函数 {id=functions-for-string-manipulations}
 
-The standard library in 1.4.0 includes a number of improvements in the API for string manipulation:
+1.4.0 的标准库对字符串操作 API 做了多项改进：
 
-* `StringBuilder` has useful new extension functions: `set()`, `setRange()`, `deleteAt()`, `deleteRange()`, `appendRange()`,
-and others.
+* `StringBuilder` 新增了实用的扩展函数，包括 `set()`、`setRange()`、`deleteAt()`、`deleteRange()` 和 `appendRange()` 等。
 
     ```kotlin
         fun main() {
@@ -1303,10 +1149,8 @@ and others.
     ```
     {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-* Some existing functions of `StringBuilder` are available in the common library. Among them are `append()`, `insert()`,
-`substring()`, `setLength()`, and more. 
-* New functions `Appendable.appendLine()` and `StringBuilder.appendLine()` have been added to the common library. They
-replace the JVM-only `appendln()` functions of these classes.
+* 公共库现在提供了 `StringBuilder` 的部分已有函数，包括 `append()`、`insert()`、`substring()` 和 `setLength()` 等。
+* 公共库新增了 `Appendable.appendLine()` 和 `StringBuilder.appendLine()` 函数，用于取代这两个类型原来仅在 JVM 上提供的 `appendln()` 函数。
 
     ```kotlin
     fun main() {
@@ -1320,15 +1164,15 @@ replace the JVM-only `appendln()` functions of these classes.
     ```
     {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-### Bit operations
+### 位运算 {id=bit-operations}
 
-New functions for bit manipulations:
+新增以下位运算函数：
 * `countOneBits()` 
 * `countLeadingZeroBits()`
 * `countTrailingZeroBits()`
 * `takeHighestOneBit()`
 * `takeLowestOneBit()` 
-* `rotateLeft()` and `rotateRight()` (experimental)
+* `rotateLeft()` 和 `rotateRight()`（实验性）
 
 ```kotlin
 fun main() {
@@ -1342,22 +1186,20 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-### Delegated properties improvements
+### 委托属性改进 {id=delegated-properties-improvements}
 
-In 1.4.0, we have added new features to improve your experience with delegated properties in Kotlin:
-- Now a property can be delegated to another property.
-- A new interface `PropertyDelegateProvider` helps create delegate providers in a single declaration.
-- `ReadWriteProperty` now extends `ReadOnlyProperty` so you can use both of them for read-only properties.
+1.4.0 新增了以下特性，让 Kotlin 委托属性更易用：
+- 现在可以将属性委托给另一个属性。
+- 新接口 `PropertyDelegateProvider` 允许通过一条声明创建委托提供者。
+- `ReadWriteProperty` 现在继承自 `ReadOnlyProperty`，因此两者都可以用于只读属性。
 
-Aside from the new API, we've made some optimizations that reduce the resulting bytecode size. These optimizations are
-described in [this blog post](https://blog.jetbrains.com/kotlin/2019/12/what-to-expect-in-kotlin-1-4-and-beyond/#delegated-properties). 
+除了新增 API，我们还通过一些优化减小了生成的字节码体积。[这篇博客文章](https://blog.jetbrains.com/kotlin/2019/12/what-to-expect-in-kotlin-1-4-and-beyond/#delegated-properties)介绍了这些优化。
 
-[Learn more about delegated properties](delegated-properties.md).
+[详细了解委托属性](delegated-properties.md)。
 
-### Converting from KType to Java Type
+### 从 KType 转换为 Java Type {id=converting-from-ktype-to-java-type}
 
-A new extension property `KType.javaType` (currently experimental) in the stdlib helps you obtain a `java.lang.reflect.Type`
-from a Kotlin type without using the whole `kotlin-reflect` dependency.
+标准库新增了扩展属性 `KType.javaType`（目前处于实验阶段），可以根据 Kotlin 类型获取 `java.lang.reflect.Type`，无需引入完整的 `kotlin-reflect` 依赖项。
 
 ```kotlin
 import kotlin.reflect.javaType
@@ -1383,139 +1225,96 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.4"}
 
-### Proguard configurations for Kotlin reflection
+### Kotlin 反射的 ProGuard 配置 {id=proguard-configurations-for-kotlin-reflection}
 
-Starting from 1.4.0, we have embedded Proguard/R8 configurations for Kotlin Reflection in `kotlin-reflect.jar`. With this
-in place, most Android projects using R8 or Proguard should work with kotlin-reflect without needing any additional configuration.
-You no longer need to copy-paste the Proguard rules for kotlin-reflect internals. But note that you still need to explicitly 
-list all the APIs you're going to reflect on.
+从 1.4.0 开始，`kotlin-reflect.jar` 内置了 Kotlin 反射所需的 ProGuard 和 R8 配置。大多数使用 R8 或 ProGuard 的 Android 项目无需额外配置就能使用 `kotlin-reflect`。你不再需要复制针对 `kotlin-reflect` 内部实现的 ProGuard 规则，但仍需显式列出要通过反射访问的所有 API。
 
-### Improving the existing API
+### 现有 API 改进 {id=improving-the-existing-api}
 
-* Several functions now work on null receivers, for example:
-    * `toBoolean()` on strings
-    * `contentEquals()`, `contentHashcode()`, `contentToString()` on arrays
+* 一些函数现在可以在接收者为 `null` 时使用，例如：
+    * 字符串的 `toBoolean()`
+    * 数组的 `contentEquals()`、`contentHashCode()` 和 `contentToString()`
 
-* `NaN`, `NEGATIVE_INFINITY`, and `POSITIVE_INFINITY` in `Double` and `Float` are now defined as `const`, so you can use
-them as annotation arguments.
+* `Double` 和 `Float` 的 `NaN`、`NEGATIVE_INFINITY` 和 `POSITIVE_INFINITY` 现已声明为 `const`，可以用作注解实参。
 
-* New constants `SIZE_BITS` and `SIZE_BYTES` in `Double` and `Float` contain the number of bits and bytes used
-to represent an instance of the type in binary form.
+* `Double` 和 `Float` 新增了常量 `SIZE_BITS` 和 `SIZE_BYTES`，分别表示该类型实例的二进制表示所占的位数和字节数。
 
-* The `maxOf()` and `minOf()` top-level functions can accept a variable number of arguments (`vararg`).
+* 顶层函数 `maxOf()` 和 `minOf()` 现在可以接受可变数量的实参（`vararg`）。
 
-### module-info descriptors for stdlib artifacts
+### 标准库构件的 module-info 描述符 {id=module-info-descriptors-for-stdlib-artifacts}
 
-Kotlin 1.4.0 adds `module-info.java` module information to default standard library artifacts. This lets you use them with 
-[jlink tool](https://docs.oracle.com/en/java/javase/11/tools/jlink.html), which generates custom Java runtime images
-containing only the platform modules that are required for your app.
-You could already use jlink with Kotlin standard library artifacts, but you had to use separate artifacts to do so – the
-ones with the "modular" classifier – and the whole setup wasn't straightforward.  
-In Android, make sure you use the Android Gradle plugin version 3.2 or higher, which can correctly process jar files with module-info.
+Kotlin 1.4.0 为默认的标准库构件添加了 `module-info.java` 模块信息，以便搭配 [jlink 工具](https://docs.oracle.com/en/java/javase/11/tools/jlink.html)使用。该工具可以生成自定义的 Java 运行时镜像，仅包含应用所需的平台模块。以前也可以将 jlink 与 Kotlin 标准库构件一起使用，但必须使用带有 `modular` 分类标识的独立构件，配置过程也较繁琐。
+在 Android 上，请确保使用 Android Gradle 插件 3.2 或更高版本，以正确处理包含模块信息的 JAR 文件。
 
-### Deprecations
+### 弃用项 {id=deprecations}
 
-#### toShort() and toByte() of Double and Float
+#### Double 和 Float 的 toShort() 和 toByte() {id=toshort-and-tobyte-of-double-and-float}
 
-We've deprecated the functions `toShort()` and `toByte()` on `Double` and `Float` because they could lead to unexpected results
-because of the narrow value range and smaller variable size.
+由于目标类型的取值范围较窄、存储空间较小，`Double` 和 `Float` 的 `toShort()` 和 `toByte()` 函数可能产生意外结果，因此已弃用。
 
-To convert floating-point numbers to `Byte` or `Short`, use the two-step conversion: first, convert them to `Int`, and then 
-convert them again to the target type.
+要将浮点数转换为 `Byte` 或 `Short`，请分两步进行：先转换为 `Int`，再转换为目标类型。
 
-#### contains(), indexOf(), and lastIndexOf() on floating-point arrays
+#### 浮点数数组的 contains()、indexOf() 和 lastIndexOf() {id=contains-indexof-and-lastindexof-on-floating-point-arrays}
 
-We've deprecated the `contains()`, `indexOf()`, and `lastIndexOf()` extension functions of `FloatArray` and `DoubleArray`
-because they use the [IEEE 754](https://en.wikipedia.org/wiki/IEEE_754) standard equality, which contradicts the total
-order equality in some corner cases. See [this issue](https://youtrack.jetbrains.com/issue/KT-28753) for details.
+`FloatArray` 和 `DoubleArray` 的扩展函数 `contains()`、`indexOf()` 和 `lastIndexOf()` 已弃用。它们使用 [IEEE 754](https://en.wikipedia.org/wiki/IEEE_754) 标准的相等性规则，在某些边界情况下与全序关系定义的相等性不一致。详情请参阅[此问题](https://youtrack.jetbrains.com/issue/KT-28753)。
 
-#### min() and max() collection functions
+#### 集合的 min() 和 max() 函数 {id=min-and-max-collection-functions}
 
-We've deprecated the `min()` and `max()` collection functions in favor of `minOrNull()` and `maxOrNull()`, which more
-properly reflect their behavior – returning `null` on empty collections.
-See [this issue](https://youtrack.jetbrains.com/issue/KT-38854) for details. 
+集合函数 `min()` 和 `max()` 已弃用，请改用 `minOrNull()` 和 `maxOrNull()`。新名称更准确地反映了集合为空时返回 `null` 的行为。详情请参阅[此问题](https://youtrack.jetbrains.com/issue/KT-38854)。
 
-### Exclusion of the deprecated experimental coroutines
+### 移除已弃用的实验性协程 {id=exclusion-of-the-deprecated-experimental-coroutines}
  
-The `kotlin.coroutines.experimental` API was deprecated in favor of kotlin.coroutines in 1.3.0. In 1.4.0, we're completing
-the deprecation cycle for `kotlin.coroutines.experimental` by removing it from the standard library. For those who still
-use it on the JVM, we've provided a compatibility artifact `kotlin-coroutines-experimental-compat.jar` with all the experimental
-coroutines APIs. We've published it to Maven, and we include it in the Kotlin distribution alongside the standard library.
+在 1.3.0 中，`kotlin.coroutines.experimental` API 已弃用，由 `kotlin.coroutines` 取代。1.4.0 从标准库中移除了 `kotlin.coroutines.experimental`，完成了弃用流程。对于在 JVM 上仍使用旧 API 的用户，我们提供了包含全部实验性协程 API 的兼容构件 `kotlin-coroutines-experimental-compat.jar`。该构件已发布到 Maven，也与标准库一起包含在 Kotlin 发行包中。
 
-## Stable JSON serialization
+## JSON 序列化进入稳定阶段 {id=stable-json-serialization}
 
-With Kotlin 1.4.0, we are shipping the first stable version of [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) -
-1.0.0-RC. Now we are pleased to declare the JSON serialization API in `kotlinx-serialization-core` (previously known as `kotlinx-serialization-runtime`)
-stable. Libraries for other serialization formats remain experimental, along with some advanced parts of the core library.
+随着 Kotlin 1.4.0 的发布，我们也推出了 [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) 首个稳定版的候选版本 1.0.0-RC。`kotlinx-serialization-core`（原名为 `kotlinx-serialization-runtime`）中的 JSON 序列化 API 现已稳定。其他序列化格式的库及核心库的部分高级功能仍处于实验阶段。
 
-We have significantly reworked the API for JSON serialization to make it more consistent and easier to use. From now on,
-we'll continue developing the JSON serialization API in a backward-compatible manner.
-However, if you have used previous versions of it, you'll need to rewrite some of your code when migrating to 1.0.0-RC.
-To help you with this, we also offer the **[Kotlin Serialization Guide](https://github.com/Kotlin/kotlinx.serialization/blob/master/docs/serialization-guide.md)** –
-the complete set of documentation for `kotlinx.serialization`. It will guide you through the process of using the most
-important features and it can help you address any issues that you might face.
+我们对 JSON 序列化 API 做了大幅调整，使其更一致、更易用。今后，该 API 将在保持向后兼容的前提下继续演进。不过，如果使用过早期版本，迁移到 1.0.0-RC 时仍需改写部分代码。为此，我们提供了 **[Kotlin 序列化指南](serialization.md)**。这是 `kotlinx.serialization` 的完整文档，介绍了主要特性的使用方法，并帮助你解决可能遇到的问题。
 
->**Note**: `kotlinx-serialization` 1.0.0-RC only works with Kotlin compiler 1.4. Earlier compiler versions are not compatible.
+> **注意**：`kotlinx-serialization` 1.0.0-RC 仅适用于 Kotlin 1.4 编译器，与更早的编译器版本不兼容。
 >
 {style="note"}
 
-## Scripting and REPL
+## 脚本与 REPL {id=scripting-and-repl}
 
-In 1.4.0, scripting in Kotlin benefits from a number of functional and performance improvements along with other updates.
-Here are some of the key changes:
+在 1.4.0 中，Kotlin 脚本支持获得了多项功能和性能改进。主要变化包括：
 
-- [New dependencies resolution API](#new-dependencies-resolution-api)
-- [New REPL API](#new-repl-api)
-- [Compiled scripts cache](#compiled-scripts-cache)
-- [Artifacts renaming](#artifacts-renaming)
+- [新的依赖项解析 API](#new-dependencies-resolution-api)
+- [新的 REPL API](#new-repl-api)
+- [已编译脚本缓存](#compiled-scripts-cache)
+- [构件更名](#artifacts-renaming)
 
-To help you become more familiar with scripting in Kotlin, we've prepared a [project with examples](https://github.com/Kotlin/kotlin-script-examples).
-It contains examples of the standard scripts (`*.main.kts`) and examples of uses of the Kotlin Scripting API and custom
-script definitions. Please give it a try and share your feedback using our [issue tracker](https://youtrack.jetbrains.com/issues/KT).
+为了帮助你熟悉 Kotlin 脚本，我们准备了一个[示例项目](https://github.com/Kotlin/kotlin-script-examples)，其中包含标准脚本（`*.main.kts`）示例，以及使用 Kotlin 脚本 API 和自定义脚本定义的示例。欢迎试用并通过[问题跟踪系统](https://youtrack.jetbrains.com/issues/KT)反馈。
 
-### New dependencies resolution API
+### 新的依赖项解析 API {id=new-dependencies-resolution-api}
 
-In 1.4.0, we've introduced a new API for resolving external dependencies (such as Maven artifacts), along with implementations
-for it. This API is published in the new artifacts `kotlin-scripting-dependencies` and `kotlin-scripting-dependencies-maven`.
-The previous dependency resolution functionality in `kotlin-script-util` library is now deprecated.
+1.4.0 引入了用于解析外部依赖项（如 Maven 构件）的新 API 及其实现。此 API 通过新构件 `kotlin-scripting-dependencies` 和 `kotlin-scripting-dependencies-maven` 发布。`kotlin-script-util` 库原有的依赖项解析功能已弃用。
 
-### New REPL API
+### 新的 REPL API {id=new-repl-api}
 
-The new experimental REPL API is now a part of the Kotlin Scripting API. There are also several implementations of it in
-the published artifacts, and some have advanced functionality, such as code completion. We use this API in the 
-[Kotlin Jupyter kernel](https://blog.jetbrains.com/kotlin/2020/05/kotlin-kernel-for-jupyter-notebook-v0-8/)
-and now you can try it in your own custom shells and REPLs.
+新的实验性 REPL API 已成为 Kotlin 脚本 API 的一部分。已发布的构件中包含该 API 的多种实现，部分实现还提供代码补全等高级功能。我们已在 [Kotlin Jupyter 内核](https://blog.jetbrains.com/kotlin/2020/05/kotlin-kernel-for-jupyter-notebook-v0-8/)中使用该 API，现在你也可以在自己的自定义 shell 和 REPL 中试用它。
 
-### Compiled scripts cache
+### 已编译脚本缓存 {id=compiled-scripts-cache}
 
-The Kotlin Scripting API now provides the ability to implement a compiled scripts cache, significantly speeding up subsequent
-executions of unchanged scripts. Our default advanced script implementation `kotlin-main-kts` already has its own cache.
+Kotlin 脚本 API 现在支持实现已编译脚本的缓存，可显著加快未修改脚本的后续执行速度。默认的高级脚本实现 `kotlin-main-kts` 已内置缓存。
 
-### Artifacts renaming
+### 构件更名 {id=artifacts-renaming}
 
-In order to avoid confusion about artifact names, we've renamed `kotlin-scripting-jsr223-embeddable` and `kotlin-scripting-jvm-host-embeddable`
-to just `kotlin-scripting-jsr223` and `kotlin-scripting-jvm-host`. These artifacts depend on the `kotlin-compiler-embeddable`
-artifact, which shades the bundled third-party libraries to avoid usage conflicts. With this renaming, we're making the usage of
-`kotlin-compiler-embeddable` (which is safer in general) the default for scripting artifacts.
-If, for some reason, you need artifacts that depend on the unshaded `kotlin-compiler`, use the artifact versions with the 
-`-unshaded` suffix, such as `kotlin-scripting-jsr223-unshaded`. Note that this renaming affects only the scripting artifacts
-that are supposed to be used directly; names of other artifacts remain unchanged.
+为避免构件名称引起混淆，我们将 `kotlin-scripting-jsr223-embeddable` 和 `kotlin-scripting-jvm-host-embeddable` 分别更名为 `kotlin-scripting-jsr223` 和 `kotlin-scripting-jvm-host`。这些构件依赖 `kotlin-compiler-embeddable`，后者会重定位捆绑的第三方库以避免冲突。更名后，脚本构件默认使用通常更安全的 `kotlin-compiler-embeddable`。如果需要依赖未重定位版本 `kotlin-compiler` 的构件，请使用带 `-unshaded` 后缀的版本，例如 `kotlin-scripting-jsr223-unshaded`。此次更名仅涉及供用户直接使用的脚本构件，其他构件的名称保持不变。
 
-## Migrating to Kotlin 1.4.0 {id=migrating-to-kotlin-1-4-0}
+## 迁移到 Kotlin 1.4.0 {id=migrating-to-kotlin-1-4-0}
 
-The Kotlin plugin's migration tools help you migrate your projects from earlier versions of Kotlin to 1.4.0.
+Kotlin 插件中的迁移工具可帮助你将项目从旧版 Kotlin 迁移到 1.4.0。
 
-Just change the Kotlin version to `1.4.0` and re-import your Gradle or Maven project. The IDE will then ask you about migration.
+只需将 Kotlin 版本改为 `1.4.0`，然后重新导入 Gradle 或 Maven 项目。IDE 随后会询问是否迁移。
  
-If you agree, it will run migration code inspections that will check your code and suggest corrections for anything that doesn't work 
-or that is not recommended in 1.4.0. 
+如果同意，IDE 会执行迁移代码检查，找出在 1.4.0 中不再适用或不再推荐的写法，并给出修改建议。
 
-![Run migration](run-migration-wn.png){width=300}
+![执行迁移](run-migration-wn.png){width=300}
 
-Code inspections have different [severity levels](https://www.jetbrains.com/help/idea/configuring-inspection-severities.html), 
-to help you decide which suggestions to accept and which to ignore.
+各项代码检查有不同的[严重级别](https://www.jetbrains.com/help/idea/configuring-inspection-severities.html)，可以帮助你判断哪些建议应采纳、哪些可以忽略。
 
-![Migration inspections](migration-inspection-wn.png)
+![迁移检查](migration-inspection-wn.png)
 
-Kotlin 1.4.0 is a [feature release](kotlin-evolution-principles.md#language-and-tooling-releases) and therefore can 
-bring incompatible changes to the language. Find the detailed list of such changes in the **[Compatibility Guide for Kotlin 1.4](compatibility-guide-14.md)**.
+Kotlin 1.4.0 是一个功能版本，可能引入不兼容的语言变更。详细列表请参阅 **[Kotlin 1.4 兼容性指南](compatibility-guide-14.md)**。

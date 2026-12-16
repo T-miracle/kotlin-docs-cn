@@ -4,29 +4,33 @@
     <toc-element toc-title="首页" topic="home.topic"/>
     <toc-element topic="translator-says.md"/>
     <toc-element toc-title="开始使用" topic="getting-started.md"/>
-    <toc-element toc-title="参加 Kotlin 之旅" topic="kotlin-tour-welcome.md">
-        <toc-element hidden="true" topic="kotlin-tour-hello-world.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-basic-types.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-collections.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-control-flow.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-functions.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-classes.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-null-safety.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-intermediate-extension-functions.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-intermediate-scope-functions.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-intermediate-lambdas-receiver.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-intermediate-classes-interfaces.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-intermediate-objects.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-intermediate-open-special-classes.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-intermediate-properties.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-intermediate-null-safety.md"/>
-        <toc-element hidden="true" topic="kotlin-tour-intermediate-libraries-and-apis.md"/>
+    <toc-element toc-title="参加 Kotlin 之旅">
+        <toc-element toc-title="Kotlin 之旅概览" topic="kotlin-tour-welcome.md"/>
+        <toc-element toc-title="初级" progress-tracking="true" exclude-from-search="true">
+            <toc-element topic="kotlin-tour-hello-world.md"/>
+            <toc-element topic="kotlin-tour-basic-types.md"/>
+            <toc-element topic="kotlin-tour-collections.md"/>
+            <toc-element topic="kotlin-tour-control-flow.md"/>
+            <toc-element topic="kotlin-tour-functions.md"/>
+            <toc-element topic="kotlin-tour-classes.md"/>
+            <toc-element topic="kotlin-tour-null-safety.md"/>
+        </toc-element>
+        <toc-element toc-title="中级" progress-tracking="true" exclude-from-search="true">
+            <toc-element topic="kotlin-tour-intermediate-extension-functions.md"/>
+            <toc-element topic="kotlin-tour-intermediate-scope-functions.md"/>
+            <toc-element topic="kotlin-tour-intermediate-lambdas-receiver.md"/>
+            <toc-element topic="kotlin-tour-intermediate-classes-interfaces.md"/>
+            <toc-element topic="kotlin-tour-intermediate-objects.md"/>
+            <toc-element topic="kotlin-tour-intermediate-open-special-classes.md"/>
+            <toc-element topic="kotlin-tour-intermediate-properties.md"/>
+            <toc-element topic="kotlin-tour-intermediate-null-safety.md"/>
+            <toc-element topic="kotlin-tour-intermediate-libraries-and-apis.md"/>
+        </toc-element>
     </toc-element>
     <toc-element toc-title="Kotlin 的新增功能">
-        <toc-element toc-title="Kotlin 2.3.0-RC3" topic="whatsnew-eap.md"/>
-        <toc-element toc-title="Kotlin 2.2.20" accepts-web-file-names="whatsnew.html" topic="whatsnew2220.md"/>
-        <toc-element toc-title="Kotlin 2.2.0" topic="whatsnew22.md"/>
-        <toc-element topic="compatibility-guide-22.md"/>
+        <toc-element toc-title="Kotlin 2.5.0-RC2" hidden="true" topic="whatsnew-eap.md"/>
+        <toc-element toc-title="Kotlin 2.5.0" accepts-web-file-names="whatsnew.html" topic="whatsnew25.md"/>
+        <toc-element toc-title="兼容性指南" accepts-web-file-names="compatibility-guide.html" topic="compatibility-guide-25.md"/>
     </toc-element>
     <toc-element toc-title="语言指南">
         <toc-element toc-title="基本语法">
@@ -53,11 +57,10 @@
             <toc-element topic="control-flow.md"/>
             <toc-element topic="returns.md"/>
         </toc-element>
-        <toc-element toc-title="错误处理" topic="exceptions.md"/>
+        <toc-element toc-title="异常处理" topic="exceptions.md"/>
         <toc-element toc-title="函数">
             <toc-element topic="functions.md"/>
             <toc-element toc-title="Lambda 表达式" topic="lambdas.md"/>
-            <toc-element topic="this-expressions.md"/>
             <toc-element toc-title="构建器">
                 <toc-element topic="type-safe-builders.md"/>
                 <toc-element topic="using-builders-with-builder-inference.md"/>
@@ -65,6 +68,7 @@
             <toc-element topic="context-parameters.md"/>
             <toc-element topic="inline-functions.md"/>
             <toc-element topic="operator-overloading.md"/>
+            <toc-element topic="unused-return-value-checker.md"/>
         </toc-element>
         <toc-element toc-title="类和接口">
             <toc-element topic="classes.md"/>
@@ -74,6 +78,7 @@
             <toc-element topic="delegation.md"/>
             <toc-element topic="inheritance.md"/>
             <toc-element topic="object-declarations.md"/>
+            <toc-element topic="this-expressions.md"/>
             <toc-element toc-title="特殊类和接口">
                 <toc-element topic="sealed-classes.md"/>
                 <toc-element topic="enum-classes.md"/>
@@ -88,44 +93,44 @@
         </toc-element>
         <toc-element topic="null-safety.md"/>
         <toc-element topic="equality.md"/>
-        <toc-element toc-title="泛型" topic="generics.md"/>
+        <toc-element toc-title="泛型" topic="generics.md">
+            <toc-element topic="type-covariant.md" hidden="true"/>
+            <toc-element topic="why-producer-cant-use-set-and-add-function.md" hidden="true"/>
+        </toc-element>
         <toc-element toc-title="并发">
-            <toc-element topic="async-programming.md"/>
+            <toc-element topic="async-programming.md" toc-title="异步编程"/>
             <toc-element topic="coroutines-overview.md"/>
         </toc-element>
-        <toc-element topic="reflection.md"/>
         <toc-element accepts-web-file-names="multi-declarations.html" topic="destructuring-declarations.md"/>
         <toc-element toc-title="语言参考">
-            <toc-element toc-title="Grammar" href="https://kotlinlang.org/docs/reference/grammar.html"/>
-            <toc-element href="https://kotlinlang.org/spec/" toc-title="Language specification"/>
+            <toc-element toc-title="语法" href="https://kotlinlang.org/grammar/"/>
+            <toc-element href="https://kotlinlang.org/spec/" toc-title="语言规范"/>
         </toc-element>
     </toc-element>
     <toc-element toc-title="开发">
-        <toc-element toc-title="服务端开发">
+        <toc-element toc-title="后端开发">
             <toc-element toc-title="概览" accepts-web-file-names="httpservlets.html" topic="server-overview.md"/>
             <toc-element topic="mixing-java-kotlin-intellij.md" toc-title="将 Kotlin 添加到 Java 项目"/>
             <toc-element topic="jvm-test-using-junit.md" toc-title="使用 Kotlin 测试 Java 代码"/>
-            <toc-element toc-title="使用 Kotlin 和 Spring Boot 创建 Web 应用">
+            <toc-element topic="jvm-test-maven.md" toc-title="使用 Maven 测试"/>
+            <toc-element topic="jvm-annotation-processors.md" toc-title="使用注解处理器"/>
+            <toc-element topic="jvm-code-analysis.md" toc-title="使用代码分析工具"/>
+            <toc-element toc-title="使用 Kotlin 和 Spring Boot 创建 Web 应用" progress-tracking="true">
                 <toc-element accepts-web-file-names="jvm-spring-boot-restful.html,spring-boot-restful.html,spring-boot-restful-db.html,jvm-spring-boot-restful-db.html" topic="jvm-get-started-spring-boot.md"/>
                 <toc-element toc-title="创建 Spring Boot 项目" topic="jvm-create-project-with-spring-boot.md"/>
                 <toc-element toc-title="使用数据类升级你的项目" topic="jvm-spring-boot-add-data-class.md"/>
                 <toc-element topic="jvm-spring-boot-add-db-support.md"/>
                 <toc-element toc-title="使用 Spring Data CrudRepository" topic="jvm-spring-boot-using-crudrepository.md"/>
             </toc-element>
+            <toc-element toc-title="教程：使用 Spring Boot 和 Claude 创建 Kotlin 应用" topic="spring-boot-claude.md"/>
+            <toc-element topic="jvm-backend-faq.md" toc-title="常见问题"/>
         </toc-element>
         <toc-element toc-title="Web 开发">
-            <toc-element toc-title="WebAssembly (Wasm)">
-                <toc-element toc-title="Overview" topic="wasm-overview.md"/>
-                <toc-element topic="wasm-get-started.md"/>
-                <toc-element topic="wasm-wasi.md"/>
-                <toc-element topic="wasm-debugging.md"/>
-                <toc-element topic="wasm-js-interop.md"/>
-                <toc-element accepts-web-file-names="wasm-troubleshooting.html" topic="wasm-configuration.md"/>
-            </toc-element>
+            <toc-element topic="web-overview.md"/>
             <toc-element toc-title="Kotlin/JS">
                 <toc-element toc-title="概览" topic="js-overview.md"/>
                 <toc-element topic="js-get-started.md"/>
-                <toc-element accepts-web-file-names="command-line-library-js.html,working-with-javascript.html,setting-up.html,kotlin-to-javascript.html,create-library-js.html,getting-started-with-intellij-idea.html,getting-started-with-maven.html" topic="js-project-setup.md"/>
+                <toc-element accepts-web-file-names="command-line-library-js.html,working-with-javascript.html,setting-up.html,kotlin-to-javascript.html,create-library-js.html,getting-started-with-intellij-idea.html" topic="js-project-setup.md"/>
                 <toc-element topic="running-kotlin-js.md"/>
                 <toc-element topic="dev-server-continuous-compilation.md"/>
                 <toc-element accepts-web-file-names="debugging-kotlin-in-browser.html" topic="js-debugging.md"/>
@@ -136,57 +141,72 @@
                 <toc-element topic="js-plain-objects.md"/>
                 <toc-element hidden="true" topic="js-react.md"/>
             </toc-element>
+            <toc-element toc-title="WebAssembly (Wasm)">
+                <toc-element toc-title="概览" topic="wasm-overview.md"/>
+                <toc-element topic="wasm-get-started.md"/>
+                <toc-element topic="wasm-wasi.md"/>
+                <toc-element topic="wasm-debugging.md"/>
+                <toc-element topic="wasm-run-tests.md"/>
+                <toc-element toc-title="常见问题" accepts-web-file-names="wasm-troubleshooting.html,wasm-configuration.html" topic="wasm-faq.md"/>
+            </toc-element>
         </toc-element>
-        <toc-element toc-title="Native development">
-            <toc-element toc-title="Overview" topic="native-overview.md"/>
+        <toc-element toc-title="原生开发">
+            <toc-element toc-title="概览" topic="native-overview.md"/>
             <toc-element accepts-web-file-names="basic-kotlin-native-app.html,kotlin-native-with-clion.html,targeting-multiple-platforms.html,native-gradle.html,native-command-line-compiler.html" topic="native-get-started.md"/>
             <toc-element topic="native-libraries.md"/>
             <toc-element topic="native-platform-libs.md"/>
-            <toc-element toc-title="Memory manager">
+            <toc-element toc-title="内存管理器">
                 <toc-element topic="native-memory-manager.md"/>
-                <toc-element toc-title="Integration with ARC" accepts-web-file-names="native-ios-integration.html" topic="native-arc-integration.md"/>
-                <toc-element toc-title="Migration guide" topic="native-migration-guide.md"/>
+                <toc-element toc-title="与 ARC 集成" accepts-web-file-names="native-ios-integration.html" topic="native-arc-integration.md"/>
+                <toc-element toc-title="迁移指南" topic="native-migration-guide.md"/>
             </toc-element>
-            <toc-element toc-title="Binary options" topic="native-binary-options.md"/>
+            <toc-element toc-title="二进制文件选项" topic="native-binary-options.md"/>
             <toc-element topic="native-debugging.md"/>
-            <toc-element toc-title="Target and host support" topic="native-target-support.md"/>
-            <toc-element toc-title="Improving compilation time" topic="native-improving-compilation-time.md"/>
-            <toc-element toc-title="Customizing LLVM passes" topic="native-llvm-passes.md"/>
-            <toc-element toc-title="License files" topic="native-binary-licenses.md"/>
+            <toc-element toc-title="目标平台与主机支持" topic="native-target-support.md"/>
+            <toc-element toc-title="缩短编译时间" topic="native-improving-compilation-time.md"/>
+            <toc-element toc-title="自定义 LLVM 优化过程" topic="native-llvm-passes.md"/>
+            <toc-element toc-title="许可证文件" topic="native-binary-licenses.md"/>
             <toc-element topic="native-faq.md"/>
         </toc-element>
-        <toc-element toc-title="Multiplatform development" topic="multiplatform.topic"/>
-        <toc-element toc-title="Android development" topic="android-overview.md"/>
-        <toc-element toc-title="Library design">
-          <include from="api-guidelines" element-id="api-guidelines"/>
+        <toc-element toc-title="Android 开发" topic="android-overview.md"/>
+        <toc-element toc-title="AI 开发">
+            <toc-element toc-title="概览" topic="kotlin-with-ai.md"/>
+            <toc-element toc-title="开发 AI 应用" topic="kotlin-ai-apps-development-overview.md"/>
+            <toc-element toc-title="教程：使用 Spring AI 构建聊天机器人" topic="spring-ai-guide.md"/>
         </toc-element>
-        <toc-element toc-title="Kotlin custom scripting" topic="custom-script-deps-tutorial.md"/>
-        <toc-element toc-title="Development tooling">
-            <toc-element toc-title="IDE for Kotlin development" accepts-web-file-names="getting-started-eclipse.html,eclipse.html" topic="kotlin-ide.md"/>
-            <toc-element toc-title="Dokka">
-              <include from="dokka" element-id="dokka"/>
-            </toc-element>
-            <toc-element accepts-web-file-names="quick-run.html" topic="run-code-snippets.md"/>
-            <toc-element toc-title="KDoc" topic="kotlin-doc.md"/>
-            <toc-element toc-title="OSGi" topic="kotlin-osgi.md"/>
-            <toc-element toc-title="TeamCity" topic="kotlin-and-ci.md"/>
-            <toc-element hidden="true" toc-title="Migrate to Kotlin code style with IntelliJ IDEA" topic="code-style-migration-guide.md"/>
+        <toc-element toc-title="库设计">
+            <include from="api-guidelines" element-id="api-guidelines"/>
         </toc-element>
+        <toc-element toc-title="Kotlin 自定义脚本" topic="custom-script-deps-tutorial.md"/>
     </toc-element>
-    <toc-element toc-title="Interoperability">
-        <toc-element toc-title="Java interop">
+    <toc-element toc-title="开发工具">
+        <toc-element toc-title="Kotlin 开发工具" accepts-web-file-names="getting-started-eclipse.html,eclipse.html" topic="kotlin-ide.md"/>
+        <toc-element toc-title="AI 工具" topic="ai-for-development.md"/>
+        <toc-element topic="kotlin-ai-skills.md"/>
+        <toc-element accepts-web-file-names="quick-run.html" topic="run-code-snippets.md"/>
+        <toc-element topic="kotlin-lsp.md"/>
+        <toc-element toc-title="Dokka">
+            <include from="dokka" element-id="dokka"/>
+        </toc-element>
+        <toc-element toc-title="KDoc" topic="kotlin-doc.md"/>
+        <toc-element toc-title="OSGi" topic="kotlin-osgi.md"/>
+        <toc-element toc-title="TeamCity" topic="kotlin-and-ci.md"/>
+        <toc-element hidden="true" toc-title="使用 IntelliJ IDEA 迁移到 Kotlin 代码风格" topic="code-style-migration-guide.md"/>
+    </toc-element>
+    <toc-element toc-title="互操作性">
+        <toc-element toc-title="与 Java 互操作">
             <toc-element topic="comparison-to-java.md"/>
             <toc-element topic="java-interop.md"/>
             <toc-element topic="java-to-kotlin-interop.md"/>
             <toc-element topic="jvm-records.md"/>
-            <toc-element toc-title="Java to Kotlin migration guides">
-                <toc-element toc-title="Strings" topic="java-to-kotlin-idioms-strings.md"/>
-                <toc-element toc-title="Collections" topic="java-to-kotlin-collections-guide.md"/>
-                <toc-element toc-title="Nullability" topic="java-to-kotlin-nullability-guide.md"/>
+            <toc-element toc-title="从 Java 迁移到 Kotlin">
+                <toc-element toc-title="字符串" topic="java-to-kotlin-idioms-strings.md"/>
+                <toc-element toc-title="集合" topic="java-to-kotlin-collections-guide.md"/>
+                <toc-element toc-title="可空性" topic="java-to-kotlin-nullability-guide.md"/>
                 <toc-element topic="standard-input.md"/>
             </toc-element>
         </toc-element>
-        <toc-element toc-title="JavaScript interop">
+        <toc-element toc-title="与 JavaScript 互操作">
             <toc-element topic="browser-api-dom.md"/>
             <toc-element accepts-web-file-names="calling-javascript-from-kotlin.html" topic="js-interop.md"/>
             <toc-element topic="dynamic-type.md"/>
@@ -196,73 +216,57 @@
             <toc-element topic="js-reflection.md"/>
             <toc-element topic="typesafe-html-dsl.md"/>
         </toc-element>
-        <toc-element toc-title="Swift/Objective-C and C interop">
-            <toc-element toc-title="Swift/Objective-C interop">
+        <toc-element toc-title="与 Wasm 互操作" topic="wasm-js-interop.md"/>
+        <toc-element toc-title="与 Swift、Objective-C 和 C 互操作">
+            <toc-element toc-title="Swift 导出">
+                <toc-element toc-title="概览" topic="native-swift-export.md"/>
+                <toc-element toc-title="配置 Swift 导出" topic="native-swift-export-setup.md"/>
+                <toc-element toc-title="Kotlin 与 Swift 的映射" topic="native-swift-export-mappings.md"/>
+                <toc-element toc-title="从 Objective-C 迁移" topic="native-swift-export-migration-guide.md"/>
+            </toc-element>
+            <toc-element toc-title="与 Swift 和 Objective-C 互操作">
                 <toc-element topic="native-objc-interop.md"/>
                 <toc-element topic="apple-framework.md"/>
             </toc-element>
-            <toc-element toc-title="Swift export" topic="native-swift-export.md"/>
-            <toc-element toc-title="C interop">
+            <toc-element toc-title="与 C 互操作">
                 <toc-element topic="native-c-interop.md"/>
-                <toc-element topic="mapping-primitive-data-types-from-c.md"/>
-                <toc-element topic="mapping-struct-union-types-from-c.md"/>
-                <toc-element topic="mapping-function-pointers-from-c.md"/>
-                <toc-element topic="mapping-strings-from-c.md"/>
-                <toc-element toc-title="Create a dynamic library – tutorial" topic="native-dynamic-libraries.md"/>
+                <toc-element toc-title="Kotlin 与 C 的映射" progress-tracking="true">
+                    <toc-element toc-title="原始数据类型" topic="mapping-primitive-data-types-from-c.md"/>
+                    <toc-element toc-title="结构体和联合体类型" topic="mapping-struct-union-types-from-c.md"/>
+                    <toc-element toc-title="函数指针" topic="mapping-function-pointers-from-c.md"/>
+                    <toc-element toc-title="字符串" topic="mapping-strings-from-c.md"/>
+                </toc-element>
+                <toc-element toc-title="教程：创建动态库" topic="native-dynamic-libraries.md"/>
                 <toc-element accepts-web-file-names="curl.html" topic="native-app-with-c-and-libcurl.md"/>
             </toc-element>
             <toc-element topic="native-definition-file.md"/>
-            <toc-element toc-title="C and Objective-C library import" topic="native-c-interop-stability.md"/>
+            <toc-element toc-title="导入外部库" accepts-web-file-names="native-c-interop-stability.html" topic="native-lib-import-stability.md"/>
         </toc-element>
     </toc-element>
-    <toc-element toc-title="Kotlin-powered solutions">
-        <toc-element toc-title="Kotlin for data analysis">
-            <toc-element toc-title="Overview" accepts-web-file-names="data-science-overview.html" topic="data-analysis-overview.md"/>
-            <toc-element topic="kotlin-notebook-overview.md" toc-title="Kotlin Notebook overview"/>
-            <toc-element toc-title="Get started with Kotlin Notebook">
-                <toc-element toc-title="Introduction to Kotlin Notebook" topic="get-started-with-kotlin-notebooks.md"/>
-                <toc-element toc-title="1. Set up an environment" topic="kotlin-notebook-set-up-env.md"/>
-                <toc-element toc-title="2. Create your first Kotlin Notebook" topic="kotlin-notebook-create.md"/>
-                <toc-element toc-title="3. Add dependencies to a Kotlin Notebook" topic="kotlin-notebook-add-dependencies.md"/>
-            </toc-element>
-            <toc-element toc-title="Share a Kotlin Notebook" topic="kotlin-notebook-share.md"/>
-            <toc-element toc-title="Output formats in Kotlin notebooks" topic="data-analysis-notebooks-output-formats.md"/>
-            <toc-element toc-title="Working with data sources">
-                <toc-element topic="data-analysis-work-with-data-sources.md"/>
-                <toc-element topic="data-analysis-work-with-api.md"/>
-                <toc-element topic="data-analysis-connect-to-db.md"/>
-            </toc-element>
-            <toc-element toc-title="Data visualization in Kotlin Notebook" topic="data-analysis-visualization.md"/>
-            <toc-element toc-title="Libraries for data analysis" topic="data-analysis-libraries.md"/>
-        </toc-element>
-        <toc-element toc-title="Kotlin for AI-powered apps">
-            <toc-element toc-title="Overview" topic="kotlin-ai-apps-development-overview.md"/>
-            <toc-element toc-title="Build a Kotlin app with Spring AI – tutorial" topic="spring-ai-guide.md"/>
-        </toc-element>
-        <toc-element topic="competitive-programming.md"/>
-    </toc-element>
-    <toc-element toc-title="Libraries">
-        <toc-element toc-title="Standard library">
-            <toc-element toc-title="Collections">
-                <toc-element toc-title="Overview" topic="collections-overview.md"/>
-                <toc-element toc-title="Create" topic="constructing-collections.md"/>
-                <toc-element toc-title="Traverse" topic="iterators.md"/>
-                <toc-element toc-title="Order" topic="collection-ordering.md"/>
-                <toc-element toc-title="Group" topic="collection-grouping.md"/>
-                <toc-element toc-title="Transform" topic="collection-transformations.md"/>
-                <toc-element toc-title="Filter" topic="collection-filtering.md"/>
-                <toc-element toc-title="Retrieve">
-                    <toc-element topic="collection-parts.md"/>
-                    <toc-element topic="collection-elements.md"/>
+    <toc-element toc-title="库开发指南">
+        <toc-element toc-title="标准库">
+            <toc-element toc-title="集合">
+                <toc-element toc-title="概览" topic="collections-overview.md"/>
+                <toc-element topic="collection-types.md"/>
+                <toc-element toc-title="集合基础">
+                    <toc-element topic="constructing-collections.md"/>
+                    <toc-element toc-title="迭代" topic="iterators.md"/>
+                    <toc-element topic="collection-write.md"/>
                 </toc-element>
-                <toc-element toc-title="Operations and operators">
-                    <toc-element toc-title="Operations overview" topic="collection-operations.md"/>
-                    <toc-element topic="collection-aggregate.md"/>
-                    <toc-element toc-title="Write operations" topic="collection-write.md"/>
+                <toc-element toc-title="集合操作">
+                    <toc-element toc-title="概览" topic="collection-operations.md"/>
+                    <toc-element toc-title="过滤" topic="collection-filtering.md"/>
+                    <toc-element toc-title="排序" topic="collection-ordering.md"/>
+                    <toc-element toc-title="转换" topic="collection-transformations.md"/>
+                    <toc-element toc-title="分组" topic="collection-grouping.md"/>
+                    <toc-element toc-title="聚合" topic="collection-aggregate.md"/>
+                    <toc-element topic="collection-combine.md" accepts-web-file-names="set-operations.html,collection-plus-minus.html"/>
+                    <toc-element topic="collection-elements.md"/>
+                    <toc-element topic="collection-parts.md"/>
+                </toc-element>
+                <toc-element toc-title="特定集合类型的操作">
                     <toc-element topic="list-operations.md"/>
-                    <toc-element topic="set-operations.md"/>
                     <toc-element topic="map-operations.md"/>
-                    <toc-element topic="collection-plus-minus.md"/>
                 </toc-element>
                 <toc-element topic="sequences.md"/>
                 <toc-element topic="ranges.md"/>
@@ -271,127 +275,137 @@
             <toc-element topic="opt-in-requirements.md"/>
             <toc-element topic="scope-functions.md"/>
             <toc-element topic="time-measurement.md"/>
+            <toc-element topic="uuids.md"/>
         </toc-element>
-        <toc-element toc-title="Coroutines (kotlinx.coroutines)">
-          <include from="kc" element-id="coroutines"/>
+        <toc-element toc-title="协程（kotlinx.coroutines）">
+            <include from="kc" element-id="coroutines"/>
         </toc-element>
-        <toc-element toc-title="Serialization (kotlinx.serialization)" topic="serialization.md"/>
-        <toc-element toc-title="Kotlin Metadata JVM (kotlin-metadata-jvm)" topic="metadata-jvm.md"/>
+        <toc-element toc-title="序列化 (kotlinx.serialization)">
+            <include from="serialization" element-id="serialization"/>
+        </toc-element>
+        <toc-element toc-title="Kotlin JVM 元数据（kotlin-metadata-jvm）" topic="metadata-jvm.md"/>
+        <toc-element toc-title="反射（kotlin-reflect）" topic="reflection.md"/>
+        <toc-element toc-title="数据分析库" topic="data-analysis-libraries.md" accepts-web-file-names="data-analysis-overview.html,data-analysis-work-with-data-sources.html,data-analysis-work-with-api.html,data-analysis-connect-to-db.html,data-analysis-visualization.html,kotlin-notebook-overview.html,get-started-with-kotlin-notebooks.html,kotlin-notebook-set-up-env.html,kotlin-notebook-create.html,kotlin-notebook-add-dependencies.html,kotlin-notebook-share.html,data-analysis-notebooks-output-formats.html,lets-plot.html"/>
         <toc-element toc-title="Lincheck (kotlinx.lincheck)">
-          <include from="kl" element-id="lincheck"/>
+            <include from="kl" element-id="lincheck"/>
         </toc-element>
-        <toc-element toc-title="Ktor" href="https://ktor.io/"/>
-        <toc-element toc-title="Lets-Plot for Kotlin" topic="lets-plot.md"/>
+        <toc-element toc-title="Ktor" href="https://ktor.io/docs/welcome.html"/>
+        <toc-element toc-title="Exposed" href="https://www.jetbrains.com/help/exposed/get-started-with-exposed.html"/>
     </toc-element>
-    <toc-element toc-title="API reference">
-        <toc-element toc-title="Overview" topic="api-references.topic"/>
-        <toc-element toc-title="Standard library (stdlib)" href="https://kotlinlang.org/api/latest/jvm/stdlib/"/>
-        <toc-element toc-title="Test library (kotlin.test)" href="https://kotlinlang.org/api/latest/kotlin.test/"/>
-        <toc-element toc-title="Coroutines (kotlinx.coroutines)" href="https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/"/>
-        <toc-element toc-title="Serialization (kotlinx.serialization)" href="https://kotlinlang.org/api/kotlinx.serialization/kotlinx-serialization-core/"/>
-        <toc-element toc-title="Kotlin I/O library (kotlinx-io)" href="https://kotlinlang.org/api/kotlinx-io/"/>
-        <toc-element toc-title="Date and time (kotlinx-datetime)" href="https://kotlinlang.org/api/kotlinx-datetime/"/>
-        <toc-element toc-title="JVM Metadata (kotlinx-metadata-jvm)" href="https://kotlinlang.org/api/kotlinx-metadata-jvm/"/>
+    <toc-element toc-title="API 参考">
+        <toc-element toc-title="概览" topic="api-references.md"/>
+        <toc-element toc-title="标准库（stdlib）" href="https://kotlinlang.org/api/latest/jvm/stdlib/"/>
+        <toc-element toc-title="测试库（kotlin.test）" href="https://kotlinlang.org/api/latest/kotlin.test/"/>
+        <toc-element toc-title="协程（kotlinx.coroutines）" href="https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/"/>
+        <toc-element toc-title="序列化（kotlinx.serialization）" href="https://kotlinlang.org/api/kotlinx.serialization/kotlinx-serialization-core/"/>
+        <toc-element toc-title="Kotlin I/O 库（kotlinx-io）" href="https://kotlinlang.org/api/kotlinx-io/"/>
+        <toc-element toc-title="日期和时间（kotlinx-datetime）" href="https://kotlinlang.org/api/kotlinx-datetime/"/>
+        <toc-element toc-title="不可变集合（kotlinx.collections.immutable）" href="https://kotlinlang.org/api/kotlinx.collections.immutable/"/>
+        <toc-element toc-title="JVM 元数据（kotlinx-metadata-jvm）" href="https://kotlinlang.org/api/kotlinx-metadata-jvm/"/>
         <toc-element toc-title="Ktor" href="https://api.ktor.io/"/>
-        <toc-element toc-title="Kotlin Gradle plugins (kotlin-gradle-plugin)" href="https://kotlinlang.org/api/kotlin-gradle-plugin/"/>
+        <toc-element toc-title="Kotlin Gradle 插件（kotlin-gradle-plugin）" href="https://kotlinlang.org/api/kotlin-gradle-plugin/"/>
         <toc-element toc-title="Compose Multiplatform Material3" href="https://kotlinlang.org/api/compose-multiplatform/material3/"/>
     </toc-element>
-    <toc-element toc-title="Build tools">
+    <toc-element toc-title="构建工具">
         <toc-element toc-title="Gradle">
-            <toc-element accepts-web-file-names="using-gradle.html" toc-title="Overview" topic="gradle.md"/>
-            <toc-element toc-title="Get started with Gradle – tutorial" topic="get-started-with-jvm-gradle-project.md"/>
+            <toc-element accepts-web-file-names="using-gradle.html" toc-title="概览" topic="gradle.md"/>
+            <toc-element toc-title="教程：Gradle 入门" topic="get-started-with-jvm-gradle-project.md"/>
             <toc-element topic="gradle-configure-project.md"/>
             <toc-element topic="gradle-best-practices.md"/>
-            <toc-element toc-title="Compiler options in KGP" topic="gradle-compiler-options.md"/>
-            <toc-element toc-title="Compilation and caches in KGP" topic="gradle-compilation-and-caches.md"/>
-            <toc-element toc-title="Binary compatibility validation in KGP" topic="gradle-binary-compatibility-validation.md"/>
+            <toc-element toc-title="Kotlin Gradle 插件的编译器选项" topic="gradle-compiler-options.md"/>
+            <toc-element topic="gradle-compilation-and-caches.md"/>
+            <toc-element toc-title="多平台 Gradle DSL" href="https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html"/>
+            <toc-element topic="gradle-binary-compatibility-validation.md"/>
             <toc-element topic="gradle-plugin-variants.md"/>
         </toc-element>
-        <toc-element accepts-web-file-names="using-maven.html" topic="maven.md"/>
+        <toc-element toc-title="Maven">
+            <toc-element toc-title="概览" accepts-web-file-names="using-maven.html" topic="maven.md"/>
+            <toc-element toc-title="配置项目" accepts-web-file-names="getting-started-with-maven.html" topic="maven-configure-project.md"/>
+            <toc-element toc-title="设置仓库和依赖项" topic="maven-set-dependencies.md"/>
+            <toc-element toc-title="配置 Kotlin 编译器" topic="maven-kotlin-compiler.md"/>
+            <toc-element toc-title="打包项目" topic="maven-compile-package.md"/>
+        </toc-element>
         <toc-element topic="build-tools-api.md"/>
         <toc-element topic="kotlin-daemon.md"/>
-        <toc-element hidden="true" accepts-web-file-names="using-ant.html" topic="ant.md"/>
     </toc-element>
-    <toc-element toc-title="Compiler and plugins">
-        <toc-element toc-title="Kotlin compiler">
+    <toc-element toc-title="编译器和插件">
+        <toc-element toc-title="Kotlin 编译器">
             <toc-element accepts-web-file-names="k2-compiler-guide.html" topic="k2-compiler-migration-guide.md"/>
-            <toc-element toc-title="Command-line compiler" topic="command-line.md"/>
-            <toc-element toc-title="Create a console app" topic="jvm-get-started.md"/>
-            <toc-element toc-title="Compiler options" topic="compiler-reference.md"/>
+            <toc-element toc-title="命令行编译器" topic="command-line.md"/>
+            <toc-element toc-title="创建控制台应用" topic="jvm-get-started.md"/>
+            <toc-element toc-title="编译器选项" topic="compiler-reference.md"/>
+            <toc-element topic="compiler-execution-strategy.md"/>
         </toc-element>
-        <toc-element toc-title="Kotlin compiler plugins">
+        <toc-element toc-title="Kotlin 编译器插件">
+            <toc-element toc-title="概览" topic="compiler-plugins-overview.md"/>
             <toc-element toc-title="All-open" topic="all-open-plugin.md"/>
-            <toc-element toc-title="No-arg" topic="no-arg-plugin.md"/>
-            <toc-element toc-title="SAM with receiver" topic="sam-with-receiver-plugin.md"/>
+            <toc-element toc-title="JPA" topic="kotlin-jpa-plugin.md"/>
             <toc-element toc-title="kapt" topic="kapt.md"/>
             <toc-element toc-title="Lombok" topic="lombok.md"/>
+            <toc-element toc-title="No-arg" topic="no-arg-plugin.md"/>
             <toc-element toc-title="Power-assert" topic="power-assert.md"/>
+            <toc-element toc-title="带接收者的 SAM" topic="sam-with-receiver-plugin.md"/>
+            <toc-element toc-title="Spring" topic="kotlin-spring-plugin.md"/>
+            <toc-element topic="custom-compiler-plugins.md"/>
         </toc-element>
-        <toc-element toc-title="Compose compiler">
-            <toc-element toc-title="Compiler migration guide" topic="compose-compiler-migration-guide.md"/>
-            <toc-element toc-title="Compiler options" topic="compose-compiler-options.md"/>
+        <toc-element toc-title="Compose 编译器">
+            <toc-element toc-title="编译器迁移指南" topic="compose-compiler-migration-guide.md"/>
+            <toc-element toc-title="编译器选项" topic="compose-compiler-options.md"/>
         </toc-element>
-        <toc-element toc-title="Kotlin Symbol Processing API">
-            <toc-element toc-title="KSP overview" topic="ksp-overview.md"/>
-            <toc-element toc-title="Quickstart" topic="ksp-quickstart.md"/>
-            <toc-element topic="ksp-why-ksp.md"/>
-            <toc-element toc-title="Examples" topic="ksp-examples.md"/>
-            <toc-element topic="ksp-additional-details.md"/>
-            <toc-element toc-title="Reference for Java annotation processor authors" topic="ksp-reference.md"/>
+        <toc-element toc-title="Kotlin 符号处理 API">
+            <toc-element accepts-web-file-names="ksp-why-ksp.html, ksp-faq.html, ksp-examples.html" toc-title="KSP 概览" topic="ksp-overview.md"/>
+            <toc-element toc-title="入门" topic="ksp-quickstart.md"/>
+            <toc-element topic="ksp-multiplatform.md"/>
+            <toc-element topic="ksp-kapt-migration.md"/>
             <toc-element topic="ksp-incremental.md"/>
             <toc-element topic="ksp-multi-round.md"/>
-            <toc-element topic="ksp-multiplatform.md"/>
-            <toc-element topic="ksp-command-line.md"/>
-            <toc-element toc-title="FAQ" topic="ksp-faq.md"/>
+            <toc-element toc-title="Java 注解处理器作者参考" topic="ksp-reference.md"/>
+            <toc-element topic="ksp-kotlin-model.md" accepts-web-file-names="ksp-additional-details.html"/>
+            <toc-element toc-title="在命令行中使用 KSP" topic="ksp-command-line.md"/>
         </toc-element>
     </toc-element>
-    <toc-element toc-title="Kotlin evolution and roadmap">
+    <toc-element toc-title="Kotlin 演进与路线图">
         <toc-element topic="roadmap.md"/>
-        <toc-element toc-title="Language features and proposals" topic="kotlin-language-features-and-proposals.md"/>
-        <toc-element toc-title="Language evolution principles" accepts-web-file-names="kotlin-evolution.html,compatibility-modes.html" topic="kotlin-evolution-principles.md"/>
+        <toc-element toc-title="语言特性与提案" topic="kotlin-language-features-and-proposals.md"/>
+        <toc-element toc-title="语言演进原则" accepts-web-file-names="kotlin-evolution.html,compatibility-modes.html" topic="kotlin-evolution-principles.md"/>
         <toc-element topic="components-stability.md"/>
         <toc-element hidden="true" topic="components-stability-pre-1.4.md"/>
         <toc-element accepts-web-file-names="plugin-releases.html" topic="releases.md"/>
-    </toc-element>
-    <toc-element toc-title="Early access preview (EAP)">
-        <toc-element toc-title="Participate" topic="eap.md"/>
-        <toc-element topic="configure-build-for-eap.md" accepts-web-file-names="install-eap-plugin.html"/>
-    </toc-element>
-    <toc-element toc-title="Learning materials">
-        <toc-element toc-title="Overview" topic="learning-materials-overview.md"/>
-        <toc-element topic="koans.md"/>
-        <toc-element href="https://hyperskill.org/tracks?category=4&amp;utm_source=jbkotlin_hs&amp;utm_medium=referral&amp;utm_campaign=kotlinlang-docs&amp;utm_content=button_1&amp;utm_term=22.03.23" toc-title="Kotlin Core track"/>
-        <toc-element topic="kotlin-hands-on.md"/>
-        <toc-element topic="kotlin-tips.md"/>
-        <toc-element topic="books.md"/>
-        <toc-element toc-title="Advent of Code puzzles" topic="advent-of-code.md"/>
-        <toc-element toc-title="Learn in IDE (JetBrains Academy)">
-            <toc-element toc-title="Learn Kotlin" topic="edu-tools-learner.md"/>
-            <toc-element toc-title="Teach Kotlin" topic="edu-tools-educator.md"/>
-        </toc-element>
-    </toc-element>
-    <toc-element toc-title="Other resources">
-        <toc-element topic="faq.md"/>
-        <toc-element toc-title="Earlier Kotlin versions">
+        <toc-element toc-title="Kotlin 历史版本">
+            <toc-element toc-title="Kotlin 2.4.x">
+                <toc-element toc-title="Kotlin 2.4.20" topic="whatsnew2420.md"/>
+                <toc-element toc-title="Kotlin 2.4.0" topic="whatsnew24.md"/>
+                <toc-element toc-title="兼容性指南" topic="compatibility-guide-24.md"/>
+            </toc-element>
+            <toc-element toc-title="Kotlin 2.3.x">
+                <toc-element toc-title="Kotlin 2.3.20" topic="whatsnew2320.md"/>
+                <toc-element toc-title="Kotlin 2.3.0" topic="whatsnew23.md"/>
+                <toc-element toc-title="兼容性指南" topic="compatibility-guide-23.md" accepts-web-file-names="ant.html"/>
+            </toc-element>
+            <toc-element toc-title="Kotlin 2.2.x">
+                <toc-element toc-title="Kotlin 2.2.20" topic="whatsnew2220.md"/>
+                <toc-element toc-title="Kotlin 2.2.0" topic="whatsnew22.md"/>
+                <toc-element toc-title="兼容性指南" topic="compatibility-guide-22.md"/>
+            </toc-element>
             <toc-element toc-title="Kotlin 2.1.x">
                 <toc-element toc-title="Kotlin 2.1.20" topic="whatsnew2120.md"/>
                 <toc-element toc-title="Kotlin 2.1.0" topic="whatsnew21.md"/>
-                <toc-element toc-title="Compatibility guide" topic="compatibility-guide-21.md"/>
+                <toc-element toc-title="兼容性指南" topic="compatibility-guide-21.md"/>
             </toc-element>
             <toc-element toc-title="Kotlin 2.0.x">
                 <toc-element toc-title="Kotlin 2.0.20" topic="whatsnew2020.md"/>
                 <toc-element toc-title="Kotlin 2.0.0" topic="whatsnew20.md"/>
-                <toc-element toc-title="Compatibility guide" topic="compatibility-guide-20.md"/>
+                <toc-element toc-title="兼容性指南" topic="compatibility-guide-20.md"/>
             </toc-element>
             <toc-element toc-title="Kotlin 1.9.x">
                 <toc-element toc-title="Kotlin 1.9.20" topic="whatsnew1920.md"/>
                 <toc-element toc-title="Kotlin 1.9.0" topic="whatsnew19.md"/>
-                <toc-element toc-title="Compatibility guide"  topic="compatibility-guide-19.md"/>
+                <toc-element toc-title="兼容性指南"  topic="compatibility-guide-19.md"/>
             </toc-element>
             <toc-element toc-title="Kotlin 1.8.x">
                 <toc-element toc-title="Kotlin 1.8.20" topic="whatsnew1820.md"/>
                 <toc-element toc-title="Kotlin 1.8.0" topic="whatsnew18.md"/>
-                <toc-element toc-title="Compatibility guide" topic="compatibility-guide-18.md"/>
+                <toc-element toc-title="兼容性指南" topic="compatibility-guide-18.md"/>
             </toc-element>
             <toc-element toc-title="Kotlin 1.7.x">
                 <toc-element toc-title="Kotlin 1.7.20" topic="whatsnew1720.md"/>
@@ -402,41 +416,63 @@
             <toc-element toc-title="Kotlin 1.6.x">
                 <toc-element toc-title="Kotlin 1.6.20" topic="whatsnew1620.md"/>
                 <toc-element toc-title="Kotlin 1.6.0" topic="whatsnew16.md"/>
-                <toc-element toc-title="Compatibility guide" topic="compatibility-guide-16.md"/>
+                <toc-element toc-title="兼容性指南" topic="compatibility-guide-16.md"/>
             </toc-element>
             <toc-element toc-title="Kotlin 1.5.x">
                 <toc-element toc-title="Kotlin 1.5.30" topic="whatsnew1530.md"/>
                 <toc-element toc-title="Kotlin 1.5.20" topic="whatsnew1520.md"/>
                 <toc-element toc-title="Kotlin 1.5.0" topic="whatsnew15.md"/>
-                <toc-element toc-title="Compatibility guide" topic="compatibility-guide-15.md"/>
+                <toc-element toc-title="兼容性指南" topic="compatibility-guide-15.md"/>
             </toc-element>
             <toc-element toc-title="Kotlin 1.4.x">
                 <toc-element toc-title="Kotlin 1.4.30" topic="whatsnew1430.md"/>
                 <toc-element toc-title="Kotlin 1.4.20" topic="whatsnew1420.md"/>
                 <toc-element toc-title="Kotlin 1.4.0" topic="whatsnew14.md"/>
-                <toc-element toc-title="Compatibility guide" topic="compatibility-guide-14.md"/>
+                <toc-element toc-title="兼容性指南" topic="compatibility-guide-14.md"/>
             </toc-element>
             <toc-element toc-title="Kotlin 1.3.x">
                 <toc-element toc-title="Kotlin 1.3" topic="whatsnew13.md"/>
-                <toc-element toc-title="Compatibility guide" topic="compatibility-guide-13.md"/>
+                <toc-element toc-title="兼容性指南" topic="compatibility-guide-13.md"/>
             </toc-element>
             <toc-element toc-title="Kotlin 1.2" topic="whatsnew12.md"/>
             <toc-element toc-title="Kotlin 1.1" topic="whatsnew11.md"/>
         </toc-element>
-        <toc-element toc-title="Kotlin Foundation">
-            <toc-element toc-title="Kotlin Foundation" href="https://kotlinfoundation.org/"/>
-            <toc-element toc-title="Language Committee guidelines" href="https://kotlinfoundation.org/language-committee-guidelines/"/>
-            <toc-element toc-title="Submitting incompatible changes" href="https://kotlinfoundation.org/submitting-incompatible-changes/"/>
-            <toc-element toc-title="Brand usage" href="https://kotlinfoundation.org/guidelines/"/>
-            <toc-element toc-title="Kotlin Foundation FAQ" href="https://kotlinfoundation.org/faq/"/>
+    </toc-element>
+    <toc-element toc-title="抢先体验版（EAP）">
+        <toc-element toc-title="参与社区" topic="eap.md"/>
+        <toc-element topic="configure-build-for-eap.md" accepts-web-file-names="install-eap-plugin.html"/>
+    </toc-element>
+    <toc-element toc-title="学习资料">
+        <toc-element toc-title="概览" topic="learning-materials-overview.md"/>
+        <toc-element href="https://hyperskill.org/tracks?category=4&amp;utm_source=jbkotlin_hs&amp;utm_medium=referral&amp;utm_campaign=kotlinlang-docs&amp;utm_content=button_1&amp;utm_term=22.03.23" toc-title="Kotlin 核心课程"/>
+        <toc-element topic="kotlin-hands-on.md"/>
+        <toc-element topic="kotlin-tips.md"/>
+        <toc-element topic="koans.md"/>
+        <toc-element topic="books.md"/>
+        <toc-element toc-title="Advent of Code 编程挑战" topic="advent-of-code.md"/>
+        <toc-element toc-title="在 IDE 中学习（JetBrains Academy）">
+            <toc-element toc-title="学习 Kotlin" topic="edu-tools-learner.md"/>
+            <toc-element toc-title="教授 Kotlin" topic="edu-tools-educator.md"/>
+        </toc-element>
+    </toc-element>
+    <toc-element toc-title="其他资源">
+        <toc-element topic="faq.md"/>
+        <toc-element toc-title="Kotlin 基金会">
+            <toc-element toc-title="Kotlin 基金会" href="https://kotlinfoundation.org/"/>
+            <toc-element toc-title="语言委员会指南" href="https://kotlinfoundation.org/language-committee-guidelines/"/>
+            <toc-element toc-title="提交不兼容变更" href="https://kotlinfoundation.org/submitting-incompatible-changes/"/>
+            <toc-element toc-title="品牌使用规范" href="https://kotlinfoundation.org/guidelines/"/>
+            <toc-element toc-title="Kotlin 基金会常见问题" href="https://kotlinfoundation.org/faq/"/>
         </toc-element>
         <toc-element toc-title="Google Summer of Code">
-            <toc-element toc-title="Overview" topic="gsoc-overview.md"/>
+            <toc-element toc-title="概览" topic="gsoc-overview.md"/>
+            <toc-element toc-title="GSoC 2026" topic="gsoc-2026.md"/>
             <toc-element toc-title="GSoC 2025" topic="gsoc-2025.md"/>
             <toc-element toc-title="GSoC 2024" topic="gsoc-2024.md"/>
             <toc-element toc-title="GSoC 2023" topic="gsoc-2023.md"/>
         </toc-element>
-        <toc-element toc-title="Community">
+        <toc-element hidden="true" topic="competitive-programming.md"/>
+        <toc-element toc-title="社区">
             <toc-element topic="contribute.md"/>
             <toc-element accepts-web-file-names="kug-branding.html" topic="kug-guidelines.md"/>
             <toc-element accepts-web-file-names="kotlin-nights-branding.html" topic="kotlin-night-guidelines.md"/>
@@ -445,7 +481,8 @@
         <toc-element accepts-web-file-names="kotlin-logo.html" topic="kotlin-brand-assets.md"/>
         <toc-element topic="kotlin-pdf.md"/>
         <toc-element topic="security.md"/>
-        <toc-element toc-title="Press kit" href="https://kotlinlang.org/assets/kotlin-media-kit.pdf"/>
+        <toc-element toc-title="媒体资料包" href="https://kotlinlang.org/assets/kotlin-media-kit.pdf"/>
         <toc-element hidden="true" topic="test-page.md"/>
     </toc-element>
+
 </instance-profile>

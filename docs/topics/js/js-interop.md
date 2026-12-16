@@ -1,17 +1,12 @@
-[//]: # (title: Use JavaScript code from Kotlin)
+[//]: # (title: 在 Kotlin 中使用 JavaScript 代码)
 
-Kotlin was first designed for easy interoperation with the Java platform: it sees Java classes as Kotlin classes, and
-Java sees Kotlin classes as Java classes.
+Kotlin 在设计之初就考虑了与 Java 平台的互操作。在 Kotlin 看来，Java 类与 Kotlin 类一样。在 Java 看来，Kotlin 类也与 Java 类一样。
 
-However, JavaScript is a dynamically typed language, which means it does not check types at compile time. You can freely
-talk to JavaScript from Kotlin via [dynamic](dynamic-type.md) types. If you want to use the full power of the Kotlin type
-system, you can create external declarations for JavaScript libraries which will be understood by the Kotlin compiler and
-the surrounding tooling.
+JavaScript 是动态类型语言，编译时不检查类型。在 Kotlin 中可以通过 [`dynamic`](dynamic-type.md) 类型自由地与 JavaScript 交互。要充分利用 Kotlin 的类型系统，可以为 JavaScript 库编写外部声明，让 Kotlin 编译器及配套工具能够理解这些库。
 
-## Inline JavaScript
+## 内联 JavaScript {id="inline-javascript"}
 
-You can inline JavaScript code into your Kotlin code using the [`js()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/js.html) function.
-For example:
+使用 [`js()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/js.html) 函数可以在 Kotlin 代码中内联 JavaScript 代码。
 
 ```kotlin
 fun jsTypeOf(o: Any): String {
@@ -19,31 +14,42 @@ fun jsTypeOf(o: Any): String {
 }
 ```
 
-Because the parameter of `js` is parsed at compile time and translated to JavaScript code "as-is", it is required to be
-a string constant. So, the following code is incorrect:
+内联 JavaScript 代码时，完整支持 [ES2015 特性](js-project-setup.md#set-an-ecmascript-target)，包括以下各项。
+
+* 使用 `const` 和 `let` 声明变量
+* ES 类
+* 生成器
+* Lambda 表达式（[箭头函数](whatsnew21.md#support-for-generating-es2015-arrow-functions)）
+* 展开语法和剩余参数语法
+* 模板字符串
+
+编译器会在编译时解析 `js` 的参数，并将其原样转换为 JavaScript 代码，因此该参数必须是字符串常量。以下代码的写法有误。
 
 ```kotlin
 fun jsTypeOf(o: Any): String {
-    return js(getTypeof() + " o") // error reported here
+    return js(getTypeof() + " o") // Error: Argument must be a string constant
+    // The compiler cannot evaluate string concatenations
 }
 
 fun getTypeof() = "typeof"
 ```
 
-> As the JavaScript code is parsed by the Kotlin compiler, not all ECMAScript features might be supported.
-> In this case, you can encounter compilation errors.
-> 
+例如，要内联使用剩余参数语法的代码，请使用字符串常量。
+
+```kotlin
+fun runSumExample() {
+    val sum = js("(...nums) => nums.reduce((a, b) => a + b, 0)")
+    println(sum(1, 2, 3, 4))
+}
+```
+
+> 调用 `js()` 会返回 [`dynamic`](dynamic-type.md) 类型的结果，无法提供编译期类型安全保证。
+>
 {style="note"}
 
-Note that invoking `js()` returns a result of type [`dynamic`](dynamic-type.md), which provides no type safety at compile time.
+## `external` 修饰符 {id="external-modifier"}
 
-## external modifier
-
-To tell Kotlin that a certain declaration is written in pure JavaScript, you should mark it with the `external` modifier.
-When the compiler sees such a declaration, it assumes that the implementation for the corresponding class, function or
-property is provided externally (by the developer or via an [npm dependency](js-project-setup.md#npm-dependencies)), and
-therefore does not try to generate any JavaScript code from the declaration. This is also why `external` declarations
-can't have a body. For example:
+如果某个声明的实现完全由 JavaScript 编写，请用 `external` 修饰符标记它。编译器看到这样的声明后，就会认为相应的类、函数或属性由外部提供实现（由开发者提供，或来自 [npm 依赖](js-project-setup.md#npm-dependencies)），因此不会为声明生成 JavaScript 代码。这也是 `external` 声明不能包含实现代码的原因。
 
 ```kotlin
 external fun alert(message: Any?): Unit
@@ -61,15 +67,13 @@ external class Node {
 external val window: Window
 ```
 
-Note that the `external` modifier is inherited by nested declarations. This is why in the example `Node` class, there is 
-no `external` modifier before member functions and properties.
+嵌套声明会继承 `external` 修饰符。因此，上例中的 `Node` 类无需在成员函数和属性前再次写出 `external`。
 
-The `external` modifier is only allowed on package-level declarations. You can't declare an `external` member of a
-non-`external` class.
+只有包级声明可以显式使用 `external` 修饰符。不能在未标记为 `external` 的类中声明 `external` 成员。
 
-### Declare (static) members of a class
+### 声明类的成员和静态成员 {id="declare-static-members-of-a-class"}
 
-In JavaScript you can define members either on a prototype or a class itself:
+在 JavaScript 中，可以在原型或类本身上定义成员。
 
 ``` javascript
 function MyClass() { ... }
@@ -77,10 +81,7 @@ MyClass.sharedMember = function() { /* implementation */ };
 MyClass.prototype.ownMember = function() { /* implementation */ };
 ```
 
-There is no such syntax in Kotlin. However, in Kotlin we have [`companion`](object-declarations.md#companion-objects)
-objects. Kotlin treats companion objects of `external` classes in a special way: instead of expecting an object, it
-assumes members of companion objects to be members of the class itself. `MyClass` from the example above can be described
-as follows:
+Kotlin 没有相同的语法，但可以使用[伴生对象](object-declarations.md#companion-objects)。对于 `external` 类，Kotlin 会将伴生对象的成员视为类本身的成员，无需 JavaScript 实际提供一个伴生对象。上例的 `MyClass` 可以这样声明。
 
 ```kotlin
 external class MyClass {
@@ -92,10 +93,9 @@ external class MyClass {
 }
 ```
 
-### Declare parameters with default values
+### 声明带默认值的参数 {id="declare-parameters-with-default-values"}
 
-If you are writing an external declaration for a JavaScript function which has a parameter with a default value, use `definedExternally`.
-This delegates the generation of the default values to the JavaScript function itself:
+如果 JavaScript 函数有带默认值的参数，请在编写外部声明时使用 `definedExternally`，让 JavaScript 函数自己决定参数的默认值。
 
 ```kotlin
 external fun myFunWithOptionalArgs(
@@ -105,13 +105,11 @@ external fun myFunWithOptionalArgs(
 )
 ```
 
-With this external declaration, you can call `myFunWithOptionalArgs` with one required argument and two optional arguments,
-where the default values are calculated by the JavaScript implementation of `myFunWithOptionalArgs`.
+使用这个外部声明后，调用 `myFunWithOptionalArgs` 时需要提供一个必填实参，另外两个实参可选。参数默认值由 `myFunWithOptionalArgs` 的 JavaScript 实现计算。
 
-### Extend JavaScript classes
+### 继承 JavaScript 类 {id="extend-javascript-classes"}
 
-You can easily extend JavaScript classes as if they were Kotlin classes. Just define an `external open` class and
-extend it by a non-`external` class. For example:
+可以像继承 Kotlin 类一样继承 JavaScript 类。先声明一个 `external open` 类，再让一个未标记为 `external` 的类继承它。
 
 ```kotlin
 open external class Foo {
@@ -130,18 +128,17 @@ class Bar : Foo() {
 }
 ```
 
-There are some limitations:
+使用时有以下限制。
 
-- When a function of an external base class is overloaded by signature, you can't override it in a derived class.
-- You can't override a function including parameters with default values.
-- Non-external classes can't be extended by external classes.
+- 如果外部基类的某个函数存在不同签名的重载，就不能在派生类中重写该函数。
+- 不能重写带默认参数值的函数。
+- 外部类不能继承非外部类。
 
-### external interfaces
+### 外部接口 {id="external-interfaces"}
 
-JavaScript does not have the concept of interfaces. When a function expects its parameter to support two methods `foo`
-and `bar`, you would just pass in an object that actually has these methods.
+JavaScript 没有接口的概念。如果某个函数要求参数具有 `foo` 和 `bar` 两个方法，传入一个确实具有这两个方法的对象即可。
 
-You can use interfaces to express this concept in statically typed Kotlin:
+在采用静态类型的 Kotlin 中，可以通过接口表达这种要求。
 
 ```kotlin
 external interface HasFooAndBar {
@@ -153,7 +150,7 @@ external interface HasFooAndBar {
 external fun myFunction(p: HasFooAndBar)
 ```
 
-A typical use case for external interfaces is to describe settings objects. For example:
+外部接口的一个典型用途是描述配置对象。
 
 ```kotlin
 external interface JQueryAjaxSettings {
@@ -183,28 +180,26 @@ fun sendQuery() {
 }
 ```
 
-External interfaces have some restrictions:
+外部接口有以下限制。
 
-- They can't be used on the right-hand side of `is` checks. 
-- They can't be passed as reified type arguments.
-- They can't be used in class literal expressions (such as `I::class`).
-- `as` casts to external interfaces always succeed.
-    Casting to external interfaces produces the "Unchecked cast to external interface" compile time warning. The warning can be suppressed with the `@Suppress("UNCHECKED_CAST_TO_EXTERNAL_INTERFACE")` annotation.
+- 不能用在 `is` 检查的右侧。
+- 不能作为具化类型参数的实参。
+- 不能用在类字面量表达式中，例如 `I::class`。
+- 用 `as` 转换为外部接口总会成功。
+    转换为外部接口会产生编译警告 “Unchecked cast to external interface”。可以使用 `@Suppress("UNCHECKED_CAST_TO_EXTERNAL_INTERFACE")` 注解抑制这条警告。
 
-    IntelliJ IDEA can also automatically generate the `@Suppress` annotation. Open the intentions menu via the light bulb icon or Alt-Enter, and click the small arrow next to the "Unchecked cast to external interface" inspection. Here, you can select the suppression scope, and your IDE will add the annotation to your file accordingly.
+    IntelliJ IDEA 也可以自动生成 `@Suppress` 注解。点击灯泡图标或按 Alt+Enter 打开意图操作菜单，再点击 “Unchecked cast to external interface” 检查项旁的小箭头。选择要抑制警告的范围后，IDE 会在文件中添加相应的注解。
 
-### Casts
+### 类型转换 {id="casts"}
 
-In addition to the ["unsafe" cast operator](typecasts.md#unsafe-cast-operator) `as`, which throws a `ClassCastException`
-in case a cast is not possible, Kotlin/JS also provides [`unsafeCast<T>()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/unsafe-cast.html). When using `unsafeCast`,
-_no type checking is done at all_ during runtime. For example, consider the following two methods:
+除了在无法转换时抛出 `ClassCastException` 的[不安全类型转换运算符](typecasts.md#unsafe-cast-operator) `as`，Kotlin/JS 还提供 [`unsafeCast<T>()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/unsafe-cast.html)。使用 `unsafeCast` 时，运行时 _完全不进行类型检查_。以下面两个方法为例。
 
 ```kotlin
 fun usingUnsafeCast(s: Any) = s.unsafeCast<String>()
 fun usingAsOperator(s: Any) = s as String
 ```
 
-They will be compiled accordingly:
+编译后会得到以下代码。
 
 ```javascript
 function usingUnsafeCast(s) {
@@ -217,39 +212,36 @@ function usingAsOperator(s) {
 }
 ```
 
-## Equality
+## 相等性 {id="equality"}
 
-Kotlin/JS has particular semantics for equality checks compared to other platforms. 
+Kotlin/JS 的相等性检查语义与其他平台略有不同。
 
-In Kotlin/JS, the Kotlin [referential equality](equality.md#referential-equality) operator (`===`) always translates to the JavaScript
-[strict equality](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality) operator (`===`). 
+在 Kotlin/JS 中，Kotlin 的[引用相等](equality.md#referential-equality)运算符（`===`）始终会转换为 JavaScript 的[严格相等](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality)运算符（`===`）。
 
-The JavaScript `===` operator checks not only that two values are equal but also that
-the types of these two values are equal:
+JavaScript 的 `===` 运算符比较两个值时，还会检查它们的类型是否相同。
 
- ```kotlin
+```kotlin
 fun main() {
     val name = "kotlin"
     val value1 = name.substring(0, 1)
     val value2 = name.substring(0, 1)
 
-    println(if (value1 === value2) "yes" else "no")
-    // Prints 'yes' on Kotlin/JS
-    // Prints 'no' on other platforms
+    println(value1 === value2)
+    // Prints 'true' on Kotlin/JS
+    // Prints 'false' on other platforms
 }
- ```
+```
 
-Also, in Kotlin/JS, the [`Byte`, `Short`, `Int`, `Float`, and `Double`](js-to-kotlin-interop.md#kotlin-types-in-javascript) numeric types 
-are all represented with the `Number` JavaScript type in runtime. Therefore, the values of these five types are indistinguishable:
+此外，在 Kotlin/JS 中，[`Byte`、`Short`、`Int`、`Float` 和 `Double`](js-to-kotlin-interop.md#kotlin-types-in-javascript) 这五种数值类型在运行时都由 JavaScript 的 `Number` 类型表示，因此无法仅凭运行时的值区分它们。
 
- ```kotlin
+```kotlin
 fun main() {
     println(1.0 as Any === 1 as Any)
     // Prints 'true' on Kotlin/JS
     // Prints 'false' on other platforms
 }
- ```
+```
 
-> For more information about equality in Kotlin, see the [Equality](equality.md) documentation.
+> 有关 Kotlin 相等性检查的更多信息，请参阅[相等性](equality.md)。
 > 
 {style="tip"}

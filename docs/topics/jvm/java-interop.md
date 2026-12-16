@@ -1,9 +1,9 @@
 [//]: # (title: 在 Kotlin 中调用 Java)
+<web-summary>了解如何从 Kotlin 调用 Java 代码，包括 getter 和 setter、空安全与平台类型、可空性注解、映射类型和 SAM 转换。</web-summary>
 
-Kotlin 是以与 Java 的互操作性为设计目标的。现有的 Java 代码可以自然地从 Kotlin 中调用，Kotlin 代码也可以相对流畅地用于 Java。
-在本节中，我们将描述从 Kotlin 调用 Java 代码的一些细节。
+Kotlin 在设计时就考虑了 Java 互操作性。你可以在 Kotlin 中自然地调用已有的 Java 代码，也可以在 Java 中使用 Kotlin 代码。
 
-几乎所有的 Java 代码都可以毫无问题地使用：
+大多数 Java 代码无需额外配置即可使用：
 
 ```kotlin
 import java.util.*
@@ -15,7 +15,7 @@ fun demo(source: List<Int>) {
         list.add(item)
     }
     // 操作符约定也同样适用：
-    for (i in 0..source.size - 1) {
+    for (i in 0..<source.size) {
         list[i] = source[i] // 调用了 get 和 set 方法
     }
 }
@@ -47,90 +47,60 @@ fun calendarDemo() {
 
 请注意，如果 Java 类只有一个 setter 方法，那么它在 Kotlin 中不会被表示为属性，因为 Kotlin 不支持仅有 setter 的属性。
 
-## Java 合成属性引用 {id=java-synthetic-property-references}
-
-> 此功能是 [实验性的](components-stability.md#stability-levels-explained)。它可能随时被移除或更改。  
-> 我们建议仅将其用于评估目的。  
->
-{style="warning"}
-
-从 Kotlin 1.8.20 开始，你可以创建对 Java 合成属性的引用。请参考以下 Java 代码：
+只有无参 getter 才会表示为合成属性。如果 getter 有带参数的重载，该重载不会作为属性公开，通常需要使用完整方法名调用。例如以下 Java 类：
 
 ```java
-public class Person {
-    private String name;
-    private int age;
-
-    public Person(String name, int age) {
-        this.name = name;
-        this.age = age;
+// Java
+public class Greeting {
+    public String getMessage() {
+        return "Hello!";
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public int getAge() {
-        return age;
+    public String getMessage(String name) {
+        return "Hello, " + name + "!";
     }
 }
 ```
 
-Kotlin 一直允许你使用 `person.age`，其中 `age` 是一个合成属性。
-现在，你也可以创建对 `Person::age` 和 `person::age` 的引用。`name` 同样适用。
+无参方法 `getMessage()` 可以通过合成属性 `message` 访问。要使用重载方法 `getMessage(String)`，请像调用函数一样调用它：
 
 ```kotlin
-val persons = listOf(Person("Jack", 11), Person("Sofie", 12), Person("Peter", 11))
-    persons
-         // 调用对 Java 合成属性的引用：
-        .sortedBy(Person::age)
-         // 通过 Kotlin 属性语法调用 Java getter 方法：
-        .forEach { person -> println(person.name) }
-```
-
-### 如何启用 Java 合成属性引用 {id=how-to-enable-java-synthetic-property-references collapsible="true" collapsible="true"}
-
-要启用此功能，请设置编译器选项 `-language-version 2.1`。
-在 Gradle 项目中，你可以通过将以下内容添加到 `build.gradle(.kts)` 来实现：
-
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
-
-```kotlin
-tasks
-    .withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>()
-    .configureEach {
-        compilerOptions
-            .languageVersion
-            .set(
-                org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1
-            )
-    }
-```
-
-</tab>
-<tab title="Groovy" group-key="groovy">
-
-```groovy
-tasks
-    .withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask.class)
-    .configureEach {
-        compilerOptions.languageVersion
-            = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1
+// Kotlin
+fun main() {
+    val greeting = Greeting()
+    println(greeting.message)              // Accesses getMessage() through the synthetic property
+    println(greeting.getMessage("Kotlin")) // Calls the overloaded getMessage(String) method
 }
 ```
 
-</tab>
-</tabs>
+调用 `greeting.message("Kotlin")` 会导致编译失败，并报告无法解析引用（接收者类型不匹配），因为 `message` 属性不接受参数。
 
-> 在 Kotlin 1.9.0 之前，要启用此功能，必须设置编译器选项 `-language-version 1.9`。  
-> 
-{style="note"}
+不过，在某些情况下，如果带参数的 Java 方法重写了 Kotlin [成员扩展属性](extensions.md#declaring-extensions-as-members)的 getter，Kotlin 就会将这个方法视为属性。此时只能在接收者的作用域内以属性形式访问它，无法通过方法名调用：
 
-## 返回 void 的方法 {id=methods-returning-void}
+```java
+// Java
+public class Greeter implements Message {
+    public String getText(String name) {
+        return "Hello, " + name + "!";
+    }
+}
+```
 
-如果一个 Java 方法返回 `void`，则在 Kotlin 中调用时会返回 `Unit`。  
-如果有人不小心使用了该返回值，Kotlin 编译器将在调用点进行赋值，因为该值在预先是已知的（为 `Unit`）。
+```kotlin
+// Kotlin
+interface Message {
+    val String.text: String
+}
+
+fun demo(greeter: Greeter) {
+    greeter.getText("Kotlin")       // Error: unresolved reference
+    with(greeter) { "Kotlin".text } // Accesses getText(String) through the member extension property
+}
+```
+
+## 返回 `void` 的方法 {id=methods-returning-void}
+
+如果 Java 方法返回 `void`，在 Kotlin 中调用它时，返回类型会变成 `Unit`。如果使用返回值，Kotlin 编译器会在调用处填入 `Unit`，因为这个值是预先确定的。
 
 ## 对于在 Kotlin 中为关键字的 Java 标识符进行转义 {id=escaping-for-java-identifiers-that-are-keywords-in-kotlin}
 
@@ -138,15 +108,19 @@ tasks
 如果一个 Java 库使用 Kotlin 关键字作为方法名，你仍然可以通过使用反引号（`）字符来调用该方法：
 
 ```kotlin
-foo.`is`(bar)
+matcher.`is`(expected)
 ```
 
 ## 空安全和平台类型 {id=null-safety-and-platform-types}
 
-在 Java 中，任何引用都可能为 `null`，这使得 Kotlin 对来自 Java 的对象严格的空安全要求变得不切实际。  
-Java 声明的类型在 Kotlin 中以特定方式处理，称为 *平台类型*。
-对于此类类型的空检查被放宽，因此它们的安全性保证与 Java 相同（详见 [下面](#mapped-types)）。
+Java 中的任何引用都可能为 `null`，因此很难对来自 Java 的对象施加 Kotlin 严格的空安全要求。
+Java 声明的类型在 Kotlin 中属于不可直接表示的类型，称为[_平台类型_](https://kotlinlang.org/spec/type-system.html#platform-types)。
+你不能在代码中显式写出这些类型。因此，将平台类型的值赋给 Kotlin 变量时，可以：
 
+* 依赖类型推断。此时变量具有推断出的平台类型。
+* 选择你期望的类型。Kotlin 允许使用可空类型和非空类型。
+
+编译器放宽了对平台类型的空值检查，因此平台类型与[映射的 Java 类型](#mapped-types)具有相同的安全保证。
 考虑以下示例：
 
 ```kotlin
@@ -163,9 +137,7 @@ val item = list[0] // 平台类型推断（普通 Java 对象）
 item.substring(1) // 允许，如果 item == null 则抛出异常
 ```
 
-平台类型是 *不可表述的*，这意味着你不能在语言中显式地书写它们。
-当一个平台值被赋值给 Kotlin 变量时，你可以依赖类型推断（该变量将具有推断的平台类型，正如上面示例中的
-`item`），或者你可以选择你期望的类型（允许 nullable 和 non-nullable 类型）：
+你可以将平台类型的值赋给可空或非空类型的 Kotlin 变量。但是，如果将这个值赋给非空类型的变量，而它在运行时实际为 `null`，Kotlin 就会抛出 `NullPointerException`。为避免这种情况，请在 Kotlin 代码中显式指定可空性：
 
 ```kotlin
 val nullable: String? = item // 允许，总是有效
@@ -178,36 +150,60 @@ val notNull: String = item // 允许，可能在运行时失败
 
 ### 平台类型的表示法 {id=notation-for-platform-types}
 
-如上所述，平台类型不能在程序中显式提及，因此语言中没有它们的语法。  
-然而，编译器和 IDE 有时需要显示这些类型（例如，在错误消息或参数信息中），因此有一种助记符表示法：
+如上一节所述，程序中无法显式写出平台类型，语言中也就没有相应的语法。不过，编译器和 IDE 有时需要显示这些类型（例如在错误消息或参数信息中），因此使用了以下便于记忆的表示法：
 
 * `T!` 表示 "`T` 或 `T?`"，
 * `(Mutable)Collection<T>!` 表示 "Java 集合的 `T` 可能是可变的，也可能不是，可能是可空的，也可能不是"，
 * `Array<(out) T>!` 表示 "Java 数组的 `T`（或 `T` 的子类型），可能是可空的，也可能不是"。
+
+如果在错误消息或 IDE 提示中看到这种记法，可以显式声明 Kotlin 变量的类型，以恢复空安全检查。也可以在 Java 代码中添加可空性注解，从源头上消除平台类型。
 
 ### 空值注解 {id=nullability-annotations}
 
 具有空值注解的 Java 类型被表示为实际的可空或非空
 Kotlin 类型，而不是平台类型。编译器支持几种类型的空值注解，包括：
 
-  * [JetBrains](https://www.jetbrains.com/idea/help/nullable-and-notnull-annotations.html)
+* [JetBrains](https://www.jetbrains.com/idea/help/nullable-and-notnull-annotations.html)
 （来自 `org.jetbrains.annotations` 包的 `@Nullable` 和 `@NotNull`）
-  * [JSpecify](https://jspecify.dev/)（`org.jspecify.annotations`）
-  * Android（`com.android.annotations` 和 `android.support.annotations`）
-  * JSR-305（`javax.annotation`，详细信息见下文）
-  * FindBugs（`edu.umd.cs.findbugs.annotations`）
-  * Eclipse（`org.eclipse.jdt.annotation`）
-  * Lombok（`lombok.NonNull`）
-  * RxJava 3（`io.reactivex.rxjava3.annotations`）
+* [JSpecify](#jspecify-support) (`org.jspecify.annotations`)
+* Android (`com.android.annotations`, `android.support.annotation`, `androidx.annotation`, `android.annotation`)
+* [JSR-305](#jsr-305-support) (`javax.annotation`)
+* FindBugs (`edu.umd.cs.findbugs.annotations`)
+* Eclipse (`org.eclipse.jdt.annotation`)
+* [Lombok](lombok.md) (`lombok.NonNull`)
+* RxJava 3 (`io.reactivex.rxjava3.annotations`)
+* [Vert.x](https://vertx.io/) (`io.vertx.codegen.annotations`)
 
-你可以设置编译器，是否根据特定类型的空值注解来报告空值不匹配问题。
-使用编译器选项 `-Xnullability-annotations=@<package-name>:<report-level>`。
-在参数中，指定完全限定的空值注解包和以下报告级别之一：
+使用以下编译器选项，可以指定编译器如何报告与特定可空性注解不符的情况：
+
+```bash
+-Xnullability-annotations=@<package-name>:<report-level>
+```
+
+指定可空性注解的完整包名，并选择以下报告级别之一：
+
 * `ignore` 以忽略空值不匹配
 * `warn` 以报告警告
 * `strict` 以报告错误。
 
-请参阅[Kotlin 编译器源代码](https://github.com/JetBrains/kotlin/blob/master/core/compiler.common.jvm/src/org/jetbrains/kotlin/load/java/JvmAnnotationNames.kt)中支持的空值注解的完整列表。
+> 在支持的各组注解中，只有 [JSpecify](#jspecify-support) 默认使用 `strict` 报告级别。使用这组注解时，无需额外配置，编译器就会将可空性不匹配报告为错误。
+>
+{style="note"}
+
+有关支持的可空性注解的完整列表，请参阅 [Kotlin 编译器源码](https://github.com/JetBrains/kotlin/blob/master/core/compiler.common.jvm/src/org/jetbrains/kotlin/load/java/JvmAnnotationNames.kt)。
+
+### 可变性注解 {id=mutability-annotations}
+
+在 Java 声明上添加可变性注解，可以指定返回的集合在 Kotlin 中是只读集合还是可变集合。如果将返回值赋给可变性不相符的集合类型，编译器会报告类型不匹配。诊断的严重程度取决于具体的可变性注解。
+
+编译器支持多种可变性注解，包括：
+
+* `kotlin.annotations.jvm.ReadOnly`
+* `kotlin.annotations.jvm.Mutable`
+* `org.jetbrains.annotations.Unmodifiable`
+* `org.jetbrains.annotations.UnmodifiableView`
+
+有关支持的可变性注解的完整列表，请参阅 [Kotlin 编译器源码](https://github.com/JetBrains/kotlin/blob/master/core/compiler.common.jvm/src/org/jetbrains/kotlin/load/java/JvmAnnotationNames.kt)。
 
 ### 注解类型实参和类型形参 {id=annotating-type-arguments-and-type-parameters}
 
@@ -303,6 +299,61 @@ class BaseWithBound<T : Number> {}
 >
 {style="note"}
 
+### 对 JSpecify 的支持 {id=jspecify-support}
+
+Kotlin 支持 [JSpecify](https://jspecify.dev/) 为 Java 提供的一组统一的可空性注解。使用 JSpecify 可以为 Java 声明提供详细的可空性信息，帮助 Kotlin 在与 Java 代码交互时保证空安全。
+
+Kotlin 支持 `org.jspecify.annotations` 包中的以下注解：
+
+* `@Nullable` 将类型标记为可空。
+* `@NonNull` 将类型标记为非空。
+* `@NullMarked` 将作用域（例如类或包）内的所有类型默认标记为非空，除非另有注解指定。
+
+  此注解不适用于局部变量和[类型变量（泛型）](https://jspecify.dev/docs/user-guide/#using-type-variables-in-generic-types)。在指定具体的可空或非空类型之前，类型变量的可空性保持未定。
+
+* `@NullUnmarked` 撤销 `@NullMarked` 的效果，使作用域内未单独标注的类型恢复为[平台类型](#null-safety-and-platform-types)。
+
+下面的 Java 类使用了 JSpecify 注解：
+
+```java
+// Java
+import org.jspecify.annotations.*;
+
+@NullMarked
+public class InventoryService {
+    public String notNull() { return ""; }
+    public @Nullable String nullable() { return null; }
+}
+```
+
+Kotlin 将这些类型视为普通的可空类型和非空类型，不再将它们视为[平台类型](#null-safety-and-platform-types)：
+
+```kotlin
+// Kotlin
+fun test(inventory: InventoryService) {
+    inventory.notNull().length  // OK
+    inventory.nullable().length // Error: only safe (?.) or non-null asserted (!!) calls are allowed
+}
+```
+
+默认情况下，Kotlin 编译器会将与 JSpecify 注解不符的可空性报告为错误。可以使用以下编译器选项调整诊断的严重程度：
+
+```bash
+-Xjspecify-annotations=<report-level>
+```
+
+可用的报告级别如下：
+
+| 级别 | 说明 |
+|----------|------------------------------------------------------|
+| `strict` | 可空性不匹配时报告错误（默认）。 |
+| `warn` | 报告警告。 |
+| `ignore` | 忽略可空性不匹配。 |
+
+> 有关 JSpecify 注解的更多信息，请参阅 [JSpecify 用户指南](https://jspecify.dev/docs/user-guide)。
+>
+{type="tip"}
+
 ### JSR-305 支持 {id=jsr-305-support}
 
 [`@Nonnull`](https://www.javadoc.io/doc/com.google.code.findbugs/jsr305/latest/javax/annotation/Nonnull.html)
@@ -374,17 +425,17 @@ public @interface NullableApi {
 
 @NullableApi
 interface A {
-    String foo(String x); // fun foo(x: String?): String?
+    String foo(String x); // In Kotlin: fun foo(x: String?): String?
 
-    @NotNullApi // 覆盖接口中的默认值
+    @NonNullApi // 覆盖接口中的默认值
     String bar(String x, @Nullable String y); // fun bar(x: String, y: String?): String
 
     // 由于 `@NullableApi` 具有 `TYPE_USE` 元素类型，List<String> 类型实参被视为可空：
-    String baz(List<String> x); // fun baz(List<String?>?): String?
+    String baz(List<String> x); // In Kotlin: fun baz(List<String?>?): String?
 
     // `x` 参数的类型保持平台类型，因为有一个显式的
     // 标记为 UNKNOWN 的可空性注解：
-    String qux(@Nonnull(when = When.UNKNOWN) String x); // fun baz(x: String!): String?
+    String qux(@Nonnull(when = When.UNKNOWN) String x); // In Kotlin: fun qux(x: String!): String?
 }
 ```
 
@@ -543,13 +594,13 @@ Kotlin 的泛型与 Java 略有不同（参见[泛型](generics.md)）。
   * `Foo<? extends Bar>` 转换为 `Foo<out Bar!>!`
   * `Foo<? super Bar>` 转换为 `Foo<in Bar!>!`
 
-* Java 的原始类型转换为星号投影：
+* Java 的原始类型转换为星投影：
   * `List` 转换为 `List<*>!`，即 `List<out Any?>!`
 
 与 Java 一样，Kotlin 的泛型在运行时不会保留：对象不会携带传递给其构造函数的实际类型实参信息。
 例如，`ArrayList<Integer>()` 与 `ArrayList<Character>()` 无法区分。
 这使得无法执行考虑泛型的 `is` 检查。
-Kotlin 仅允许对星号投影的泛型类型进行 `is` 检查：
+Kotlin 仅允许对星投影的泛型类型进行 `is` 检查：
 
 ```kotlin
 if (a is List<Int>) // 错误：无法检查是否确实为 Int 类型的 List
@@ -566,7 +617,7 @@ if (a is List<*>) // 可以：无法保证列表内容
 在 Java 平台上，数组与基本数据类型一起使用，以避免装箱/拆箱操作的开销。
 由于 Kotlin 隐藏了这些实现细节，因此需要一个解决方法来与 Java 代码交互。
 对于每种基本数据类型，都有专门的数组类（如 `IntArray`、`DoubleArray`、`CharArray` 等）来处理这种情况。
-这些类与 `Array` 类无关，并且会编译为 Java 的基本类型数组以获得最大性能。
+这些类与 `Array` 类无关，并且会编译为 Java 的原始类型数组，以避免装箱开销。
 
 假设有一个 Java 方法接受一个整数数组作为索引：
 
@@ -625,7 +676,7 @@ public class JavaArrayExample {
 }
 ```
 
-在这种情况下，您需要使用扩展运算符 `*` 来传递 `IntArray`：
+在这种情况下，你需要使用展开运算符 `*` 来传递 `IntArray`：
 
 ```kotlin
 val javaObj = JavaArrayExample()
@@ -639,10 +690,34 @@ javaObj.removeIndicesVarArg(*array)
 Java 方法用作运算符重载以及其他约定（如 `invoke()` 等）。
 但不允许使用中缀调用语法调用 Java 方法。
 
+例如，如果 Java 类声明了 `get(int)` 和 `set(int, T)` 方法，就可以在 Kotlin 中对其实例使用索引访问运算符：
+
+```java
+public class IntContainer {
+    private final int[] values = new int[10];
+
+    public int get(int index) {
+        return values[index];
+    }
+
+    public void set(int index, int value) {
+        values[index] = value;
+    }
+}
+```
+
+```kotlin
+fun main() {
+    val container = IntContainer()
+    container[0] = 42     // Calls set(0, 42)
+    println(container[0]) // Calls get(0)
+}
+```
+
 ## 受检异常 {id=checked-exceptions}
 
-在 Kotlin 中，所有 [异常都是未受检的](exceptions.md)，这意味着编译器不会强制您捕获任何异常。
-因此，当您调用一个声明了受检异常的 Java 方法时，Kotlin 不会强制您执行任何操作：
+在 Kotlin 中，所有[异常都是非受检异常](exceptions.md)，这意味着编译器不会强制你捕获任何异常。
+因此，当你调用一个声明了受检异常的 Java 方法时，Kotlin 不会强制你执行任何操作：
 
 ```kotlin
 fun render(list: List<*>, to: Appendable) {
@@ -658,33 +733,74 @@ fun render(list: List<*>, to: Appendable) {
 由于 `Any` 不是特定于平台的，它仅声明了 `toString()`、`hashCode()` 和 `equals()` 作为其成员。
 因此，为了使 `java.lang.Object` 的其他成员可用，Kotlin 使用了 [扩展函数](extensions.md)。
 
-### wait()/notify() {id=wait-notify}
+### `wait()` 和 `notify()` {id=wait-and-notify}
 
-方法 `wait()` 和 `notify()` 在 `Any` 类型的引用上不可用。
-一般不建议使用它们，建议使用 `java.util.concurrent`。
-如果您确实需要调用这些方法，可以将其强制转换为 `java.lang.Object`：
+`Any` 类型的引用没有 `wait()` 和 `notify()` 方法。通常建议使用 `java.util.concurrent`。
 
-```kotlin
-(foo as java.lang.Object).wait()
-```
-
-### getClass() {id=getclass}
-
-要获取对象的 Java 类，可以使用 [类引用](reflection.md#class-references) 上的 `java` 扩展属性：
+如果确实需要调用这些方法，请通过 Java 对象访问它们，并抑制 `PLATFORM_CLASS_MAPPED_TO_KOTLIN` 警告：
 
 ```kotlin
-val fooClass = foo::class.java
+import java.util.LinkedList
+
+class SimpleBlockingQueue<T>(private val capacity: Int) {
+    private val queue = LinkedList<T>()
+
+    // Uses a java.lang.Object instance to access wait() and notify()
+    // In Kotlin, the standard 'Any' type doesn't expose these methods
+    @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+    private val lock = Object()
+
+    fun put(item: T) {
+        synchronized(lock) {
+            while (queue.size >= capacity) {
+                lock.wait()
+            }
+            queue.add(item)
+            println("Produced: $item")
+
+            lock.notifyAll()
+        }
+    }
+
+    fun take(): T {
+        synchronized(lock) {
+            while (queue.isEmpty()) {
+                lock.wait()
+            }
+            val item = queue.removeFirst()
+            println("Consumed: $item")
+
+            lock.notifyAll()
+            return item
+        }
+    }
+}
 ```
 
-上面的代码使用了 [绑定类引用](reflection.md#bound-class-references)。您还可以使用 `javaClass` 扩展属性：
+也可以显式转换为 `java.lang.Object`，并抑制 `PLATFORM_CLASS_MAPPED_TO_KOTLIN` 警告：
 
 ```kotlin
-val fooClass = foo.javaClass
+@Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+(instance as java.lang.Object).wait()
 ```
 
-### clone() {id=clone}
+### `getClass()`
 
-要重写 `clone()`，您的类需要扩展 `kotlin.Cloneable`：
+要获取对象的 Java 类，可以使用 [类引用](reflection.md#obtain-a-runtime-class) 上的 `java` 扩展属性：
+
+```kotlin
+val instanceClass = instance::class.java
+```
+
+上面的代码使用了 [绑定类引用](lambdas.md#bound-and-unbound-references)。你还可以使用 `javaClass` 扩展属性：
+
+```kotlin
+val instanceClass = instance.javaClass
+```
+
+### `clone()`
+
+要重写 `clone()`，你的类需要实现 `kotlin.Cloneable`：
 
 ```kotlin
 class Example : Cloneable {
@@ -695,9 +811,9 @@ class Example : Cloneable {
 别忘了参考 [Effective Java, 3rd Edition](https://www.oracle.com/technetwork/java/effectivejava-136174.html)，
 第 13 条：*谨慎重写 clone*。
 
-### finalize() {id=finalize}
+### `finalize()`
 
-要重写 `finalize()`，您只需声明它，而无需使用 `override` 关键字：
+要重写 `finalize()`，你只需声明它，而无需使用 `override` 关键字：
 
 ```kotlin
 class C {
@@ -708,6 +824,10 @@ class C {
 ```
 
 根据 Java 的规则，`finalize()` 不能是 `private`。
+
+> 新版 Java 已弃用 `finalize()` 方法。可以考虑改用 [`java.lang.ref.Cleaner`](https://docs.oracle.com/javase/9/docs/api/java/lang/ref/Cleaner.html) 或 [try-with-resources](https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html)。
+>
+{style="note"}
 
 ## 从 Java 类的继承 {id=inheritance-from-java-classes}
 
@@ -722,7 +842,29 @@ Java 类的静态成员构成了这些类的 “伴生对象”。
 if (Character.isLetter(a)) { ... }
 ```
 
-要访问映射到 Kotlin 类型的 Java 类型的静态成员，请使用 Java 类型的完全限定名：`java.lang.Integer.bitCount(foo)`。
+与 Java 一样，可以直接通过类名调用已导入的 Java 类的静态方法。以下面的 Java 类为例：
+
+```java
+package org.example;
+
+public class MathUtils {
+    public static int triple(int value) {
+        return value * 3;
+    }
+}
+```
+
+导入该类，然后通过类名调用其静态方法：
+
+```kotlin
+import org.example.MathUtils
+
+fun main() {
+    println(MathUtils.triple(5)) // Calls the static triple() method
+}
+```
+
+如果 Java 类型已[映射](#mapped-types)到 Kotlin 类型，请使用 Java 类型的全限定名访问其静态成员，例如 `java.lang.Integer.bitCount(5)`。
 
 ## Java 反射 {id=java-reflection}
 
@@ -754,7 +896,7 @@ val runnable = Runnable { println("This runs in a runnable") }
 ...并在方法调用中使用：
 
 ```kotlin
-val executor = ThreadPoolExecutor()
+val executor = Executors.newSingleThreadExecutor()
 // Java 签名：void execute(Runnable command)
 executor.execute { println("This runs in a thread pool") }
 ```
@@ -775,7 +917,7 @@ executor.execute(Runnable { println("This runs in a thread pool") })
 要声明一个在原生（C 或 C++）代码中实现的函数，你需要用 `external` 修饰符标记它：
 
 ```kotlin
-external fun foo(x: Int): Double
+external fun calculateSum(x: Int): Double
 ```
 
 其余的过程与 Java 中的方式完全相同。

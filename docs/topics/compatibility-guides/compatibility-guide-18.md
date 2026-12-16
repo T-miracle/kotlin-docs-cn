@@ -1,28 +1,28 @@
-[//]: # (title: Compatibility guide for Kotlin 1.8.x)
+[//]: # (title: Kotlin 1.8.x 兼容性指南)
 
-_[Keeping the Language Modern](kotlin-evolution-principles.md)_ and _[Comfortable Updates](kotlin-evolution-principles.md)_ are among the fundamental principles in
-Kotlin Language Design. The former says that constructs which obstruct language evolution should be removed, and the
-latter says that this removal should be well-communicated beforehand to make code migration as smooth as possible.
+_[保持语言的现代性](kotlin-evolution-principles.md)_ 和 _[轻松升级](kotlin-evolution-principles.md)_ 是 Kotlin 语言设计的两项基本原则。
+前者要求移除阻碍语言演进的语法结构，
+后者要求提前充分说明这些移除计划，让代码迁移尽可能顺利。
 
-While most of the language changes were already announced through other channels, like update changelogs or compiler
-warnings, this document summarizes them all, providing a complete reference for migration from Kotlin 1.7 to Kotlin 1.8.
+大多数语言变更此前已通过版本更新日志或编译器警告等渠道公布。
+本文汇总了这些变更，供从 Kotlin 1.7 迁移到 Kotlin 1.8 时参考。
 
-## Basic terms
+## 基本术语 {id=basic-terms}
 
-In this document we introduce several kinds of compatibility:
+本文从以下几个方面讨论兼容性。
 
-- _source_: source-incompatible change stops code that used to compile fine (without errors or warnings) from compiling
-  anymore
-- _binary_: two binary artifacts are said to be binary-compatible if interchanging them doesn't lead to loading or
-  linkage errors
-- _behavioral_: a change is said to be behavioral-incompatible if the same program demonstrates different behavior
-  before and after applying the change
+- _源码兼容性_。如果某项变更使原本能顺利编译（没有错误或警告）的代码无法再通过编译，
+  就破坏了源码兼容性。
+- _二进制兼容性_。如果两个二进制构件可以相互替换而不会导致加载或链接错误，
+  就称它们具有二进制兼容性。
+- _行为兼容性_。如果同一程序在某项变更前后表现出不同的行为，
+  该变更就破坏了行为兼容性。
 
-Remember that those definitions are given only for pure Kotlin. Compatibility of Kotlin code from the other languages
-perspective
-(for example, from Java) is out of the scope of this document.
+以上定义仅适用于纯 Kotlin 代码。
+从其他语言（例如 Java）调用 Kotlin 代码时的兼容性问题
+不在本文讨论范围内。
 
-## Language
+## 语言 {id=language}
 
 <!--
 ### Title
@@ -42,600 +42,600 @@ perspective
 -->
 
 
-### Prohibit the delegation of super calls to an abstract superclass member
+### 禁止将 super 调用委托给父类的抽象成员 {id=prohibit-the-delegation-of-super-calls-to-an-abstract-superclass-member}
 
-> **Issues**: [KT-45508](https://youtrack.jetbrains.com/issue/KT-45508), [KT-49017](https://youtrack.jetbrains.com/issue/KT-49017), [KT-38078](https://youtrack.jetbrains.com/issue/KT-38078)
+> **问题** [KT-45508](https://youtrack.jetbrains.com/issue/KT-45508), [KT-49017](https://youtrack.jetbrains.com/issue/KT-49017), [KT-38078](https://youtrack.jetbrains.com/issue/KT-38078)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
-> 
-> **Short summary**: Kotlin will report a compile error when an explicit or implicit super call is delegated 
-> to an _abstract_ member of the superclass, even if there's a default implementation in a super interface
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **摘要** 如果显式或隐式的 super 调用被委托给父类的
+> _抽象_成员，即使父接口中提供了默认实现，Kotlin 也会报告编译错误。
 >
-> - 1.5.20: introduce a warning when non-abstract classes that do not override all abstract members are used
-> - 1.7.0: report a warning if a super call, in fact, accesses an abstract member from a superclass
-> - 1.7.0: report an error in all affected cases if the `-Xjvm-default=all` or `-Xjvm-default=all-compatibility` compatibility modes are enabled;
->   report an error in the progressive mode
-> - 1.8.0: report an error in cases of declaring a concrete class with a non-overridden abstract method from the superclass, and 
->   super calls of `Any` methods are overridden as abstract in the superclass
-> - 1.9.0: report an error in all affected cases, including explicit super calls to an abstract method from the super class
+> **弃用过程**
+>
+> - 1.5.20 对使用未重写所有抽象成员的非抽象类的情况发出警告。
+> - 1.7.0 如果 super 调用实际访问了父类的抽象成员，则发出警告。
+> - 1.7.0 启用 `-Xjvm-default=all` 或 `-Xjvm-default=all-compatibility` 兼容模式时，所有受影响的情况都会报错，
+>   在渐进模式下也会报错。
+> - 1.8.0 如果具体类未重写父类的抽象方法，或通过 super 调用父类中被重写为抽象方法的
+>   `Any` 方法，则报错。
+> - 1.9.0 在所有受影响的情况下报错，包括通过 super 显式调用父类的抽象方法。
 
 
-### Deprecate confusing grammar in when-with-subject
+### 弃用带主体的 when 中容易引起混淆的语法 {id=deprecate-confusing-grammar-in-when-with-subject}
 
-> **Issue**: [KT-48385](https://youtrack.jetbrains.com/issue/KT-48385)
+> **问题** [KT-48385](https://youtrack.jetbrains.com/issue/KT-48385)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.6 deprecated several confusing grammar constructs in `when` condition expressions
+> **摘要** Kotlin 1.6 弃用了 `when` 条件表达式中几种容易引起混淆的语法结构。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.20: introduce a deprecation warning on the affected expressions
-> - 1.8.0: raise this warning to an error,
->   `-XXLanguage:-ProhibitConfusingSyntaxInWhenBranches` can be used to temporarily revert to the pre-1.8 behavior
-> - &gt;= 1.9: repurpose some deprecated constructs for new language features
+> - 1.6.20 对相关表达式发出弃用警告。
+> - 1.8.0 将此警告升级为错误。
+> 可使用 `-XXLanguage:-ProhibitConfusingSyntaxInWhenBranches` 临时恢复到 1.8 之前的行为。
+> - 从 1.9 开始，将部分已弃用的语法结构用于新的语言特性。
 
 
-### Prevent implicit coercions between different numeric types
+### 避免不同数值类型之间的隐式强制转换 {id=prevent-implicit-coercions-between-different-numeric-types}
 
-> **Issue**: [KT-48645](https://youtrack.jetbrains.com/issue/KT-48645)
+> **问题** [KT-48645](https://youtrack.jetbrains.com/issue/KT-48645)
 >
-> **Component**: Kotlin/JVM
+> **组件** Kotlin/JVM
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Short summary**: Kotlin will avoid converting numeric values automatically to a primitive numeric type where only a downcast to that type is needed semantically
+> **摘要** 如果语义上只需要向下转型为某个原始数值类型，Kotlin 将不再自动执行数值转换。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - < 1.5.30: the old behavior in all affected cases
-> - 1.5.30: fix the downcast behavior in generated property delegate accessors,
->   `-Xuse-old-backend` can be used to temporarily revert to the pre-1.5.30 fix behavior
-> - &gt;= 1.9: fix the downcast behavior in other affected cases
+> - 1.5.30 之前，所有受影响的情况都沿用旧行为。
+> - 1.5.30 修正生成的委托属性访问器中的向下转型行为。
+>   可使用 `-Xuse-old-backend` 临时恢复到 1.5.30 修复之前的行为。
+> - 从 1.9 开始，修正其他受影响场景中的向下转型行为。
 
-### Make private constructors of sealed classes really private
+### 严格限制密封类私有构造函数的可见性 {id=make-private-constructors-of-sealed-classes-really-private}
 
-> **Issue**: [KT-44866](https://youtrack.jetbrains.com/issue/KT-44866)
+> **问题** [KT-44866](https://youtrack.jetbrains.com/issue/KT-44866)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: after relaxing restrictions on where the inheritors of sealed classes could be declared in the project structure,
-> the default visibility of sealed class constructors became protected. However, until 1.8, Kotlin still allowed calling
-> explicitly declared private constructors of sealed classes outside those classes' scopes
+> **摘要** 放宽了项目结构中密封类子类的声明位置限制后，
+> 密封类构造函数的默认可见性变为 protected。不过，在 1.8 之前，Kotlin 仍允许
+> 在密封类的作用域之外调用显式声明为 private 的构造函数。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.20: report a warning (or an error in the progressive mode) when a private constructor of a sealed class 
->   is called outside that class
-> - 1.8.0: use default visibility rules for private constructors (a call to a private constructor can be resolved only if this call is inside the corresponding class),
->   the old behavior can be brought back temporarily by specifying the `-XXLanguage:-UseConsistentRulesForPrivateConstructorsOfSealedClasses`
->   compiler argument
+> - 1.6.20 在密封类外部调用其私有构造函数时，
+>   发出警告，在渐进模式下报错。
+> - 1.8.0 对私有构造函数应用默认可见性规则，即只有类内部的调用才能解析到该类的私有构造函数。
+>   可通过编译器参数 `-XXLanguage:-UseConsistentRulesForPrivateConstructorsOfSealedClasses`
+>   临时恢复旧行为。
 
-### Prohibit using operator == on incompatible numeric types in builder inference context
+### 禁止在构建器推断上下文中对不兼容的数值类型使用 == 运算符 {id=prohibit-using-operator-on-incompatible-numeric-types-in-builder-inference-context}
 
-> **Issue**: [KT-45508](https://youtrack.jetbrains.com/issue/KT-45508)
+> **问题** [KT-45508](https://youtrack.jetbrains.com/issue/KT-45508)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.8 will prohibit using the operator `==` on incompatible numeric types, for example, `Int` and `Long`,
-> in scopes of builder inference lambda functions, the same way as it currently does in other contexts
+> **摘要** Kotlin 1.8 禁止在构建器推断的 lambda 表达式作用域内对 `Int` 和 `Long` 等不兼容的数值类型使用 `==`
+> 运算符，使之与其他上下文的规则一致。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.20: report a warning (or an error in the progressive mode) when the operator `==` is used on incompatible numeric types
-> - 1.8.0: raise the warning to an error,
->   `-XXLanguage:-ProperEqualityChecksInBuilderInferenceCalls` can be used to temporarily revert to the pre-1.8 behavior
+> - 1.6.20 对不兼容的数值类型使用 `==` 运算符时发出警告，在渐进模式下报错。
+> - 1.8.0 将此警告升级为错误。
+> 可使用 `-XXLanguage:-ProperEqualityChecksInBuilderInferenceCalls` 临时恢复到 1.8 之前的行为。
 
-### Prohibit if without else and non-exhaustive when in right hand side of elvis operator
+### 禁止在 Elvis 运算符右侧使用没有 else 的 if 或未穷尽所有情况的 when {id=prohibit-if-without-else-and-non-exhaustive-when-in-right-hand-side-of-elvis-operator}
 
-> **Issue**: [KT-44705](https://youtrack.jetbrains.com/issue/KT-44705)
+> **问题** [KT-44705](https://youtrack.jetbrains.com/issue/KT-44705)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.8 will prohibit using  a non-exhaustive `when` or the `if` expression without an `else` branch
-> on the right hand side of the Elvis operator (`?:`). Previously, it was allowed if the Elvis operator's result was not used 
-> as an expression
+> **摘要** Kotlin 1.8 禁止在 Elvis 运算符（`?:`）右侧使用未穷尽所有情况的 `when` 或不带 `else` 分支的 `if` 表达式。
+> 以前，如果未将 Elvis 操作的结果用作表达式，
+> 则允许这种写法。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.20: report a warning (or an error in the progressive mode) on such non-exhaustive if and when expressions
-> - 1.8.0: raise this warning to an error,  
->   `-XXLanguage:-ProhibitNonExhaustiveIfInRhsOfElvis` can be used to temporarily revert to the pre-1.8 behavior
+> - 1.6.20 对这类未穷尽所有情况的 `if` 和 `when` 表达式发出警告（在渐进模式下报错）。
+> - 1.8.0 将此警告升级为错误。
+> 可使用 `-XXLanguage:-ProhibitNonExhaustiveIfInRhsOfElvis` 临时恢复到 1.8 之前的行为。
 
-### Prohibit upper bound violation in a generic type alias usage (one type parameter used in several type arguments of the aliased type)
+### 禁止在泛型类型别名中将同一个类型形参传给多个类型形参时违反上界约束 {id=prohibit-upper-bound-violation-in-a-generic-type-alias-usage-one-type-parameter-used-in-several-type-arguments-of-the-aliased-type}
 
-> **Issues**: [KT-29168](https://youtrack.jetbrains.com/issue/KT-29168)
+> **问题** [KT-29168](https://youtrack.jetbrains.com/issue/KT-29168)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.8 will prohibit using a type alias with type arguments that violate the upper bound 
-> restrictions of the corresponding type parameters of the aliased type in case when one typealias type parameter is used
-> in several type arguments of the aliased type, for example, `typealias Alias<T> = Base<T, T>`
+> **摘要** Kotlin 1.8 禁止在使用类型别名时传入违反原类型相应类型形参上界约束的类型实参。
+> 此处针对的是将类型别名的同一个类型形参用作原类型的多个类型实参的情况，
+> 例如 `typealias Alias<T> = Base<T, T>`。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.7.0: report a warning (or an error in the progressive mode) on usages of a type alias with type arguments violating 
->   upper bound constraints of the corresponding type parameters of the aliased type
-> - 1.8.0: raise this warning to an error,
->  `-XXLanguage:-ReportMissingUpperBoundsViolatedErrorOnAbbreviationAtSupertypes` can be used to temporarily revert to the pre-1.8 behavior
+> - 1.7.0 当类型别名的类型实参违反原类型相应类型形参的上界约束时，
+>   发出警告，在渐进模式下报错。
+> - 1.8.0 将此警告升级为错误。
+> 可使用 `-XXLanguage:-ReportMissingUpperBoundsViolatedErrorOnAbbreviationAtSupertypes` 临时恢复到 1.8 之前的行为。
 
-### Prohibit upper bound violation in a generic type alias usage (a type parameter used in a generic type argument of a type argument of the aliased type)
+### 禁止在泛型类型别名的嵌套类型实参中违反上界约束 {id=prohibit-upper-bound-violation-in-a-generic-type-alias-usage-a-type-parameter-used-in-a-generic-type-argument-of-a-type-argument-of-the-aliased-type}
 
-> **Issue**: [KT-54066](https://youtrack.jetbrains.com/issue/KT-54066)
+> **问题** [KT-54066](https://youtrack.jetbrains.com/issue/KT-54066)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin will prohibit using a type alias with type arguments that violate the upper bound 
-> restrictions of the corresponding type parameters of the aliased type in case when the typealias type parameter is used as 
-> a generic type argument of a type argument of the aliased type, for example, `typealias Alias<T> = Base<List<T>>`
+> **摘要** Kotlin 将禁止在使用类型别名时传入违反原类型相应类型形参上界约束的类型实参。
+> 此处针对的是将类型别名的类型形参用作原类型的某个类型实参的泛型实参的情况，
+> 例如 `typealias Alias<T> = Base<List<T>>`。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.8.0: report a warning when a generic typealias usage has type arguments violating upper bound constraints of
->   the corresponding type parameters of the aliased type
-> - &gt;=1.10: raise the warning to an error
+> - 1.8.0 当泛型类型别名的类型实参违反原类型相应类型形参的
+>   上界约束时，发出警告。
+> - 从 1.10 开始，将此警告升级为错误。
 
-### Prohibit using a type parameter declared for an extension property inside delegate
+### 禁止在委托中不安全地使用扩展属性声明的类型形参 {id=prohibit-using-a-type-parameter-declared-for-an-extension-property-inside-delegate}
 
-> **Issue**: [KT-24643](https://youtrack.jetbrains.com/issue/KT-24643)
+> **问题** [KT-24643](https://youtrack.jetbrains.com/issue/KT-24643)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.8 will prohibit delegating extension properties on a generic type
-> to generic types that use the type parameter of the receiver in an unsafe way
+> **摘要** Kotlin 1.8 将禁止把泛型类型上的扩展属性委托给
+> 以不安全方式使用接收者类型形参的泛型类型。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.0: report a warning (or an error in the progressive mode) when delegating an extension property to a type 
->   that uses type parameters inferred from the delegated property's type arguments in a particular way
-> - 1.8.0: raise the warning to an error,
->  `-XXLanguage:-ForbidUsingExtensionPropertyTypeParameterInDelegate` can be used to temporarily revert to the pre-1.8 behavior
+> - 1.6.0 如果委托类型以特定方式使用从委托属性的类型实参推断出的类型形参，
+>   则对该扩展属性的委托发出警告，在渐进模式下报错。
+> - 1.8.0 将此警告升级为错误。
+> 可使用 `-XXLanguage:-ForbidUsingExtensionPropertyTypeParameterInDelegate` 临时恢复到 1.8 之前的行为。
 
-### Forbid @Synchronized annotation on suspend functions
+### 禁止在挂起函数上使用 @Synchronized 注解 {id=forbid-synchronized-annotation-on-suspend-functions}
 
-> **Issue**: [KT-48516](https://youtrack.jetbrains.com/issue/KT-48516)
+> **问题** [KT-48516](https://youtrack.jetbrains.com/issue/KT-48516)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.8 will prohibit placing the `@Synchronized` annotation on suspend functions 
-> because a suspending call should not be allowed to happen inside a synchronized block
+> **摘要** Kotlin 1.8 禁止在挂起函数上添加 `@Synchronized` 注解，
+> 因为同步块内不应发生挂起调用。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.0: report a warning on suspend functions annotated with the `@Synchronized` annotation,
-    the warning is reported as an error in the progressive mode
-> - 1.8.0: raise the warning to an error,
-    `-XXLanguage:-SynchronizedSuspendError` can be used to temporarily revert to the pre-1.8 behavior
+> - 1.6.0 对标有 `@Synchronized` 注解的挂起函数发出警告，
+>   在渐进模式下报错。
+> - 1.8.0 将此警告升级为错误。
+>   可使用 `-XXLanguage:-SynchronizedSuspendError` 临时恢复到 1.8 之前的行为。
 
-### Prohibit using spread operator for passing arguments to non-vararg parameters 
+### 禁止使用展开运算符为非可变参数传入实参 {id=prohibit-using-spread-operator-for-passing-arguments-to-non-vararg-parameters}
 
-> **Issue**: [KT-48162](https://youtrack.jetbrains.com/issue/KT-48162)
+> **问题** [KT-48162](https://youtrack.jetbrains.com/issue/KT-48162)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin allowed passing arrays with the spread operator (`*`) to non-vararg array parameters 
-> in certain conditions. Since Kotlin 1.8, this will be prohibited
+> **摘要** 在某些情况下，Kotlin 允许使用展开运算符（`*`）向非 vararg 的数组形参传入数组。
+> 从 Kotlin 1.8 开始，这种写法将被禁止。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.0: report a warning (or an error in the progressive mode) on using the spread operator where a non-vararg 
->   array parameter is expected
-> - 1.8.0: raise the warning to an error,
->   `-XXLanguage:-ReportNonVarargSpreadOnGenericCalls` can be used to temporarily revert to the pre-1.8 behavior
+> - 1.6.0 对非 vararg 的数组形参使用展开运算符时发出警告，
+>   在渐进模式下报错。
+> - 1.8.0 将此警告升级为错误。
+> 可使用 `-XXLanguage:-ReportNonVarargSpreadOnGenericCalls` 临时恢复到 1.8 之前的行为。
 
-### Prohibit null-safety violation in lambdas passed to functions overloaded by lambda return type
+### 禁止按 lambda 返回类型重载的函数接收违反空安全规则的 lambda 表达式 {id=prohibit-null-safety-violation-in-lambdas-passed-to-functions-overloaded-by-lambda-return-type}
 
-> **Issue**: [KT-49658](https://youtrack.jetbrains.com/issue/KT-49658)
+> **问题** [KT-49658](https://youtrack.jetbrains.com/issue/KT-49658)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.8 will prohibit returning `null` from lambdas passed to functions overloaded by those lambdas' return types 
-> when overloads don't allow a nullable return type.
-> Previously, it was allowed when `null` was returned from one of the branches of the `when` operator
+> **摘要** 如果函数根据 lambda 表达式的返回类型重载，且各重载均不允许返回可空类型，
+> Kotlin 1.8 将禁止传入返回 `null` 的 lambda 表达式。
+> 此前，允许在 `when` 的某个分支中返回 `null`。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.20: report a type mismatch warning (or an error in the progressive mode)
-> - 1.8.0: raise the warning to an error,
->   `-XXLanguage:-DontLoseDiagnosticsDuringOverloadResolutionByReturnType` can be used to temporarily revert to the pre-1.8 behavior
+> - 1.6.20 发出类型不匹配警告，在渐进模式下报错。
+> - 1.8.0 将此警告升级为错误。
+> 可使用 `-XXLanguage:-DontLoseDiagnosticsDuringOverloadResolutionByReturnType` 临时恢复到 1.8 之前的行为。
 
-### Keep nullability when approximating local types in public signatures
+### 在公开签名中近似表示局部类型时保留可空性 {id=keep-nullability-when-approximating-local-types-in-public-signatures}
 
-> **Issue**: [KT-53982](https://youtrack.jetbrains.com/issue/KT-53982)
+> **问题** [KT-53982](https://youtrack.jetbrains.com/issue/KT-53982)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source, binary
+> **不兼容变更类型** 源码、二进制
 >
-> **Short summary**: when a local or anonymous type is returned from an expression-body function without an explicitly specified return type,
-> Kotlin compiler infers (or approximates) the return type using the known supertype of that type.
-> During this, the compiler can infer a non-nullable type where the null value could in fact be returned
+> **摘要** 如果使用表达式函数体且未显式指定返回类型的函数返回局部类型或匿名类型，
+> Kotlin 编译器会根据该类型的已知父类型推断（或近似确定）返回类型。
+> 在此过程中，即使函数实际上可能返回空值，编译器也可能推断出非空类型。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.8.0: approximate flexible types by flexible supertypes
-> - 1.8.0: report a warning when a declaration is inferred to have a non-nullable type that should be nullable, prompting users to specify the type explicitly
-> - 1.9.0: approximate nullable types by nullable supertypes, 
->   `-XXLanguage:-KeepNullabilityWhenApproximatingLocalType` can be used to temporarily revert to the pre-1.9 behavior
+> - 1.8.0 使用灵活的父类型近似表示灵活类型。
+> - 1.8.0 如果声明的类型被推断为非空类型但实际应为可空类型，则发出警告，提示用户显式指定类型。
+> - 1.9.0 使用可空的父类型近似表示可空类型。
+> 可使用 `-XXLanguage:-KeepNullabilityWhenApproximatingLocalType` 临时恢复到 1.9 之前的行为。
 
-### Do not propagate deprecation through overrides
+### 不再将弃用状态传递给重写成员 {id=do-not-propagate-deprecation-through-overrides}
 
-> **Issue**: [KT-47902](https://youtrack.jetbrains.com/issue/KT-47902)
+> **问题** [KT-47902](https://youtrack.jetbrains.com/issue/KT-47902)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.9 will no longer propagate deprecation from a deprecated member in the superclass
-> to its overriding member in the subclass, thus providing an explicit mechanism for deprecating a member of 
-> the superclass while leaving it non-deprecated in the subclass
+> **摘要** 从 Kotlin 1.9 开始，父类成员的弃用状态不再自动传递给
+> 子类中重写它的成员。这样可以显式弃用父类成员，
+> 同时让子类中重写它的成员保持未弃用状态。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.20: reporting a warning with the message of the future behavior change and a prompt to either suppress this warning 
->   or explicitly write a `@Deprecated` annotation on an override of a deprecated member
-> - 1.9.0: stop propagating deprecation status to the overridden members. This change also takes effect immediately in the progressive mode
+> - 1.6.20 发出警告，说明行为即将改变，并提示用户抑制此警告，
+>   或在重写已弃用成员时显式添加 `@Deprecated` 注解。
+> - 1.9.0 停止向重写成员传递弃用状态。此变更在渐进模式下也会立即生效。
 
-### Prohibit implicit inferring a type variable into an upper bound in the builder inference context
+### 禁止在构建器推断上下文中隐式将类型变量推断为上界 {id=prohibit-implicit-inferring-a-type-variable-into-an-upper-bound-in-the-builder-inference-context}
 
-> **Issue**: [KT-47986](https://youtrack.jetbrains.com/issue/KT-47986)
+> **问题** [KT-47986](https://youtrack.jetbrains.com/issue/KT-47986)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.9 will prohibit inferring a type variable into the corresponding type parameter's upper bound
-> in the absence of any use-site type information in the scope of builder inference lambda functions, the same way as it does currently in other contexts
+> **摘要** 如果构建器推断的 lambda 表达式作用域内没有任何来自使用处的类型信息，
+> Kotlin 1.9 将禁止把类型变量推断为相应类型形参的上界，与其他上下文的行为保持一致。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.7.20: report a warning (or an error in the progressive mode) when a type parameter is inferred into declared upper bounds in the absence of use-site type information
-> - 1.9.0: raise the warning to an error,
->   `-XXLanguage:-ForbidInferringPostponedTypeVariableIntoDeclaredUpperBound` can be used to temporarily revert to the pre-1.9 behavior
+> - 1.7.20 在缺少使用处类型信息时将类型形参推断为其声明的上界，会发出警告，在渐进模式下报错。
+> - 1.9.0 将此警告升级为错误。
+> 可使用 `-XXLanguage:-ForbidInferringPostponedTypeVariableIntoDeclaredUpperBound` 临时恢复到 1.9 之前的行为。
 
-### Prohibit using collection literals in annotation classes anywhere except their parameters declaration
+### 禁止在注解类的参数声明之外使用集合字面量 {id=prohibit-using-collection-literals-in-annotation-classes-anywhere-except-their-parameters-declaration}
 
-> **Issue**: [KT-39041](https://youtrack.jetbrains.com/issue/KT-39041)
+> **问题** [KT-39041](https://youtrack.jetbrains.com/issue/KT-39041)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin allows using collection literals in a restricted way - for passing arrays to parameters of annotation classes
-> or specifying default values for these parameters.
-> However besides that, Kotlin allowed using collections literals anywhere else inside an annotation class, for example,
-> in its nested object. Kotlin 1.9 will prohibit using collection literals in annotation classes anywhere except 
-> their parameters' default values.
+> **摘要** Kotlin 对集合字面量的使用有所限制。可以用它向注解类的参数传入数组，
+> 或为这些参数指定默认值。
+> 此前，Kotlin 还允许在注解类内部的其他任意位置使用集合字面量，
+> 例如嵌套对象中。从 Kotlin 1.9 开始，注解类内部只有在指定
+> 参数默认值时才能使用集合字面量。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.7.0: report a warning (or an error in the progressive mode) on array literals in nested objects in annotation classes
-> - 1.9.0: raise the warning to an error
+> - 1.7.0 在注解类的嵌套对象中使用数组字面量时发出警告，在渐进模式下报错。
+> - 1.9.0 将此警告升级为错误。
 
-### Prohibit forward referencing of parameters with default values in default value expressions
+### 禁止在默认值表达式中向前引用带默认值的参数 {id=prohibit-forward-referencing-of-parameters-with-default-values-in-default-value-expressions}
 
-> **Issue**: [KT-25694](https://youtrack.jetbrains.com/issue/KT-25694)
+> **问题** [KT-25694](https://youtrack.jetbrains.com/issue/KT-25694)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.9 will prohibit forward referencing of parameters with default values in default value expressions
-> of other parameters. This ensures that by the time the parameter is accessed in a default value expression, 
-> it would already have a value either passed to the function or initialized by its own default value expression
+> **摘要** Kotlin 1.9 将禁止在某个参数的默认值表达式中引用
+> 声明在它之后的带默认值的参数。这样可以确保默认值表达式访问参数时，
+> 该参数已有值，要么由调用方传入，要么由它自己的默认值表达式初始化。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.7.0: report a warning (or an error in the progressive mode) when a parameter with default value is references in default value of another parameter that comes before it
-> - 1.9.0: raise the warning to an error,
->   `-XXLanguage:-ProhibitIllegalValueParameterUsageInDefaultArguments` can be used to temporarily revert to the pre-1.9 behavior
+> - 1.7.0 如果在排在前面的参数的默认值表达式中引用后面带默认值的参数，则发出警告，在渐进模式下报错。
+> - 1.9.0 将此警告升级为错误。
+> 可使用 `-XXLanguage:-ProhibitIllegalValueParameterUsageInDefaultArguments` 临时恢复到 1.9 之前的行为。
 
-### Prohibit extension calls on inline functional parameters
+### 禁止对内联函数类型形参调用扩展函数 {id=prohibit-extension-calls-on-inline-functional-parameters}
 
-> **Issue**: [KT-52502](https://youtrack.jetbrains.com/issue/KT-52502)
+> **问题** [KT-52502](https://youtrack.jetbrains.com/issue/KT-52502)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: while Kotlin allowed passing an inline functional parameter to another inline function
-> as a receiver, it always resulted in compiler exceptions when compiling such code.
-> Kotlin 1.9 will prohibit this, thus reporting an error instead of crashing the compiler
+> **摘要** Kotlin 之前允许将内联的函数类型形参作为接收者传给另一个内联函数，
+> 但编译这种代码时，编译器总会抛出异常。
+> Kotlin 1.9 将禁止这种用法，编译器会报告错误，不再崩溃。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.7.20: report a warning (or an error in the progressive mode) for inline extension calls on inline functional parameters
-> - 1.9.0: raise the warning to an error
+> - 1.7.20 对内联的函数类型形参调用内联扩展函数时发出警告，在渐进模式下报错。
+> - 1.9.0 将此警告升级为错误。
 
-### Prohibit calls to infix functions named suspend with an anonymous function argument
+### 禁止向名为 suspend 的中缀函数传入匿名函数实参 {id=prohibit-calls-to-infix-functions-named-suspend-with-an-anonymous-function-argument}
 
-> **Issue**: [KT-49264](https://youtrack.jetbrains.com/issue/KT-49264)
+> **问题** [KT-49264](https://youtrack.jetbrains.com/issue/KT-49264)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.9 will no longer allow calling infix functions named `suspend` that have a single argument of 
-> a functional type passed as an anonymous function literal
+> **摘要** 如果名为 `suspend` 的中缀函数只接受一个函数类型的实参，
+> Kotlin 1.9 将不再允许通过匿名函数字面量传入该实参。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.7.20: report a warning on suspend infix calls with an anonymous function literal
-> - 1.9.0: raise the warning to an error,
->   `-XXLanguage:-ModifierNonBuiltinSuspendFunError` can be used to temporarily revert to the pre-1.9 behavior
-> - &gt;=1.10: Change how the `suspend fun` token sequence is interpreted by the parser
+> - 1.7.20 使用匿名函数字面量进行 suspend 中缀调用时发出警告。
+> - 1.9.0 将此警告升级为错误。
+> 可使用 `-XXLanguage:-ModifierNonBuiltinSuspendFunError` 临时恢复到 1.9 之前的行为。
+> - 从 1.10 开始，更改解析器对 `suspend fun` 词法单元序列的解释方式。
 
-### Prohibit using captured type parameters in inner classes against their variance
+### 禁止内部类违反型变规则使用捕获的类型形参 {id=prohibit-using-captured-type-parameters-in-inner-classes-against-their-variance}
 
-> **Issue**: [KT-50947](https://youtrack.jetbrains.com/issue/KT-50947)
+> **问题** [KT-50947](https://youtrack.jetbrains.com/issue/KT-50947)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.9 will prohibit using type parameters of an outer class having `in` or `out` variance in 
-> an inner class of that class in positions violating that type parameters' declared variance 
+> **摘要** 如果外部类的类型形参声明了 `in` 或 `out` 型变，Kotlin 1.9 将禁止在其内部类中
+> 把该参数用在违反型变规则的位置。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.7.0: report a warning (or an error in the progressive mode) when an outer class' type parameter usage position violates the variance rules of that parameter
-> - 1.9.0: raise the warning to an error,
->   `-XXLanguage:-ReportTypeVarianceConflictOnQualifierArguments` can be used to temporarily revert to the pre-1.9 behavior
+> - 1.7.0 如果外部类类型形参的使用位置违反了其型变规则，则发出警告，在渐进模式下报错。
+> - 1.9.0 将此警告升级为错误。
+> 可使用 `-XXLanguage:-ReportTypeVarianceConflictOnQualifierArguments` 临时恢复到 1.9 之前的行为。
 
-### Prohibit recursive call of a function without explicit return type in compound assignment operators
+### 禁止在复合赋值操作中递归调用未显式声明返回类型的函数 {id=prohibit-recursive-call-of-a-function-without-explicit-return-type-in-compound-assignment-operators}
 
-> **Issue**: [KT-48546](https://youtrack.jetbrains.com/issue/KT-48546)
+> **问题** [KT-48546](https://youtrack.jetbrains.com/issue/KT-48546)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.9 will prohibit calling a function without explicitly specified return type in an argument
-> of a compound assignment operator inside that function's body, as it currently does in other expressions inside the body of that function
+> **摘要** 对于未显式指定返回类型的函数，Kotlin 1.9 将禁止在该函数体内的复合赋值运算符实参中递归调用该函数，
+> 这与函数体中其他表达式的现行规则一致。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.7.0: report a warning (or an error in the progressive mode) when a function without explicitly specified return type is
->   called recursively in that function's body in a compound assignment operator argument
-> - 1.9.0: raise the warning to an error
+> - 1.7.0 如果未显式指定返回类型的函数在其函数体内的复合赋值运算符实参中
+>   递归调用自身，则发出警告，在渐进模式下报错。
+> - 1.9.0 将此警告升级为错误。
 
-### Prohibit unsound calls with expected @NotNull T and given Kotlin generic parameter with nullable bound
+### 禁止向 @NotNull T 传入上界可空的 Kotlin 泛型参数 {id=prohibit-unsound-calls-with-expected-notnull-t-and-given-kotlin-generic-parameter-with-nullable-bound}
 
-> **Issue**: [KT-36770](https://youtrack.jetbrains.com/issue/KT-36770)
+> **问题** [KT-36770](https://youtrack.jetbrains.com/issue/KT-36770)
 >
-> **Component**: Kotlin/JVM
+> **组件** Kotlin/JVM
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.9 will prohibit method calls where a value of a potentially nullable generic type is passed
-> for a `@NotNull`-annotated parameter of a Java method
+> **摘要** Kotlin 1.9 将禁止把可能为空的泛型值传给
+> Java 方法中标有 `@NotNull` 的参数。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.5.20: report a warning when an unconstrained generic type parameter is passed where a non-nullable type is expected
-> - 1.9.0: report a type mismatch error instead of the warning above,  
->   `-XXLanguage:-ProhibitUsingNullableTypeParameterAgainstNotNullAnnotated` can be used to temporarily revert to the pre-1.8 behavior
+> - 1.5.20 在要求非空类型的位置传入无约束的泛型类型形参时发出警告。
+> - 1.9.0 将上述警告改为类型不匹配错误。
+> 可使用 `-XXLanguage:-ProhibitUsingNullableTypeParameterAgainstNotNullAnnotated` 临时恢复到 1.8 之前的行为。
 
-### Prohibit access to members of a companion of an enum class from entry initializers of this enum
+### 禁止在枚举项初始化表达式中访问该枚举类的伴生对象成员 {id=prohibit-access-to-members-of-a-companion-of-an-enum-class-from-entry-initializers-of-this-enum}
 
-> **Issue**: [KT-49110](https://youtrack.jetbrains.com/issue/KT-49110)
+> **问题** [KT-49110](https://youtrack.jetbrains.com/issue/KT-49110)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.9 will prohibit all kinds of access to the companion object of an enum from an enum entry initializer
+> **摘要** Kotlin 1.9 禁止在枚举项的初始化表达式中以任何方式访问该枚举类的伴生对象。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.20: report a warning (or an error in the progressive mode) on such companion member access
-> - 1.9.0: raise the warning to an error,
->   `-XXLanguage:-ProhibitAccessToEnumCompanionMembersInEnumConstructorCall` can be used to temporarily revert to the pre-1.8 behavior
+> - 1.6.20 对此类伴生对象成员访问发出警告，在渐进模式下报错。
+> - 1.9.0 将此警告升级为错误。
+> 可使用 `-XXLanguage:-ProhibitAccessToEnumCompanionMembersInEnumConstructorCall` 临时恢复到 1.8 之前的行为。
 
-### Deprecate and remove Enum.declaringClass synthetic property
+### 弃用并移除 Enum.declaringClass 合成属性 {id=deprecate-and-remove-enumdeclaringclass-synthetic-property}
 
-> **Issue**: [KT-49653](https://youtrack.jetbrains.com/issue/KT-49653)
+> **问题** [KT-49653](https://youtrack.jetbrains.com/issue/KT-49653)
 >
-> **Component**: Kotlin/JVM
+> **组件** Kotlin/JVM
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin allowed using the synthetic property `declaringClass` on `Enum` values produced from
-> the method `getDeclaringClass()` of the underlying Java class `java.lang.Enum` even though this method is not available
-> for Kotlin `Enum` type. Kotlin 1.9 will prohibit using this property, proposing to migrate to the extension property
-> `declaringJavaClass` instead
+> **摘要** 过去，Kotlin 允许在 `Enum` 值上使用合成属性 `declaringClass`。
+> 该属性由底层 Java 类 `java.lang.Enum` 的 `getDeclaringClass()` 方法生成，尽管该方法对
+> Kotlin 的 `Enum` 类型并不可用。Kotlin 1.9 将禁止使用此属性，建议迁移到
+> `declaringJavaClass` 扩展属性。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.7.0: report a warning (or an error in the progressive mode) on `declaringClass` property usages,
->   propose the migration to `declaringJavaClass` extension
-> - 1.9.0: raise the warning to an error,
->   `-XXLanguage:-ProhibitEnumDeclaringClass` can be used to temporarily revert to the pre-1.9 behavior
-> - &gt;=1.10: remove `declaringClass` synthetic property
+> - 1.7.0 对使用 `declaringClass` 属性的情况发出警告，在渐进模式下报错，
+>   并建议迁移到 `declaringJavaClass` 扩展属性。
+> - 1.9.0 将此警告升级为错误。
+> 可使用 `-XXLanguage:-ProhibitEnumDeclaringClass` 临时恢复到 1.9 之前的行为。
+> - 从 1.10 开始，移除 `declaringClass` 合成属性。
 
-### Deprecate the enable and the compatibility modes of the compiler option -Xjvm-default
+### 弃用编译器选项 -Xjvm-default 的 enable 和 compatibility 模式 {id=deprecate-the-enable-and-the-compatibility-modes-of-the-compiler-option-xjvm-default}
 
-> **Issue**: [KT-46329](https://youtrack.jetbrains.com/issue/KT-46329)
+> **问题** [KT-46329](https://youtrack.jetbrains.com/issue/KT-46329)
 >
-> **Component**: Kotlin/JVM
+> **组件** Kotlin/JVM
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 1.6.20 warns about the usage of the `enable` and `compatibility` modes of the `-Xjvm-default` compiler option
+> **摘要** 在 Kotlin 1.6.20 中，使用 `-Xjvm-default` 编译器选项的 `enable` 和 `compatibility` 模式会触发警告。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.20: introduce a warning on the `enable` and `compatibility` modes of the `-Xjvm-default` compiler option
-> - &gt;= 1.9: raise this warning to an error
+> - 1.6.20 对使用 `-Xjvm-default` 的 `enable` 和 `compatibility` 模式发出警告。
+> - 从 1.9 开始，将此警告升级为错误。
 
-## Standard library
+## 标准库 {id=standard-library}
 
-### Warn about potential overload resolution change when Range/Progression starts implementing Collection
+### 警告区间和数列实现 Collection 后可能发生的重载解析变化 {id=warn-about-potential-overload-resolution-change-when-rangeprogression-starts-implementing-collection}
 
-> **Issue**: [KT-49276](https://youtrack.jetbrains.com/issue/KT-49276)
+> **问题** [KT-49276](https://youtrack.jetbrains.com/issue/KT-49276)
 >
-> **Component**: Core language / kotlin-stdlib
+> **组件** 核心语言 / kotlin-stdlib
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: it is planned to implement the `Collection` interface in the standard progressions and concrete ranges
-> inherited from them in Kotlin 1.9. This could make a different overload selected in the overload resolution if there
-> are two overloads of some method, one accepting an element and another accepting a collection.
-> Kotlin will make this situation visible by reporting a warning or an error when such overloaded method is called
-> with a range or progression argument
+> **摘要** 计划在 Kotlin 1.9 中让标准数列及其派生的具体区间类型
+> 实现 `Collection` 接口。如果某个方法有两个重载，分别接受单个元素和一个集合，
+> 这项改动可能导致编译器在重载解析时选择不同的重载。
+> 为让用户注意到这种情况，Kotlin 会在调用这类重载方法并传入区间或数列
+> 实参时发出警告或报告错误。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.20: report a warning when an overloaded method is called with the standard progression or its range inheritor as an argument
->   if implementing the `Collection` interface by this progression/range leads to another overload being selected in this call in future
-> - 1.8.0: raise this warning to an error 
-> - 1.9.0: stop reporting the error, implement `Collection` interface in progressions thus changing
->   the overload resolution result in the affected cases
+> - 1.6.20 当重载方法的实参是标准数列或其派生区间时，
+>   如果该数列或区间实现 `Collection` 接口后会导致调用解析为另一个重载，则发出警告。
+> - 1.8.0 将此警告升级为错误。
+> - 1.9.0 不再报告该错误。数列实现 `Collection` 接口，
+>   受影响的调用会产生不同的重载解析结果。
 
-### Migrate declarations from kotlin.dom and kotlin.browser packages to kotlinx.*
+### 将 kotlin.dom 和 kotlin.browser 包中的声明迁移到 kotlinx.* {id=migrate-declarations-from-kotlindom-and-kotlinbrowser-packages-to-kotlinx}
 
-> **Issue**: [KT-39330](https://youtrack.jetbrains.com/issue/KT-39330)
+> **问题** [KT-39330](https://youtrack.jetbrains.com/issue/KT-39330)
 >
-> **Component**: kotlin-stdlib (JS)
+> **组件** kotlin-stdlib (JS)
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: declarations from the `kotlin.dom` and `kotlin.browser` packages are moved to the corresponding `kotlinx.*` packages to prepare for extracting them from stdlib
+> **摘要** 为将来从标准库中提取这些声明作准备，`kotlin.dom` 和 `kotlin.browser` 包中的声明移到了相应的 `kotlinx.*` 包中。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.4.0: introduce the replacement API in `kotlinx.dom` and `kotlinx.browser` packages
-> - 1.4.0: deprecate the API in `kotlin.dom` and `kotlin.browser` packages and propose the new API above as a replacement
-> - 1.6.0: raise the deprecation level to an error
-> - 1.8.20: remove the deprecated functions from stdlib for JS-IR target
-> - &gt;= 1.9: move the API in kotlinx.* packages to a separate library
+> - 1.4.0 在 `kotlinx.dom` 和 `kotlinx.browser` 包中引入替代 API。
+> - 1.4.0 弃用 `kotlin.dom` 和 `kotlin.browser` 包中的 API，建议改用上述新 API。
+> - 1.6.0 将弃用级别提升为错误。
+> - 1.8.20 从 JS-IR 目标平台的标准库中移除已弃用的函数。
+> - 从 1.9 开始，将 kotlinx.* 包中的 API 移至独立库。
 
-### Deprecate some JS-only API
+### 弃用部分 JS 专用 API {id=deprecate-some-js-only-api}
 
-> **Issue**: [KT-48587](https://youtrack.jetbrains.com/issue/KT-48587)
+> **问题** [KT-48587](https://youtrack.jetbrains.com/issue/KT-48587)
 >
-> **Component**: kotlin-stdlib (JS)
+> **组件** kotlin-stdlib (JS)
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: a number of JS-only functions in stdlib are deprecated for removal. They include: `String.concat(String)`, `String.match(regex: String)`, `String.matches(regex: String)`, and the `sort` functions on arrays taking a comparison function, for example, `Array<out T>.sort(comparison: (a: T, b: T) -> Int)`
+> **摘要** 标准库中若干 JS 专用函数已弃用，计划后续移除。包括 `String.concat(String)`、`String.match(regex: String)`、`String.matches(regex: String)`，以及接受比较函数的数组 `sort` 函数，例如 `Array<out T>.sort(comparison: (a: T, b: T) -> Int)`。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.0: deprecate the affected functions with a warning
-> - 1.9.0: raise the deprecation level to an error
-> - &gt;=1.10.0: remove the deprecated functions from the public API
+> - 1.6.0 弃用相关函数并发出警告。
+> - 1.9.0 将弃用级别提升为错误。
+> - 从 1.10.0 开始，从公开 API 中移除已弃用的函数。
 
-## Tools
+## 工具 {id=tools}
 
-### Raise deprecation level of classpath property of KotlinCompile task
+### 提高 KotlinCompile 任务中 classpath 属性的弃用级别 {id=raise-deprecation-level-of-classpath-property-of-kotlincompile-task}
 
-> **Issue**: [KT-51679](https://youtrack.jetbrains.com/issue/KT-51679)
+> **问题** [KT-51679](https://youtrack.jetbrains.com/issue/KT-51679)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: the `classpath` property of the `KotlinCompile` task is deprecated
+> **摘要** `KotlinCompile` 任务的 `classpath` 属性已弃用。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.7.0: the `classpath` property is deprecated
-> - 1.8.0: raise the deprecation level to an error
-> - &gt;=1.9.0: remove the deprecated functions from the public API
+> - 1.7.0 弃用 `classpath` 属性。
+> - 1.8.0 将弃用级别提升为错误。
+> - 从 1.9.0 开始，从公开 API 中移除已弃用的函数。
 
-### Remove kapt.use.worker.api Gradle property
+### 移除 kapt.use.worker.api Gradle 属性 {id=remove-kaptuseworkerapi-gradle-property}
 
-> **Issue**: [KT-48827](https://youtrack.jetbrains.com/issue/KT-48827)
+> **问题** [KT-48827](https://youtrack.jetbrains.com/issue/KT-48827)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Short summary**: remove the `kapt.use.worker.api` property that allowed to run kapt via Gradle Workers API (default: true)
+> **摘要** 移除 `kapt.use.worker.api` 属性。该属性控制是否通过 Gradle Workers API 运行 kapt，默认为 true。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.20: raise the deprecation level to a warning
-> - 1.8.0: remove this property
+> - 1.6.20 将弃用级别提升为警告。
+> - 1.8.0 移除此属性。
 
-### Remove kotlin.compiler.execution.strategy system property
+### 移除 kotlin.compiler.execution.strategy 系统属性 {id=remove-kotlincompilerexecutionstrategy-system-property}
 
-> **Issue**: [KT-51831](https://youtrack.jetbrains.com/issue/KT-51831)
+> **问题** [KT-51831](https://youtrack.jetbrains.com/issue/KT-51831)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Short summary**: remove the `kotlin.compiler.execution.strategy` system property used to choose a compiler execution strategy.
-> Use the Gradle property `kotlin.compiler.execution.strategy` or the compile task property `compilerExecutionStrategy` instead
+> **摘要** 移除用于选择编译器执行策略的系统属性 `kotlin.compiler.execution.strategy`。
+> 请改用 Gradle 属性 `kotlin.compiler.execution.strategy` 或编译任务属性 `compilerExecutionStrategy`。
 >
-> **Deprecation cycle:**
+> **弃用过程**
 >
-> - 1.7.0: raise the deprecation level to a warning
-> - 1.8.0: remove the property
+> - 1.7.0 将弃用级别提升为警告。
+> - 1.8.0 移除此属性。
 
-### Changes in compiler options
+### 编译器选项的变化 {id=changes-in-compiler-options}
 
-> **Issues**: [KT-27301](https://youtrack.jetbrains.com/issue/KT-27301), [KT-48532](https://youtrack.jetbrains.com/issue/KT-48532)
+> **问题** [KT-27301](https://youtrack.jetbrains.com/issue/KT-27301), [KT-48532](https://youtrack.jetbrains.com/issue/KT-48532)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source, binary
+> **不兼容变更类型** 源码、二进制
 >
-> **Short summary**: this change might affect Gradle plugins authors. In `kotlin-gradle-plugin`, there are additional 
-> generic parameters to some internal types (you should add generic types or `*`). 
-> `KotlinNativeLink` task does not inherit the `AbstractKotlinNativeCompile` task anymore. 
-> `KotlinJsCompilerOptions.outputFile` and the related `KotlinJsOptions.outputFile` options are deprecated. 
-> Use the `Kotlin2JsCompile.outputFileProperty` task input instead. The `kotlinOptions` task input and the `kotlinOptions{...}` 
-> task DSL are in a support mode and will be deprecated in upcoming releases. `compilerOptions` and `kotlinOptions` can not be changed on a 
-> task execution phase (see one exception in [What's new in Kotlin 1.8](whatsnew18.md#limitations)). 
-> `freeCompilerArgs` returns an immutable `List<String>` – `kotlinOptions.freeCompilerArgs.remove("something")` will fail. 
-> The `useOldBackend` property that allowed to use the old JVM backend is removed
+> **摘要** 此变更可能影响 Gradle 插件作者。`kotlin-gradle-plugin` 的部分内部类型
+> 增加了泛型参数，需要补充类型实参或使用 `*`。
+> `KotlinNativeLink` 任务不再继承 `AbstractKotlinNativeCompile` 任务。
+> `KotlinJsCompilerOptions.outputFile` 和相关的 `KotlinJsOptions.outputFile` 选项已弃用。
+> 请改用 `Kotlin2JsCompile.outputFileProperty` 任务输入。`kotlinOptions` 任务输入和 `kotlinOptions{...}`
+> 任务 DSL 已进入维护阶段，将在后续版本中弃用。任务执行阶段不能再修改 `compilerOptions` 和 `kotlinOptions`
+> （有一个例外，详见 [Kotlin 1.8 新特性](whatsnew18.md#limitations)）。
+> `freeCompilerArgs` 返回不可变的 `List<String>`，因此 `kotlinOptions.freeCompilerArgs.remove("something")` 会失败。
+> 用于启用旧 JVM 后端的 `useOldBackend` 属性已移除。
 >
-> **Deprecation cycle:**
+> **弃用过程**
 >
-> - 1.8.0: `KotlinNativeLink` task does not inherit the `AbstractKotlinNativeCompile`. `KotlinJsCompilerOptions.outputFile` 
-> and the related `KotlinJsOptions.outputFile` options are deprecated. The `useOldBackend` property that allowed to use 
-> the old JVM backend is removed.
+> - 1.8.0 中，`KotlinNativeLink` 任务不再继承 `AbstractKotlinNativeCompile`。`KotlinJsCompilerOptions.outputFile`
+> 和相关的 `KotlinJsOptions.outputFile` 选项已弃用。用于启用旧 JVM 后端的
+> `useOldBackend` 属性已移除。
 
-### Deprecate kotlin.internal.single.build.metrics.file property
+### 弃用 kotlin.internal.single.build.metrics.file 属性 {id=deprecate-kotlininternalsinglebuildmetricsfile-property}
 
-> **Issue**: [KT-53357](https://youtrack.jetbrains.com/issue/KT-53357)
+> **问题** [KT-53357](https://youtrack.jetbrains.com/issue/KT-53357)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: deprecate the `kotlin.internal.single.build.metrics.file` property used to define a single file for 
-> build reports.
-> Use the property `kotlin.build.report.single_file` instead with `kotlin.build.report.output=single_file`
+> **摘要** 弃用 `kotlin.internal.single.build.metrics.file` 属性。该属性用于指定存储
+> 构建报告的单个文件。
+> 请改用 `kotlin.build.report.single_file` 属性，并设置 `kotlin.build.report.output=single_file`。
 >
-> **Deprecation cycle:**
+> **弃用过程**
 >
-> - 1.8.0: raise the deprecation level to a warning
-> &gt;= 1.9: delete the property
+> - 1.8.0 将弃用级别提升为警告。
+> 从 1.9 开始，删除此属性。

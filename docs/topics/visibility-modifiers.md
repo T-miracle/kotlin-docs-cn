@@ -1,16 +1,14 @@
 [//]: # (title: 可见性修饰符)
 
-类、对象、接口、构造函数和方法，以及属性及其设置器（setters），都可以拥有**可见性修饰符**。
-获取器（getters）的可见性始终与它们所属的属性相同。
+类、对象、接口、构造函数、方法、属性以及属性的 setter 都可以使用**可见性修饰符**。getter 的可见性始终与所属属性相同。
 
-在 Kotlin 中有四个可见性修饰符：`private`、`protected`、`internal` 和 `public`。
-默认可见性是 `public`。
+Kotlin 有四种可见性修饰符，分别是 `private`、`protected`、`internal` 和 `public`。通常，默认可见性是 `public`。
 
-在本页面上，你将学习这些修饰符如何适用于不同类型的声明范围。
+修饰符的含义取决于声明所在的作用域。
 
 ## 包 {id=packages}
 
-函数、属性、类、对象和接口可以在包的“顶层”直接声明：
+可以直接在包的顶层声明函数、属性、类、对象和接口。
 
 ```kotlin
 // 文件名: example.kt
@@ -20,12 +18,12 @@ fun baz() { ... }
 class Bar { ... }
 ```
 
-* 如果你没有使用可见性修饰符，默认情况下将使用 `public`。这就意味着你的声明将在任何地方都可见。
-* 如果你将声明标记为 `private`，它只会在包含该声明的文件内可见。
-* 如果将其标记为 `internal`，它将在同一[模块](#modules)中的任何地方可见。
-* 请注意，`protected` 修饰符不适用于顶层声明。
+* 如果省略可见性修饰符，顶层声明默认为 `public`，在任何地方都可见。
+* `private` 声明只在声明它的文件中可见。
+* `internal` 声明在同一[模块](#modules)中可见。
+* 顶层声明不能使用 `protected`。
 
-> 要从另一个包中使用可见的顶层声明，你应该进行[导入](packages.md#导入)。
+> 要在其他包中通过短名称使用可见的顶层声明，可以先[导入](packages.md#导入)它。
 >
 {style="note"}
 
@@ -43,20 +41,21 @@ public var bar: Int = 5 // 属性在任何地方都可见
 internal val baz = 6    // 在同一模块中可见
 ```
 
+<anchor name="class-members"/>
 ## 类成员 {id=类成员}
 
-对于在类内声明的成员：
+类成员的可见性规则如下。
 
-* `private` 表示该成员仅在该类内可见（包括其所有成员）。
-* `protected` 表示该成员具有与标记为 `private` 相同的可见性，但它还在子类中可见。
-* `internal` 表示在**此模块内**看到声明类的任何客户端都会看到其 `internal` 成员。
-* `public` 表示看到声明类的任何客户端都会看到其 `public` 成员。
+* `private` 成员只在声明它的类内部可见。
+* `protected` 成员在声明它的类及其子类中可见。
+* `internal` 成员在同一模块中对能访问该类的代码可见。
+* `public` 成员对所有能访问该类的代码可见。
 
-> 在 Kotlin 中，外部类看不到其内部类的私有成员。
+> 在 Kotlin 中，外部类不能访问其内部类的私有成员。
 >
 {style="note"}
 
-如果你重新定义了一个 `protected` 或者 `internal` 成员，而没有明确指定它的可见性，那么重新定义的成员将会具有与原始成员相同的可见性。
+重写 `protected` 或 `internal` 成员时，如果没有显式指定可见性，重写后的成员会沿用原成员的可见性。
 
 示例：
 
@@ -90,9 +89,9 @@ class Unrelated(o: Outer) {
 
 ### 构造函数 {id=构造函数}
 
-使用以下语法指定类的主构造函数的可见性：
+可以用下面的语法指定主构造函数的可见性。
 
-> 你需要添加显式的 `constructor` 关键字。
+> 指定可见性时，必须显式写出 `constructor` 关键字。
 >
 {style="note"}
 
@@ -100,22 +99,19 @@ class Unrelated(o: Outer) {
 class C private constructor(a: Int) { ... }
 ```
 
-在这里，构造函数是`私有`的。
-默认情况下，所有构造函数都是公开的 (`public`)。
-这实际上意味着它们可以在类可见的任何地方被访问到（这也就是说，`internal` 类的构造函数只有在同一模块内才能被看到）。
+本例的构造函数是私有的。普通类的构造函数默认为 `public`，在能访问该类的地方都可以调用。例如，`internal` 类的公有构造函数也只能在同一模块中访问。
 
-对于密封类（sealed classes），构造函数默认是 `protected` 的。有关更多信息，请参见 [密封类](sealed-classes.md#constructors)。
+密封类的构造函数默认为 `protected`。详见[密封类](sealed-classes.md#constructors)。
 
 ### 局部声明 {id=局部声明}
 
-局部变量、函数和类不能具有可见性修饰符。
+局部变量、局部函数和局部类不能使用可见性修饰符。
 
 ## 模块 {id=modules}
 
-`internal` 这个可见性修饰符表示，被标记的成员（通常是函数、类等）只能在同一个模块内可见。
-具体来说，模块是一组在编译时一起处理的 Kotlin 文件，例如：
+标记为 `internal` 的声明只在同一模块中可见。这里的**模块**是指一起编译的一组 Kotlin 文件，例如：
 
-* IntelliJ IDEA 的模块。
-* Maven 项目。
-* Gradle 的源代码集（但 `test` 源代码集只能访问 `main` 的内部声明）。
-* 使用 `<kotlinc>` Ant 任务的文件集。
+* 一个 IntelliJ IDEA 模块。
+* 一个 Maven 项目。
+* 一个 Gradle 源码集。这里有一个例外，`test` 源码集可以访问 `main` 源码集中的 `internal` 声明。
+* 由一次 Ant `<kotlinc>` 任务编译的一组文件。

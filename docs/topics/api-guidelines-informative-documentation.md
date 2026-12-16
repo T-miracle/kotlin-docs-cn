@@ -1,158 +1,109 @@
-[//]: # (title: Best practices for library authors to create informative documentation)
+[//]: # (title: 库作者如何编写实用的文档)
 
-The documentation you provide for your library is crucial.
-It can determine whether users investigate your library, adopt it within their projects, and persevere when they encounter difficulties.
-Developers today have unprecedented choice between languages, libraries, frameworks and platforms.
-Therefore, it is essential to engage and inform your users; otherwise they may pursue other options.
+文档的质量会影响用户是否愿意了解你的库、是否将它引入项目，以及遇到困难时是否愿意继续尝试。如今，开发者可以选择的语言、库、框架和平台比以往任何时候都多。如果文档无法吸引用户并解答他们的问题，他们很可能会转向其他方案。
 
-In the earliest versions of your library, feedback from users will be scarce.
-Fortunately, creating and refining documentation can serve as a feedback loop to greatly increase the quality of your project.
-As such, creating documentation should never be seen as a burden, and should not be pushed down the list of priorities when creating a library.
+库刚发布时，能收到的用户反馈往往很少。好在编写和修订文档的过程本身就能帮你发现问题，进而显著提升项目质量。因此，开发库时应当重视文档工作，别把它当成负担而一再推迟。
 
-Effective documentation not only informs users but also drives the development and refinement of your library.
-Here are several key ways documentation can guide your development process:
+好的文档既能帮助用户，也能指导你开发和改进库。以下几种做法可以帮助你通过编写文档检验设计。
 
-* You should be able to explain, in a couple of paragraphs, what your library does, who will benefit from using it, and what the advantages are over alternative approaches. If you cannot do this, reconsider the scope and objectives of your project.
-* You should be able to create a "Getting Started" guide that can get a potential user up and running as quickly as possible. What counts as *quickly* will depend on the problem domain, but you can compare against similar libraries on other platforms. The guide should hook the user into a feedback loop that keeps getting easier and faster while always producing reliable results. Creating this guide will help you identify sudden increases in complexity (cliff edges) that could hinder the user's progress.
-* The act of documenting a function forces you to consider all the edge cases, such as valid ranges of inputs, exceptions that might be thrown, and how performance degrades as the work increases. This can often lead to improvements in the function signatures and the underlying implementation.
-* If the code required to initialize your library always eclipses the code required to accomplish a task, rethink your configuration options.
-* If you cannot create clear examples of performing basic tasks with standard options, consider optimizing your API for day-to-day use.
-* If you cannot demonstrate how to test your library without using real data sources and online services, consider providing test doubles for components that access the network (and the outside world in general).
+* 试着用一两段话说清楚你的库能做什么、谁能从中受益，以及相比其他方案有哪些优势。如果说不清楚，请重新考虑项目的范围和目标。
+* 编写一份让新用户尽快上手的入门指南。多快算快取决于具体领域，你可以参考其他平台上的同类库。指南应让用户每尝试一步就能得到可靠的反馈，之后的操作也越来越轻松、快捷。编写指南时，你还能发现哪些步骤的难度突然增加，可能让用户难以继续。
+* 为函数编写文档时，你需要考虑各种边界情况，例如输入的有效范围、可能抛出的异常，以及工作量增加时性能如何下降。这往往能帮你改进函数签名和底层实现。
+* 如果初始化库的代码总是比完成实际任务的代码多得多，请重新审视配置选项。
+* 如果很难用清晰的示例展示如何通过标准选项完成基本任务，可以考虑针对日常使用场景优化 API。
+* 如果没有真实数据源和在线服务就无法演示如何测试你的库，可以考虑为访问网络或其他外部资源的组件提供测试替身。
 
-The sooner you provide documentation for your library, the sooner it can be tested by real-world users.
-Feedback from these tests can then be used to improve the design.
+越早提供文档，真实用户就能越早试用你的库。随后，你可以根据试用反馈改进设计。
 
-## Provide comprehensive documentation
+## 提供全面的文档 {id=provide-comprehensive-documentation}
 
-Your library must provide sufficient documentation to let users adopt it with minimum effort.
-This documentation should include:
+文档应提供足够的信息，让用户能轻松地在项目中采用你的库。建议包含以下内容。
 
-* A Getting Started guide
-* An in-depth description of the API
-* Longer examples for common use cases (also known as recipes)
-* Links to resources such as blogs, articles, webinars, and conference talks
+* 入门指南
+* 详细的 API 说明
+* 针对常见使用场景的完整示例，也称为实用指南（recipes）
+* 博客、文章、网络研讨会和会议演讲等资源的链接
 
-The Getting Started guide should cover how your library integrates with the supported build systems.
-It should include a brief description of the most commonly used entities, with small examples of how they are used.
-At each point where the library interacts with the outside world, specify the necessary steps to configure the environment
-and how to verify that these steps have been completed successfully.
-State explicitly if no steps are necessary.
+入门指南应介绍如何将库集成到各个受支持的构建系统中，简要介绍最常用的类型、函数等，并用小示例展示用法。每当库需要与外部环境交互时，都要说明如何配置环境，以及如何验证配置是否成功。如果无需任何配置，也请明确指出。
 
-If possible, provide separate versions of the documentation for each version of the library you support.
-This prevents users from viewing information that is either outdated or too recent.
-When this is not possible, clearly mark sections of the documentation that relate to parts of the API that have been redesigned.
+尽可能为每个仍受支持的库版本提供单独的文档，避免用户读到已过时或只适用于更新版本的信息。如果无法分版本提供文档，请在涉及重新设计过的 API 的章节中明确标注适用版本。
 
-## Create personas for your users
+## 为不同用户创建用户画像 {id=create-personas-for-your-users}
 
-Creating and evaluating documentation without a clear understanding of the intended audience is challenging.
-Defining multiple personas for the types of users who will read your documentation can be helpful.
+如果不清楚目标读者是谁，就很难编写和评估文档。可以针对不同类型的读者分别建立用户画像。
 
-Consider the user's constraints, such as the pre-existing software stack within which they need to operate.
-Reviewers of the documentation can adopt these personas to make their conclusions more meaningful.
+考虑用户面临的限制，例如必须沿用的现有软件技术栈。审阅文档时，可以代入这些用户的角色，让评审意见更有针对性。
 
-When you lack specific information about your users, it's best to be pessimistic.
-For example, do not assume expertise in the latest or most advanced features of Kotlin.
-Keep your code examples as simple as possible.
+缺少具体的用户信息时，最好保守估计读者已有的知识。例如，不要假设他们精通 Kotlin 最新或最高级的特性。示例代码应尽量简单。
 
-Personas are especially useful when real-world users cannot be consulted due to time, budgetary constraints,
-or confidentiality agreements.
-Over time, as you gain a better understanding of your users, refine the personas to match their needs more accurately.
+如果受时间、预算或保密协议的限制，无法直接咨询真实用户，用户画像就尤其有用。随着你对用户的了解逐渐加深，请不断完善画像，让它更准确地反映用户需求。
 
-## Document by example whenever possible
+## 尽量用示例说明 {id=document-by-example-whenever-possible}
 
-Documentation by example is one of the most cost-effective ways to explain basic concepts to users.
-Whenever possible, provide simple and clear code examples that help to explain or demonstrate the current topic or concept being discussed.
+用示例讲解基本概念是一种成本低、效果好的做法。只要条件允许，就提供简单清晰的代码示例，解释或演示正在讨论的主题或概念。
 
-The KDoc documentation format lets you use [inline markup using Markdown](kotlin-doc.md#inline-markup) in your documentation comments.
-Use inline code snippets in comments to showcase the usage of an API.
-For an example, see the [source code](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-test/common/src/TestCoroutineDispatchers.kt) and [rendered documentation](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/kotlinx.coroutines.test/-unconfined-test-dispatcher.html) of the test dispatchers of the coroutines library.
+KDoc 支持在文档注释中使用 [Markdown 行内标记](kotlin-doc.md#inline-markup)。你可以在注释中嵌入代码片段，展示 API 的用法。协程库中的测试调度器就是一个例子，参见其[源代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-test/common/src/TestCoroutineDispatchers.kt)和[渲染后的文档](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/kotlinx.coroutines.test/-unconfined-test-dispatcher.html)。
 
-Providing examples like this can avoid the need to write lengthy descriptions of expected inputs, possible outputs,
-and failure modes.
-However, the context for each example needs to be clear, as do the circumstances in which it is relevant.
-Simply providing a folder of uncommented sample programs does not qualify as documentation.
+有了这样的示例，就可以省去对预期输入、可能的输出和失败方式的冗长描述。每个示例仍需交代清楚使用背景和适用条件。只提供一个装满无注释示例程序的文件夹，算不上文档。
 
-## Thoroughly document your API
+## 详细说明 API {id=thoroughly-document-your-api}
 
-Every supported API entry point should be documented using [KDoc](kotlin-doc.md).
+为每个受支持的 API 入口编写 [KDoc](kotlin-doc.md) 文档。
 
-Kotlin's documentation engine, [Dokka](dokka-introduction.md), includes only public declarations in its outputs by default. As discussed in the [Simplicity](api-guidelines-minimizing-mental-complexity.md#simplicity) section,
-you should minimize your public API and remove public entry points that you don't want users to access.
-If there are APIs you cannot hide from users by controlling their visibility, omit them from the documentation using the [suppress directive](kotlin-doc.md#suppress).
+Kotlin 文档生成工具 [Dokka](dokka-introduction.md) 默认只输出公有声明。如[简洁性](api-guidelines-simplicity.md)一节所述，应尽量缩小公开 API 的规模，移除不希望用户访问的公开入口。如果无法通过可见性控制隐藏某些 API，可以用 [`@suppress` 指令](kotlin-doc.md#suppress)让它们不出现在文档中。
 
-Begin the description of entry points with a clear, high-level description of what the function does.
-Avoid simply restating the signature in natural language.
+描述 API 入口时，先用简洁明了的话概括函数的作用。避免把签名逐字改写成自然语言。
 
-For example, don't say “takes a `String` and returns a `Connection`” but instead perhaps
-“Attempts to connect to the database specified by the input string, returning a `Connection` if successful, and throwing a `ConnectionTimeoutException` otherwise”.
+例如，“接收一个 `String` 并返回一个 `Connection`”没有解释函数的用途。可以写成“尝试连接输入字符串指定的数据库。连接成功时返回 `Connection`，否则抛出 `ConnectionTimeoutException`”。
 
-Specify each input's expected values and behavior with different inputs.
-Explain the range of valid values and what happens when invalid values are provided.
-For example, if a string input is supposed to be a URL, describe what happens when the string is empty, invalid, uses an unsupported protocol,
-or refers to a location that does not exist.
+说明每个输入的预期值、有效范围、不同输入下的行为，以及传入无效值时会发生什么。例如，如果输入字符串应该是一个 URL，请分别说明字符串为空、格式无效、协议不受支持或指向的位置不存在时会发生什么。
 
-Document every exception an API entry point may throw. Discuss failure conditions in the general description and reserve the exception section for detailed information. This enhances readability and helps the reader focus. Instead, include this information organically into the general description. Providing usage examples whenever possible also helps users understand how to use the API correctly.
+列出每个 API 入口可能抛出的所有异常。在概述中自然地介绍操作会在什么条件下失败，把具体细节留给异常说明部分。这样既能提高可读性，也方便读者抓住重点。尽量提供用法示例，帮助用户正确调用 API。
 
-> We recommend learning about technical writing to improve the clarity and effectiveness of your documentation. 
-> Consider exploring resources, such as this course from Google ([part one](https://developers.google.com/tech-writing/one) and [part two](https://developers.google.com/tech-writing/two)).
-> 
+> 学习技术写作有助于写出更清晰、更实用的文档。可以参考 Google 的技术写作课程（[第一部分](https://developers.google.com/tech-writing/one)和[第二部分](https://developers.google.com/tech-writing/two)）。
+>
 {style="tip"}
 
-## Document lambda parameters
+## 说明 lambda 参数的行为 {id=document-lambda-parameters}
 
-When an API entry point takes a lambda, the user is providing some functionality that your library will execute on their behalf.
-This requires extra documentation in at least two areas.
+如果 API 接收 lambda 表达式，用户实际上是把一段逻辑交给库代为执行。文档至少还要说明以下两方面的行为。
 
-First, document what happens if the lambda throws an exception. Consider addressing the following questions:
+首先，说明 lambda 表达式抛出异常时会发生什么。
 
-* Will this cause an immediate failure, will the lambda be invoked repeatedly, or is there a fallback behavior?
-* If the calling function needs to exit, will it rethrow the exception thrown from the lambda or a different one?
-* If the exception is different, will it include the original?
+* 操作会立即失败、反复调用该 lambda 表达式，还是执行备用逻辑？
+* 如果调用它的函数需要退出，该函数会重新抛出原始异常，还是抛出另一个异常？
+* 如果抛出另一个异常，其中会保留原始异常吗？
 
-Additionally, unless the function is declared as inline,document any special behavior relating to concurrency.
-Ensure the following are covered:
+其次，除非函数声明为内联函数，否则请说明与并发有关的特殊行为，确保涵盖以下问题。
 
-* Will the lambda be invoked in the same thread as the caller?
-* If the lambda is not invoked in the same thread as the caller, which thread (or thread pool) will it be invoked in?
-* Could multiple copies of the lambda be run in parallel?
-* Which other jobs of work may be using that thread?
-* Can the user specify a thread for the library to use?
-* Where multiple lambdas are being invoked, what guarantees are provided regarding sequencing?
+* lambda 表达式与调用方是否在同一线程上执行？
+* 如果不在同一线程上执行，库会使用哪个线程或线程池？
+* 同一个 lambda 表达式能否被并行执行多次？
+* 哪些其他任务可能也会使用该线程？
+* 用户能否指定库使用的线程？
+* 如果库会调用多个 lambda 表达式，对调用顺序有哪些保证？
 
-## Use explicit links in documentation
+## 用链接明确文档之间的关系 {id=use-explicit-links-in-documentation}
 
-It is very rare for an API entry point to be completely independent of other functionality in your library.
-Typically, calls must be made in a specific sequence, there are multiple options for performing a particular task,
-and entry points that perform related tasks are used in similar ways.
-For example, functions like `format` and `parse` mirror each other.
+一个 API 入口很少完全独立于库的其他功能。通常，某些调用需要按特定顺序进行，同一项任务有多种完成方式，相关任务的 API 入口也常有类似的用法。例如，`format` 和 `parse` 的操作方向正好相反。
 
-Use the [`@see`](kotlin-doc.md#see-identifier) tag or [internal links](kotlin-doc.md#links-to-elements) to make these relationships explicit in your documentation.
-This helps the reader by enabling them to [chunk](https://en.wikipedia.org/wiki/Chunking_(psychology)) the information together, building a better-integrated mental map of the library.
+使用 [`@see`](kotlin-doc.md#see-identifier) 标签或[内部链接](kotlin-doc.md#links-to-elements)在文档中明确这些关系。这能帮助读者将相关信息[分组记忆](https://en.wikipedia.org/wiki/Chunking_(psychology))，从整体上理解库的各项功能如何配合。
 
-## Be self-contained where possible
+## 尽量让文档自成一体 {id=be-self-contained-where-possible}
 
-When describing what makes an input valid, it is tempting to simply refer to the relevant standard, such as those produced
-by the W3C, IEEE, or Unicode Consortium.
-While providing these links can be helpful, the reader should not be forced to refer to an external specification to discover basic information,
-like the set of whitespace characters.
+说明什么样的输入才有效时，直接引用 W3C、IEEE 或 Unicode 联盟等组织制定的相关标准看似很方便。提供这些链接确实有用，但读者应当能直接从文档中查到哪些字符属于空白字符之类的基本信息，无需另行翻阅外部规范。
 
-Wherever possible, the documentation should be self-contained.
-It should provide enough information for the user to understand the typical use of each API entry point.
-You can refer the user to external documents for edge cases that will not happen in common use.
+尽量在文档中提供足够的信息，让用户能理解每个 API 入口的典型用法。对于日常使用中很少遇到的边界情况，可以引导用户查阅外部文档。
 
-## Use simple English
+## 使用简明的英语 {id=use-simple-english}
 
-It's important to use simple and clear English when creating documentation.
-This ensures that your content is accessible to a global audience, including those whose first language is not English.
-Avoid using complex words, jargon, Latin phrases, or idiomatic expressions that might confuse readers.
-Instead, use straightforward language and concise sentences.
+用英语编写文档时，请使用简单明了的语言，让世界各地的读者都能看懂，包括母语为其他语言的读者。避免使用可能让人困惑的生僻词、行话、拉丁语短语或习惯表达。措辞要直接，句子要简短。
 
-Simple English also makes the documentation easier to translate if needed.
-Clear, unambiguous text reduces the risk of misinterpretation and improves the overall readability. 
+简明的英语也让后续翻译更加容易。清晰、无歧义的文字有助于减少误解，提高整体可读性。
 
-## What's next
+## 接下来读什么 {id=what-s-next}
 
-If you haven't already, consider checking out these pages:
+如果还没有读过以下章节，可以继续了解这些主题。
 
-* Explore strategies for minimizing mental complexity in the [Minimizing mental complexity](api-guidelines-minimizing-mental-complexity.md) page.
-* Learn about maintaining backward compatibility in the [Backward compatibility](api-guidelines-backward-compatibility.md) page.
+* [降低认知负担](api-guidelines-minimizing-mental-complexity.md)介绍如何让用户更容易理解和使用 API。
+* [向后兼容性](api-guidelines-backward-compatibility.md)介绍如何在发布新版本时保持兼容。

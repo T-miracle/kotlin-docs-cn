@@ -1,24 +1,21 @@
-[//]: # (title: Tips for customizing LLVM backend)
+[//]: # (title: 自定义 LLVM 后端的技巧)
 <primary-label ref="advanced"/>
 
-The Kotlin/Native compiler uses [LLVM](https://llvm.org/) to optimize and generate binary executables for different target platforms.
-A noticeable part of the compilation time is also spent in LLVM, and for large apps, this can end up
-taking an unacceptably long time.
+Kotlin/Native 编译器使用 [LLVM](https://llvm.org/) 为不同目标平台优化并生成二进制可执行文件。LLVM 处理过程占用了相当一部分编译时间，对大型应用而言，这段时间可能长到难以接受。
 
-You can customize how Kotlin/Native uses LLVM and adjust the list of optimization passes.
+你可以自定义 Kotlin/Native 使用 LLVM 的方式，调整要执行的优化步骤（optimization pass）列表。
 
-## Examine the build log
+## 查看构建日志 {id="examine-the-build-log"}
 
-Let's take a look at the build log to understand how much compilation time is spent on LLVM optimization passes:
+要了解 LLVM 各个优化步骤占用的编译时间，可以按以下步骤查看构建日志。
 
-1. Run the `linkRelease*` Gradle task with `-Pkotlin.internal.compiler.arguments.log.level=warning` option to make Gradle
-   output LLVM profiling details, for example:
+1. 运行 `linkRelease*` Gradle 任务时传入 `-Pkotlin.internal.compiler.arguments.log.level=warning` 选项，让 Gradle 输出分析 LLVM 性能所需的信息。例如：
 
    ```bash
    ./gradlew linkReleaseExecutableMacosArm64 -Pkotlin.internal.compiler.arguments.log.level=warning
    ```
 
-   While executing, the task prints the necessary compiler arguments, for example:
+   任务执行时会输出所需的编译器实参。例如：
 
    ```none
    > Task :linkReleaseExecutableMacosArm64
@@ -38,7 +35,7 @@ Let's take a look at the build log to understand how much compilation time is sp
    ]
    ```
 
-2. Run the command line compiler with the provided arguments plus the `-Xprofile-phases` argument, for example:
+2. 使用刚才输出的实参运行命令行编译器，并额外传入 `-Xprofile-phases`。例如：
 
    ```bash
    /Users/user/.konan/kotlin-native-prebuilt-macos-aarch64-2.2.0/bin/kotlinc-native \
@@ -48,10 +45,9 @@ Let's take a look at the build log to understand how much compilation time is sp
    -Xprofile-phases
    ```
 
-3. Examine the generated output in the build log. The log can contain tens of thousands of lines; sections with LLVM
-   profiling are at the end.
+3. 在构建日志中查看生成的输出。日志可能有数万行，LLVM 性能分析结果位于末尾。
 
-Here is an excerpt from such a run of a simple Kotlin/Native program:
+以下是对一个简单的 Kotlin/Native 程序执行上述操作后得到的日志片段。
 
 ```none
 Frontend: 275 msec
@@ -80,44 +76,36 @@ LTOBitcodeOptimization: 1399 msec
 ...
 ```
 
-The Kotlin/Native compiler runs two separate sequences of LLVM optimizations: the module passes and the link-time
-passes. For a typical compilation, the two pipelines are run back to back, and the only real distinction is in which
-LLVM optimization passes they run.
+Kotlin/Native 编译器会执行两组独立的 LLVM 优化步骤，分别对应模块优化和链接时优化。常规编译中，这两条流水线依次执行，主要区别在于各自运行的 LLVM 优化步骤不同。
 
-In the log above, the two LLVM optimizations are `ModuleBitcodeOptimization` and `LTOBitcodeOptimization`.
-The formatted tables are the optimizations' output with timing for each pass.
+在上面的日志中，两组 LLVM 优化分别为 `ModuleBitcodeOptimization` 和 `LTOBitcodeOptimization`。各组优化输出的表格列出了每个步骤的耗时。
 
-## Customize LLVM optimization passes
+## 自定义 LLVM 优化步骤 {id="customize-llvm-optimization-passes"}
 
-If one of the passes above seems unreasonably long, you can skip it. However, this might hurt runtime performance,
-so you should check for changes in the benchmarks' performance afterward.
+如果某个步骤耗时异常长，可以跳过它。但这可能影响运行时性能，因此调整后应通过基准测试检查性能变化。
 
-Currently, there is no direct way to [disable a given pass](https://youtrack.jetbrains.com/issue/KT-69212).
-However, you can provide a new list of passes to run by using the following compiler options:
+目前无法直接[停用某个优化步骤](https://youtrack.jetbrains.com/issue/KT-69212)，但可以使用以下编译器选项指定一份新的优化步骤列表。
 
-| **Option**             | **Default value for release binary** |
+| **选项** | **发布版二进制文件的默认值** |
 |------------------------|--------------------------------------|
 | `-Xllvm-module-passes` | `"default<O3>"`                      |
 | `-Xllvm-lto-passes`    | `"internalize,globaldce,lto<O3>"`    |
 
-The default values are unfolded to a long list of actual passes, from which you need to exclude the undesired ones.
+默认值会展开为一长串实际执行的优化步骤。你需要从中移除不需要的部分。
 
-To get the list of actual passes, run the [`opt`](https://llvm.org/docs/CommandGuide/opt.html) tool, which is
-automatically downloaded with the LLVM distribution to the
-`~/.konan/dependencies/llvm-{VERSION}-{ARCH}-{OS}-dev-{BUILD}/bin` directory.
+要获取实际的优化步骤列表，请运行 [`opt`](https://llvm.org/docs/CommandGuide/opt.html) 工具。该工具会随 LLVM 发行版一起自动下载到 `~/.konan/dependencies/llvm-{VERSION}-{ARCH}-{OS}-dev-{BUILD}/bin` 目录中。
 
-For example, to get the list of the link-time passes, run:
+例如，要获取链接时优化步骤列表，请运行以下命令。
 
 ```bash
 opt -print-pipeline-passes -passes="internalize,globaldce,lto<O3>" < /dev/null
 ```
 
-This outputs a warning and a long list of passes, which depends on the LLVM version.
+该命令会输出一条警告和一长串优化步骤，具体内容取决于 LLVM 版本。
 
-There are two differences between the list of passes from the `opt` tool and the passes that Kotlin/Native
-compiler actually runs:
+`opt` 工具列出的优化步骤与 Kotlin/Native 编译器实际执行的优化步骤有两处差异。
 
-* Since `opt` is a debug tool, it includes one or more `verify` passes, which are not normally run.
-* Kotlin/Native disables the `devirt` passes since the Kotlin compiler already does them itself.
+* 由于 `opt` 是调试工具，它会包含一个或多个 `verify` 步骤，而常规编译通常不执行这些验证步骤。
+* Kotlin 编译器本身已经执行了去虚拟化优化，因此 Kotlin/Native 会停用 `devirt` 步骤。
 
-After disabling any passes, always rerun performance tests to check if the runtime performance degradation is acceptable.
+每次停用优化步骤后，都应重新运行性能测试，检查运行时性能下降的幅度是否可接受。

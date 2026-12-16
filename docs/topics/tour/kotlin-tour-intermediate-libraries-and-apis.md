@@ -1,35 +1,19 @@
-[//]: # (title: Intermediate: Libraries and APIs)
+[//]: # (title: 中级：库和 API)
 
 <no-index/>
 
-<tldr>
-    <p><img src="icon-1-done.svg" width="20" alt="First step" /> <a href="kotlin-tour-intermediate-extension-functions.md">Extension functions</a><br />
-        <img src="icon-2-done.svg" width="20" alt="Second step" /> <a href="kotlin-tour-intermediate-scope-functions.md">Scope functions</a><br />
-        <img src="icon-3-done.svg" width="20" alt="Third step" /> <a href="kotlin-tour-intermediate-lambdas-receiver.md">Lambda expressions with receiver</a><br />
-        <img src="icon-4-done.svg" width="20" alt="Fourth step" /> <a href="kotlin-tour-intermediate-classes-interfaces.md">Classes and interfaces</a><br />
-        <img src="icon-5-done.svg" width="20" alt="Fifth step" /> <a href="kotlin-tour-intermediate-objects.md">Objects</a><br />
-        <img src="icon-6-done.svg" width="20" alt="Sixth step" /> <a href="kotlin-tour-intermediate-open-special-classes.md">Open and special classes</a><br />
-        <img src="icon-7-done.svg" width="20" alt="Seventh step" /> <a href="kotlin-tour-intermediate-properties.md">Properties</a><br />
-        <img src="icon-8-done.svg" width="20" alt="Eighth step" /> <a href="kotlin-tour-intermediate-null-safety.md">Null safety</a><br />
-        <img src="icon-9.svg" width="20" alt="Ninth step" /> <strong>Libraries and APIs</strong><br /></p>
-</tldr>
 
-To get the most out of Kotlin, use existing libraries and APIs so you can spend more time coding and less time 
-reinventing the wheel.
+充分利用 Kotlin 已有的库和 API，可以减少重复开发，让你把更多时间花在自己的程序上。
 
-Libraries distribute reusable code that simplifies common tasks. Within libraries, there are packages and objects that
-group related classes, functions, and utilities. Libraries expose APIs (Application Programming Interfaces) as a set of 
-functions, classes, or properties that developers can use in their code.
+库将可复用的代码打包分发，帮助你简化常见任务。库中可以用包和对象来组织相关的类、函数和工具。库通过 API（应用程序编程接口）向开发者提供可在代码中使用的函数、类和属性。
 
-![Kotlin libraries and APIs](kotlin-library-diagram.svg){width=600}
+![Kotlin 库和 API](kotlin-library-diagram.svg){width=600}
 
-Let's explore what's possible with Kotlin.
+下面来看看 Kotlin 提供了哪些选择。
 
-## The standard library
+## 标准库 {id=the-standard-library}
 
-Kotlin has a standard library that provides essential types, functions, collections, and utilities to make your code 
-concise and expressive. A large portion of the standard library (everything in the [`kotlin` package](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/)) is readily available
-in any Kotlin file without the need to import it explicitly:
+Kotlin 标准库提供了常用的类型、函数、集合和工具，帮助你写出简洁且富有表现力的代码。标准库中的许多声明，包括 [`kotlin` 包](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/)下的所有声明，都可以在任意 Kotlin 文件中直接使用，无需显式导入：
 
 ```kotlin
 fun main() {
@@ -45,19 +29,17 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-libraries-stdlib"}
 
-However, some parts of the standard library require an import before you can use them in your code. 
-For example, if you want to use the standard library's time measurement features, you need to import the [`kotlin.time` package](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/).
+标准库的某些功能需要先导入才能使用。例如，要使用标准库的计时功能，需要导入 [`kotlin.time` 包](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/)中的相关声明。
 
-At the top of your file, add the `import` keyword followed by the package that you need:
+在文件开头写上 `import` 关键字，再指定要导入的包及其内容：
 
 ```kotlin
 import kotlin.time.*
 ```
 
-The asterisk `*` is a wildcard import that tells Kotlin to import everything within the package. You can't use the 
-asterisk `*` with companion objects. Instead, you need to explicitly declare the members of a companion object that you want to use.
+星号 `*` 表示通配符导入，告诉 Kotlin 导入包中的所有可见声明。伴生对象不支持使用 `*` 导入所有成员，因此必须显式列出需要的成员。
 
-For example:
+例如：
 
 ```kotlin
 import kotlin.time.Duration
@@ -73,37 +55,31 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-libraries-time"}
 
-This example:
+这个示例依次执行以下操作：
 
-* Imports the `Duration` class and the `hours` and `minutes` extension properties from its companion object.
-* Uses the `minutes` property to convert `30` into a `Duration` of 30 minutes.
-* Uses the `hours` property to convert `0.5` into a `Duration` of 30 minutes.
-* Checks if both durations are equal and prints the result.
+* 导入 `Duration` 类，以及其伴生对象中的扩展属性 `hours` 和 `minutes`。
+* 使用 `minutes` 属性将 `30` 转换为表示 30 分钟的 `Duration` 值。
+* 使用 `hours` 属性将 `0.5` 转换为同样表示 30 分钟的 `Duration` 值。
+* 检查两个时长是否相等，并输出结果。
 
-### Search before you build
+### 编写代码前先查找现有实现 {id=search-before-you-build}
 
-Before you decide to write your own code, check the standard library to see if what you're looking for already exists. 
-Here's a list of areas where the standard library already provides a number of classes, functions, and properties for you:
+动手编写代码之前，先看看标准库是否已经提供所需的功能。标准库在以下领域提供了丰富的类、函数和属性：
 
-* [Collections](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/)
-* [Sequences](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.sequences/)
-* [String manipulation](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/)
-* [Time management](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/)
+* [集合](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/)
+* [序列](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.sequences/)
+* [字符串处理](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/)
+* [时间管理](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/)
 
-To learn more about what else is in the standard library, explore its [API reference](https://kotlinlang.org/api/core/kotlin-stdlib/).
+要了解标准库的其他功能，请浏览 [API 参考](https://kotlinlang.org/api/core/kotlin-stdlib/)。
 
-## Kotlin libraries
+## Kotlin 库 {id=kotlin-libraries}
 
-The standard library covers many common use cases, but there are some that it doesn't address. Fortunately, the Kotlin
-team and the rest of the community have developed a wide range of libraries to complement the standard library. For example,
-[`kotlinx-datetime`](https://kotlinlang.org/api/kotlinx-datetime/) helps you manage time across different platforms.
+标准库涵盖了许多常见的使用场景，但无法满足所有需求。Kotlin 团队和社区开发了众多库来补充标准库的功能。例如，[`kotlinx-datetime`](https://kotlinlang.org/api/kotlinx-datetime/) 可以帮助你在不同平台上处理日期和时间。
 
-You can find useful libraries on our [search platform](https://klibs.io/). To use them, you need to take extra steps,
-like adding a dependency or plugin. Each library has a GitHub repository with instructions on how to include
-it in your Kotlin projects.
+你可以在[搜索平台](https://klibs.io/)上查找实用的库。使用这些库通常还需要添加依赖项或插件。每个库的 GitHub 仓库中都有将它引入 Kotlin 项目的说明。
 
-Once you add the library, you can import any package within it. Here's an example of how to import the `kotlinx-datetime`
-package to find the current time in New York: 
+将库添加到项目后，就可以导入其中的包了。下面的示例演示如何导入 `kotlinx-datetime` 库中的包，获取纽约的当前时间：
 
 ```kotlin
 import kotlinx.datetime.*
@@ -119,46 +95,44 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-libraries-datetime"}
 
-This example:
+这个示例依次执行以下操作：
 
-* Imports the `kotlinx.datetime` package.
-* Uses the `Clock.System.now()` function to create an instance of the `Instant` class that contains the current time and assigns the result to the `now` variable.
-* Prints the current time.
-* Uses the `TimeZone.of()` function to find the time zone for New York and assigns the result to the `zone` variable.
-* Calls the `.toLocalDateTime()` function on the instance containing the current time, with the New York time zone as an argument.
-* Assigns the result to the `localDateTime` variable.
-* Prints the time adjusted for the time zone in New York.
+* 导入 `kotlinx.datetime` 包中的声明。
+* 调用 `Clock.System.now()` 函数获取表示当前时刻的 `Instant` 实例，将其赋给变量 `now`。
+* 输出当前时刻。
+* 使用 `TimeZone.of()` 函数查找纽约所在的时区，将结果赋给变量 `zone`。
+* 在表示当前时刻的实例上调用 `.toLocalDateTime()` 函数，传入纽约所在的时区。
+* 将结果赋给变量 `localDateTime`。
+* 输出转换到纽约时区后的当地时间。
 
-> To explore the functions and classes that this example uses in more detail, see the [API reference](https://kotlinlang.org/api/kotlinx-datetime/kotlinx-datetime/kotlinx.datetime/).
+> 要详细了解本例用到的函数和类，请参阅 [API 参考](https://kotlinlang.org/api/kotlinx-datetime/kotlinx-datetime/kotlinx.datetime/)。
 >
 {style="tip"}
 
-## Opt in to APIs
+## 选择启用 API {id=opt-in-to-apis}
 
-Library authors may mark certain APIs as requiring opt-in before you can use them in your code. They usually do this when
-an API is still in development and may change in the future. If you don't opt in, you see warnings or errors like this:
+库作者可以将某些 API 标记为需要显式选择启用（opt-in）后才能使用。这些 API 通常还在开发中，未来可能发生变化。如果没有选择启用，你会看到类似下面的警告或错误：
 
 ```text
 This declaration needs opt-in. Its usage should be marked with '@...' or '@OptIn(...)'
 ```
 
-To opt in, write `@OptIn` followed by parentheses containing the class name that categorizes the API, appended by two colons `::` and `class`.
+要选择启用某个 API，请写上 `@OptIn`，然后在圆括号内写出该 API 的标记注解类名，后跟双冒号 `::` 和 `class`。
 
-For example, the `uintArrayOf()` function from the standard library falls under `@ExperimentalUnsignedTypes`, as shown
-[in the API reference](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/to-u-int-array.html):
+例如，从 [API 参考](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/to-u-int-array.html)中可以看到，标准库的 `uintArrayOf()` 函数带有 `@ExperimentalUnsignedTypes` 标记：
 
 ```kotlin
 @ExperimentalUnsignedTypes
 inline fun uintArrayOf(vararg elements: UInt): UIntArray
 ```
 
-In your code, the opt-in looks like:
+在代码中，选择启用的写法如下：
 
 ```kotlin
 @OptIn(ExperimentalUnsignedTypes::class)
 ```
 
-Here's an example that opts in to use the `uintArrayOf()` function to create an array of unsigned integers and modifies one of its elements:
+下面的示例显式选择启用 `uintArrayOf()` 函数，用它创建一个无符号整数数组，然后修改其中一个元素：
 
 ```kotlin
 @OptIn(ExperimentalUnsignedTypes::class)
@@ -174,31 +148,29 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-libraries-apis"}
 
-This is the easiest way to opt in, but there are other ways. To learn more, see [Opt-in requirements](opt-in-requirements.md).
+这是最简单的启用方式。要了解其他方式，请参阅[选择启用要求](opt-in-requirements.md)。
 
-## Practice
+## 练习 {id=practice completion-point="true"}
 
-### Exercise 1 {initial-collapse-state="collapsed" collapsible="true" id="libraries-exercise-1"}
+<deflist appearance="clear" collapsible="true" numbered="true">
+<def title="计算复利" id="libraries-exercise-1">
 
-You are developing a financial application that helps users calculate the future value of their investments. The formula
-to calculate compound interest is:
+你正在开发一款金融应用，帮助用户计算投资的未来价值。按复利计算本息总额的公式如下：
 
 <math>A = P \times (1 + \displaystyle\frac{r}{n})^{nt}</math>
 
-Where:
+其中：
 
-* `A` is the amount of money accumulated after interest (principal + interest).
-* `P` is the principal amount (the initial investment).
-* `r` is the annual interest rate (decimal).
-* `n` is the number of times interest is compounded per year.
-* `t` is the time the money is invested for (in years).
+* `A` 是计息后的本息总额（本金加利息）。
+* `P` 是本金（初始投资金额）。
+* `r` 是以小数表示的年利率。
+* `n` 是每年的计息次数。
+* `t` 是投资年限。
 
-Update the code to:
+请按以下要求修改代码：
 
-1. Import the necessary functions from the [`kotlin.math` package](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.math/).
-2. Add a body to the `calculateCompoundInterest()` function that calculates the final amount after applying compound interest.
-
-|--|--|
+1. 从 [`kotlin.math` 包](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.math/)导入所需的函数。
+2. 补全 `calculateCompoundInterest()` 函数体，计算按复利计息后的本息总额。
 
 ```kotlin
 // Write your code here
@@ -216,11 +188,9 @@ fun main() {
     println("The accumulated amount is: $amount")
     // The accumulated amount is: 1282.0372317085844
 }
-
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-libraries-exercise-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/CalculateCompoundInterestTest.kt" validate="false" id="kotlin-tour-libraries-exercise-1"}
 
-|---|---|
 ```kotlin
 import kotlin.math.*
 
@@ -238,14 +208,12 @@ fun main() {
     // The accumulated amount is: 1282.0372317085844
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-libraries-solution-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/CalculateCompoundInterestTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-libraries-solution-1"}
 
-### Exercise 2 {initial-collapse-state="collapsed" collapsible="true" id="libraries-exercise-2"}
+</def>
+<def title="测量数据处理耗时" id="libraries-exercise-2">
 
-You want to measure the time it takes to perform multiple data processing tasks in your program. Update the code
-to add the correct import statements and functions from the [`kotlin.time`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/) package:
-
-|---|---|
+你想测量程序执行多项数据处理任务所需的时间。请修改代码，添加正确的导入语句并使用 [`kotlin.time`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/) 包中的相应函数：
 
 ```kotlin
 // Write your code here
@@ -264,9 +232,8 @@ fun main() {
     println("Time taken: $timeTaken") // e.g. 16 ms
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-libraries-exercise-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/MeasureTimeTest.kt" validate="false" id="kotlin-tour-libraries-exercise-2"}
 
-|---|---|
 ```kotlin
 import kotlin.time.measureTime
 
@@ -284,25 +251,42 @@ fun main() {
     println("Time taken: $timeTaken") // e.g. 16 ms
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-libraries-solution-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/MeasureTimeTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-libraries-solution-2"}
 
-### Exercise 3 {initial-collapse-state="collapsed" collapsible="true" id="properties-exercise-3"}
+</def>
+<def title="选择启用实验性 API" id="libraries-exercise-3">
 
-There's a new feature in the standard library available in the latest Kotlin release. You want to try it out, but it 
-requires opt-in. The feature falls under [`@ExperimentalStdlibApi`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-experimental-stdlib-api/).
-What should the opt-in look like in your code?
+Kotlin 新版本的标准库中有一项新功能，你想试用它，但必须先显式选择启用。这项功能带有 [`@ExperimentalStdlibApi`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-experimental-stdlib-api/) 标记。你应该在代码中如何声明选择启用？
 
-|---|---|
 ```kotlin
 @OptIn(ExperimentalStdlibApi::class)
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-libraries-solution-3"}
+{initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-libraries-solution-3"}
 
-## What's next?
+</def>
+</deflist>
 
-Congratulations! You've completed the intermediate tour! As a next step, check out our tutorials for popular Kotlin applications:
+## 下一步 {id=what-s-next}
 
-* [Create a backend application with Spring Boot and Kotlin](jvm-create-project-with-spring-boot.md)
-* Create a cross-platform application for Android and iOS from scratch and:
-    * [Share business logic while keeping the UI native](https://kotlinlang.org/docs/multiplatform/multiplatform-create-first-app.html)
-    * [Share business logic and UI](https://kotlinlang.org/docs/multiplatform/compose-multiplatform-create-first-app.html)
+恭喜你完成了中级之旅！欢迎[分享你的学习体验](https://surveys.hotjar.com/bf4ce865-99ce-4fc1-b107-e9b16bc31592)。
+
+接下来，可以通过以下教程探索 Kotlin 的常见应用场景：
+
+<deflist>
+    <def title="Kotlin 后端开发" id="kotlin-tour-whats-next">
+        <p>使用 Spring Boot 和 Kotlin 创建后端应用。</p>
+        <p><a href="jvm-create-project-with-spring-boot.md" id="kotlin-tour-backend-tutorial">开始</a></p>
+    </def>
+    <def title="Kotlin 多平台">
+        <p>从头创建跨平台应用，共享业务逻辑和用户界面。</p>
+        <p><a href="https://kotlinlang.org/docs/multiplatform/compose-multiplatform-new-project.html" id="kotlin-tour-cmp-tutorial">开始</a></p>
+    </def>
+</deflist>
+
+<seealso></seealso>
+
+<list id="tour-nav">
+  <li>
+    <a as="button" href="kotlin-tour-intermediate-null-safety.md" mode="outline" icon="arrow-left" icon-position="left">上一步</a>
+  </li>
+</list>

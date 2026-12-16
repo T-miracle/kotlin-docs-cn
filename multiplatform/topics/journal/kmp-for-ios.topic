@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd" id="kmp-for-ios" title="适用于 iOS 的 Kotlin Multiplatform：关于集成、性能和工作流程的常见误解">
+
+    <include-in-head>
+        <![CDATA[
+        <script type="application/ld+json">
+        {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "在 Android 和 iOS 之间，实际上有多少代码是可以共享的呢？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "并没有固定的比例标准；大多数团队都会共享业务逻辑、网络层以及数据层。具体共享的程度取决于你的应用类型，以及不同平台之间的重叠程度。在某些情况下，团队也会选择使用 Compose Multiplatform 来共享部分 UI 编码，这样依然可以在 iOS 上实现原生的视觉效果，或者将这种技术与 SwiftUI 或 UIKit 无缝结合使用。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kotlin Multiplatform 会影响 iOS 应用的性能吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "实际上并没有什么负面影响。共享代码是采用原生方式编译的，因此其性能与普通的 iOS 代码相当。出现问题完全是由于代码的编写方式不当，而非 KMP 本身所致。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kotlin Multiplatform 是如何与 Swift 协同工作的？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Kotlin 代码会被转换成一个原生框架，供 Swift 使用。在当前的架构中，互操作性是依赖于 Objective-C 桥接层的，而这可能会带来一些麻烦，但现代的开发工具能够帮助缓解这些问题，使 Swift 使用 API 时更加顺手。展望未来，这一机制还在不断发展：JetBrains 的 Swift Export 项目旨在彻底消除 Objective-C 层，从而实现与 Swift 更直接、更符合其编程习惯的集成方式。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "iOS 开发者是否需要学习 Kotlin 才能使用 KMP？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不是马上就可以。你可以先开始使用那些共享的 Kotlin 代码，然后根据需要进行学习，以便日后能够进行调试或参与代码开发工作。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "如果我使用 Kotlin Multiplatform，是否必须共享 UI 代码？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不，UI 共享是可选的。许多团队会保持 iOS 版本的 UI 完全采用原生方式实现，仅共享底层功能。但越来越多的公司开始选择使用 Compose Multiplatform 框架来共享 UI，因为这种方式在 iOS 平台上看起来更像原生应用。"
+      }
+    }
+  ]
+}</script>
+    ]]>
+    </include-in-head>
+
+    <show-structure for="chapter,procedure" depth="1"/>
+
+    <web-summary>Kotlin Multiplatform 能否用于 iOS 开发？了解它如何与 Swift 集成、对性能会产生哪些影响，以及它如何适应实际的 iOS 开发工作流程。</web-summary>
+
+    <p>如果你已经花费多年时间开发 iOS 应用，你可能会想知道：使用 Kotlin Multiplatform 会导致性能下降吗？我是不是因此放弃了 Swift 所具备的强大功能与优雅的设计风格？开发体验会不会因此变得低人一等？当提到 KMP 时，这些正是经验丰富的 iOS 工程师们最常提出的问题。</p>
+
+    <p>本文根据实际使用情况，分析了 iOS 开发者对 Kotlin Multiplatform 最常持有的疑虑，因此你能够切实了解使用 Kotlin Multiplatform 进行 iOS 开发的实际体验是怎样的。</p>
+
+    <chapter title="Kotlin Multiplatform 对 iOS 开发者意味着什么" id="what-kotlin-multiplatform-means-for-ios-developers">
+        <p>Kotlin Multiplatform 是一种技术，它允许你根据实际需要来决定共享多少代码：从仅使用一个模块，到共享大部分业务逻辑；在适当的情况下，甚至可以使用<a href="https://kotlinlang.org/compose-multiplatform/">Compose Multiplatform</a>来共享用户界面相关代码。</p>
+
+        <p>KMP 并不是为了取代原生开发。相反，它允许你在不同平台上共享代码，同时还能完全控制哪些部分需要保持原生形式。</p>
+
+        <p>从最根本的角度来看，KMP 使各团队能够：</p>
+
+        <list>
+            <li>无缝地共享业务逻辑。</li>
+            <li>使 Kotlin 代码能够在 Swift 中被调用。</li>
+            <li>在 Kotlin 代码中充分利用 iOS API 的功能。</li>
+            <li>使用 Compose Multiplatform 来创建可以嵌入到 SwiftUI 中的界面元素，或者直接用 Kotlin 来构建整个用户界面。</li>
+            <li>你可以直接在 Kotlin 代码中使用像 MapKit 或 AVFoundation 这样的平台专属框架。</li>
+        </list>
+
+        <p><a as="button" href="https://kotlinlang.org/multiplatform/" mode="rock" icon="arrow-right" icon-position="right">了解 Kotlin Multiplatform</a></p>
+
+        <chapter title="KMP 只是又一个跨平台抽象层吗？" id="is-kmp-merely-another-cross-platform-abstraction-layer">
+            <p>并非如此。KMP 并不会取代 SwiftUI 或 UIKit，而是对原生开发起到补充作用。</p>
+
+            <p>实际上，这意味着你能够：</p>
+
+            <list>
+                <li>使用 Swift 或 UIKit 来创建 UI，同时利用原生的 Swift 代码。</li>
+                <li>能够直接访问 iOS API，而无需任何封装层或间接调用机制。</li>
+                <li>只要共享代码能够带来价值，就应该将其集成到相应的系统中去，而不是默认情况下在所有地方都使用它。</li>
+            </list>
+
+        </chapter>
+        <chapter id="is-kmp-useful-for-ios-developers" title="KMP 对于 iOS 开发者来说真的有用吗？">
+
+
+            <p>虽然 KMP 是 Kotlin 生态系统的一部分，但它并不局限于 Android 平台；实际上，这是一种适用于多种平台的通用技术，iOS 团队也可以根据自己的需求来使用它。</p>
+
+            <p>对于那些面临逻辑重复、不同平台上的行为不一致以及维护成本不断上升问题的团队来说，这种方法尤其有用。通过使用共享层，可以消除代码重复的现象，同时仍能够保持对相关功能的完全原生控制。</p>
+
+            <p>核心原则很简单：</p>
+
+            <list>
+                <li>分享那些有意义的内容，比如业务逻辑、数据以及网络相关知识。</li>
+                <li>对于那些必须保持原生特性的部分，比如平台专属功能，应该保留其原生形式；而对于用户界面，则可以根据具体项目的需求来决定是采用共享方案还是保持原生设计。</li>
+                <li>根据需要，随时调整这种平衡关系。</li>
+            </list>
+        </chapter>
+
+        <p>Kotlin Multiplatform 并非以 Android 为中心的解决方案，而是一种多功能技术，它能够帮助开发团队在保持原生体验的同时提升代码的一致性。</p>
+
+        <p>关于 KMP，人们常常有一些关于其性能、复杂度以及会削弱原生程序的控制能力之类的误解，而这些误解并不能准确反映 KMP 在实际使用中的表现。让我们用基于实践的经验来揭开这些误解的面纱吧。</p>
+    </chapter>
+
+    <chapter title="误区：跨平台框架会影响 iOS 系统的性能与使用体验" id="myth-cross-platform-frameworks-compromise-ios-performance-and-experience">
+        <p><format style="bold">现实是：Kotlin Multiplatform 允许你在不影响应用性能或用户体验的前提下共享代码。</format></p>
+        <p>人们普遍担心的是，Kotlin Multiplatform 会影响 iOS 应用的性能或使用体验。这种担忧往往源于人们之前使用过那些需要借助桥接技术或专有运行时环境的框架，比如 React Native。</p>
+
+        <p>KMP 的运作方式有所不同。它使用与 Swift 相同的工具链家族——LLVM，为 iOS 生成共享代码。因此，不存在 JavaScript 桥接层，也没有集成运行时环境，你的代码与 iOS 系统之间没有任何抽象层。这意味着你的应用仍然会以完全原生的二进制形式运行，其性能表现也与典型的 iOS 开发项目一致。</p>
+    </chapter>
+
+    <chapter title="误区：Kotlin Multiplatform 是一种小众或高风险的技术" id="myth-kotlin-multiplatform-is-a-niche-or-risky-technology">
+        <p><format style="bold">现实情况是：Kotlin Multiplatform 已被 Google、多邻国、Booking.com 以及索尼等知名企业应用于实际开发中的大型项目中。</format></p>
+        <p>你可能以为 Kotlin Multiplatform 还在早期实验阶段。实际上，它已于 2023 年 11 月进入稳定阶段，可以在所有受支持的平台上用于生产环境。KMP <a href="https://kotlinlang.org/case-studies/?type=multiplatform&amp;platforms=ios">已应用于</a>多家知名公司的大型 iOS 应用，包括 <a href="https://youtu.be/5lkZj4v4-ks?si=OHg0v60urRqxuZZi">Google</a>、<a href="https://2025.kotlinconf.com/talks/812400/">Duolingo</a>、<a href="https://medium.com/booking-com-development/kotlin-multiplatform-in-production-two-real-world-use-cases-from-booking-com-46ffe13a773d">Booking.com</a>、<a href="https://youtu.be/VVf6txPZk3Y?si=6PVoeS8Pa0-QHUsT">Sony</a>、<a href="https://www.youtube.com/watch?v=hZPL8QqiLi8">Philips</a> 和<a href="https://www.youtube.com/watch?v=HSIhkB5bGJs">麦当劳</a>。</p>
+        <p>该生态系统也持续得到了发展：用于 iOS 的 Compose Multiplatform 在 2025 年达到了稳定版本，这使得人们不仅可以使用它来构建可投入生产的共享业务逻辑，还可以创建可供实际使用的共享用户界面。根据 2025 年的 Kotlin Multiplatform 调查数据，目前有约 70% 的插件用户对 KMP 表示满意或非常满意，而约有 80% 的用户正在使用 Compose Multiplatform。</p>
+
+        <p><a as="button" href="https://kotlinlang.org/case-studies/?type=multiplatform&amp;platforms=ios" mode="rock" icon="arrow-right" icon-position="right">了解 KMP 在现实世界中的应用案例</a></p>
+
+        <p>KMP 得到了 Kotlin 的开发者 JetBrains 的支持。这并非一个次要项目，而是一项具有战略意义的投资；通过开发完善的工具、定期进行更新以及不断扩展生态系统支持，这项投资将会持续发展下去。</p>
+
+        <chapter title="那么，采用 KMP 是否安全呢？" id="is-it-safe-to-adopt-kmp">
+
+
+            <p>KMP 已在包括金融科技、电子商务、移动行业在内的众多领域得到了实际应用验证，同时也被广泛应用于医疗保健、媒体与娱乐、旅游以及物流等行业。该技术一直处于持续维护和升级状态，因此人们可以逐步采用它，从而有效降低相关风险。</p>
+
+            <p>最重要的是：</p>
+
+            <list>
+                <li>你永远不会被束缚住，也可以根据需要增加或减少使用量。</li>
+                <li>即使你不再使用共享代码，你的 iOS 应用依然会保持完全原生的特性。</li>
+            </list>
+
+            <p>Kotlin Multiplatform 是一种成熟且可直接用于生产环境的解决方案，目前许多团队都在使用它来应对各种实际的跨平台开发挑战，而无需担心会影响到他们的整体架构。</p>
+        </chapter>
+
+    </chapter>
+
+    <chapter title="误区：Kotlin Multiplatform 仅仅是为 Android 开发者设计的" id="myth-kotlin-multiplatform-is-only-for-android-developers">
+        <p><format style="bold">现实是：Kotlin 是一种通用编程语言，而 Kotlin Multiplatform 正是为跨平台开发团队设计的，它能够让 iOS 开发者共同参与共享代码的编写工作。</format></p>
+        <p>Kotlin Multiplatform 通常被认为是一种“以 Android 为先”的开发平台，iOS 开发者只是随之被纳入这一发展潮流中而已。</p>
+
+        <p>Kotlin 是一种通用编程语言，而 KMP 中的共享代码只不过是代码库中的其中一部分而已，并非某个特定平台所专有。iOS 开发者可以阅读这些共享代码并为之贡献力量，从而影响 API 的设计，进而影响跨平台应用开发方向。</p>
+
+        <p>在实际开发中，不同的团队会采用不同的开发模式。许多 iOS 开发者仍然主要使用 Swift 进行开发，尤其是在那些需要处理大量用户界面逻辑的功能模块中；而那些涉及跨平台代码开发的业务逻辑部分，则通常由团队成员共同协作完成，或者由专门负责跨平台开发的工程师来负责实现。</p>
+
+        <p>这样一来，协作效果就会更好：团队成员会共同负责相关逻辑的实现，从而减少出现矛盾或不一致的情况，并且能够一次性解决问题，而不会导致重复劳动。</p>
+
+        <chapter title="作为 iOS 开发者，你会被边缘化吗？" id="will-you-be-sidelined-as-an-ios-developer">
+            <p>KMP 并不会降低 iOS 开发者的地位；相反，它会让他们的职责范围得到扩展，使他们能够在共同负责的层面发挥同等重要的作用，同时他们依然能够保持对 iOS 原生体验的掌控权。如果你愿意，iOS 用户界面仍然可以保持原生形式；Swift 语言依然非常重要；iOS 开发者也依然能够对与平台相关的决策拥有发言权。</p>
+        </chapter>
+    </chapter>
+
+    <chapter title="误区：使用 iOS 会导致我的工作流程变得更为复杂" id="myth-my-ios-workflow-will-become-more-complicated">
+        <p><format style="bold">现实是：你并不会因此而中断学习进程，反而会掌握新的技能。Kotlin Multiplatform 的设计初衷就是让人们能够分阶段逐步采用它，而不是一次性全部使用。</format></p>
+        <p>关于 KMP，人们主要担心的一点是它可能会扰乱已建立的 iOS 开发工作流程。如果你已经经历过从 Objective-C 到 Swift，再再到 SwiftUI 这样的技术更替，以及随之而来的工具链变化，那么再添加“一项新的内容”显然会让人感到疲惫不堪。这种担忧确实是有道理的，正因如此，Kotlin Multiplatform 被设计为可以分阶段逐步采用，而不是一次性全部应用。</p>
+
+        <p>你不必一夜之间就采用全新的工具链。对于许多 iOS 开发者来说，开始使用 KMP 其实只需要引入一个共享模块即可。这样一来，在评估该工具的实际效用时，你的日常工作流程基本上不会受到任何影响。</p>
+
+        <p>当你学习得越深入，学习曲线就会变得平缓起来——而不是非黑即白、要么完全掌握要么一无所获。</p>
+
+        <list>
+            <li>首先，可以使用 Kotlin 的 API 来进行开发。</li>
+            <li>具备足够的 Kotlin 知识，能够阅读并排查共享代码中存在的问题。</li>
+            <li>在任何合适的情况下，都应该为共同的逻辑体系做出贡献。</li>
+        </list>
+
+        <chapter title="采用 KMP 会降低你的运行速度吗？" id="will-adopting-kmp-slow-you-down">
+
+            <p>在理解这种配置时，确实会有一些初始的麻烦或额外的工作量。但是，通过使用共享的逻辑结构并避免采用并行实现方式，就可以节省时间；而且，相关的工具也比你想象中要简单易用得多。</p>
+
+            <list>
+                <li>没有必要将 Xcode 替换为你主要使用的开发环境。</li>
+                <li>没有必要转而使用国外的用户界面框架。</li>
+                <li>构建序列的复杂性通常是由其他机制来管理的，而不是通过你的主要 iOS 开发流程来处理的。</li>
+            </list>
+
+            <p>你仍然可以按照以往的方式继续开发 iOS 应用。KMP 只是为这一过程增加了一个额外的层，为你提供了更多的灵活性，同时并不要求你进行全面的重新设置。</p>
+        </chapter>
+
+    </chapter>
+
+    <chapter title="误区：Kotlin Multiplatform 生成的 API 并不符合 Swift 的编程习惯" id="myth-kotlin-multiplatform-produces-non-idiomatic-swift-apis">
+        <p><format style="bold">现实是：通过团队合作和合适的工具，完全可以使用 Kotlin 与 Swift 进行交互。随着像 Swift Export 这样的新工具的出现，Kotlin 正朝着与 Swift 更加直接、更符合编程习惯的方向发展。</format></p>
+        <p>在 Kotlin Multiplatform 中，Swift 的互操作性仍然是一个值得关注的问题。目前，Kotlin 代码是通过 Objective-C 桥接层与 iOS 进行交互的，这种机制会导致 Swift API 在命名、可空性、泛型以及异步编程模式等方面显得不够自然。</p>
+
+        <p>是的，如果管理不当，它确实会让人觉得与 Swift 的风格不太相符。但是，如果在开发共享代码时考虑到 iOS 的需求，那么编写出优秀的 Swift API 是完全可行的。以下是一些最佳实践：</p>
+
+        <list>
+            <li>确保这些 API 设计简单明了、用途明确。</li>
+            <li>避免使用那些在翻译过程中无法准确表达原意的 Kotlin 模式。</li>
+            <li>根据需要添加简洁的 Swift 封装层。</li>
+            <li>在 Xcode 中直接验证这些 API。</li>
+        </list>
+
+        <p>你也可以观看这次演讲的录像，链接是“<a href="https://youtu.be/P_5ZEtK05kc?si=qgnAPV5_MwAEn0RJ">Kotlin Multiplatform 魔法：如何将你的 Swift 互操作功能转化为真正的价值</a>”。</p>
+
+        <p>Kotlin 较新的开发工具——尤其是<a href="https://kotlinlang.org/docs/native-swift-export.html">Swift 导出功能</a>——正朝着这样一个方向发展：Kotlin API 能够与 Swift 更加直接、更符合编程习惯地进行集成，从而进一步降低开发中的障碍。</p>
+        <p>Swift 导出旨在移除 Objective-C 中间层。<a href="https://github.com/kotlin-hands-on/kotlin-swift-interopedia">Interopedia</a> 是一份实用参考资料，介绍了如何在 Swift 中使用 Kotlin 代码，以及常见的互操作模式。<a href="https://github.com/rickclephas/KMP-NativeCoroutines">KMP-NativeCoroutines</a> 和 <a href="https://github.com/touchlab/SKIE">SKIE</a> 等库进一步弥补了当前互操作模型的不足，改善了协程与 Swift async/await 之间的映射，让生成的 API 更符合 Swift 的使用习惯。</p>
+
+    </chapter>
+
+    <chapter title="误区：使用共享用户界面就会失去 iOS 原有的使用体验" id="myth-sharing-ui-means-losing-native-ios-experience">
+        <p><format style="bold">现实情况是：UI 共享并非强制要求。团队可以选择使用 SwiftUI 或 UIKit 来开发完全原生的 UI；也可以采用 Compose Multiplatform 来实现共享 UI；当然，根据实际需求，这两种方法也可以结合使用。</format></p>
+        <p>一种普遍存在的误解是，使用 Kotlin Multiplatform 就意味着必须放弃原生 iOS 用户界面。其实并非如此。</p>
+
+        <p>KMP 根本不需要使用共享的用户界面。你完全可以只共享其底层功能，而将其他部分保持为原生形式。</p>
+
+        <list>
+            <li>该用户界面可以使用 SwiftUI 或 UIKit 来编写，从而利用 Swift 的原生代码功能。</li>
+            <li>动画效果及交互操作完全可以保持原生状态。</li>
+            <li>可以直接访问平台 API，而无需使用任何封装层。</li>
+        </list>
+
+        <chapter title="那么，你的这个应用会不会不再看起来像一个 iOS 应用了呢？" id="so-will-your-app-no-longer-feel-like-an-ios-app">
+
+        <p>不，因为没有必要放弃原生用户界面。</p>
+        </chapter>
+
+        <chapter title="你必须使用共享的用户界面吗？" id="do-you-have-to-use-a-shared-ui">
+
+        <p>这一策略完全是可选的，由各团队自行决定。其核心原则很简单：Kotlin Multiplatform 并不会限制你设计界面的方式。你可以使用 SwiftUI 或 UIKit 来创建完全原生的用户界面，也可以利用 Compose Multiplatform 来实现共享的用户界面设计；当然，根据实际需求，你也可以将这两种方法结合起来使用。</p>
+
+        <p>你最常使用的界面，比如控制面板和核心功能流程，通常使用原生 UI 来实现会更好，因为这样能够获得最佳的性能以及针对特定平台的优化效果。而对于那些影响较小的功能区域，Compose Multiplatform 则是非常合适的选择。设置页面这类界面，或者认证这类使用频率不高的功能流程，都非常适合使用共享的 Compose UI，因为在这些场景下，开发速度和代码复用性带来的好处，远远超过了进行深度原生优化的必要性。</p>
+
+        <p>重要的是，Compose Multiplatform 与传统的 iOS 用户界面具有互操作性，这意味着你可以将这些共享组件与原生视图一起使用，或者逐步采用它们。这样一来，各开发团队就可以在不事先确定固定方案的情况下，逐步调整自己的用户界面开发策略。</p>
+        </chapter>
+    </chapter>
+
+    <p><a as="button" href="https://kotlinlang.org/compose-multiplatform/" mode="rock" icon="arrow-right" icon-position="right">探索 Compose Multiplatform</a>
+        </p>
+
+    <chapter title="误区：采用 Kotlin Multiplatform 就意味着不再需要使用 Swift 了" id="myth-adopting-kotlin-multiplatform-means-no-more-swift">
+        <p><format style="bold">现实是：Swift 对于 iOS 原生应用开发而言仍然不可或缺，而 Kotlin Multiplatform 则为那些可以从代码复用中受益的应用部分提供了一套通用的开发框架。</format></p>
+        <p>人们普遍担心，Kotlin Multiplatform 的推出会使得 Swift 变得过时。但实际上，KMP 并不是为了取代 Swift 而存在的；对于 iOS 开发而言，Swift 仍然具有重要意义。</p>
+
+        <p>你继续使用 Swift 来编写那些能够让 iOS 应用真正体现出 iOS 特性的代码。</p>
+
+        <list>
+            <li>使用 SwiftUI 或 UIKit 实现的用户界面。</li>
+            <li>导航功能、动画效果以及用户交互体验。</li>
+            <li>平台专属的功能与集成方案。</li>
+            <li>应用的使用寿命与系统 API。</li>
+        </list>
+
+        <p>KMP 只是在原有基础上增加了一层共享机制。这意味着 iOS 开发者仍然能够保持原有的原生体验，而那些需要跨平台使用的业务逻辑通常是由多个团队共同开发的；有些 iOS 工程师会参与 Kotlin 代码的编写，而另一些则主要专注于 Swift 的开发工作。</p>
+
+        <chapter title="那么，你会不会停止编写 Swift 代码呢？" id="will-you-stop-writing-swift">
+        <p>不会。你仍会把大部分时间花在编写 Swift 代码上。随着你对跨平台逻辑的了解不断深入，你在共同制定架构决策时的影响力也会增强，职责范围会随之扩大。</p>
+    </chapter>
+
+
+    </chapter>
+
+    <chapter title="在现有项目中集成 Kotlin Multiplatform 与 iOS" id="kotlin-multiplatform-ios-integration-in-an-existing-project">
+        <p>在现有的应用中实现 Kotlin Multiplatform 与 iOS 的集成，最好的方法是从简单的项目开始入手。你没有必要彻底重新设计整个应用，也没有必要从一开始就采用全面的跨平台开发方案。</p>
+
+        <p>实际上，共享模块通常会以如下形式提供给 iOS 系统：</p>
+
+        <list>
+            <li>由通用代码构建而成的框架。</li>
+            <li>一种可用于在各种构建目标之间进行部署的 XCFramework。</li>
+            <li>根据团队的工作流程，可以通过 Swift 包管理器来集成这些依赖项，或者采用其他自定义的配置方式来实现。</li>
+        </list>
+
+        <p>关键在于，集成本身并不会带来侵入性影响。你并不会替换应用的结构、用户界面层或现有的 Swift 代码，而是创建一个共享模块，让 iOS 代码可以在任何合适的地方使用它。</p>
+
+        <p>因此，一个实际可行的起点通常会选择某个风险较低、规模较小的领域来进行尝试。</p>
+
+        <list>
+            <li>数据模型</li>
+            <li>验证逻辑</li>
+            <li>网络通信</li>
+            <li>单一功能模块</li>
+        </list>
+
+        <p>这样，团队就能了解 KMP 是如何融入现有代码库的，同时又能保持原有的 iOS 使用体验。大多数团队都会选择逐步采用这种方案：他们先使用通用代码来解决某个具体问题，只有当这些方案确实能够带来实际好处时，才会进一步推广其应用范围。这样一来，各个团队就能更容易地承担起相应的维护责任。</p>
+
+        <chapter title="你该如何安全地开始使用 KMP 呢？" id="how-do-you-start-safely-with-kmp">
+            <p>选择一个独立的问题来着手解决，限定研究范围，将 KMP 视为对现有项目的补充，而不是对整个项目的重新设计。</p>
+        </chapter>
+
+    </chapter>
+
+    <p>
+        <a as="button" href="get-started.topic" mode="rock" icon="arrow-right" icon-position="right">开始使用 Kotlin Multiplatform</a>
+        </p>
+
+    <chapter title="在什么情况下使用 Kotlin Multiplatform 是合理的（以及在什么情况下不合理）" id="when-kotlin-multiplatform-makes-sense-and-when-it-doesnt">
+        <p>当 iOS 和 Android 之间的逻辑存在重复部分，且这种重复开始带来麻烦时，Kotlin Multiplatform 就显得非常有用了。对于那些希望在保持 iOS 原生体验的同时，能够在不同平台上共享业务规则、网络通信机制、数据处理流程或领域逻辑的团队来说，Kotlin Multiplatform 无疑具有极高的价值。</p>
+
+        <p>在以下情况下，KMP 通常<b>非常适合你的项目</b>。</p>
+
+        <list>
+            <li>iOS 应用和 Android 应用采用相同的基础产品逻辑。</li>
+            <li>两个团队反复遇到相同的错误，每个错误都要修复两次。</li>
+            <li>平台的行为表现依然无法保持同步。</li>
+        </list>
+
+        <p>在以下情况下，KMP 可能<b>不太适合你的项目</b>。</p>
+
+        <list>
+            <li>该应用具有很强的平台专属性。</li>
+            <li>大部分复杂性都存在于用户界面层中。</li>
+            <li>可共享的逻辑太少，不值得为此投入额外的配置和协调工作。</li>
+        </list>
+    </chapter>
+
+    <chapter title="总结" id="conclusion">
+        <p>使用 KMP，你可以在减少代码重复的同时，添加一个需要共同维护的共享层。这样，在实现跨团队协作的同时，你也能保证系统的一致性，并且能够保留原生用户界面，不过为此也需要接受一定的互操作性限制以及相应的工具复杂性。</p>
+
+        <p>只有当共享代码真正能够发挥出其作用时，Kotlin Multiplatform 才能发挥出最佳效果——无论是那些简洁、专注的逻辑模块，还是那些规模较大的领域层代码，只要这些共享代码不会涉及那些更适合由平台本身处理的领域即可。</p>
+    </chapter>
+
+    <chapter title="常见问题解答" id="frequently-asked-questions">
+        <deflist >
+            <def title="在 Android 和 iOS 之间，实际上有多少代码是可以共享的呢？">
+                并没有固定的比例标准；大多数团队都会共享业务逻辑、网络层以及数据层。具体共享的程度取决于你的应用类型，以及不同平台之间的重叠程度。在某些情况下，团队也会选择使用 Compose Multiplatform 来共享部分 UI 编码，这样依然可以在 iOS 上实现原生的视觉效果，或者将这些代码与 SwiftUI 或 UIKit 无缝结合使用。
+            </def>
+            <def title="Kotlin Multiplatform 会影响 iOS 应用的性能吗？">
+                实际上并没有什么负面影响。共享代码是采用原生方式编译的，因此其性能与普通的 iOS 代码相当；出现问题仅仅是由于代码的编写方式不当，而非 KMP 本身所致。
+            </def>
+        </deflist>
+        <p><b>在 Android 和 iOS 之间，实际上有多少代码是可以共享的呢？</b></p>
+        <p>并没有固定的比例标准；大多数团队都会共享业务逻辑、网络层以及数据层。具体共享的比例取决于你的应用类型以及不同平台之间的重叠程度。借助 Kotlin Multiplatform 与 Compose Multiplatform，你可以共享高达 100%的应用代码，包括用户界面相关代码，同时依然能够与原生 API 进行集成。</p>
+
+        <p><b>Kotlin Multiplatform 会影响 iOS 应用的性能吗？</b></p>
+        <p>这并不会产生任何实质性的影响。共享代码是以原生方式编译的，因此其性能与普通的 iOS 代码相当。</p>
+
+        <p><b>Kotlin Multiplatform 是如何与 Swift 协同工作的？</b></p>
+        <p>Kotlin 代码会被转换成一个原生框架，供 Swift 使用。在当前的架构中，互操作性是依赖于 Objective-C 桥接层的，而这可能会带来一些兼容性问题。不过未来这一情况将会发生变化：JetBrains 推出的 Swift Export 工具旨在彻底消除 Objective-C 层，从而实现与 Swift 更加直接、符合其编程习惯的集成方式。</p>
+
+        <p><b>iOS 开发者是否需要学习 Kotlin 才能使用 KMP？</b></p>
+        <p>不一定。你可以先从使用那些共享的 Kotlin 代码开始，然后根据需要进行学习，以便日后能够进行调试或为项目做出贡献。</p>
+
+        <p><b>我必须使用 Kotlin Multiplatform 来共享用户界面吗？</b></p>
+        <p>不，UI 共享是可选的。许多团队会保持 iOS 界面的原生性，只共享底层功能代码。但越来越多的公司选择共享 UI 代码，因为这样在 iOS 平台上呈现的效果仍然具有原生感。</p>
+    </chapter>
+</topic>

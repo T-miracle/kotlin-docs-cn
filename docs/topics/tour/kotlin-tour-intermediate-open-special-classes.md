@@ -1,33 +1,19 @@
-[//]: # (title: Intermediate: Open and special classes)
+[//]: # (title: 中级：开放类和特殊类)
 
 <no-index/>
 
-<tldr>
-    <p><img src="icon-1-done.svg" width="20" alt="First step" /> <a href="kotlin-tour-intermediate-extension-functions.md">Extension functions</a><br />
-        <img src="icon-2-done.svg" width="20" alt="Second step" /> <a href="kotlin-tour-intermediate-scope-functions.md">Scope functions</a><br />
-        <img src="icon-3-done.svg" width="20" alt="Third step" /> <a href="kotlin-tour-intermediate-lambdas-receiver.md">Lambda expressions with receiver</a><br />
-        <img src="icon-4-done.svg" width="20" alt="Fourth step" /> <a href="kotlin-tour-intermediate-classes-interfaces.md">Classes and interfaces</a><br />
-        <img src="icon-5-done.svg" width="20" alt="Fifth step" /> <a href="kotlin-tour-intermediate-objects.md">Objects</a><br />
-        <img src="icon-6.svg" width="20" alt="Fourth step" /> <strong>Open and special classes</strong><br />
-        <img src="icon-7-todo.svg" width="20" alt="Seventh step" /> <a href="kotlin-tour-intermediate-properties.md">Properties</a><br />
-        <img src="icon-8-todo.svg" width="20" alt="Eighth step" /> <a href="kotlin-tour-intermediate-null-safety.md">Null safety</a><br />
-        <img src="icon-9-todo.svg" width="20" alt="Ninth step" /> <a href="kotlin-tour-intermediate-libraries-and-apis.md">Libraries and APIs</a></p>
-</tldr>
 
-In this chapter, you'll learn about open classes, how they work with interfaces, and other special
-types of classes available in Kotlin.
+本章将介绍开放类、如何将开放类与接口配合使用，以及 Kotlin 提供的其他特殊类。
 
-## Open classes
+## 开放类 {id=open-classes}
 
-If you can't use interfaces or abstract classes, you can explicitly make a class inheritable by declaring it as **open**.
-To do this, use the `open` keyword before your class declaration:
+如果接口和抽象类都不适用，可以将普通类显式声明为**开放类**，允许其他类继承它。为此，在类声明前加上 `open` 关键字：
 
 ```kotlin
 open class Vehicle(val make: String, val model: String)
 ```
 
-To create a class that inherits from another, add a colon after your class header followed by a call to the constructor
-of the parent class that you want to inherit from. In this example, the `Car` class inherits from the `Vehicle` class:
+要声明一个继承自其他类的子类，可以在子类的主构造函数后加上冒号，再调用超类的构造函数。在下面的例子中，`Car` 类继承自 `Vehicle` 类：
 
 ```kotlin
 open class Vehicle(val make: String, val model: String)
@@ -43,36 +29,33 @@ fun main() {
     // Car Info: Make - Toyota, Model - Corolla, Number of doors - 4
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-classes-open-class"}
+{kotlin-runnable="true" id="kotlin-tour-classes-open-class"}
 
-Just like when creating a normal class instance, if your class inherits from a parent class, then it must initialize
-all the parameters declared in the parent class header. So in the example, the `car` instance of the `Car` class initializes
-the parent class parameters: `make` and `model`.
+与直接创建普通类的实例一样，创建子类实例时也要为超类构造函数的各个参数提供值。在本例中，创建 `Car` 类的实例 `car` 时，要为超类的 `make` 和 `model` 参数提供值。
 
-### Overriding inherited behavior
+### 重写继承的行为 {id=overriding-inherited-behavior}
 
-If you want to inherit from a class but change some of the behavior, you can override the inherited behavior.
+如果想继承某个类并改变它的部分行为，可以重写继承来的成员。
 
-By default, it's not possible to override a member function or property of a parent class. Just like with abstract classes,
-you need to add special keywords.
+默认情况下，子类不能重写超类的成员函数或属性。与使用抽象类时一样，你需要添加特定的关键字。
 
-#### Member functions
+#### 成员函数 {id=member-functions}
 
-To allow a function in the parent class to be overridden, use the `open` keyword before its declaration in the parent class:
+要允许子类重写超类的某个函数，请在超类的函数声明前加上 `open` 关键字：
 
 ```kotlin
 open fun displayInfo() {}
 ```
 {validate="false"}
 
-To override an inherited member function, use the `override` keyword before the function declaration in the child class:
+要在子类中重写继承来的成员函数，请在函数声明前加上 `override` 关键字：
 
 ```kotlin
 override fun displayInfo() {}
 ```
 {validate="false"}
 
-For example:
+例如：
 
 ```kotlin
 open class Vehicle(val make: String, val model: String) {
@@ -100,22 +83,19 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-class-override-function"}
 
-This example:
+在这个例子中：
 
-* Creates two instances of the `Car` class that inherit from the `Vehicle` class: `car1` and `car2`.
-* Overrides the `displayInfo()` function in the `Car` class to also print the number of doors.
-* Calls the overridden `displayInfo()` function on `car1` and `car2` instances.
+* `Car` 类继承自 `Vehicle` 类。程序创建了两个 `Car` 实例，分别是 `car1` 和 `car2`。
+* `Car` 类重写了 `displayInfo()` 函数，使它还能输出车门数量。
+* 程序在 `car1` 和 `car2` 上分别调用了重写后的 `displayInfo()` 函数。
 
-#### Properties
+#### 属性 {id=properties}
 
-In Kotlin, it's not common practice to make a property inheritable by using the `open` keyword and overriding it later. Most of the
-time, you use an abstract class or an interface where properties are inheritable by default.
+在 Kotlin 中，通常很少用 `open` 关键字将某个属性声明为可重写，再在子类中重写它。更常见的做法是使用抽象类或接口，在其中声明需要由子类实现的抽象属性。
 
-Properties inside open classes are accessible by their child class. In general, it's better to access them directly rather
-than override them with a new property.
+子类可以直接访问开放类中对它可见的属性。通常，直接使用这些属性比另行声明属性来重写它们更合适。
 
-For example, let's say that you have a property called `transmissionType` that you want to override later. The syntax for
-overriding properties is exactly the same as for overriding member functions. You can do this:
+例如，假设你想在子类中重写 `transmissionType` 属性。重写属性与重写成员函数的语法相同，可以这样写：
 
 ```kotlin
 open class Vehicle(val make: String, val model: String) {
@@ -127,8 +107,7 @@ class Car(make: String, model: String, val numberOfDoors: Int) : Vehicle(make, m
 }
 ```
 
-However, this is not good practice. Instead, you can add the property to the constructor of your inheritable class and 
-declare its value when you create the `Car` child class:
+不过，这种写法并不理想。可以改为在超类的构造函数中声明该属性，定义子类 `Car` 时再传入相应的值：
 
 ```kotlin
 open class Vehicle(val make: String, val model: String, val transmissionType: String = "Manual")
@@ -136,16 +115,13 @@ open class Vehicle(val make: String, val model: String, val transmissionType: St
 class Car(make: String, model: String, val numberOfDoors: Int) : Vehicle(make, model, "Automatic")
 ```
 
-Accessing properties directly, instead of overriding them, leads to simpler and more readable code. By declaring properties
-once in the parent class and passing their values through the constructor, you eliminate the need for unnecessary overrides
-in child classes.
+在超类中只声明一次属性，通过构造函数传入属性值，子类就能直接访问该属性，无需重复重写。这样代码更简单，也更容易阅读。
 
-For more information about class inheritance and overriding class behavior, see [Inheritance](inheritance.md).
+有关类继承和重写类行为的更多信息，请参阅[继承](inheritance.md)。
 
-### Open classes and interfaces
+### 开放类和接口 {id=open-classes-and-interfaces}
 
-You can create a class that inherits a class **and** implements multiple interfaces. In this case, you must declare
-the parent class first, after the colon, before listing the interfaces:
+一个类可以继承一个超类，**同时**实现多个接口。这种情况下，需要在冒号之后先写超类，再列出各个接口：
 
 ```kotlin
 // Define interfaces
@@ -176,30 +152,25 @@ class ElectricCar(
 }
 ```
 
-## Special classes
+## 特殊类 {id=special-classes}
 
-In addition to abstract, open, and data classes, Kotlin has special types of classes designed for various purposes, such 
-as restricting specific behavior or reducing the performance impact of creating small objects.
+除了抽象类、开放类和数据类，Kotlin 还提供了一些为特定用途设计的类，例如用来限制继承，或减少创建小对象带来的性能开销。
 
-### Sealed classes
+### 密封类 {id=sealed-classes}
 
-There may be times when you want to restrict inheritance. You can do this with sealed classes. Sealed classes are a special
-type of [abstract class](kotlin-tour-intermediate-classes-interfaces.md#abstract-classes). Once you declare that a class is sealed, you can only create child classes 
-from it within the same package. It's not possible to inherit from the sealed class outside of this scope.
+如果希望限制继承，可以使用密封类。密封类是一种特殊的[抽象类](kotlin-tour-intermediate-classes-interfaces.md#abstract-classes)。将一个类声明为密封类后，只能在同一模块的同一个包内声明它的直接子类，其他地方的类不能直接继承这个密封类。
 
-> A package is a collection of code with related classes and functions, typically within a directory. To learn more about
-> packages in Kotlin, see [Packages and imports](packages.md).
+> 包可以将相关的类、函数等代码组织在一起，通常对应一个目录。详情请参阅[包和导入](packages.md)。
 > 
 {style="tip"}
 
-To create a sealed class, use the `sealed` keyword:
+使用 `sealed` 关键字声明密封类：
 
 ```kotlin
 sealed class Mammal
 ```
 
-Sealed classes are particularly useful when combined with a `when` expression. By using a `when` expression, you can
-define the behavior for all possible child classes. For example:
+密封类特别适合与 `when` 表达式配合使用。你可以在 `when` 表达式中为所有可能的子类分别定义处理方式。例如：
 
 ```kotlin
 sealed class Mammal(val name: String)
@@ -221,36 +192,32 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-sealed-classes"}
 
-In the example:
+在这个例子中：
 
-* There is a sealed class called `Mammal` that has the `name` parameter in the constructor.
-* The `Cat` class inherits from the `Mammal` sealed class and uses the `catName` parameter in its own constructor as
-  the `name` parameter from the `Mammal` class.
-* The `Human` class inherits from the `Mammal` sealed class and uses the `humanName` parameter in its own constructor as
-  the `name` parameter from the `Mammal` class. It also has the `job` parameter in its constructor.
-* The `greetMammal()` function accepts an argument of `Mammal` type and returns a string.
-* Within the `greetMammal()` function body, there's a `when` expression that uses the [`is` operator](typecasts.md#is-and-is-operators) to check the type of `mammal` and decide which action to perform.
-* The `main()` function calls the `greetMammal()` function with an instance of the `Cat` class and `name` parameter called `Snowy`.
+* 密封类 `Mammal` 的构造函数有一个 `name` 参数。
+* `Cat` 类继承自密封类 `Mammal`，将自身构造函数中的 `catName` 传给 `Mammal` 的 `name` 参数。
+* `Human` 类也继承自密封类 `Mammal`，将自身构造函数中的 `humanName` 传给 `Mammal` 的 `name` 参数。它的构造函数还有一个 `job` 参数。
+* `greetMammal()` 函数接收一个 `Mammal` 类型的实参，返回一个字符串。
+* `greetMammal()` 函数体内的 `when` 表达式使用 [`is` 运算符](typecasts.md#is-and-is-operators)检查 `mammal` 的类型，决定要执行的操作。
+* `main()` 函数调用 `greetMammal()`，传入一只名为 `Snowy` 的猫（`Cat` 实例）。
 
-> This tour discusses the `is` operator in more detail in the [Null safety](kotlin-tour-intermediate-null-safety.md) chapter.
+> [空安全](kotlin-tour-intermediate-null-safety.md)一章将详细介绍 `is` 运算符。
 > 
 {style ="tip"}
 
-For more information about sealed classes and their recommended use cases, see [Sealed classes and interfaces](sealed-classes.md).
+有关密封类及其推荐使用场景的更多信息，请参阅[密封类和密封接口](sealed-classes.md)。
 
-### Enum classes
+### 枚举类 {id=enum-classes}
 
-Enum classes are useful when you want to represent a finite set of distinct values in a class. An enum class contains enum
-constants, which are themselves instances of the enum class.
+如果要用一个类表示一组数量有限、互不相同的值，可以使用枚举类。枚举类包含若干枚举常量，每个常量本身就是这个枚举类的一个实例。
 
-To create an enum class, use the `enum` keyword:
+使用 `enum` 关键字声明枚举类：
 
 ```kotlin
 enum class State
 ```
 
-Let's say that you want to create an enum class that contains the different states of a process. Each enum constant must
-be separated by a comma `,`:
+假设你要创建一个枚举类，表示某个过程的不同状态。各枚举常量之间必须用逗号 `,` 分隔：
 
 ```kotlin
 enum class State {
@@ -258,14 +225,13 @@ enum class State {
 }
 ```
 
-The `State` enum class has enum constants: `IDLE`, `RUNNING`, and `FINISHED`. To access an enum constant, use the
-class name followed by a `.` and the name of the enum constant:
+枚举类 `State` 包含三个枚举常量，分别是 `IDLE`、`RUNNING` 和 `FINISHED`。要访问枚举常量，先写类名，再写点号 `.` 和常量名：
 
 ```kotlin
 val state = State.RUNNING
 ```
 
-You can use this enum class with a `when` expression to define the action to take depending on the value of the enum constant:
+可以将这个枚举类与 `when` 表达式配合使用，根据枚举常量的值决定要执行的操作：
 
 ```kotlin
 enum class State {
@@ -285,11 +251,9 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-enum-classes"}
 
-Enum classes can have properties and member functions just like normal classes. 
+和普通类一样，枚举类也可以有属性和成员函数。
 
-For example, let's say you're working with HTML and you want to create an enum class containing some colors. 
-You want each color to have a property, let's call it `rgb`, that contains their RGB value as a hexadecimal. 
-When creating the enum constants, you must initialize it with this property:
+例如，假设你正在编写 HTML，想创建一个包含几种颜色的枚举类。每种颜色都有一个 `rgb` 属性，用于存储以十六进制表示的 RGB 值。创建每个枚举常量时，都必须为这个属性提供初始值：
 
 ```kotlin
 enum class Color(val rgb: Int) {
@@ -300,11 +264,11 @@ enum class Color(val rgb: Int) {
 }
 ```
 
-> Kotlin stores hexadecimals as integers, so the `rgb` property has the `Int` type, not the `String` type.
+> Kotlin 将十六进制整数字面量表示为整数，因此这里的 `rgb` 属性类型是 `Int`，而非 `String`。
 >
 {style="note"}
 
-To add a member function to this class, separate it from the enum constants with a semicolon `;`:
+要为这个类添加成员函数，请用分号 `;` 将枚举常量列表与成员函数分隔开：
 
 ```kotlin
 enum class Color(val rgb: Int) {
@@ -333,32 +297,28 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-interface-enum-classes-members"}
 
-In this example, the `containsRed()` member function accesses the value of the enum constant's `rgb` property using the
-`this` keyword and checks if the hexadecimal value contains `FF` as its first bits to return a boolean value.
+在这个例子中，成员函数 `containsRed()` 使用 `this` 关键字访问当前枚举常量的 `rgb` 属性。它用十六进制掩码 `0xFF0000` 取出红色分量，再判断该分量是否非零，返回一个布尔值。
 
-For more information, see [Enum classes](enum-classes.md).
+详情请参阅[枚举类](enum-classes.md)。
 
-### Inline value classes
+### 内联值类 {id=inline-value-classes}
 
-Sometimes in your code, you may want to create small objects from classes and use them only briefly. This approach can
-have a performance impact. Inline value classes are a special type of class that avoids this performance impact. However,
-they can only contain values.
+有时，你需要创建一些只会短暂使用的小对象。频繁分配这些对象可能影响性能。内联值类是专门用来包装单个值的一种类，可以减少这类开销。
 
-To create an inline value class, use the `value` keyword and the `@JvmInline` annotation:
+要创建内联值类，请使用 `value` 关键字和 `@JvmInline` 注解：
 
 ```kotlin
 @JvmInline
 value class Email
 ```
 
-> The `@JvmInline` annotation instructs Kotlin to optimize the code when it is compiled. To learn more,
-> see [Annotations](annotations.md).
+> `@JvmInline` 注解指示 Kotlin 在面向 JVM 编译时对值类进行内联优化。详情请参阅[注解](annotations.md)。
 > 
 {style="tip"}
 
-An inline value class **must** have a single property initialized in the class header.
+内联值类的主构造函数**必须恰好声明并初始化一个属性**。
 
-Let's say that you want to create a class that collects an email address:
+假设你想创建一个封装电子邮箱地址的类：
 
 ```kotlin
 // The address property is initialized in the class header.
@@ -377,28 +337,24 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-inline-value-class"}
 
-In the example:
+在这个例子中：
 
-* `Email` is an inline value class that has one property in the class header: `address`.
-* The `sendEmail()` function accepts objects with type `Email` and prints a string to the standard output.
-* The `main()` function:
-    * Creates an instance of the `Email` class called `myEmail`.
-    * Calls the `sendEmail()` function on the `myEmail` object.
+* `Email` 是一个内联值类，在类头中只声明了一个属性 `address`。
+* `sendEmail()` 函数接收一个 `Email` 类型的对象，并将一个字符串写到标准输出。
+* `main()` 函数执行以下操作：
+    * 创建一个名为 `myEmail` 的 `Email` 实例。
+    * 将 `myEmail` 作为实参传给 `sendEmail()` 函数。
 
-By using an inline value class, you make the class inlined and can use it directly in your code without creating an object.
-This can significantly reduce memory footprint and improve your code's runtime performance.
+使用内联值类时，编译器在条件允许时能直接使用底层值，无需额外创建包装对象。这可以显著减少内存占用，提高运行时性能。
 
-For more information about inline value classes, see [Inline value classes](inline-classes.md).
+详情请参阅[内联值类](inline-classes.md)。
 
-## Practice
+## 练习 {id=practice completion-point="true"}
 
-### Exercise 1 {initial-collapse-state="collapsed" collapsible="true" id="special-classes-exercise-1"}
+<deflist appearance="clear" collapsible="true" numbered="true">
+<def title="用密封类表示配送状态" id="special-classes-exercise-1">
 
-You manage a delivery service and need a way to track the status of packages. Create a sealed class called `DeliveryStatus`,
-containing data classes to represent the following statuses: `Pending`, `InTransit`, `Delivered`, `Canceled`. Complete
-the `DeliveryStatus` class declaration so that the code in the `main()` function runs successfully:
-
-|---|---|
+你负责管理一项配送服务，需要跟踪包裹状态。请创建一个名为 `DeliveryStatus` 的密封类，在其中用数据类分别表示 `Pending`、`InTransit`、`Delivered` 和 `Canceled` 四种状态。补全 `DeliveryStatus` 类的声明，让 `main()` 函数中的代码能够正常运行：
 
 ```kotlin
 sealed class // Write your code here
@@ -436,9 +392,8 @@ fun main() {
     // The delivery was canceled due to: Address not found.
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-special-classes-exercise-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/DeliveryStatusTest.kt" validate="false" id="kotlin-tour-special-classes-exercise-1"}
 
-|---|---|
 ```kotlin
 sealed class DeliveryStatus {
     data class Pending(val sender: String) : DeliveryStatus()
@@ -480,15 +435,12 @@ fun main() {
     // The delivery was canceled due to: Address not found.
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-special-classes-solution-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/DeliveryStatusTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-special-classes-solution-1"}
 
-### Exercise 2 {initial-collapse-state="collapsed" collapsible="true" id="special-classes-exercise-2"}
+</def>
+<def title="用枚举类定义问题类型" id="special-classes-exercise-2">
 
-In your program, you want to be able to handle different statuses and types of errors. You have a sealed class to capture
-the different statuses which are declared in data classes or objects. Complete the code below by creating an enum class 
-called `Problem` that represents the different problem types: `NETWORK`, `TIMEOUT`, and `UNKNOWN`.
-
-|---|---|
+你希望程序能够处理不同的状态和错误类型。已有的密封类使用数据类或对象表示各种状态。请补全下面的代码，创建一个名为 `Problem` 的枚举类，表示 `NETWORK`、`TIMEOUT` 和 `UNKNOWN` 三种问题类型。
 
 ```kotlin
 sealed class Status {
@@ -522,9 +474,8 @@ fun main() {
     // Data received: [Data1, Data2]
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-special-classes-exercise-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/StatusProblemTest.kt" validate="false" id="kotlin-tour-special-classes-exercise-2"}
 
-|---|---|
 ```kotlin
 sealed class Status {
     data object Loading : Status()
@@ -561,8 +512,18 @@ fun main() {
     // Data received: [Data1, Data2]
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-special-classes-solution-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/StatusProblemTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-special-classes-solution-2"}
 
-## Next step
+</def>
+</deflist>
 
-[Intermediate: Properties](kotlin-tour-intermediate-properties.md)
+<seealso></seealso>
+
+<list columns="2" id="tour-nav">
+  <li>
+    <a as="button" href="kotlin-tour-intermediate-objects.md" mode="outline" icon="arrow-left" icon-position="left">上一步</a>
+  </li>
+  <li>
+    <a as="button" href="kotlin-tour-intermediate-properties.md" mode="classic" icon="arrow-right" icon-position="right">下一步</a>
+  </li>
+</list>

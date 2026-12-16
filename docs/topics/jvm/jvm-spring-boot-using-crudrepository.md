@@ -1,21 +1,10 @@
-[//]: # (title: Use Spring Data CrudRepository for database access)
+[//]: # (title: 使用 Spring Data 的 CrudRepository 访问数据库)
 
-<web-summary>Work with Spring Data interface in a Spring Boot project written in Kotlin.</web-summary>
+<web-summary>在用 Kotlin 编写的 Spring Boot 项目中使用 Spring Data 接口。</web-summary>
 
-<tldr>
-    <p>这是 <strong>Spring Boot 和 Kotlin 入门</strong> 教程的第四部分：</p><br/>  
-    <p><img src="icon-1-done.svg" width="20" alt="第一步"/> 用 Kotlin 创建一个 Spring Boot 项目<br/>
-      <img src="icon-2-done.svg" width="20" alt="第二步"/> 向 Spring Boot 项目添加一个数据类<br/>
-      <img src="icon-3-done.svg" width="20" alt="第三步"/> 为 Spring Boot 项目添加数据库支持<br/>
-      <img src="icon-4-todo.svg" width="20" alt="第四步"/> <strong> 使用 Spring Data CrudRepository 进行数据库访问</strong><br/></p>  
-</tldr>
+在本节中，你将修改服务层，改用 [Spring Data](https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/repository/CrudRepository.html) 的 `CrudRepository` 接口来访问数据库。`CrudRepository` 为指定类型的实体提供通用的[增删改查（CRUD）](https://en.wikipedia.org/wiki/Create,_read,_update_and_delete)操作，内置了多种与数据库交互的方法。
 
-在这一部分，你将迁移服务层，改为使用 [Spring Data](https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/repository/CrudRepository.html)
-的 `CrudRepository` 进行数据库访问，而不是使用 `JdbcTemplate`。  
-_CrudRepository_ 是一个 Spring Data 接口，用于对指定类型的仓库执行通用的 [CRUD](https://en.wikipedia.org/wiki/Create,_read,_update_and_delete) 操作。  
-它提供了多个开箱即用的方法用来和数据库进行交互。
-
-## 更新您的应用程序 {id=update-your-application}
+## 更新应用 {id=update-your-application}
 
 首先，你需要调整 `Message` 类以便与 `CrudRepository` API 配合使用：
 
@@ -37,21 +26,20 @@ _CrudRepository_ 是一个 Spring Data 接口，用于对指定类型的仓库�
     data class Message(@Id val id: String?, val text: String)
     ```
 
-   此外，为了使 `Message` 类的使用更加符合语法习惯，
-   你可以将 `id` 属性的默认值设置为 `null`，并调整数据类属性的顺序：
+   为了更符合 Kotlin 的惯用写法，还可以将 `id` 的默认值设为 `null`，并调整数据类中各属性的顺序：
 
     ```kotlin
     @Table("MESSAGES")
     data class Message(val text: String, @Id val id: String? = null)
     ```
 
-   现在，如果你需要创建一个新的 `Message` 实例，你只需指定 `text` 属性作为参数：
+   现在，创建 `Message` 实例时只需传入 `text` 的值：
 
     ```kotlin
     val message = Message("Hello") // id 为 null
     ```
 
-2. 为 `CrudRepository` 声明一个接口，使其能够与 `Message` 数据类一起使用。创建 `MessageRepository.kt` 文件并添加以下代码：
+2. 为 `Message` 数据类声明一个继承自 `CrudRepository` 的接口。创建 `MessageRepository.kt` 文件并添加以下代码：
 
     ```kotlin
     // MessageRepository.kt
@@ -62,7 +50,7 @@ _CrudRepository_ 是一个 Spring Data 接口，用于对指定类型的仓库�
     interface MessageRepository : CrudRepository<Message, String>
     ```
 
-3. 更新 `MessageService` 类。现在它将使用 `MessageRepository`，而不是执行 SQL 查询：
+3. 更新 `MessageService` 类，让它通过 `MessageRepository` 访问数据，无需直接执行 SQL 查询：
 
     ```kotlin
     // MessageService.kt
@@ -86,14 +74,14 @@ _CrudRepository_ 是一个 Spring Data 接口，用于对指定类型的仓库�
           <p><code>findByIdOrNull()</code> 函数是一个 <a href="extensions.md#extension-functions">扩展函数</a>，用于 Spring Data JDBC 中的 <code>CrudRepository</code> 接口。</p>
        </def>
        <def title="CrudRepository save() 函数">
-          <p><a href="https://docs.spring.io/spring-data/jdbc/docs/current/reference/html/#jdbc.entity-persistence">该函数的工作原理</a>是基于假设新对象在数据库中没有 id，因此，插入时 <b>id 应为 null</b>。</p>
-          <p>如果 id 不为 <i>null</i>，<code>CrudRepository</code> 会假设该对象已经存在于数据库中，此时执行的是 <i>更新</i> 操作，而非 <i>插入</i> 操作。插入操作后，<code>id</code> 将由数据存储生成并赋值给 <code>Message</code> 实例。这就是为什么 <code>id</code> 属性应该使用 <code>var</code> 关键字声明的原因。</p>
+          <p>在本例中，<a href="https://docs.spring.io/spring-data/relational/reference/#jdbc.entity-persistence">保存操作</a>通过 ID 判断对象是否为新对象，因此插入新对象时，<b>id 应为 null</b>。</p>
+          <p>如果 <code>id</code> 不为 <code>null</code>，<code>CrudRepository</code> 就会认为该对象已存在于数据库中，执行<i>更新</i>操作。插入新对象时，数据库会生成 <code>id</code>。示例中的 <code>id</code> 是只读属性，因此应使用 <code>save()</code> 返回的 <code>Message</code> 实例获取生成的 ID。</p>
           <p></p>
        </def>
     </deflist>
 
 
-4. 更新 `messages` 表的定义，以生成插入对象的 id。由于 `id` 是一个字符串，你可以使用 `RANDOM_UUID()` 函数来默认生成 id 值：
+4. 更新 `messages` 表的定义，让数据库在插入记录时生成 ID。由于 `id` 是字符串，可以使用 `RANDOM_UUID()` 函数生成默认值：
 
     ```sql
     -- schema.sql 
@@ -207,23 +195,26 @@ class MessageController(private val service: MessageService) {
         this?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
 }
 ```
-{collapsible="true" collapsible="true"}
+{collapsible="true"}
 
 ## 运行应用程序 {id=run-the-application}
 
-Congratulations! The application is ready to run again.
-After replacing `JdbcTemplate` with `CrudRepository`, the functionality remains the same, so the application works just as before.
+现在可以再次运行应用了。将 `JdbcTemplate` 替换为 `CrudRepository` 后，应用的功能保持不变。
 
-You can now [run the POST and GET HTTP requests](jvm-spring-boot-add-db-support.md#add-messages-to-database-via-http-request) from the `requests.http` file and get the same results.
+你可以在 `requests.http` 文件中[执行 HTTP POST 和 GET 请求](jvm-spring-boot-add-db-support.md#add-messages-to-database-via-http-request)，得到与之前相同的结果。
 
-## 接下来做什么 {id=whats-next}
+<list id="tour-nav">
+  <li>
+    <a as="button" href="jvm-spring-boot-add-db-support.md" mode="outline" icon="arrow-left" icon-position="left">上一步</a>
+  </li>
+</list>
 
-获取您的个人语言地图，帮助您浏览 Kotlin 特性并跟踪学习进度：
+## 下一步 {id=whats-next}
 
-<a href="https://resources.jetbrains.com/storage/products/kotlin/docs/Kotlin_Language_Features_Map.pdf">
-   <img src="get-kotlin-language-map.png" width="700" alt="获取 Kotlin 语言地图" style="block"/>
-</a>
+获取 Kotlin 语言特性地图，浏览各项特性并跟踪学习进度：
 
-* Check out the [Spring Framework](https://docs.spring.io/spring-framework/docs/current/reference/html/languages.html#languages) documentation.
-* Complete the [Building web applications with Spring Boot and Kotlin](https://spring.io/guides/tutorials/spring-boot-kotlin) tutorial.
-* Create a chat application in the [Spring Boot with Kotlin Coroutines and RSocket](https://spring.io/guides/tutorials/spring-webflux-kotlin-rsocket/) tutorial.
+<a as="button" href="https://resources.jetbrains.com/storage/products/kotlin/docs/Kotlin_Language_Features_Map.pdf" mode="rock" icon="arrow-right" icon-position="right">获取 Kotlin 语言特性地图</a>
+
+* 查阅 [Spring 框架](https://docs.spring.io/spring-framework/reference/)文档。
+* 跟随[保护 Web 应用](https://spring.io/guides/gs/securing-web)教程，创建一个包含受保护资源的简单 Web 应用。
+* 完成[使用 Spring Boot 和 Kotlin 构建 Web 应用](https://spring.io/guides/tutorials/spring-boot-kotlin)教程。

@@ -1,8 +1,6 @@
-[//]: # (title: Run Kotlin/JS)
+[//]: # (title: 运行 Kotlin/JS 项目)
 
-Since Kotlin/JS projects are managed with the Kotlin Multiplatform Gradle plugin, you can run your project using the
-appropriate tasks. If you're starting with a blank project, ensure that you have some sample code to execute.
-Create the file `src/jsMain/kotlin/App.kt` and fill it with a small "Hello, World"-type code snippet:
+Kotlin/JS 项目由 Kotlin Multiplatform Gradle 插件管理，因此执行相应任务就能运行项目。如果从空白项目开始，请先准备一些可执行的示例代码。创建 `src/jsMain/kotlin/App.kt` 文件，写入一段类似 “Hello, World” 的简单代码。
 
 ```kotlin
 fun main() {
@@ -10,31 +8,27 @@ fun main() {
 }
 ```
 
-Depending on the target platform, some platform-specific extra setup might be required to run your code for the first time.
+首次运行前，可能需要根据目标平台进行额外配置。
 
-## Run the Node.js target
+## 运行 Node.js 目标 {id="run-the-nodejs-target"}
 
-When targeting Node.js with Kotlin/JS, you can simply execute the `jsNodeDevelopmentRun` Gradle task. This can be done for example via the
-command line, using the Gradle wrapper:
+如果 Kotlin/JS 的目标平台是 Node.js，执行 Gradle 的 `jsNodeDevelopmentRun` 任务即可。例如，可以在命令行中通过 Gradle Wrapper 执行该任务。
 
 ```bash
 ./gradlew jsNodeDevelopmentRun
 ```
 
-If you're using IntelliJ IDEA, you can find the `jsNodeDevelopmentRun` action in the Gradle tool window:
+如果使用 IntelliJ IDEA，可以在 Gradle 工具窗口中找到 `jsNodeDevelopmentRun` 任务。
 
-![Gradle Run task in IntelliJ IDEA](run-gradle-task.png){width=700}
+![IntelliJ IDEA 中的 Gradle 运行任务](run-gradle-task.png){width=700}
 
-On first start, the `kotlin.multiplatform` Gradle plugin will download all required dependencies to get you up and running.
-After the build is completed, the program is executed, and you can see the logging output in the terminal:
+首次启动时，`kotlin.multiplatform` Gradle 插件会下载所有必需的依赖。构建完成后，程序开始执行，你可以在终端中看到日志输出。
 
-![Executing the JS target in a Kotlin Multiplatform project in IntelliJ IDEA](cli-output.png){width=700}
+![在 IntelliJ IDEA 中运行 Kotlin 多平台项目的 JS 目标](cli-output.png){width=700}
 
-## Run the browser target
+## 运行浏览器目标 {id="run-the-browser-target"}
 
-When targeting the browser, your project is required to have an HTML page. This page will be served by the development
-server while you are working on your application, and should embed your compiled Kotlin/JS file.
-Create and fill an HTML file `/src/jsMain/resources/index.html`:
+如果目标平台是浏览器，项目中必须有一个 HTML 页面。开发期间，开发服务器会提供这个页面，页面中需要引入编译生成的 Kotlin/JS 文件。创建 HTML 文件 `/src/jsMain/resources/index.html` 并写入以下内容。
 
 ```html
 <!DOCTYPE html>
@@ -49,26 +43,18 @@ Create and fill an HTML file `/src/jsMain/resources/index.html`:
 </html>
 ```
 
-By default, the name of your project's generated artifact (which is created through webpack) that needs to be referenced
-is your project name (in this case, `js-tutorial`). If you've named your project `followAlong`, make sure to embed
-`followAlong.js` instead of `js-tutorial.js`
+默认情况下，webpack 生成的文件以项目名命名（本例为 `js-tutorial`）。如果你的项目名是 `followAlong`，请将页面中引入的脚本从 `js-tutorial.js` 改为 `followAlong.js`。
 
-After making these adjustments, start the integrated development server. You can do this from the command line via the
-Gradle wrapper:
+完成上述调整后，启动内置开发服务器。可以在命令行中通过 Gradle Wrapper 执行以下命令。
 
 ```bash
 ./gradlew jsBrowserDevelopmentRun
 ```
 
-When working from IntelliJ IDEA, you can find the `jsBrowserDevelopmentRun` action in the Gradle tool window.
+如果使用 IntelliJ IDEA，可以在 Gradle 工具窗口中找到 `jsBrowserDevelopmentRun` 任务。
 
-After the project has been built, the embedded `webpack-dev-server` will start running, and will open a (seemingly empty)
-browser window pointing to the HTML file you specified previously. To validate that your program is running correctly,
-open the developer tools of your browser (for example by right-clicking and choosing the _Inspect_ action).
-Inside the developer tools, navigate to the console, where you can see the results of the executed JavaScript code:
+项目构建完成后，内置的 `webpack-dev-server` 会启动，并在新打开的浏览器窗口中显示刚才指定的 HTML 页面。页面可能看起来一片空白。要验证程序是否正常运行，请打开浏览器的开发者工具（例如，右键点击页面并选择 _检查_），切换到控制台查看 JavaScript 代码的执行结果。
 
-![Console output in browser developer tools](browser-console-output.png){width=700}
+![浏览器开发者工具中的控制台输出](browser-console-output.png){width=700}
 
-With this setup, you can recompile your project after each code change to see your changes. Kotlin/JS also supports
-a more convenient way of automatically rebuilding the application while you are developing it.
-To find out how to set up this _continuous mode_, check out the [corresponding tutorial](dev-server-continuous-compilation.md).
+现在，每次修改代码后，重新编译项目就能查看效果。Kotlin/JS 还支持在开发期间自动重新构建应用。要了解如何配置这种 _持续模式_，请参阅[开发服务器与持续编译](dev-server-continuous-compilation.md)。

@@ -1,99 +1,80 @@
-[//]: # (title: Debug Kotlin/JS code)
+[//]: # (title: 调试 Kotlin/JS 代码)
 
-JavaScript source maps provide mappings between the minified code produced by bundlers or minifiers and the actual source
-code a developer works with. This way, the source maps enable support for debugging the code during its execution.
+JavaScript 源映射（source map）记录了打包工具或压缩工具生成的压缩代码与开发者编写的源代码之间的对应关系，让你可以在程序运行期间直接调试源代码。
 
-The Kotlin Multiplatform Gradle plugin automatically generates source maps for the project builds, making them available without any additional configuration.
+Kotlin Multiplatform Gradle 插件会在构建项目时自动生成源映射，无需额外配置。
 
-## Debug in browser
+## 在浏览器中调试 {id="debug-in-browser"}
 
-Most modern browsers provide tools that allow inspecting the page content and debugging the code that executes
-on it. Refer to your browser's documentation for more details.
+大多数现代浏览器都提供了检查页面内容和调试页面代码的工具。详情请查阅所用浏览器的文档。
 
-To debug Kotlin/JS in the browser:
+在浏览器中调试 Kotlin/JS 时，请按以下步骤操作。
 
-1. Run the project by calling one of the available _run_ Gradle tasks, for example, `browserDevelopmentRun` or
-   `jsBrowserDevelopmentRun` in a multiplatform project.
-   Learn more about [running Kotlin/JS](running-kotlin-js.md#run-the-browser-target).
-2. Navigate to the page in the browser and launch its developer tools (for example, by right-clicking and
-   selecting the **Inspect** action). Learn how to [find the developer tools](https://balsamiq.com/support/faqs/browserconsole/)
-   in popular browsers.
-3. If your program is logging information to the console, navigate to the **Console** tab to see this output.
-   Depending on your browser, these logs can reference the Kotlin source files and lines they come from:
+1. 执行 Gradle 运行任务，例如 `jsBrowserDevelopmentRun`，启动项目。详情请参阅[运行 Kotlin/JS 项目](running-kotlin-js.md#run-the-browser-target)。
+2. 在浏览器中打开页面，启动开发者工具。例如，右键点击页面并选择 **Inspect**（检查）。了解如何在常用浏览器中[找到开发者工具](https://balsamiq.com/support/faqs/browserconsole/)。
+3. 如果程序向控制台写入日志，请切换到 **Console** 标签页查看输出。某些浏览器会显示日志对应的 Kotlin 源文件和行号。
 
-![Chrome DevTools console](devtools-console.png){width="600"}
+    ![Chrome 开发者工具的控制台](devtools-console.png){width="600"}
 
-4. Click the file reference on the right to navigate to the corresponding line of code.
-   Alternatively, you can manually switch to the **Sources** tab and find the file you need in the file tree. Navigating
-   to the Kotlin file shows you the regular Kotlin code (as opposed to minified JavaScript):
+4. 点击右侧的文件链接，跳转到相应代码行。也可以手动切换到 **Sources** 标签页，从文件树中找到所需文件。打开 Kotlin 文件后，就能查看压缩前对应的 Kotlin 源代码。
 
-![Debugging in Chrome DevTools](devtools-sources.png){width="600"}
+![在 Chrome 开发者工具中调试](devtools-sources.png){width="600"}
 
-You can now start debugging the program. Set a breakpoint by clicking on one of the line numbers.
-The developer tools even support setting breakpoints within a statement. As with regular JavaScript code, any set
-breakpoints will persist across page reloads. This also makes it possible to debug Kotlin's `main()` method which is executed
-when the script is loaded for the first time.
+现在可以开始调试程序了。点击行号即可设置断点，开发者工具甚至支持在一条语句内部设置断点。与调试普通 JavaScript 代码一样，重新加载页面后断点仍会保留，因此也可以调试脚本首次加载时执行的 Kotlin `main()` 函数。
 
-## Debug in the IDE
+## 在 IDE 中调试 {id="debug-in-the-ide"}
 
-[IntelliJ IDEA Ultimate](https://www.jetbrains.com/idea/) provides a powerful set of tools for debugging code during development.
+订阅 Ultimate 后，可以使用 [IntelliJ IDEA](https://www.jetbrains.com/idea/) 提供的丰富工具在开发过程中调试代码。
 
-For debugging Kotlin/JS in IntelliJ IDEA, you'll need a **JavaScript Debug** configuration. To add such a debug configuration:
+要在 IntelliJ IDEA 中调试 Kotlin/JS，需要先添加 **JavaScript Debug** 配置。
 
-1. Go to **Run | Edit Configurations**.
-2. Click **+** and select **JavaScript Debug**.
-3. Specify the configuration **Name** and provide the **URL** on which the project runs (`http://localhost:8080` by default).
+1. 选择 **Run | Edit Configurations**。
+2. 点击 **+**，选择 **JavaScript Debug**。
+3. 填写配置名称（**Name**）和项目运行地址（**URL**，默认为 `http://localhost:8080`）。
 
-![JavaScript debug configuration](debug-config.png){width=700}
+    ![JavaScript 调试配置](debug-config.png){width=700}
 
-4. Save the configuration.
+4. 保存配置。
 
-Learn more about [setting up JavaScript debug configurations](https://www.jetbrains.com/help/idea/configuring-javascript-debugger.html).
+详细步骤请参阅[设置 JavaScript 调试配置](https://www.jetbrains.com/help/idea/configuring-javascript-debugger.html)。
 
-Now you're ready to debug your project!
+完成配置后，即可开始调试项目。
 
-1. Run the project by calling one of the available _run_ Gradle tasks, for example, `browserDevelopmentRun` or
-   `jsBrowserDevelopmentRun` in a multiplatform project.
-   Learn more about [running Kotlin/JS](running-kotlin-js.md#run-the-browser-target).
-2. Start the debugging session by running the JavaScript debug configuration you've created previously:
+1. 执行 Gradle 运行任务，例如 `jsBrowserDevelopmentRun`，启动项目。详情请参阅[运行 Kotlin/JS 项目](running-kotlin-js.md#run-the-browser-target)。
+2. 运行之前创建的 JavaScript 调试配置，启动调试会话。
 
-![JavaScript debug configuration](debug-config-run.png){width=700}
+    ![运行 JavaScript 调试配置](debug-config-run.png){width=700}
 
-3. You can see the console output of your program in the **Debug** window in IntelliJ IDEA. The output items reference the
-   Kotlin source files and lines they come from:
+3. 在 IntelliJ IDEA 的 **Debug** 窗口中查看程序的控制台输出。每条输出都会列出相应的 Kotlin 源文件和行号。
 
-![JavaScript debug output in the IDE](ide-console-output.png){width=700}
+    ![IDE 中的 JavaScript 调试输出](ide-console-output.png){width=700}
 
-4. Click the file reference on the right to navigate to the corresponding line of code.
+4. 点击右侧的文件链接，跳转到相应代码行。
 
-You can now start debugging the program using the whole set of tools that the IDE offers: breakpoints, stepping, expression
-evaluation, and more. Learn more about [debugging in IntelliJ IDEA](https://www.jetbrains.com/help/idea/debugging-javascript-in-chrome.html).
+现在可以使用 IDE 提供的断点、单步执行、表达式求值等工具调试程序。详情请参阅[在 IntelliJ IDEA 中调试](https://www.jetbrains.com/help/idea/debugging-javascript-in-chrome.html)。
 
-> Because of the limitations of the current JavaScript debugger in IntelliJ IDEA, you may need to rerun the JavaScript
-> debug to make the execution stop on breakpoints.
+> 受 IntelliJ IDEA 当前 JavaScript 调试器的限制，有时需要重新运行 JavaScript 调试配置，程序才会停在断点处。
 >
 {style="note"}
 
-## Debug in Node.js
+## 在 Node.js 中调试 {id="debug-in-nodejs"}
 
-If your project targets Node.js, you can debug it in this runtime.
+如果项目的目标平台是 Node.js，可以直接在该运行时环境中调试。
 
-To debug a Kotlin/JS application targeting Node.js:
+按以下步骤调试面向 Node.js 的 Kotlin/JS 应用。
 
-1. Build the project by running the `build` Gradle task.
-2. Find the resulting `.js` file for Node.js in the `build/js/packages/your-module/kotlin/` directory inside
-   your project's directory.
-3. Debug it in Node.js as described in the [Node.js Debugging Guide](https://nodejs.org/en/docs/guides/debugging-getting-started/#jetbrains-webstorm-2017-1-and-other-jetbrains-ides).
+1. 执行 Gradle 的 `build` 任务构建项目。
+2. 在项目目录下的 `build/js/packages/your-module/kotlin/` 中找到为 Node.js 生成的 `.js` 文件。
+3. 按照 [Node.js 调试指南](https://nodejs.org/en/learn/getting-started/debugging/#jetbrains-webstorm-2017-1-and-other-jetbrains-ides) 在 Node.js 中调试该文件。
 
-## What's next?
+## 下一步 {id="what-s-next"}
 
-Now that you know how to start debug sessions with your Kotlin/JS project, learn to make efficient use of the debugging tools:
+了解如何启动 Kotlin/JS 项目的调试会话后，可以继续学习如何高效使用调试工具。
 
-* Learn how to [debug JavaScript in Google Chrome](https://developer.chrome.com/docs/devtools/javascript/)
-* Get familiar with [IntelliJ IDEA JavaScript debugger](https://www.jetbrains.com/help/idea/debugging-javascript-in-chrome.html)
-* Learn how to [debug in Node.js](https://nodejs.org/en/docs/guides/debugging-getting-started/).
+* 学习如何[在 Google Chrome 中调试 JavaScript](https://developer.chrome.com/docs/devtools/javascript/)。
+* 熟悉 [IntelliJ IDEA JavaScript 调试器](https://www.jetbrains.com/help/idea/debugging-javascript-in-chrome.html)。
+* 学习如何[在 Node.js 中调试](https://nodejs.org/en/learn/getting-started/debugging/)。
 
-## If you run into any problems
+## 遇到问题时 {id="if-you-run-into-any-problems"}
 
-If you face any issues with debugging Kotlin/JS, please report them to our issue tracker, [YouTrack](https://kotl.in/issue)
-
+如果在调试 Kotlin/JS 时遇到问题，请通过问题跟踪系统 [YouTrack](https://kotl.in/issue) 报告。

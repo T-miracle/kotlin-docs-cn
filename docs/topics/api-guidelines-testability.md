@@ -1,23 +1,21 @@
-[//]: # (title: Testability)
+[//]: # (title: 可测试性)
 
-In addition to [testing your library](api-guidelines-consistency.md#maintain-conventions-and-quality), ensure that code using your library is also testable.
+除了[测试库本身](api-guidelines-consistency.md#maintain-conventions-and-quality)，还要确保使用这个库的代码易于测试。
 
-## Avoid global state and stateful top-level functions
+## 避免全局状态和有状态的顶层函数 {id=avoid-global-state-and-stateful-top-level-functions}
 
-Your library should not rely on state in global variables or provide stateful top-level functions as part of its public API.
-Such variables and functions make testing code that uses the library difficult, as tests need to find ways to control these global values.
+尽量避免让库依赖全局变量保存的状态，也不要在公开 API 中提供有状态的顶层函数。使用这类 API 时，测试代码必须设法控制这些全局值，这会增加测试难度。
 
-For example, a library might define a globally accessible function that provides access to the current time:
+例如，假设某个库提供了一个可以在任何地方调用的函数，用于获取当前时间。
 
 ```kotlin
 val instant: Instant = Clock.now()
 println(instant)
 ```
 
-Any code using this API will be difficult to test, as the call to the `now()` function will always return the real current time, while in tests it's often desirable to return fake values instead.
+`now()` 总是返回真实的当前时间，而测试往往需要指定一个模拟时间。这就使调用该 API 的代码很难测试。
 
-To enable testability, the [`kotlinx-datetime`](https://github.com/Kotlin/kotlinx-datetime) library has an API that lets
-users get a `Clock` instance, and then use that to get the current time:
+为了方便测试，[`kotlinx-datetime`](https://github.com/Kotlin/kotlinx-datetime) 提供的 API 允许用户先获取一个 `Clock` 实例，再通过该实例读取当前时间。
 
 ```kotlin
 val clock: Clock = Clock.System
@@ -25,12 +23,11 @@ val instant: Instant = clock.now()
 println(instant)
 ```
 
-This allows users of a library to inject a `Clock` instance into their own classes, and replace the real implementation
-with a fake one during tests.
+这样，用户就可以把 `Clock` 实例注入自己的类，并在测试时用模拟时钟替换真实时钟。
 
-## What's next
+## 接下来读什么 {id=what-s-next}
 
-If you haven't already, consider checking out these pages:
+如果还没有读过以下章节，可以继续了解这些主题。
 
-* Learn about maintaining backward compatibility in the [Backward compatibility](api-guidelines-backward-compatibility.md) page.
-* For an extensive overview on effective documentation practices, see [Informative Documentation](api-guidelines-informative-documentation.md).
+* [向后兼容性](api-guidelines-backward-compatibility.md)介绍如何在发布新版本时保持兼容。
+* [编写实用的文档](api-guidelines-informative-documentation.md)系统介绍了编写文档的有效做法。

@@ -1,119 +1,140 @@
-[//]: # (title: Kotlin/Native supported targets and hosts)
+[//]: # (title: Kotlin/Native 支持的目标平台和主机)
 
-This document describes which targets and hosts are supported by the Kotlin/Native compiler.
+本文介绍 Kotlin/Native 编译器支持的目标平台和构建主机。
 
-> We can adjust the list of supported targets and hosts, the number of tiers, and their features as we go.
+> 受支持的目标平台和主机列表、支持级别数量及各级别的特性都可能随时间调整。
 >
 {style="tip"}
 
-## Target tiers
+## 目标平台的支持级别 {id="target-tiers"}
 
-The Kotlin/Native compiler supports a number of different targets, though the level of support for them varies.
-To clarify these levels, we've broken up the targets into several tiers depending on how well the compiler supports them.
+Kotlin/Native 编译器支持多种目标平台。为了明确各平台获得的支持，我们根据编译器对各平台的支持程度将其划分为几个级别。
 
-Mind the following terms used in tier tables:
+各级别表格的列含义如下。
 
-* **Gradle target name** is a [target name](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html#targets) that is used in the
-    Kotlin Multiplatform Gradle plugin to enable the target.
-* **Target triple** is a target name according to the `<architecture>-<vendor>-<system>-<abi>` structure that is commonly
-  used by [compilers](https://clang.llvm.org/docs/CrossCompilation.html#target-triple).
-* **Running tests** indicates out-of-the-box support for running tests in Gradle and IDE.
+* **Gradle 目标名称**是 Kotlin Multiplatform Gradle 插件用来启用目标平台的[目标名称](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html#targets)。
+* **目标三元组**是按[编译器常用](https://clang.llvm.org/docs/CrossCompilation.html#target-triple)的 `<architecture>-<vendor>-<system>-<abi>` 格式表示的目标名称。
+* **运行测试**表示用户能否直接在 Gradle 和 IDE 中运行该平台的测试。请注意区分此项与 Kotlin 团队针对目标平台本身运行的 CI 测试。
   
-  This is only available on a native host for the specific target. For example, you can run `macosX64` and `iosX64` tests
-  only on the macOS x86-64 host.
+  此功能仅适用于与目标平台匹配的原生主机。例如，只有在 ARM64 架构的 macOS 主机上才能运行 `macosArm64` 和 `iosArm64` 测试。
 
-### Tier 1
+### 第 1 级 {id="tier-1"}
 
-* The target is regularly tested on CI to be able to compile and run.
-* We provide a source and [binary compatibility between compiler releases](https://youtrack.jetbrains.com/issue/KT-42293).
+* 定期在 CI 中验证该目标平台能否正常编译和运行程序。
+* 我们保证不同编译器版本之间的源码兼容性和[二进制兼容性](https://youtrack.jetbrains.com/issue/KT-42293)。
 
-| Gradle target name      | Target triple                 | Running tests | Description                                    |
-|-------------------------|-------------------------------|---------------|------------------------------------------------|
-| Apple macOS hosts only: |                               |               |                                                |
-| `macosArm64`            | `aarch64-apple-macos`         | ✅             | Apple macOS on Apple Silicon platforms         |
-| `iosSimulatorArm64`     | `aarch64-apple-ios-simulator` | ✅             | Apple iOS simulator on Apple Silicon platforms |
-| `iosArm64`              | `aarch64-apple-ios`           |               | Apple iOS and iPadOS on ARM64 platforms        |
+| Gradle 目标名称 | 目标三元组 | 运行测试 | 说明 |
+|-------------------------|-------------------------------|---------------|---------------------------------------------------------------|
+| 以下仅限 macOS 主机 | | | |
+| `macosArm64`            | `aarch64-apple-macos`         | ✅            | 搭载 Apple 芯片的 macOS 12.0 及更高版本         |
+| `iosSimulatorArm64`     | `aarch64-apple-ios-simulator` | ✅            | Apple 芯片平台上的 iOS 15.0 及更高版本模拟器 |
+| `iosArm64`              | `aarch64-apple-ios`           |               | ARM64 平台上的 iOS 和 iPadOS 15.0 及更高版本        |
 
-### Tier 2
+### 第 2 级 {id="tier-2"}
 
-* The target is regularly tested on CI to be able to compile but may not be automatically tested to be able to run.
-* We're doing our best to provide source and [binary compatibility between compiler releases](https://youtrack.jetbrains.com/issue/KT-42293).
+* 定期在 CI 中验证该目标平台能否正常编译程序，但不一定会自动测试程序能否运行。
+* 我们会尽力确保不同编译器版本之间的源码兼容性和[二进制兼容性](https://youtrack.jetbrains.com/issue/KT-42293)。
 
-| Gradle target name      | Target triple                     | Running tests | Description                                        |
-|-------------------------|-----------------------------------|---------------|----------------------------------------------------|
-| `linuxX64`              | `x86_64-unknown-linux-gnu`        | ✅             | Linux on x86_64 platforms                          |
-| `linuxArm64`            | `aarch64-unknown-linux-gnu`       |               | Linux on ARM64 platforms                           |
-| Apple macOS hosts only: |                                   |               |                                                    |
-| `macosX64`              | `x86_64-apple-macos`              | ✅             | Apple macOS on x86_64 platforms                    |
-| `iosX64`                | `x86_64-apple-ios-simulator`      | ✅             | Apple iOS simulator on x86-64 platforms            |
-| `watchosSimulatorArm64` | `aarch64-apple-watchos-simulator` | ✅             | Apple watchOS simulator on Apple Silicon platforms |
-| `watchosX64`            | `x86_64-apple-watchos-simulator`  | ✅             | Apple watchOS 64-bit simulator on x86_64 platforms |
-| `watchosArm32`          | `armv7k-apple-watchos`            |               | Apple watchOS on ARM32 platforms                   |
-| `watchosArm64`          | `arm64_32-apple-watchos`          |               | Apple watchOS on ARM64 platforms with ILP32        |
-| `tvosSimulatorArm64`    | `aarch64-apple-tvos-simulator`    | ✅             | Apple tvOS simulator on Apple Silicon platforms    |
-| `tvosX64`               | `x86_64-apple-tvos-simulator`     | ✅             | Apple tvOS simulator on x86_64 platforms           |
-| `tvosArm64`             | `aarch64-apple-tvos`              |               | Apple tvOS on ARM64 platforms                      |
+| Gradle 目标名称 | 目标三元组 | 运行测试 | 说明 |
+|-------------------------|-----------------------------------|---------------|------------------------------------------------------------------|
+| `linuxX64`              | `x86_64-unknown-linux-gnu`        | ✅            | x86_64 平台上的 Linux                                        |
+| `linuxArm64`            | `aarch64-unknown-linux-gnu`       |               | ARM64 平台上的 Linux                                         |
+| 以下仅限 macOS 主机 | | | |
+| `watchosSimulatorArm64` | `aarch64-apple-watchos-simulator` | ✅            | Apple 芯片平台上的 watchOS 8.0 及更高版本模拟器 |
+| `watchosArm64`          | `arm64_32-apple-watchos`          |               | 采用 ILP32 数据模型的 ARM64 平台上的 watchOS 8.0 及更高版本        |
+| `tvosSimulatorArm64`    | `aarch64-apple-tvos-simulator`    | ✅            | Apple 芯片平台上的 tvOS 15.0 及更高版本模拟器   |
+| `tvosArm64`             | `aarch64-apple-tvos`              |               | ARM64 平台上的 tvOS 15.0 及更高版本                     |
 
-### Tier 3
+### 第 3 级 {id="tier-3"}
 
-* The target is not guaranteed to be tested on CI.
-* We can't promise a source and binary compatibility between different compiler releases, though such changes for these
-  targets are quite rare.
+* 不保证在 CI 中测试该目标平台。
+* 虽然这些平台很少出现破坏兼容性的变更，但我们无法保证不同编译器版本之间的源码兼容性和二进制兼容性。
 
-| Gradle target name      | Target triple                   | Running tests | Description                                                                              |
-|-------------------------|---------------------------------|---------------|------------------------------------------------------------------------------------------|
-| `androidNativeArm32`    | `arm-unknown-linux-androideabi` |               | [Android NDK](https://developer.android.com/ndk) on ARM32 platforms                      |
-| `androidNativeArm64`    | `aarch64-unknown-linux-android` |               | [Android NDK](https://developer.android.com/ndk) on ARM64 platforms                      |
-| `androidNativeX86`      | `i686-unknown-linux-android`    |               | [Android NDK](https://developer.android.com/ndk) on x86 platforms                        |
-| `androidNativeX64`      | `x86_64-unknown-linux-android`  |               | [Android NDK](https://developer.android.com/ndk) on x86_64 platforms                     |
-| `mingwX64`              | `x86_64-pc-windows-gnu`         | ✅             | 64-bit Windows 10 and later using [MinGW](https://www.mingw-w64.org) compatibility layer |
-| Apple macOS hosts only: |                                 |               |                                                                                          |
-| `watchosDeviceArm64`    | `aarch64-apple-watchos`         |               | Apple watchOS on ARM64 platforms                                                         |
-
-> The `linuxArm32Hfp` target is deprecated and will be removed in future releases.
+> 第 3 级目标平台已不再积极开发，可能存在破坏现有功能的问题。请谨慎使用。
 > 
-{style="note"}
+{style="warning"}
 
-### For library authors
+| Gradle 目标名称 | 目标三元组 | 运行测试 | 说明 |
+|-------------------------|----------------------------------|---------------|------------------------------------------------------------------------------------------|
+| `mingwX64` | `x86_64-pc-windows-gnu` | ✅ | 使用 [MinGW](https://www.mingw-w64.org) 兼容层的 64 位 Windows 10 及更高版本 |
+| 以下仅限 macOS 主机 | | | |
+| `watchosDeviceArm64`    | `aarch64-apple-watchos`          |               | ARM64 平台上的 watchOS 8.0 及更高版本                                           |
+| `iosX64`                | `x86_64-apple-ios-simulator`     |               | x86-64 平台上的 iOS 15.0 及更高版本模拟器                                   |
 
-We don't recommend library authors to test more targets or provide stricter guarantees than the Kotlin/Native compiler
-does. You can use the following approach when considering support for native targets:
+### 已弃用的目标平台 {id="deprecated-targets"}
 
-* Support all the targets from tiers 1, 2, and 3.
-* Regularly test targets from tiers 1 and 2 that support running tests out of the box.
+以下目标平台已弃用，计划在后续版本中移除。
 
-The Kotlin team uses this approach in the official Kotlin libraries, for example, [kotlinx.coroutines](coroutines-guide.md) and [kotlinx.serialization](serialization.md).
+| 目标平台 | 开始弃用的版本 | 说明 |
+|----------------------|-------------------|-----------------------------------------------------------------------|
+| `androidNativeArm32` | Kotlin 2.5.0 | ARM32 平台上的 [Android NDK](https://developer.android.com/ndk) |
+| `androidNativeArm64` | Kotlin 2.5.0 | ARM64 平台上的 [Android NDK](https://developer.android.com/ndk) |
+| `androidNativeX86` | Kotlin 2.5.0 | x86 平台上的 [Android NDK](https://developer.android.com/ndk) |
+| `androidNativeX64` | Kotlin 2.5.0 | x86_64 平台上的 [Android NDK](https://developer.android.com/ndk) |
+| `watchosArm32`       | Kotlin 2.4.20     | ARM32 平台上的 watchOS 设备                             |
+| `macosX64`           | Kotlin 2.3.20     | x86_64 平台上的 macOS                                      |
+| `watchosX64`         | Kotlin 2.3.20     | x86_64 平台上的 64 位 watchOS 模拟器                   |
+| `tvosX64`            | Kotlin 2.3.20     | x86_64 平台上的 tvOS 模拟器                             |
+| `linuxArm32Hfp`      | Kotlin 1.8.20     | ARM32 平台上的 Linux                                             |
 
-## Hosts
+### 支持较低版本的 Apple 目标平台 {id="supporting-lower-apple-target-versions"}
 
-The Kotlin/Native compiler supports the following hosts:
+目前，Apple 目标平台默认支持的最低系统版本如下。
 
-| Host OS                                            | Building final binaries                        | Producing `.klib` artifacts                                            |
+* iOS 和 tvOS 为 15.0。
+* macOS 为 12.0。
+* watchOS 为 8.0。
+
+如果项目需要支持低于默认值的版本，请在构建文件中使用 `freeCompilerArgs` 选项。
+
+```kotlin
+kotlin {
+    targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget>().configureEach {
+        binaries.configureEach {
+            freeCompilerArgs += "-Xoverride-konan-properties=minVersion.ios=14.0"
+            freeCompilerArgs += "-Xoverride-konan-properties=minVersion.macos=11.0"
+            freeCompilerArgs += "-Xoverride-konan-properties=minVersion.tvos=14.0"
+            freeCompilerArgs += "-Xoverride-konan-properties=minVersion.watchos=7.0"
+        }
+    }
+}
+```
+
+### 给库作者的建议 {id="for-library-authors"}
+
+建议库作者将测试范围和支持承诺控制在 Kotlin/Native 编译器自身提供的范围内。决定支持哪些原生目标平台时，可以采用以下策略。
+
+* 支持第 1、2、3 级中的所有目标平台。
+* 定期测试第 1、2 级中可以直接运行测试的平台。
+
+Kotlin 团队在 [kotlinx.coroutines](coroutines-guide.md) 和 [kotlinx.serialization](serialization.md) 等官方 Kotlin 库中就采用了这种策略。
+
+## 主机 {id="hosts"}
+
+Kotlin/Native 编译器支持以下主机。
+
+| 主机操作系统 | 构建最终二进制文件 | 生成 `.klib` 构件 |
 |----------------------------------------------------|------------------------------------------------|------------------------------------------------------------------------|
-| macOS on Apple silicon (ARM64)                     | Any supported target                           | Any supported target                                                   |
-| macOS on Intel chips (x86_64)                      | Any supported target                           | Any supported target                                                   |
-| Linux with x86_64 architecture                     | Any supported target, except for Apple targets | Any supported target, Apple targets only without cinterop dependencies |
-| Windows (MinGW toolchain) with x86_64 architecture | Any supported target, except for Apple targets | Any supported target, Apple targets only without cinterop dependencies |
+| 搭载 Apple 芯片的 macOS（ARM64） | 所有受支持的目标平台 | 所有受支持的目标平台 |
+| 搭载 Intel 芯片的 macOS（x86_64） | 所有受支持的目标平台 | 所有受支持的目标平台 |
+| x86_64 架构的 Linux | 除 Apple 平台外的所有受支持目标平台 | 所有受支持的目标平台，但 Apple 平台要求没有 cinterop 依赖项 |
+| x86_64 架构的 Windows（MinGW 工具链） | 除 Apple 平台外的所有受支持目标平台 | 所有受支持的目标平台，但 Apple 平台要求没有 cinterop 依赖项 |
 
-### Building final binaries
+### 构建最终二进制文件 {id="building-final-binaries"}
 
-To produce final binaries, you can compile for [supported targets](#target-tiers) only on _supported hosts_. For example,
-you cannot do it on FreeBSD or on a Linux machine running on the ARM64 architecture.
+只有在 _受支持的主机_ 上才能为[受支持的目标平台](#target-tiers)编译最终二进制文件。例如，在 FreeBSD 或 ARM64 架构的 Linux 主机上无法执行此操作。
 
-Building final binaries for Apple targets on Linux and Windows is also not possible.
+在 Linux 和 Windows 上也无法为 Apple 目标平台构建最终二进制文件。
 
-### Producing `.klib` artifacts
+### 生成 `.klib` 构件 {id="producing-klib-artifacts"}
 
-Generally, Kotlin/Native allows any _supported host_ to produce `.klib` artifacts for supported targets.
+一般来说，Kotlin/Native 允许在任意 _受支持的主机_ 上为受支持的目标平台生成 `.klib` 构件。
 
-However, artifact production for Apple targets still has some limitations on Linux and Windows. If your project
-uses [cinterop dependencies](native-c-interop.md) (including [CocoaPods](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html)),
-you must use a macOS host.
+不过，在 Linux 和 Windows 上为 Apple 目标平台生成构件仍有一些限制。如果项目使用了[cinterop 依赖项](native-c-interop.md)（包括 [CocoaPods](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html)），就必须使用 macOS 主机。
 
-For example, you can produce a `.klib` for `macosArm64` target on a Windows machine running on the x86_64 architecture
-only if there are no cinterop dependencies.
+例如，只有在项目没有 cinterop 依赖项时，才能在 x86_64 架构的 Windows 计算机上为 `macosArm64` 目标生成 `.klib` 文件。
 
-## What's next?
+## 后续步骤 {id="what-s-next"}
 
-* [Build final native binaries](https://kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html)
-* [Compilation for Apple targets](https://kotlinlang.org/docs/multiplatform/multiplatform-publish-lib-setup.html#compilation-for-apple-targets)
+* [构建最终的原生二进制文件](https://kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html)
+* [面向 Apple 平台编译](https://kotlinlang.org/docs/multiplatform/multiplatform-publish-lib-setup.html#compilation-for-apple-targets)

@@ -1,17 +1,17 @@
 [//]: # (title: Kotlin Koans)
 
-Kotlin Koans are a series of exercises designed primarily for Java developers, to help you become familiar with the Kotlin syntax.
-Each exercise is created as a failing unit test, and your job is to make it pass.
-You can complete the Kotlin Koans tasks in one of the following ways:
+Kotlin Koans 是一系列主要面向 Java 开发者的练习，帮助你熟悉 Kotlin 语法。每道题都从一个未通过的单元测试开始，你的任务是编写代码让测试通过。
 
-* You can play with [Koans online](https://play.kotlinlang.org/koans).
-* You can perform the tasks right inside IntelliJ IDEA or Android Studio by [installing the JetBrains Academy plugin](https://plugins.jetbrains.com/plugin/10081-jetbrains-academy/docs/install-jetbrains-academy-plugin.html)
-  and [choosing the Kotlin Koans course](https://plugins.jetbrains.com/plugin/10081-jetbrains-academy/docs/learner-start-guide.html?section=Kotlin%20Koans).
+> 你可以在 [GitHub 仓库](https://github.com/Kotlin/kotlin-koans-edu)中查看题目。
+>
+{style="note"}
 
-Whatever way you choose to solve koans, you can see the solution for each task:
-* In the online version, click **Show answer**.
-* For the JetBrains Academy plugin, try to complete the task first and then choose **Peek solution** if your answer is 
-  incorrect.
+你可以选择以下任一方式练习。
 
-We recommend you check the solution after implementing the task to compare your answer with the proposed one.
-Make sure you don't cheat!
+* 在浏览器中打开 [Kotlin Koans 在线版](https://play.kotlinlang.org/koans)。
+* 在 IntelliJ IDEA 或 Android Studio 中[安装 JetBrains Academy 插件](https://plugins.jetbrains.com/plugin/10081-jetbrains-academy/docs/install-jetbrains-academy-plugin.html)，然后[选择 Kotlin Koans 课程](https://plugins.jetbrains.com/plugin/10081-jetbrains-academy/docs/learner-start-guide.html?section=Kotlin%20Koans)，直接在 IDE 中完成练习。
+
+每道题都有参考答案。建议先独立完成练习，再将自己的解法与参考答案进行比较。
+
+* 在线版中，点击 **Show answer**（显示答案）。
+* 使用 JetBrains Academy 插件时，先尝试解题。如果答案有误，选择 **Peek solution**（查看解法）。

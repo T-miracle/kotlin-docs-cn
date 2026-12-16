@@ -1,15 +1,13 @@
 <!--- TEST_NAME ComposingGuideTest -->
 <contribute-url>https://github.com/Kotlin/kotlinx.coroutines/edit/master/docs/topics/</contribute-url>
 
-[//]: # (title: Composing suspending functions)
+[//]: # (title: 组合挂起函数)
 
-This section covers various approaches to composition of suspending functions.
+本节介绍组合挂起函数的几种方式。
 
-## Sequential by default
+## 默认按顺序执行 {id="sequential-by-default"}
 
-Assume that we have two suspending functions defined elsewhere that do something useful like some kind of 
-remote service call or computation. We just pretend they are useful, but actually each one just
-delays for a second for the purpose of this example:
+假设我们在别处定义了两个挂起函数，分别用于调用远程服务或执行某项计算。为简化示例，这里只让每个函数延迟一秒来模拟实际工作。
 
 ```kotlin
 suspend fun doSomethingUsefulOne(): Int {
@@ -23,14 +21,9 @@ suspend fun doSomethingUsefulTwo(): Int {
 }
 ```
 
-What do we do if we need them to be invoked _sequentially_ &mdash; first `doSomethingUsefulOne` _and then_ 
-`doSomethingUsefulTwo`, and compute the sum of their results? 
-In practice, we do this if we use the result of the first function to make a decision on whether we need 
-to invoke the second one or to decide on how to invoke it.
+如果需要 _按顺序_ 调用这两个函数，先调用 `doSomethingUsefulOne`，_然后_ 调用 `doSomethingUsefulTwo`，最后计算两个结果之和，该怎么做？在实际应用中，我们可能需要根据第一个函数的结果决定是否调用第二个函数，或决定如何调用它。
 
-We use a normal sequential invocation, because the code in the coroutine, just like in the regular 
-code, is _sequential_ by default. The following example demonstrates it by measuring the total 
-time it takes to execute both suspending functions:
+像平常一样依次调用即可。协程中的代码和普通代码一样，默认按 _顺序_ 执行。下面的示例通过测量两个挂起函数的总执行时间来说明这一点。
 
 <!--- CLEAR -->
 
@@ -61,11 +54,11 @@ suspend fun doSomethingUsefulTwo(): Int {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-compose-01.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-compose-01.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-compose-01.kt).
 >
 {style="note"}
 
-It produces something like this:
+输出类似如下。
 
 ```text
 The answer is 42
@@ -74,16 +67,11 @@ Completed in 2017 ms
 
 <!--- TEST ARBITRARY_TIME -->
 
-## Concurrent using async
+## 使用 async 并发执行 {id="concurrent-using-async"}
 
-What if there are no dependencies between invocations of `doSomethingUsefulOne` and `doSomethingUsefulTwo` and
-we want to get the answer faster, by doing both _concurrently_? This is where [async] comes to help. 
+如果 `doSomethingUsefulOne` 和 `doSomethingUsefulTwo` 之间没有依赖关系，就可以用 [async] 让它们 _并发_ 执行，更快地得到结果。
  
-Conceptually, [async] is just like [launch]. It starts a separate coroutine which is a light-weight thread 
-that works concurrently with all the other coroutines. The difference is that `launch` returns a [Job] and 
-does not carry any resulting value, while `async` returns a [Deferred] &mdash; a light-weight non-blocking future
-that represents a promise to provide a result later. You can use `.await()` on a deferred value to get its eventual result,
-but `Deferred` is also a `Job`, so you can cancel it if needed.
+[async] 和 [launch] 都会启动一个独立的轻量级协程，与其他协程并发执行。区别在于，`launch` 返回一个不携带计算结果的 [Job]，而 `async` 返回一个 [Deferred]。它类似于轻量级的非阻塞 Future，表示一个稍后才能得到的结果。调用它的 `.await()` 可以获取最终结果。由于 `Deferred` 也实现了 `Job`，可以在需要时取消它。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -112,11 +100,11 @@ suspend fun doSomethingUsefulTwo(): Int {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-compose-02.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-compose-02.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-compose-02.kt).
 >
 {style="note"}
 
-It produces something like this:
+输出类似如下。
 
 ```text
 The answer is 42
@@ -125,15 +113,11 @@ Completed in 1017 ms
 
 <!--- TEST ARBITRARY_TIME -->
 
-This is twice as fast, because the two coroutines execute concurrently. 
-Note that concurrency with coroutines is always explicit.
+两个协程并发执行，因此耗时缩短了一半。请注意，使用协程时始终需要显式地发起并发执行。
 
-## Lazily started async
+## 延迟启动 async {id="lazily-started-async"}
 
-Optionally, [async] can be made lazy by setting its `start` parameter to [CoroutineStart.LAZY]. 
-In this mode it only starts the coroutine when its result is required by 
-[await][Deferred.await], or if its `Job`'s [start][Job.start] function 
-is invoked. Run the following example:
+将 [async] 的 `start` 参数设为 [CoroutineStart.LAZY]，就可以延迟启动协程。此时，只有调用 [await][Deferred.await] 请求结果，或调用其 `Job` 的 [start][Job.start] 函数时，协程才会启动。试着运行下面的示例。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -165,11 +149,11 @@ suspend fun doSomethingUsefulTwo(): Int {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-compose-03.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-compose-03.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-compose-03.kt).
 >
 {style="note"}
 
-It produces something like this:
+输出类似如下。
 
 ```text
 The answer is 42
@@ -178,35 +162,20 @@ Completed in 1017 ms
 
 <!--- TEST ARBITRARY_TIME -->
 
-So, here the two coroutines are defined but not executed as in the previous example, but the control is given to
-the programmer on when exactly to start the execution by calling [start][Job.start]. We first 
-start `one`, then start `two`, and then await for the individual coroutines to finish. 
+这里定义了两个协程，但没有像上例那样立即执行。我们可以通过 [start][Job.start] 控制开始执行的时机。先启动 `one`，再启动 `two`，然后分别等待两个协程完成。
 
-Note that if we just call [await][Deferred.await] in `println` without first calling [start][Job.start] on individual 
-coroutines, this will lead to sequential behavior, since [await][Deferred.await] starts the coroutine 
-execution and waits for its finish, which is not the intended use-case for laziness. 
-The use-case for `async(start = CoroutineStart.LAZY)` is a replacement for the 
-standard [lazy](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/lazy.html) function in cases
-when computation of the value involves suspending functions.
+如果只在 `println` 中调用 [await][Deferred.await]，而没有提前对各个协程调用 [start][Job.start]，两个协程就会依次执行。这是因为 [await][Deferred.await] 会启动对应的协程并等待它完成。延迟启动并不适合用来实现这种顺序执行。如果计算某个值需要调用挂起函数，可以用 `async(start = CoroutineStart.LAZY)` 代替标准库的 [lazy](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/lazy.html) 函数。
 
 
-## Async-style functions
+## 异步风格的函数 {id="async-style-functions"}
 
-> This programming style with async functions is provided here only for illustration, because it is a popular style
-> in other programming languages. Using this style with Kotlin coroutines is **strongly discouraged** for the
-> reasons explained below.
+> 许多其他编程语言常用这种异步函数写法，因此这里也给出示例供参考。**强烈建议避免**在 Kotlin 协程中采用这种风格，原因见下文。
 >
 {style="note"}
 
-We can define async-style functions that invoke `doSomethingUsefulOne` and `doSomethingUsefulTwo`
-_asynchronously_ using the [async] coroutine builder using a [GlobalScope] reference to 
-opt-out of the structured concurrency.
-We name such functions with the 
-"...Async" suffix to highlight the fact that they only start asynchronous computation and one needs
-to use the resulting deferred value to get the result.
+可以借助 [async] 协程构建器定义异步风格的函数，_异步_ 调用 `doSomethingUsefulOne` 和 `doSomethingUsefulTwo`。这里通过 [GlobalScope] 绕开结构化并发。给这些函数名加上 `Async` 后缀，表明它们只负责启动异步计算，调用方需要通过返回的 `Deferred` 获取结果。
 
-> [GlobalScope] is a delicate API that can backfire in non-trivial ways, one of which will be explained
-> below, so you must explicitly opt-in into using `GlobalScope` with `@OptIn(DelicateCoroutinesApi::class)`. 
+> [GlobalScope] 是需要谨慎使用的 API，使用不当可能引发难以发现的问题，下文将介绍其中一种。因此，要使用 `GlobalScope`，必须通过 `@OptIn(DelicateCoroutinesApi::class)` 显式选择加入。
 >
 {style="note"}
 
@@ -224,11 +193,9 @@ fun somethingUsefulTwoAsync() = GlobalScope.async {
 }
 ```
 
-Note that these `xxxAsync` functions are **not** _suspending_ functions. They can be used from anywhere.
-However, their use always implies asynchronous (here meaning _concurrent_) execution of their action
-with the invoking code.
+这些 `xxxAsync` 函数**不是**挂起函数，可以在任何地方调用。不过，它们启动的任务始终会与调用方代码异步执行，这里的异步指 _并发_ 执行。
  
-The following example shows their use outside of coroutine:
+下面的示例展示了如何在协程外部使用这些函数。
 
 <!--- CLEAR -->
 
@@ -275,7 +242,7 @@ suspend fun doSomethingUsefulTwo(): Int {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-compose-04.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-compose-04.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-compose-04.kt).
 >
 {style="note"}
 
@@ -284,19 +251,11 @@ The answer is 42
 Completed in 1085 ms
 -->
 
-Consider what happens if between the `val one = somethingUsefulOneAsync()` line and `one.await()` expression there is some logic
-error in the code, and the program throws an exception, and the operation that was being performed by the program aborts. 
-Normally, a global error-handler could catch this exception, log and report the error for developers, but the program 
-could otherwise continue doing other operations. However, here we have `somethingUsefulOneAsync` still running in the background,
-even though the operation that initiated it was aborted. This problem does not happen with structured
-concurrency, as shown in the section below.
+假设在执行 `val one = somethingUsefulOneAsync()` 之后、求值 `one.await()` 之前，代码中的逻辑错误引发异常，导致当前操作中止。通常，全局错误处理器可以捕获异常，记录错误并报告给开发者，程序则继续处理其他工作。然而，即使发起计算的操作已经中止，`somethingUsefulOneAsync` 启动的任务仍在后台运行。下一节将介绍如何通过结构化并发避免这个问题。
 
-## Structured concurrency with async 
+## 使用 async 实现结构化并发 {id="structured-concurrency-with-async"}
 
-Let's refactor the [Concurrent using async](#concurrent-using-async) example into a function that runs 
-`doSomethingUsefulOne` and `doSomethingUsefulTwo` concurrently and returns their combined results.
-Since [async] is a [CoroutineScope] extension,
-we'll use the [coroutineScope][_coroutineScope] function to provide the necessary scope:
+下面把[使用 async 并发执行](#concurrent-using-async)中的示例重构成一个函数，让它并发执行 `doSomethingUsefulOne` 和 `doSomethingUsefulTwo` 并返回结果之和。由于 [async] 是 [CoroutineScope] 的扩展函数，这里使用 [coroutineScope][_coroutineScope] 提供所需的作用域。
 
 ```kotlin
 suspend fun concurrentSum(): Int = coroutineScope {
@@ -306,8 +265,7 @@ suspend fun concurrentSum(): Int = coroutineScope {
 }
 ```
 
-This way, if something goes wrong inside the code of the `concurrentSum` function, and it throws an exception,
-all the coroutines that were launched in its scope will be cancelled.
+这样一来，如果 `concurrentSum` 函数执行过程中出现错误并抛出异常，其作用域中启动的所有协程都会被取消。
 
 <!--- CLEAR -->
 
@@ -342,11 +300,11 @@ suspend fun doSomethingUsefulTwo(): Int {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-compose-05.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-compose-05.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-compose-05.kt).
 >
 {style="note"}
 
-We still have concurrent execution of both operations, as evident from the output of the above `main` function: 
+从上面 `main` 函数的输出可以看出，两个操作仍然并发执行。
 
 ```text
 The answer is 42
@@ -355,7 +313,7 @@ Completed in 1017 ms
 
 <!--- TEST ARBITRARY_TIME -->
 
-Cancellation is always propagated through coroutines hierarchy:
+取消请求会沿协程层次结构传播。
 
 <!--- CLEAR -->
 
@@ -388,12 +346,11 @@ suspend fun failedConcurrentSum(): Int = coroutineScope {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-compose-06.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-compose-06.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-compose-06.kt).
 >
 {style="note"}
 
-Note how both the first `async` and the awaiting parent are cancelled on failure of one of the children
-(namely, `two`):
+注意，当其中一个子协程（`two`）失败时，第一个 `async` 启动的协程和正在等待结果的父协程都会被取消。
 ```text
 Second child throws an exception
 First child was cancelled

@@ -1,69 +1,70 @@
-[//]: # (title: Backward compatibility guidelines for library authors)
+[//]: # (title: 库作者的向后兼容性指南)
 
-The most common motivation for creating a library is to expose functionality to a wider community.
-This community might be a single team, a company, a particular industry, or a technology platform.
-In every case backward compatibility will be an important consideration.
-The wider the community the more important backward compatibility becomes, since you will be less aware of who your users
-are and what constraints they work within.
+开发库最常见的目的是让更多人能够使用某项功能。这些人可能来自同一个团队、同一家公司、某个行业，或是某个技术平台的用户。无论受众是谁，向后兼容性都很重要。用户群越广，你就越难了解每位用户的具体情况和限制，向后兼容性也就越重要。
 
-Backward compatibility is not a single term, but can be defined at the binary, source and behavioral levels.
-More information about these types is provided in this section.
+向后兼容性可以从二进制、源码和行为三个层面来考察。本节将分别介绍它们的含义。
 
-Note that:
+有两点需要特别注意。
 
-* It is possible to break binary compatibility without breaking source compatibility, as well as the other way around.
-* It is desirable but very difficult to guarantee source compatibility. As a library author, you must consider every 
-possible way a function or type could be invoked or instantiated by a user of the library.
-Source compatibility is typically an aspiration, not a promise.
+* 一项变更可能破坏二进制兼容性，却仍然保持源码兼容性，反过来也一样。
+* 保持源码兼容性很有价值，但很难做出保证。作为库作者，你需要考虑用户调用函数或实例化类型的所有可能方式。因此，源码兼容性通常是努力实现的目标，很难成为无条件的承诺。
 
-The rest of this section describes actions you can take, and tools you can use to help ensure the different kinds of compatibility.
+下面介绍可以帮助你保持各类兼容性的做法和工具。
 
-## Compatibility types {collapsible="true" collapsible="true"}
+## 兼容性的类型 {id=compatibility-types initial-collapse-state="collapsed" collapsible="true"}
 
-**Binary compatibility** means that a new version of a library can replace a previously compiled version of the library.
-Any software that was compiled against the previous version of the library should continue to work correctly.
+**二进制兼容性**是指可以直接用新版库替换已编译的旧版库。所有基于旧版库编译的软件都应能继续正常工作，无需重新编译。
 
-> Learn more about binary compatibility in the [Binary compatibility validator's README](https://github.com/Kotlin/binary-compatibility-validator?tab=readme-ov-file#what-makes-an-incompatible-change-to-the-public-binary-api) or from the [Evolving Java-based APIs](https://github.com/eclipse-platform/eclipse.platform/blob/master/docs/Evolving-Java-based-APIs-2.md) document.
+> 有关二进制兼容性的详细信息，请参阅[二进制兼容性验证器的 README](https://github.com/Kotlin/binary-compatibility-validator?tab=readme-ov-file#what-makes-an-incompatible-change-to-the-public-binary-api) 或[基于 Java 的 API 演进指南](https://github.com/eclipse-platform/eclipse.platform/blob/master/docs/Evolving-Java-based-APIs-2.md)。
 >
 {style="tip"}
 
-**Source compatibility** means that a new version of a library can replace a previous one without modifying any of the
-source code that uses the library. However, the outputs from compiling this client code may no longer
-be compatible with the outputs from compiling the library, so the client code must be rebuilt against the new version of
-the library to guarantee compatibility.
+**源码兼容性**是指使用库的代码无需修改源码就能改用新版库。不过，调用方原有的编译产物可能已经无法与新版库的编译产物配合使用。如果新版库与原有二进制文件不兼容，就需要基于新版库重新编译调用方代码。
 
-**Behavioral compatibility** means that a new version of the library does not modify the existing functionality,
-except to fix bugs. The same features are involved and they have the same semantics.
+**行为兼容性**是指除修复缺陷外，新版库不会改变现有功能。这些功能的语义保持不变。
 
-## Use the Binary compatibility validator
+## 选择兼容的语言版本和 API 版本 {id=choose-compatible-language-and-api-versions}
 
-JetBrains provides a [Binary compatibility validator](https://github.com/Kotlin/binary-compatibility-validator) tool, which can be used to ensure binary compatibility across different versions of your API.
+发布库时，要同时考虑编译期和运行时的兼容性。
 
-This tool is implemented as a Gradle plugin, and it adds two tasks to your build:
+* [语言版本](compiler-reference.md#language-version-version)决定哪些版本的 Kotlin 编译器能编译直接使用你的库的代码。
+* [API 版本](compiler-reference.md#api-version-version)决定运行时所需的 Kotlin 标准库最低版本。
 
-* The `apiDump` task creates a human-readable `.api` file that describes your API.
-* The `apiCheck` task compares the saved description of the API to classes compiled in the current build.
+大多数情况下，建议将语言版本和 API 版本设为同一版本。
 
-The `apiCheck` task is invoked at build time by the standard Gradle `check` task.
-When compatibility is broken, the build fails. At that point, you should run the `apiDump` task manually and compare
-the differences between the old and new versions.
-If you are satisfied with the changes, you can update the existing `.api` file, which resides within your VCS.
+提高库的语言版本也会提高对使用方 Kotlin 编译器版本的要求。
 
-The validator has [experimental support for validating KLibs](https://github.com/Kotlin/binary-compatibility-validator?tab=readme-ov-file#experimental-klib-abi-validation-support) produced by multiplatform libraries.
+* 在 JVM 上，使用方可以使用与上一个语言版本对应的编译器或更新版本。例如，如果库使用语言版本 2.2，使用方可以使用 2.1.x、2.2.x 或更高版本的编译器。
+* 在其他平台上，使用方的编译器版本必须等于或高于库配置的语言版本。如果使用方无法立即升级编译器，就可能需要推迟升级你的库。
 
-### Binary compatibility validation in the Kotlin Gradle plugin
+使用方还需确保 Kotlin 标准库的版本不低于你的库所配置的 API 版本。如果使用方无法控制运行环境，很难提供更新的标准库，升级就会更加困难。Gradle 插件和 IDE 插件就可能遇到这种情况。
+
+请根据库的使用场景和依赖它的用户数量选择合适的语言版本和 API 版本。较新的版本让你能采用 Kotlin 的新特性，较旧的版本则让更多人能够使用你的库。
+
+## 使用二进制兼容性验证器 {id=use-the-binary-compatibility-validator}
+
+JetBrains 提供了[二进制兼容性验证器](https://github.com/Kotlin/binary-compatibility-validator)，帮助你检查不同版本的 API 是否保持二进制兼容。
+
+这个工具以 Gradle 插件的形式提供，会为构建添加两个任务。
+
+* `apiDump` 生成便于阅读的 `.api` 文件，描述库的 API。
+* `apiCheck` 将已保存的 API 描述与本次构建编译出的类进行比较。
+
+构建时，Gradle 的标准 `check` 任务会调用 `apiCheck`。如果检测到兼容性遭到破坏，构建就会失败。此时应手动运行 `apiDump`，比较新旧版本的差异。确认这些变更符合预期后，就可以更新版本控制系统中的 `.api` 文件。
+
+验证器还为多平台库生成的 KLib 提供了[实验性的兼容性验证支持](https://github.com/Kotlin/binary-compatibility-validator?tab=readme-ov-file#experimental-klib-abi-validation-support)。
+
+### Kotlin Gradle 插件中的二进制兼容性验证 {id=binary-compatibility-validation-in-the-kotlin-gradle-plugin}
 
 <primary-label ref="experimental-general"/>
 
-Starting with version 2.2.0, the Kotlin Gradle plugin supports binary compatibility validation. For more information,
-see [Binary compatibility validation in the Kotlin Gradle plugin](gradle-binary-compatibility-validation.md).
+从 2.2.0 版开始，Kotlin Gradle 插件支持二进制兼容性验证。详见 [Kotlin Gradle 插件中的二进制兼容性验证](gradle-binary-compatibility-validation.md)。
 
-## Specify return types explicitly
+## 显式指定返回类型 {id=specify-return-types-explicitly}
 
-As discussed in the [Kotlin coding guidelines](coding-conventions.md#coding-conventions-for-libraries),
-you should always explicitly specify function return types and property types within the API. See also the section about [Explicit API mode](api-guidelines-minimizing-mental-complexity.md#use-explicit-api-mode).
+如 [Kotlin 编码规范](coding-conventions.md#coding-conventions-for-libraries)所述，API 中的函数返回类型和属性类型都应显式指定。另请参阅[显式 API 模式](api-guidelines-simplicity.md#use-explicit-api-mode)。
 
-Consider the following example, where the library author creates a `JsonDeserializer` and, for convenience, uses an extension function to associate it with the `Int` type:
+在下面的示例中，库作者创建了一个 `JsonDeserializer`，为了方便使用，又为 `Int` 定义了一个返回该反序列化器的扩展函数。
 
 ```kotlin
 class JsonDeserializer<T>(private val fromJson: (String) -> T) {
@@ -75,7 +76,7 @@ class JsonDeserializer<T>(private val fromJson: (String) -> T) {
 fun Int.defaultDeserializer() = JsonDeserializer { ... }
 ```
 
-Let's say the author replaces this implementation with a `JsonOrXmlDeserializer`:
+假设作者随后将实现换成了 `JsonOrXmlDeserializer`。
 
 ```kotlin
 class JsonOrXmlDeserializer<T>(
@@ -90,45 +91,41 @@ class JsonOrXmlDeserializer<T>(
 fun Int.defaultDeserializer() = JsonOrXmlDeserializer({ ... }, { ... })
 ```
 
-Existing functionality will continue to work, with the added ability to deserialize XML. However, this breaks binary compatibility.
+原有功能仍然可用，还增加了反序列化 XML 的能力。但编译器推断出的函数返回类型随实现一起发生了变化，破坏了二进制兼容性。
 
-## Avoid adding arguments to existing API functions
+## 避免向现有 API 函数添加参数 {id=avoid-adding-arguments-to-existing-api-functions}
 
-Adding non-default arguments to a public API breaks both binary and source compatibility,
-as users are required to provide more information on an invocation than before.
-However, even adding [default arguments](functions.md#parameters-with-default-values) can break compatibility.
+向公开 API 添加没有默认值的参数，会同时破坏二进制兼容性和源码兼容性，因为用户在调用时必须提供更多信息。即使添加的是[带默认值的参数](functions.md#parameters-with-default-values)，也可能破坏兼容性。
 
-For example, imagine you have the following function in `lib.kt`:
+假设 `lib.kt` 中有以下函数。
 
 ```kotlin
 fun fib() = … // Returns zero
 ```
 
-And the following function in `client.kt`:
+`client.kt` 中则有以下函数。
 
 ```kotlin
 fun main() {
     println(fib()) // Prints zero
 }
 ```
-Compiling these two files on the JVM would produce the outputs `LibKt.class` and `ClientKt.class`.
 
-Let's say you reimplement and compile the `fib` function to represent the Fibonacci sequence, such that `fib(3)` returns 2,
-`fib(4)` returns 3, and so on.
-You add a parameter but give it a default value of zero to preserve the existing behavior:
+在 JVM 上编译这两个文件会生成 `LibKt.class` 和 `ClientKt.class`。
+
+现在重新实现 `fib` 函数，让它返回斐波那契数列中的指定项，例如 `fib(3)` 返回 2，`fib(4)` 返回 3，依此类推。为了保留原来的无参调用行为，你将新参数的默认值设为零。
 
 ```kotlin
 fun fib(input: Int = 0) = … // Returns Fibonacci member
 ```
 
-You now need to recompile the file `lib.kt`. You might expect that the `client.kt` file does not need to be recompiled,
-and the associated class file can be invoked as follows:
+你需要重新编译 `lib.kt`。你可能以为无需重新编译 `client.kt`，直接运行原来的类文件即可。
 
 ```shell
 $ kotlin ClientKt.class
 ```
 
-But if you try this, a `NoSuchMethodError` occurs:
+但这样做会出现 `NoSuchMethodError`。
 
 ```text
 Exception in thread "main" java.lang.NoSuchMethodError: 'int LibKt.fib()'
@@ -137,62 +134,52 @@ Exception in thread "main" java.lang.NoSuchMethodError: 'int LibKt.fib()'
        …
 ```
 
-This is because the signature of the method changed in the bytecode generated by the Kotlin/JVM compiler, breaking binary compatibility.
+这是因为 Kotlin/JVM 编译器生成的字节码中，方法签名已经改变，破坏了二进制兼容性。
 
-Source compatibility, however, is preserved. If you recompile both files, the program will run as before.
+源码兼容性依然得以保留。如果重新编译这两个文件，程序就能像以前一样运行。
 
-### Use overloads to preserve compatibility {collapsible="true" collapsible="true"}
+### 通过重载保持二进制兼容性 {id=use-overloads-to-preserve-binary-compatibility initial-collapse-state="collapsed" collapsible="true"}
 
-When writing Kotlin code for the JVM, you can use the [`@JvmOverloads`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvm-overloads/) annotation on functions with default arguments.
-This generates overloads of the function, one for each parameter with a default argument that may be omitted from the end of the parameter list.
-With these individual generated functions, adding a new parameter to the end of the parameter list preserves binary
-compatibility, as it doesn't change any existing functions in the output, just adds a new one.
+向已发布的 API 添加可选参数时，可以使用 [`@IntroducedAt`](java-to-kotlin-interop.md#overloads-generation) 注解保持二进制兼容性。
 
-For example, the above function might be annotated like this:
+为每个新增的可选参数添加这个注解，注明首次引入该参数的版本。例如：
 
 ```kotlin
-@JvmOverloads
-fun fib(input: Int = 0) = …
+fun fib(@IntroducedAt("1.1") input: Int = 0) = …
 ```
 
-This would generate two methods in the output bytecode, one with no parameter and one with an `Int` parameter:
+编译器会根据这些信息生成相应的隐藏重载。
 
-```kotlin
-public final static fib()I
-public final static fib(I)I
-```
+为 JVM 编写 Kotlin 代码时，也可以在带有默认参数值的函数上使用 [`@JvmOverloads`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvm-overloads/) 注解来生成重载。
 
-For all Kotlin targets, you may choose to manually create several overloads of your function instead of a single function
-that accepts default arguments to preserve binary compatibility. In the example above, this means creating a separate 
-`fib` function for the case where you wish to take an `Int` parameter:
+> `@JvmOverloads` 注解不能保证 Kotlin 调用方的二进制兼容性。修改已发布的 API 时，请使用 `@IntroducedAt` 注解或手动添加重载。
+>
+{style="warning"}
+
+你也可以手动编写多个重载。例如，要让 `fib()` 接受一个 `Int` 参数，可以保留原来的无参函数，另加一个重载。
 
 ```kotlin
 fun fib() = … 
 fun fib(input: Int) = …
 ```
 
-## Avoid widening or narrowing return types
+## 避免扩大或缩小返回类型的范围 {id=avoid-widening-or-narrowing-return-types}
 
-When evolving an API, it is common to want to widen or narrow the return type of a function.
-For example, in an upcoming version of your API, you might want to switch a return type from `List` to `Collection`
-or from `Collection` to `List`.
+在 API 演进过程中，你可能想调整函数返回类型的范围。例如，在下个版本中将返回类型从 `List` 改为 `Collection`，或从 `Collection` 改为 `List`。
 
-You might want to narrow the type to `List` to meet user requests for indexing support.
-Conversely, you might want to widen the type to `Collection` because you realize the data you are working with has no natural order.
+如果用户希望按索引访问元素，你可能想将返回类型缩小到 `List`。反过来，如果发现数据没有自然顺序，你可能想将返回类型扩大到 `Collection`。
 
-It is easy to see why widening a return type breaks compatibility. For example, converting from `List` to `Collection`
-breaks all the code that uses indexing.
+扩大返回类型的范围为什么会破坏兼容性很容易理解。例如，将 `List` 改为 `Collection` 会使所有依赖列表索引访问的代码无法继续使用。
 
-You might think that narrowing a return type, for example from `Collection` to `List` would preserve compatibility.
-Unfortunately, while source compatibility is preserved, binary compatibility is broken.
+缩小返回类型的范围，例如从 `Collection` 改为 `List`，看起来似乎更安全。虽然上面的改动可以保持源码兼容性，却仍然会破坏二进制兼容性。
 
-Let's say you have a demo function in the file `Library.kt`:
+假设 `Library.kt` 中有一个 `demo` 函数。
 
 ```kotlin
 public fun demo(): Number = 3
 ```
 
-And a client for the function in `Client.kt`:
+`Client.kt` 中有调用这个函数的代码。
 
 ```kotlin
 fun main() {
@@ -200,13 +187,13 @@ fun main() {
 }
 ```
 
-Let's imagine a scenario where you change the return type of demo and only recompile `Library.kt`:
+现在修改 `demo` 的返回类型，并且只重新编译 `Library.kt`。
 
 ```kotlin
 fun demo(): Int = 3
 ```
 
-When you rerun the client, the following error will occur (on the JVM):
+在 JVM 上再次运行调用方程序时，就会出现以下错误。
 
 ```text
 Exception in thread "main" java.lang.NoSuchMethodError: 'java.lang.Number Library.demo()'
@@ -215,21 +202,19 @@ Exception in thread "main" java.lang.NoSuchMethodError: 'java.lang.Number Librar
         …
 ```
 
-This happens because of the following instruction in the bytecode generated from the `main` method:
+原因在于 `main` 方法的字节码中有这样一条指令。
 
 ```text
 0: invokestatic  #12 // Method Library.demo:()Ljava/lang/Number;
 ```
 
-The JVM is trying to invoke a static method called demo which returns a `Number`.
-However, as this method no longer exists, you have broken binary compatibility.
+JVM 试图调用一个名为 `demo`、返回 `Number` 的静态方法。这个签名的方法已经不存在了，因此二进制兼容性遭到破坏。
 
-## Avoid using data classes in your API
+## 避免在 API 中使用数据类 {id=avoid-using-data-classes-in-your-api}
 
-In regular development, the strength of data classes is the extra functions that are generated for you.
-In API design, this strength becomes a weakness.
+在日常开发中，编译器为数据类自动生成的函数非常方便。但在设计 API 时，这些函数会给兼容性带来额外的约束。
 
-For example, let's say you use the following data class in your API:
+假设你的 API 使用了下面的数据类。
 
 ```kotlin
 data class User(
@@ -238,7 +223,7 @@ data class User(
 )
 ```
 
-Later, you might want to add a property called `active`:
+后来，你想添加一个名为 `active` 的属性。
 
 ```kotlin
 data class User(
@@ -248,77 +233,102 @@ data class User(
 )
 ```
 
-This would break binary compatibility in two ways. Firstly, the generated constructor will have a different signature.
-Additionally, the signature of the generated `copy` method changes.
+这个改动会从两个方面破坏二进制兼容性。首先，生成的构造函数签名变了。其次，自动生成的 `copy` 方法的签名也变了。
 
-The original signature (on Kotlin/JVM) would be:
+在 Kotlin/JVM 上，`copy` 原来的签名如下。
 
 ```text
 public final User copy(java.lang.String, java.lang.String)
 ```
 
-After adding the `active` property, the signature becomes:
+添加 `active` 属性后，签名变为：
 
 ```text
 public final User copy(java.lang.String, java.lang.String, boolean)
 ```
 
-As with the constructor, this breaks binary compatibility.
+与构造函数一样，`copy` 签名的变化也破坏了二进制兼容性。
 
-It's possible to work around these issues by manually writing a secondary constructor and overriding the `copy` method.
-However, the effort involved negates the convenience of using a data class.
+为了保留旧签名，可以手动编写次构造函数，并为 `copy` 提供与旧签名匹配的重载。这些额外工作会抵消数据类带来的便利。
 
-Another issue with data classes is that changing the order of constructor arguments affects the generated `componentX` methods,
-which are used for destructuring. Even if it does not break binary compatibility, changing the order will definitely break behavioral compatibility.
+另一个问题是，改变构造函数参数的顺序会影响编译器为解构声明生成的 `componentX` 方法。即便二进制兼容性没有受到影响，解构后各个值的含义也会改变，从而破坏行为兼容性。
 
-## Considerations for using the PublishedApi annotation
+## 避免更改注解目标 {id=avoid-changing-annotation-targets}
 
-Kotlin allows inline functions to be a part of your library's API. Calls to these functions will be inlined into the
-client code written by your users. This can introduce compatibility issues, so these functions are not allowed to call non-public-API declarations.
+如果库公开了某个注解，请尽量避免在发布后修改该注解允许的目标。否则，用户重新编译原有代码时，同样的注解可能会应用到不同的元素上。
 
-If you need to call an internal API of your library from an inlined public function, you can do so by annotating it with [`@PublishedApi`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-published-api/).
-This makes the internal declaration effectively public, as references to it will end up in compiled client code.
-Therefore, it must be treated the same as public declarations when making changes to it, as these changes might affect binary compatibility.
+例如，如果注解只声明了 `AnnotationTarget.FIELD`，那么在属性上使用该注解时，若未显式指定使用处目标，注解就会应用到属性的幕后字段上。
 
-## Evolve APIs pragmatically
+```kotlin
+@Target(AnnotationTarget.FIELD)
+annotation class Example
 
-There are cases where you need to make breaking changes to your library's API over time by removing or changing an existing declaration.
-In this section, we'll discuss how to handle such cases pragmatically.
+class User {
+    @Example
+    val name: String = ""
+}
+```
 
-When users upgrade to a newer version of your library, they should not end up with unresolved references to your library's
-APIs in their project's source code. Instead of immediately removing something from your library's public API, you should follow a deprecation cycle. This way, you give your users time to migrate to an alternative.
+如果后来增加了 `AnnotationTarget.PROPERTY`，同样的注解就会改为应用到属性本身。
 
-Use the [`@Deprecated`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-deprecated/) annotation on the old declaration to indicate that it's being replaced. The parameters of this annotation provide important details about the deprecation:
+```kotlin
+@Target(AnnotationTarget.PROPERTY, AnnotationTarget.FIELD)
+annotation class Example
 
-* The `message` should explain what's being changed and why.
-* The `replaceWith` parameter should be used where possible to provide automatic migration to a new API.
-* The deprecation's level should be used to deprecate the API gradually. For more information, see the [Deprecated page of the Kotlin documentation](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-deprecated/).
+class User {
+    @Example
+    val name: String = ""
+}
+```
 
-Generally, a deprecation should first produce a warning, then an error, and then hide the declaration.
-This process should occur across several minor releases, giving users time to make any required changes in their projects.
-Breaking changes, such as removing an API, should happen only in major releases.
-A library may adopt different versioning and deprecation strategies, but this must be communicated to its users to set the correct expectations.
+这是因为 [Kotlin 编译器优先选择 `property` 目标，其次才是 `field` 目标](annotations.md#defaults-when-no-use-site-targets-are-specified)。只有在 `property` 不适用时，才会选择 `field`。
 
-You can learn more in the [Kotlin Evolution principles document](kotlin-evolution-principles.md#libraries) or in the [Evolving your Kotlin API painlessly for clients talk](https://www.youtube.com/watch?v=cCgXtpVPO-o&t=1468s)
-by Leonid Startsev from KotlinConf 2023.
+如果工具或框架期望在特定的生成元素上找到注解，这种变化就可能破坏兼容性。尤其要注意，Java 看不到以 `property` 为目标的注解。如果 Java 反射或 Java 注解处理器需要在幕后字段上找到注解，用户就必须显式指定 `field` 作为使用处目标。
 
-## Use the RequiresOptIn mechanism 
+```kotlin
+class User {
+    @field:Example
+    val name: String = ""
+}
+```
 
-The Kotlin standard library [provides the opt-in mechanism](opt-in-requirements.md) to require
-explicit consent from users before they use a part of your API.
-This is based on creating marker annotations, which are themselves annotated with [`@RequiresOptIn`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-requires-opt-in/).
-You should use this mechanism to manage expectations concerning source and behavioral compatibility, especially
-when introducing new APIs to your library.
+## 使用 PublishedApi 注解的注意事项 {id=considerations-for-using-the-publishedapi-annotation}
 
-If you choose to use this mechanism, we recommend following these best practices:
+Kotlin 允许库将内联函数作为公开 API 的一部分。对这些函数的调用会被内联到用户的代码中。为避免由此产生兼容性问题，公开的内联函数不能直接调用不属于公开 API 的声明。
 
-* Use the opt-in mechanism to provide different guarantees to different parts of the API. For example, you could mark features as _Preview_, _Experimental_, and _Delicate_. Each category should be clearly explained in your documentation and in [KDoc comments](kotlin-doc.md), with appropriate warning messages.
-* If your library uses an experimental API, [propagate the annotation](opt-in-requirements.md#propagate-opt-in-requirements) to your own users. This ensures your users are aware that you have dependencies which are still evolving.
-* Avoid using the opt-in mechanism to deprecate already existing declarations in your library. Use `@Deprecated` instead, as described in the [Evolve APIs pragmatically](#evolve-apis-pragmatically) section.
+如果需要从公开的内联函数调用库的内部 API，可以用 [`@PublishedApi`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-published-api/) 标注相应的内部声明。由于编译后的调用方代码中会包含对它的引用，这个声明实际上就成了公开 API 的一部分。修改它时必须像修改公有声明一样谨慎，因为改动可能影响二进制兼容性。
 
-## What's next
+## 稳妥地推进 API 演进 {id=evolve-apis-pragmatically}
 
-If you haven't already, consider checking out these pages:
+随着库的发展，有时需要删除或修改现有声明，即使这样做会破坏兼容性。下面介绍如何处理这种情况。
 
-* Explore strategies for minimizing mental complexity in the [Minimizing mental complexity](api-guidelines-minimizing-mental-complexity.md) page.
-* For an extensive overview on effective documentation practices, see [Informative documentation](api-guidelines-informative-documentation.md).
+用户升级库后，项目源码中不应突然出现无法解析的 API 引用。计划移除公开 API 时，请先经过一个弃用周期，给用户留出迁移到替代方案的时间。
+
+在旧声明上添加 [`@Deprecated`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-deprecated/) 注解，表明它将被替代。通过注解的参数提供重要的弃用信息。
+
+* `message` 应说明改动的内容和原因。
+* 尽量使用 `replaceWith` 参数，让工具能自动将调用迁移到新 API。
+* 使用弃用级别分阶段弃用 API。详见 Kotlin 文档中的 [Deprecated](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-deprecated/)。
+
+通常，使用已弃用的声明时，编译器起初应发出警告，之后再报错，最后才隐藏声明。这个过程应跨越多个次版本，让用户有时间调整项目。移除 API 等破坏性变更应只在发布主版本时进行。库也可以采用其他版本管理和弃用策略，但必须明确告知用户，让他们知道可以期待哪些兼容性保证。
+
+更多信息请参阅 [Kotlin 演进原则](kotlin-evolution-principles.md#libraries)，或观看 Leonid Startsev 在 KotlinConf 2023 上的演讲[如何让客户端平稳适应 Kotlin API 的演进](https://www.youtube.com/watch?v=cCgXtpVPO-o&t=1468s)。
+
+## 使用 RequiresOptIn 机制 {id=use-the-requiresoptin-mechanism}
+
+Kotlin 标准库提供了[选择加入机制](opt-in-requirements.md)，让你可以要求用户在使用某部分 API 之前明确表示接受相关条件。要使用这个机制，需要定义标记注解，并用 [`@RequiresOptIn`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-requires-opt-in/) 标注这些标记注解。
+
+借助这一机制，可以让用户了解 API 在源码兼容性和行为兼容性方面提供哪些保证。向库中引入新 API 时，这一点尤其重要。
+
+如果决定使用这一机制，建议遵循以下做法。
+
+* 为 API 的不同部分提供不同的保证。例如，可以将功能标记为预览版（_Preview_）、实验性（_Experimental_）或需谨慎使用（_Delicate_）。请在文档和 [KDoc 注释](kotlin-doc.md)中明确解释每个类别的含义，并提供恰当的警告消息。
+* 如果库使用了实验性 API，请[将注解传递给你的用户](opt-in-requirements.md#propagate-opt-in-requirements)，让他们知道库所依赖的某些 API 仍在演进。
+* 避免用选择加入机制弃用已有声明。请按[稳妥地推进 API 演进](#evolve-apis-pragmatically)一节所述使用 `@Deprecated`。
+
+## 接下来读什么 {id=what-s-next}
+
+如果还没有读过以下章节，可以继续了解这些主题。
+
+* [降低认知负担](api-guidelines-minimizing-mental-complexity.md)介绍如何让用户更容易理解和使用 API。
+* [编写实用的文档](api-guidelines-informative-documentation.md)系统介绍了编写文档的有效做法。

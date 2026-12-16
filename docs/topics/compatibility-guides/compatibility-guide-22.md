@@ -1,590 +1,592 @@
-[//]: # (title: Compatibility guide for Kotlin 2.2)
+[//]: # (title: Kotlin 2.2.x 兼容性指南)
 
-_[Keeping the Language Modern](kotlin-evolution-principles.md)_ and _[Comfortable Updates](kotlin-evolution-principles.md)_ are among the fundamental principles in
-Kotlin Language Design. The former says that constructs which obstruct language evolution should be removed, and the
-latter says that this removal should be well-communicated beforehand to make code migration as smooth as possible.
+_[保持语言的现代性](kotlin-evolution-principles.md)_ 和 _[轻松升级](kotlin-evolution-principles.md)_ 是 Kotlin 语言设计的两项基本原则。
+前者要求移除阻碍语言演进的语法结构，
+后者要求提前充分说明这些移除计划，让代码迁移尽可能顺利。
 
-While most of the language changes were already announced through other channels, like update changelogs or compiler
-warnings, this document summarizes them all, providing a complete reference for migration from Kotlin 2.1 to Kotlin 2.2.
+大多数语言变更此前已通过版本更新日志或编译器警告等渠道公布。
+本文汇总了这些变更，供从 Kotlin 2.1 迁移到 Kotlin 2.2 时参考。
 
-## Basic terms
+## 基本术语 {id=basic-terms}
 
-In this document, we introduce several kinds of compatibility:
+本文从以下几个方面讨论兼容性。
 
-- _source_: source-incompatible change stops code that used to compile fine (without errors or warnings) from compiling
-  anymore
-- _binary_: two binary artifacts are said to be binary-compatible if interchanging them doesn't lead to loading or
-  linkage errors
-- _behavioral_: a change is said to be behavioral-incompatible if the same program demonstrates different behavior
-  before and after applying the change
+- _源码兼容性_。如果某项变更使原本能顺利编译（没有错误或警告）的代码无法再通过编译，
+  就破坏了源码兼容性。
+- _二进制兼容性_。如果两个二进制构件可以相互替换而不会导致加载或链接错误，
+  就称它们具有二进制兼容性。
+- _行为兼容性_。如果同一程序在某项变更前后表现出不同的行为，
+  该变更就破坏了行为兼容性。
 
-Remember that those definitions are given only for pure Kotlin. Compatibility of Kotlin code from the other languages
-perspective (for example, from Java) is out of the scope of this document.
+以上定义仅适用于纯 Kotlin 代码。
+从其他语言（例如 Java）调用 Kotlin 代码时的兼容性问题不在本文讨论范围内。
 
-## Language
+## 语言 {id=language}
 
-### Drop support in `-language-version` for 1.6 and 1.7
+### `-language-version` 停止支持 1.6 和 1.7 {id=drop-support-in-language-version-for-1-6-and-1-7}
 
-> **Issue**: [KT-71793](https://youtrack.jetbrains.com/issue/KT-71793)
+> **问题** [KT-71793](https://youtrack.jetbrains.com/issue/KT-71793)
 >
-> **Component**: Compiler
+> **组件** 编译器
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Starting with Kotlin 2.2, the compiler no longer supports [`-language-version=1.6`](compiler-reference.md#language-version-version) or `-language-version=1.7`.
-> This means that language feature sets older than 1.8 are no longer supported. However, the language itself remains 
-> fully backward compatible with Kotlin 1.0.
+> **摘要** 从 Kotlin 2.2 开始，编译器不再支持 [`-language-version=1.6`](compiler-reference.md#language-version-version) 或 `-language-version=1.7`。
+> 这意味着你不能再选择 1.8 之前版本的语言特性集。不过，Kotlin 语言本身
+> 仍完全向后兼容 Kotlin 1.0。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.1.0: report a warning when using `-language-version` with versions 1.6 and 1.7
-> - 2.2.0: report a warning when using `-language-version` with versions 1.8 and 1.9; raise the warning to an error for versions 1.6 and 1.7
+> - 2.1.0 将 `-language-version` 设为 1.6 或 1.7 时发出警告。
+> - 2.2.0 将 `-language-version` 设为 1.8 或 1.9 时发出警告，设为 1.6 或 1.7 时改为报错。
 
-### Enable invokedynamic for annotated lambdas by default
+### 默认为带注解的 lambda 表达式启用 invokedynamic {id=enable-invokedynamic-for-annotated-lambdas-by-default}
 
-> **Issue**: [KTLC-278](https://youtrack.jetbrains.com/issue/KTLC-278)
+> **问题** [KTLC-278](https://youtrack.jetbrains.com/issue/KTLC-278)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Short summary**: Lambdas with annotations now use `invokedynamic` through `LambdaMetafactory` by default, aligning their behavior with Java lambdas.
-> This affects reflection-based code that relied on retrieving annotations from generated lambda classes.
-> To revert to the old behavior, use the `-Xindy-allow-annotated-lambdas=false` compiler option.
+> **摘要** 带注解的 lambda 表达式现在默认通过 `LambdaMetafactory` 使用 `invokedynamic`，与 Java lambda 表达式的行为一致。
+> 这会影响依赖反射从生成的 lambda 类中获取注解的代码。
+> 要恢复原来的行为，请使用编译器选项 `-Xindy-allow-annotated-lambdas=false`。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.2.0: enable `invokedynamic` for annotated lambdas by default
+> - 2.2.0 默认为带注解的 lambda 表达式启用 `invokedynamic`。
 
-### Prohibit constructor call and inheritance on type aliases with variance in expanded types in K2
+### K2 禁止通过展开后带有型变修饰符的类型别名调用构造函数或继承类型 {id=prohibit-constructor-call-and-inheritance-on-type-aliases-with-variance-in-expanded-types-in-k2}
 
-> **Issue**: [KTLC-4](https://youtrack.jetbrains.com/issue/KTLC-4)
+> **问题** [KTLC-4](https://youtrack.jetbrains.com/issue/KTLC-4)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Constructor calls and inheritance using type aliases that expand to types that use variance modifiers such as `out` are no longer supported by the K2 compiler.
-> This resolves inconsistencies where using the original type wasn't allowed, but the same usage through a type alias was permitted.
-> To migrate, use the original type explicitly where needed.
+> **摘要** 如果类型别名展开后的类型使用了 `out` 等型变修饰符，K2 编译器不再支持通过该别名调用构造函数或继承该类型。
+> 此前，直接使用原始类型时不允许的操作，通过类型别名却可以执行。本次变更消除了这种不一致。
+> 迁移时，请在需要的地方显式使用原始类型。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report a warning for constructor calls or supertype usage on type aliases that expand to types with variance modifiers
-> - 2.2.0: raise the warning to an error
+> - 2.0.0 如果类型别名展开后的类型带有型变修饰符，通过该别名调用构造函数或将其用作超类型时发出警告。
+> - 2.2.0 将此警告升级为错误。
 
-### Prohibit synthetic properties from Kotlin getters
+### 禁止从 Kotlin getter 生成合成属性 {id=prohibit-synthetic-properties-from-kotlin-getters}
 
-> **Issue**: [KTLC-272](https://youtrack.jetbrains.com/issue/KTLC-272)
+> **问题** [KTLC-272](https://youtrack.jetbrains.com/issue/KTLC-272)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Synthetic properties are no longer allowed for getters defined in Kotlin.
-> This affects cases where Java classes extend Kotlin ones and when working with mapped types like `java.util.LinkedHashSet`.
-> To migrate, replace property access with direct calls to the corresponding getter functions.
+> **摘要** 对于 Kotlin 中定义的 getter，不再允许使用对应的合成属性。
+> 这一变更会影响 Java 类继承 Kotlin 类的情况，也会影响 `java.util.LinkedHashSet` 等映射类型的使用。
+> 迁移时，请将属性访问改为直接调用相应的 getter 函数。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report a warning for accessing synthetic properties created from Kotlin getters
-> - 2.2.0: raise the warning to an error
+> - 2.0.0 访问从 Kotlin getter 生成的合成属性时发出警告。
+> - 2.2.0 将此警告升级为错误。
 
-### Change default method generation for interface functions on JVM
+### 更改 JVM 上接口函数的默认方法生成方式 {id=change-default-method-generation-for-interface-functions-on-jvm}
 
-> **Issue**: [KTLC-269](https://youtrack.jetbrains.com/issue/KTLC-269)
+> **问题** [KTLC-269](https://youtrack.jetbrains.com/issue/KTLC-269)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: binary
+> **不兼容变更类型** 二进制
 >
-> **Short summary**: Functions declared in interfaces are now compiled to JVM default methods unless configured otherwise.
-> This may result in compilation errors in Java code when unrelated supertypes define conflicting implementations.
-> The behavior is controlled by the stable `-jvm-default` compiler option, which replaces the now deprecated `-Xjvm-default` option.
-> To restore the previous behavior, where default implementations are generated only in `DefaultImpls` classes and subclasses, use `-jvm-default=disable`.
+> **摘要** 除非另行配置，否则接口中声明的函数现在会编译为 JVM 默认方法。
+> 如果互不相关的超类型定义了相互冲突的实现，Java 代码可能出现编译错误。
+> 此行为由已稳定的编译器选项 `-jvm-default` 控制，该选项取代了已弃用的 `-Xjvm-default` 选项。
+> 要恢复先前的行为，仅在 `DefaultImpls` 类和子类中生成默认实现，请使用 `-jvm-default=disable`。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.2.0: `-jvm-default` compiler option is set to `enable` by default
+> - 2.2.0 编译器选项 `-jvm-default` 的默认值改为 `enable`。
 
-### Forbid field-targeted annotations on annotation properties
+### 禁止在注解类的属性上使用以字段为目标的注解 {id=forbid-field-targeted-annotations-on-annotation-properties}
 
-> **Issue**: [KTLC-7](https://youtrack.jetbrains.com/issue/KTLC-7)
+> **问题** [KTLC-7](https://youtrack.jetbrains.com/issue/KTLC-7)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Field-targeted annotations are no longer allowed on annotation properties.
-> Although these annotations had no observable effect, this change may affect custom IR plugins that relied on them.
-> To migrate, remove the field-targeted annotation from the property.
+> **摘要** 注解类的属性上不再允许使用以字段为目标的注解。
+> 尽管这些注解并未产生可观察到的效果，此变更仍可能影响依赖它们的自定义 IR 插件。
+> 迁移时，请从属性上移除以字段为目标的注解。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.1.0: `@JvmField` annotation is deprecated with a warning on annotation properties
-> - 2.1.20: report a warning for all field-targeted annotations on annotation properties
-> - 2.2.0: raise the warning to an error
+> - 2.1.0 弃用在注解类的属性上使用 `@JvmField` 的做法，并发出警告。
+> - 2.1.20 在注解类的属性上使用任何以字段为目标的注解时均发出警告。
+> - 2.2.0 将此警告升级为错误。
 
-### Forbid reified type parameters in type aliases
+### 禁止在类型别名中使用具化类型形参 {id=forbid-reified-type-parameters-in-type-aliases}
 
-> **Issue**: [KTLC-5](https://youtrack.jetbrains.com/issue/KTLC-5)
+> **问题** [KTLC-5](https://youtrack.jetbrains.com/issue/KTLC-5)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The `reified` modifier is no longer allowed on type parameters in type aliases.
-> Reified type parameters are only valid in inline functions, so using them in type aliases had no effect.
-> To migrate, remove the `reified` modifier from `typealias` declarations.
+> **摘要** 类型别名的类型形参不再允许使用 `reified` 修饰符。
+> 具化类型形参仅在内联函数中有效，因此在类型别名中使用它们并无效果。
+> 迁移时，请从 `typealias` 声明中移除 `reified` 修饰符。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.1.0: report a warning for reified type parameters in type aliases
-> - 2.2.0: raise the warning to an error
+> - 2.1.0 在类型别名中使用具化类型形参时发出警告。
+> - 2.2.0 将此警告升级为错误。
 
-### Correct type checks on inline value classes for `Number` and `Comparable`
+### 修正内联值类针对 `Number` 和 `Comparable` 的类型检查 {id=correct-type-checks-on-inline-value-classes-for-number-and-comparable}
 
-> **Issue**: [KTLC-21](https://youtrack.jetbrains.com/issue/KTLC-21)
+> **问题** [KTLC-21](https://youtrack.jetbrains.com/issue/KTLC-21)
 >
-> **Component**: Kotlin/JVM
+> **组件** Kotlin/JVM
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Short summary**: Inline value classes are no longer treated as implementors of `java.lang.Number` or `java.lang.Comparable` in `is` and `as` checks.
-> These checks previously returned incorrect results when applied to boxed inline classes.
-> The optimization now applies only to primitive types and their wrappers.
+> **摘要** 在 `is` 和 `as` 检查中，内联值类不再被视为 `java.lang.Number` 或 `java.lang.Comparable` 的实现类。
+> 此前，对装箱后的内联类执行这些检查会得到错误结果。
+> 现在，这项优化仅适用于原始类型及其包装类。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.2.0: enable the new behavior
+> - 2.2.0 启用新行为。
 
-### Prohibit inaccessible generic types from indirect dependencies
+### 禁止使用间接依赖项中不可访问的泛型类型 {id=prohibit-inaccessible-generic-types-from-indirect-dependencies}
 
-> **Issue**: [KTLC-3](https://youtrack.jetbrains.com/issue/KTLC-3)
+> **问题** [KTLC-3](https://youtrack.jetbrains.com/issue/KTLC-3)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The K2 compiler now reports errors when using types from indirect dependencies that are not visible to the compiler.
-> This affects cases such as lambda parameters or generic type arguments, where the referenced type is not available due to a missing dependency.
+> **摘要** 使用来自间接依赖项且对编译器不可见的类型时，K2 编译器现在会报错。
+> 例如，lambda 形参或泛型类型实参引用的类型可能因缺少依赖项而不可用。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report errors for inaccessible generic types in lambdas and selected usages of inaccessible generic type arguments; report warnings for inaccessible non-generic types in lambdas and inaccessible type arguments in expression and super types
-> - 2.1.0: raise the warning on inaccessible non-generic types in lambdas to an error
-> - 2.2.0: raise the warning on inaccessible type arguments in expression types to an error
+> - 2.0.0 在 lambda 表达式中使用不可访问的泛型类型，或在特定情况下使用不可访问的泛型类型实参时，编译器会报错。在 lambda 表达式中使用不可访问的非泛型类型，或在表达式类型和超类型中使用不可访问的类型实参时，编译器会发出警告。
+> - 2.1.0 在 lambda 表达式中使用不可访问的非泛型类型时，将警告升级为错误。
+> - 2.2.0 在表达式类型中使用不可访问的类型实参时，将警告升级为错误。
 
-### Enforce visibility checks on type parameter bounds
+### 强制检查类型形参上界的可见性 {id=enforce-visibility-checks-on-type-parameter-bounds}
 
-> **Issue**: [KTLC-274](https://youtrack.jetbrains.com/issue/KTLC-274)
+> **问题** [KTLC-274](https://youtrack.jetbrains.com/issue/KTLC-274)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Functions and properties can no longer use a type parameter bound that has more restrictive visibility than the declaration itself.
-> This prevents exposing inaccessible types indirectly, which previously compiled without errors but led to runtime failures or IR validation errors in some cases.
+> **摘要** 函数和属性的类型形参上界的可见性不得低于声明本身的可见性。
+> 这可以防止间接暴露不可访问的类型。以前，这种写法可以通过编译，但在某些情况下会导致运行失败或 IR 验证错误。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.1.0: report a warning when a type parameter has a bound that is not visible from the declaration's visibility scope
-> - 2.2.0: raise the warning to an error
+> - 2.1.0 如果在声明的可见范围内无法访问类型形参的上界，则发出警告。
+> - 2.2.0 将此警告升级为错误。
 
-### Report errors when exposing private types in non-private inline functions
+### 在非私有内联函数中暴露私有类型时报错 {id=report-errors-when-exposing-private-types-in-non-private-inline-functions}
 
-> **Issue**: [KT-70916](https://youtrack.jetbrains.com/issue/KT-70916)
+> **问题** [KT-70916](https://youtrack.jetbrains.com/issue/KT-70916)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Accessing private types, functions, or properties from non-private inline functions is no longer allowed.
-> To migrate, either avoid referencing private entities, make the function private, or remove the `inline` modifier. 
-> Note that removing `inline` breaks binary compatibility.
+> **摘要** 非私有内联函数不再允许访问私有类型、函数或属性。
+> 迁移时，可以避免引用私有实体、将函数设为私有，或移除 `inline` 修饰符。
+> 请注意，移除 `inline` 会破坏二进制兼容性。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.2.0: report an error when accessing private types or members from non-private inline functions
+> - 2.2.0 在非私有内联函数中访问私有类型或成员时报错。
 
-### Forbid non-local returns in lambdas used as parameter's default value
+### 禁止在用作形参默认值的 lambda 表达式中使用非局部返回 {id=forbid-non-local-returns-in-lambdas-used-as-parameter-s-default-value}
 
-> **Issue**: [KTLC-286](https://youtrack.jetbrains.com/issue/KTLC-286)
+> **问题** [KTLC-286](https://youtrack.jetbrains.com/issue/KTLC-286)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Non-local return statements are no longer allowed in lambdas used as parameter's default value.
-> This pattern previously compiled but led to runtime crashes. To migrate, rewrite the lambda to avoid non-local returns or move the logic outside the default value.
+> **摘要** 用作形参默认值的 lambda 表达式中不再允许使用非局部返回语句。
+> 此前，这种写法可以通过编译，但会在运行时崩溃。迁移时，请重写 lambda 表达式以避免非局部返回，或将相关逻辑移到默认值之外。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.2.0: report an error for non-local returns in lambdas used as parameter's default value
+> - 2.2.0 在用作形参默认值的 lambda 表达式中使用非局部返回时报错。
 
-## Standard library
+## 标准库 {id=standard-library}
 
-### Deprecate `kotlin.native.Throws`
+### 弃用 `kotlin.native.Throws` {id=deprecate-kotlinnativethrows}
 
-> **Issue**: [KT-72137](https://youtrack.jetbrains.com/issue/KT-72137)
+> **问题** [KT-72137](https://youtrack.jetbrains.com/issue/KT-72137)
 >
-> **Component**: Kotlin/Native
+> **组件** Kotlin/Native
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: `kotlin.native.Throws` is deprecated; use the common [`kotlin.Throws`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-throws/) annotation instead. 
+> **摘要** `kotlin.native.Throws` 已弃用，请改用公共注解 [`kotlin.Throws`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-throws/)。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.9.0: report a warning when using `kotlin.native.Throws`
-> - 2.2.0: raise the warning to an error
+> - 1.9.0 使用 `kotlin.native.Throws` 时发出警告。
+> - 2.2.0 将此警告升级为错误。
 
-### Deprecate `AbstractDoubleTimeSource`
+### 弃用 `AbstractDoubleTimeSource` {id=deprecate-abstractdoubletimesource}
 
-> **Issue**: [KT-72137](https://youtrack.jetbrains.com/issue/KT-72137)
+> **问题** [KT-72137](https://youtrack.jetbrains.com/issue/KT-72137)
 >
-> **Component**: kotlin-stdlib
+> **组件** kotlin-stdlib
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: `AbstractDoubleTimeSource` is deprecated; use [`AbstractLongTimeSource`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/-abstract-long-time-source/) instead.
+> **摘要** `AbstractDoubleTimeSource` 已弃用，请改用 [`AbstractLongTimeSource`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/-abstract-long-time-source/)。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.8.20: report a warning when using `AbstractDoubleTimeSource`
-> - 2.2.0: raise the warning to an error
+> - 1.8.20 使用 `AbstractDoubleTimeSource` 时发出警告。
+> - 2.2.0 将此警告升级为错误。
 
-## Tools
+## 工具 {id=tools}
 
-### Correct `setSource()` function in `KotlinCompileTool` to replace sources
+### 修正 `KotlinCompileTool` 的 `setSource()` 函数以替换源文件 {id=correct-setsource-function-in-kotlincompiletool-to-replace-sources}
 
-> **Issue**: [KT-59632](https://youtrack.jetbrains.com/issue/KT-59632)
+> **问题** [KT-59632](https://youtrack.jetbrains.com/issue/KT-59632)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Short summary**: The [`setSource()`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-kotlin-compile-tool/set-source.html#) function in the [`KotlinCompileTool`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-kotlin-compile-tool/#) interface now replaces configured sources instead of adding to them.
-> If you want to add sources without replacing existing ones, use the [`source()`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-kotlin-compile-tool/source.html#) function.
+> **摘要** [`setSource()`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-kotlin-compile-tool/set-source.html#) 函数现在会替换 [`KotlinCompileTool`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-kotlin-compile-tool/#) 接口中已配置的源文件，之前的行为是追加源文件。
+> 如果要保留现有源文件并添加新的源文件，请使用 [`source()`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-kotlin-compile-tool/source.html#) 函数。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.2.0: enable the new behavior
+> - 2.2.0 启用新行为。
 
-### Deprecate `KotlinCompilationOutput#resourcesDirProvider` property
+### 弃用 `KotlinCompilationOutput#resourcesDirProvider` 属性 {id=deprecate-kotlincompilationoutput-resourcesdirprovider-property}
 
-> **Issue**: [KT-70620](https://youtrack.jetbrains.com/issue/KT-70620)
+> **问题** [KT-70620](https://youtrack.jetbrains.com/issue/KT-70620)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The `KotlinCompilationOutput#resourcesDirProvider` property is deprecated.
-> Use [`KotlinSourceSet.resources`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.plugin/-kotlin-source-set/resources.html) in your Gradle build script instead to add additional resource directories.
+> **摘要** `KotlinCompilationOutput#resourcesDirProvider` 属性已弃用。
+> 请在 Gradle 构建脚本中改用 [`KotlinSourceSet.resources`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.plugin/-kotlin-source-set/resources.html) 添加额外的资源目录。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.1.0: `KotlinCompilationOutput#resourcesDirProvider` is deprecated with a warning
-> - 2.2.0: raise the warning to an error
+> - 2.1.0 弃用 `KotlinCompilationOutput#resourcesDirProvider`，并发出警告。
+> - 2.2.0 将此警告升级为错误。
 
-### Deprecate `BaseKapt.annotationProcessorOptionProviders` property
+### 弃用 `BaseKapt.annotationProcessorOptionProviders` 属性 {id=deprecate-basekapt-annotationprocessoroptionproviders-property}
 
-> **Issue**: [KT-58009](https://youtrack.jetbrains.com/issue/KT-58009)
+> **问题** [KT-58009](https://youtrack.jetbrains.com/issue/KT-58009)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The [`BaseKapt.annotationProcessorOptionProviders`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-base-kapt/annotation-processor-option-providers.html#) property is deprecated in favor of 
-> `BaseKapt.annotationProcessorOptionsProviders`, which accepts a `ListProperty<CommandLineArgumentProvider>` instead of a `MutableList<Any>`.
-> This clearly defines the expected element type and prevents runtime failures caused by adding incorrect elements, such as nested lists.
-> If your current code adds a list as a single element, replace the `add()` function with the `addAll()` function.
+> **摘要** [`BaseKapt.annotationProcessorOptionProviders`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-base-kapt/annotation-processor-option-providers.html#) 属性已弃用，请改用
+> `BaseKapt.annotationProcessorOptionsProviders`。新属性接受的类型从 `MutableList<Any>` 改为 `ListProperty<CommandLineArgumentProvider>`。
+> 这样就明确了预期的元素类型，可避免因添加错误的元素（如嵌套列表）而在运行时出错。
+> 如果现有代码将整个列表作为单个元素添加，请将 `add()` 函数替换为 `addAll()` 函数。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.2.0: enforce the new type in the API
+> - 2.2.0 强制 API 使用新类型。
 
-### Deprecate `kotlin-android-extensions` plugin
+### 弃用 `kotlin-android-extensions` 插件 {id=deprecate-kotlin-android-extensions-plugin}
 
-> **Issue**: [KT-72341](https://youtrack.jetbrains.com/issue/KT-72341/)
+> **问题** [KT-72341](https://youtrack.jetbrains.com/issue/KT-72341/)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The `kotlin-android-extensions` plugin is deprecated. Use a separate plugin, [`kotlin-parcelize`](https://plugins.gradle.org/plugin/org.jetbrains.kotlin.plugin.parcelize),
-> for the `Parcelable` implementation generator and the Android Jetpack's [view bindings](https://developer.android.com/topic/libraries/view-binding)
-> for synthetic views instead.
+> **摘要** `kotlin-android-extensions` 插件已弃用。请改用独立的 [`kotlin-parcelize`](https://plugins.gradle.org/plugin/org.jetbrains.kotlin.plugin.parcelize) 插件
+> 生成 `Parcelable` 实现，并使用 Android Jetpack 的[视图绑定](https://developer.android.com/topic/libraries/view-binding)
+> 替代合成视图。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.4.20: the plugin is deprecated
-> - 2.1.20: a configuration error is introduced, and no plugin code is executed
-> - 2.2.0: the plugin code is removed
+> - 1.4.20 弃用该插件。
+> - 2.1.20 使用该插件会出现配置错误，且不会执行任何插件代码。
+> - 2.2.0 移除插件代码。
+> - 2.4.0 移除插件 ID。
 
-### Deprecate `kotlinOptions` DSL
+### 弃用 `kotlinOptions` DSL {id=deprecate-kotlinoptions-dsl}
 
-> **Issue**: [KT-54110](https://youtrack.jetbrains.com/issue/KT-54110)
+> **问题** [KT-54110](https://youtrack.jetbrains.com/issue/KT-54110)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The ability to configure compiler options through the `kotlinOptions` DSL and the related
-> `KotlinCompile<KotlinOptions>` task interface is deprecated in favor of the new `compilerOptions` DSL.
-> As part of this deprecation, all properties in the `kotlinOptions` interface are now also individually marked as deprecated.
-> To migrate, use the `compilerOptions` DSL to configure compiler options. For guidance on the migration, see [Migrate from `kotlinOptions {}` to `compilerOptions {}`](gradle-compiler-options.md#migrate-from-kotlinoptions-to-compileroptions).
+> **摘要** 通过 `kotlinOptions` DSL 和相关的
+> `KotlinCompile<KotlinOptions>` 任务接口配置编译器选项的方式已弃用，请改用新的 `compilerOptions` DSL。
+> `kotlinOptions` 接口中的每个属性现在也都单独标记为已弃用。
+> 迁移时，请使用 `compilerOptions` DSL 配置编译器选项。详情见[从 `kotlinOptions {}` 迁移到 `compilerOptions {}`](gradle-compiler-options.md#migrate-from-kotlinoptions-to-compileroptions)。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report a warning for `kotlinOptions` DSL
-> - 2.2.0: raise the warning to an error and deprecate all properties in `kotlinOptions`
+> - 2.0.0 使用 `kotlinOptions` DSL 时发出警告。
+> - 2.2.0 将警告升级为错误，并弃用 `kotlinOptions` 中的所有属性。
 
-### Remove `kotlin.incremental.useClasspathSnapshot` property
+### 移除 `kotlin.incremental.useClasspathSnapshot` 属性 {id=remove-kotlinincrementaluseclasspathsnapshot-property}
 
-> **Issue**: [KT-62963](https://youtrack.jetbrains.com/issue/KT-62963)
+> **问题** [KT-62963](https://youtrack.jetbrains.com/issue/KT-62963)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The `kotlin.incremental.useClasspathSnapshot` Gradle property is removed.
-> This property controlled the deprecated JVM history-based incremental compilation mode, which has been replaced by the classpath-based approach enabled by default since Kotlin 1.8.20.
+> **摘要** Gradle 属性 `kotlin.incremental.useClasspathSnapshot` 已移除。
+> 该属性用于控制已弃用的基于历史记录的 JVM 增量编译模式。自 Kotlin 1.8.20 起，默认启用的基于类路径的增量编译已取代这一模式。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.20: deprecate the `kotlin.incremental.useClasspathSnapshot` property with a warning
-> - 2.2.0: remove the property
+> - 2.0.20 弃用 `kotlin.incremental.useClasspathSnapshot` 属性，并发出警告。
+> - 2.2.0 移除此属性。
 
-### Deprecations to Kotlin scripting
+### Kotlin 脚本的弃用项 {id=deprecations-to-kotlin-scripting}
 
-> **Issues**: [KT-71685](https://youtrack.jetbrains.com/issue/KT-71685), [KT-75632](https://youtrack.jetbrains.com/issue/KT-75632/), [KT-76196](https://youtrack.jetbrains.com/issue/KT-76196/).
+> **问题** [KT-71685](https://youtrack.jetbrains.com/issue/KT-71685), [KT-75632](https://youtrack.jetbrains.com/issue/KT-75632/), [KT-76196](https://youtrack.jetbrains.com/issue/KT-76196/).
 >
-> **Component**: Scripting
+> **组件** 脚本
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Kotlin 2.2.0 deprecates support for:
->   * REPL: To continue to use REPL via `kotlinc`, opt in with the `-Xrepl` compiler option.
->   * JSR-223: Since the [JSR](https://jcp.org/en/jsr/detail?id=223) is in **Withdrawn** state. The JSR-223 implementation continues to work with language version 1.9 but there are no plans to migrate to the K2 compiler in the future.
->   * The `KotlinScriptMojo` Maven plugin. You will see compiler warnings if you continue to use it.
+> **摘要** Kotlin 2.2.0 弃用对以下功能的支持：
+>   * REPL
+>   * JSR-223。相关 [JSR](https://jcp.org/en/jsr/detail?id=223) 已处于**已撤回**状态。JSR-223 实现仍可在语言版本 1.9 下运行，但未来没有迁移到 K2 编译器的计划。
+>   * `KotlinScriptMojo` Maven 插件。继续使用该插件会收到编译器警告。
 >
-> For more information, see our [blog post](https://blog.jetbrains.com/kotlin/2024/11/state-of-kotlin-scripting-2024/).
+> 更多信息见我们的[博客文章](https://blog.jetbrains.com/kotlin/2024/11/state-of-kotlin-scripting-2024/)。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.1.0: deprecate the use of REPL in `kotlinc` with a warning
-> - 2.2.0: to use REPL via `kotlinc`, opt in with the `-Xrepl` compiler option; deprecate JSR-223, support can be restored by switching to language version 1.9; deprecate the `KotlinScriptMojo` Maven plugin
+> - 2.1.0 弃用在 `kotlinc` 中使用 REPL 的方式，并发出警告。
+> - 2.2.0 弃用 JSR-223，可切换至语言版本 1.9 恢复支持。同时弃用 `KotlinScriptMojo` Maven 插件。
+> - 2.4.0 移除通过 `KotlinScriptMojo` Maven 插件执行 Kotlin 脚本的功能。
 
-### Deprecate disambiguation classifier properties
+### 弃用消歧标识符属性 {id=deprecate-disambiguation-classifier-properties}
 
-> **Issue**: [KT-58231](https://youtrack.jetbrains.com/issue/KT-58231)
+> **问题** [KT-58231](https://youtrack.jetbrains.com/issue/KT-58231)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Options that were used to control how the Kotlin Gradle plugin disambiguates source set names and
-> IDE imports became obsolete. Therefore, the following properties are now deprecated in the `KotlinTarget` interface:
+> **摘要** 以前用于控制 Kotlin Gradle 插件如何消除源码集名称和
+> IDE 导入歧义的选项已过时。因此，`KotlinTarget` 接口中的以下属性现已弃用：
 >
 > * `useDisambiguationClassifierAsSourceSetNamePrefix`
 > * `overrideDisambiguationClassifierOnIdeImport`
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report a warning when the Gradle properties are used
-> - 2.1.0: raise this warning to an error
-> - 2.2.0: remove Gradle properties
+> - 2.0.0 使用这些 Gradle 属性时发出警告。
+> - 2.1.0 将此警告升级为错误。
+> - 2.2.0 移除这些 Gradle 属性。
 
-### Deprecate commonization parameters
+### 弃用公共化参数 {id=deprecate-commonization-parameters}
 
-> **Issue**: [KT-75161](https://youtrack.jetbrains.com/issue/KT-75161)
+> **问题** [KT-75161](https://youtrack.jetbrains.com/issue/KT-75161)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The parameters for experimental commonization modes are deprecated in the Kotlin Gradle plugin.
-> These parameters may produce invalid compilation artifacts that are then cached. To delete affected artifacts:
+> **摘要** Kotlin Gradle 插件已弃用实验性公共化模式的参数。
+> 这些参数可能导致无效的编译构件生成并被缓存。请按以下步骤删除受影响的构件：
 >
-> 1. Remove the following options from your `gradle.properties` file:
+> 1. 从 `gradle.properties` 文件中移除以下选项：
 >
 >    ```none
 >    kotlin.mpp.enableOptimisticNumberCommonization
 >    kotlin.mpp.enablePlatformIntegerCommonization
 >    ```
 >
-> 2. Clear the commonization cache in the `~/.konan/*/klib/commonized` directory or run the following command: 
+> 2. 清除 `~/.konan/*/klib/commonized` 目录中的公共化缓存，或运行以下命令：
 >
 >    ```bash
 >    ./gradlew cleanNativeDistributionCommonization
 >    ```
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.2.0: deprecate commonization parameters with an error
-> - 2.2.20: remove commonization parameters
+> - 2.2.0 弃用公共化参数，使用时报错。
+> - 2.2.20 移除公共化参数。
 
-### Deprecate support for legacy metadata compilation
+### 弃用对旧版元数据编译的支持 {id=deprecate-support-for-legacy-metadata-compilation}
 
-> **Issue**: [KT-61817](https://youtrack.jetbrains.com/issue/KT-61817)
+> **问题** [KT-61817](https://youtrack.jetbrains.com/issue/KT-61817)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Options that were used to set up hierarchical structure and create intermediate source sets
-> between the common and intermediate source sets became obsolete.
-> The following compiler options are removed:
-> 
+> **摘要** 此前用于设置层次结构以及在公共源码集与中间源码集之间
+> 创建中间源码集的选项已过时。
+> 以下编译器选项已移除：
+>
 > * `isCompatibilityMetadataVariantEnabled`
 > * `withGranularMetadata`
 > * `isKotlinGranularMetadataEnabled`
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.2.0: remove compiler options from the Kotlin Gradle plugin
+> - 2.2.0 从 Kotlin Gradle 插件中移除这些编译器选项。
 
-### Deprecate `KotlinCompilation.source` API
+### 弃用 `KotlinCompilation.source` API {id=deprecate-kotlincompilation-source-api}
 
-> **Issue**: [KT-64991](https://youtrack.jetbrains.com/issue/KT-64991)
+> **问题** [KT-64991](https://youtrack.jetbrains.com/issue/KT-64991)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The access to `KotlinCompilation.source` API that allowed adding Kotlin source sets directly to the
-> Kotlin compilation has been deprecated.
+> **摘要** 以前可以通过 `KotlinCompilation.source` API 将 Kotlin 源码集直接添加到
+> Kotlin 编译中。这种用法现已弃用。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.9.0: report a warning when `KotlinCompilation.source` is used
-> - 1.9.20: raise this warning to an error
-> - 2.2.0: remove `KotlinCompilation.source` from the Kotlin Gradle plugin; attempts to use it lead to "unresolved reference"
-> errors during the buildscript compilation
+> - 1.9.0 使用 `KotlinCompilation.source` 时发出警告。
+> - 1.9.20 将此警告升级为错误。
+> - 2.2.0 从 Kotlin Gradle 插件中移除 `KotlinCompilation.source`。尝试使用该 API 会导致构建脚本在编译时
+> 出现“无法解析的引用”（unresolved reference）错误。
 
-### Deprecate target presets APIs
+### 弃用目标预设 API {id=deprecate-target-presets-apis}
 
-> **Issue**: [KT-71698](https://youtrack.jetbrains.com/issue/KT-71698)
+> **问题** [KT-71698](https://youtrack.jetbrains.com/issue/KT-71698)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Target presets for Kotlin Multiplatform targets became obsolete; target DSL functions like `jvm()`
-> or `iosSimulatorArm64()` now cover the same use cases. All presets-related APIs are deprecated:
-> 
-> * The `presets` property in `org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension`
-> * The `org.jetbrains.kotlin.gradle.plugin.KotlinTargetPreset` interface and all its inheritors
-> * The `fromPreset` overloads
+> **摘要** Kotlin 多平台的目标预设已过时。现在，`jvm()`
+> 和 `iosSimulatorArm64()` 等目标 DSL 函数已能满足相同需求。所有与预设相关的 API 均已弃用：
 >
-> **Deprecation cycle**:
+> * `org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension` 中的 `presets` 属性
+> * `org.jetbrains.kotlin.gradle.plugin.KotlinTargetPreset` 接口及其所有派生类型
+> * `fromPreset` 的各个重载
 >
-> - 1.9.20: report a warning on any usages of the presets-related API
-> - 2.0.0: raise this warning to an error
-> - 2.2.0: remove the presets-related API from the public API of the Kotlin Gradle plugin; sources that still use it fail
-> with "unresolved reference" errors, and binaries (for example, Gradle plugins) might fail with linkage errors unless
-> recompiled against the latest versions of the Kotlin Gradle plugin
+> **弃用过程**
+>
+> - 1.9.20 每当使用预设相关 API 时发出警告。
+> - 2.0.0 将此警告升级为错误。
+> - 2.2.0 从 Kotlin Gradle 插件的公开 API 中移除预设相关 API。仍使用这些 API 的源代码会因
+> “无法解析的引用”（unresolved reference）错误而无法编译。二进制文件（如 Gradle 插件）可能会出现链接错误，
+> 除非使用最新版本的 Kotlin Gradle 插件重新编译它们。
 
-### Deprecate Apple target shortcuts
+### 弃用 Apple 目标的快捷函数 {id=deprecate-apple-target-shortcuts}
 
-> **Issue**: [KT-70615](https://youtrack.jetbrains.com/issue/KT-70615)
+> **问题** [KT-70615](https://youtrack.jetbrains.com/issue/KT-70615)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The `ios()`, `watchos()`, and `tvos()` target shortcuts are deprecated in Kotlin Multiplatform DSL.
-> The shortcuts were designed to partially create a source set hierarchy for Apple targets. The Kotlin Multiplatform Gradle
-> plugin now provides a built-in hierarchy template. Instead of shortcuts, specify the list of targets, and then the plugin
-> automatically sets up intermediate source sets for them.
+> **摘要** Kotlin 多平台 DSL 中的目标快捷函数 `ios()`、`watchos()` 和 `tvos()` 已弃用。
+> 这些快捷函数用于为 Apple 目标创建部分源码集层次结构。Kotlin 多平台 Gradle
+> 插件现在提供了内置的层次结构模板。请直接指定目标列表，插件会
+> 自动为这些目标设置中间源码集。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.9.20: report a warning when target shortcuts are used; the default hierarchy template is enabled by default instead
-> - 2.1.0: report an error when target shortcuts are used
-> - 2.2.0: remove target shortcut DSL from the Kotlin Multiplatform Gradle plugin
+> - 1.9.20 使用目标快捷函数时发出警告，默认启用默认层次结构模板。
+> - 2.1.0 使用目标快捷函数时报错。
+> - 2.2.0 从 Kotlin 多平台 Gradle 插件中移除目标快捷函数 DSL。
 
-### Deprecate `publishAllLibraryVariants()` function
+### 弃用 `publishAllLibraryVariants()` 函数 {id=deprecate-publishalllibraryvariants-function}
 
-> **Issue**: [KT-60623](https://youtrack.jetbrains.com/issue/KT-60623)
+> **问题** [KT-60623](https://youtrack.jetbrains.com/issue/KT-60623)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The `publishAllLibraryVariants()` function is deprecated. It was designed to publish all build variants
-> for Android targets. This approach is not recommended now, as it can cause problems with variant resolution, especially
-> when multiple flavors and build types are used. Use the `publishLibraryVariants()` function, which specifies build variants,
-> instead.
+> **摘要** `publishAllLibraryVariants()` 函数已弃用。它原本用于发布 Android 目标的所有
+> 构建变体。由于这种方式可能导致变体解析问题，尤其是在使用
+> 多种产品风味和构建类型时，因此已不再推荐。请改用 `publishLibraryVariants()` 函数
+> 指定要发布的构建变体。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.2.0: `publishAllLibraryVariants()` is deprecated
+> - 2.2.0 弃用 `publishAllLibraryVariants()`。
 
-### Deprecate `android` target
+### 弃用 `android` 目标 {id=deprecate-android-target}
 
-> **Issue**: [KT-71608](https://youtrack.jetbrains.com/issue/KT-71608)
+> **问题** [KT-71608](https://youtrack.jetbrains.com/issue/KT-71608)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The `android` target name is deprecated in the current Kotlin DSL. Use `androidTarget` instead.
+> **摘要** 当前 Kotlin DSL 已弃用 `android` 目标名称。请改用 `androidTarget`。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.9.0: introduce a deprecation warning when the `android` name is used in Kotlin Multiplatform projects 
-> - 2.1.0: raise this warning to an error
-> - 2.2.0: remove the `android` target DSL from the Kotlin Multiplatform Gradle plugin
+> - 1.9.0 在 Kotlin 多平台项目中使用 `android` 名称时发出弃用警告。
+> - 2.1.0 将此警告升级为错误。
+> - 2.2.0 从 Kotlin 多平台 Gradle 插件中移除 `android` 目标 DSL。
 
-### Deprecate `konanVersion` in `CInteropProcess`
+### 弃用 `CInteropProcess` 中的 `konanVersion` {id=deprecate-konanversion-in-cinteropprocess}
 
-> **Issue**: [KT-71069](https://youtrack.jetbrains.com/issue/KT-71069)
+> **问题** [KT-71069](https://youtrack.jetbrains.com/issue/KT-71069)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The `konanVersion` property in the `CInteropProcess` task is deprecated.
-> Use `CInteropProcess.kotlinNativeVersion` instead.
+> **摘要** `CInteropProcess` 任务的 `konanVersion` 属性已弃用。
+> 请改用 `CInteropProcess.kotlinNativeVersion`。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.1.0: report a warning when the `konanVersion` property is used
-> - 2.2.0: raise this warning to an error
-> - 2.3.0: remove the `konanVersion` property from the Kotlin Gradle plugin
+> - 2.1.0 使用 `konanVersion` 属性时发出警告。
+> - 2.2.0 将此警告升级为错误。
+> - 2.3.0 从 Kotlin Gradle 插件中移除 `konanVersion` 属性。
 
-### Deprecate `destinationDir` in `CInteropProcess`
+### 弃用 `CInteropProcess` 中的 `destinationDir` {id=deprecate-destinationdir-in-cinteropprocess}
 
-> **Issue**: [KT-71068](https://youtrack.jetbrains.com/issue/KT-71068)
+> **问题** [KT-71068](https://youtrack.jetbrains.com/issue/KT-71068)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The `destinationDir` property in the `CInteropProcess` task is deprecated.
-> Use the `CInteropProcess.destinationDirectory.set()` function instead.
+> **摘要** `CInteropProcess` 任务的 `destinationDir` 属性已弃用。
+> 请改用 `CInteropProcess.destinationDirectory.set()` 函数。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.1.0: report a warning when the `destinationDir` property is used
-> - 2.2.0: raise this warning to an error
-> - 2.3.0: remove the `destinationDir` property from the Kotlin Gradle plugin
+> - 2.1.0 使用 `destinationDir` 属性时发出警告。
+> - 2.2.0 将此警告升级为错误。
+> - 2.3.0 从 Kotlin Gradle 插件中移除 `destinationDir` 属性。
 
-### Deprecate `kotlinArtifacts` API
+### 弃用 `kotlinArtifacts` API {id=deprecate-kotlinartifacts-api}
 
-> **Issue**: [KT-74953](https://youtrack.jetbrains.com/issue/KT-74953)
+> **问题** [KT-74953](https://youtrack.jetbrains.com/issue/KT-74953)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The experimental `kotlinArtifacts` API is deprecated. Use the current DSL available in the Kotlin Gradle
-> plugin to [build final native binaries](https://kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html).
-> If it's not sufficient for migration, leave a comment in [this YouTrack issue](https://youtrack.jetbrains.com/issue/KT-74953).
+> **摘要** 实验性 `kotlinArtifacts` API 已弃用。请使用 Kotlin Gradle
+> 插件现有的 DSL [构建最终原生二进制文件](https://kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html)。
+> 如果这些功能无法满足迁移需求，请在[此 YouTrack 问题](https://youtrack.jetbrains.com/issue/KT-74953)下留言。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.2.0: report a warning when the `kotlinArtifacts` API is used
-> - 2.3.0: raise this warning to an error
+> - 2.2.0 使用 `kotlinArtifacts` API 时发出警告。
+> - 2.3.0 将此警告升级为错误。

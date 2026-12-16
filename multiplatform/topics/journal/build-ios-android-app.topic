@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd" id="build-ios-android-app" title="如何构建 Android 应用和 iOS 应用（以及何时使用 Kotlin Multiplatform）">
+  <include-in-head>
+    <![CDATA[
+        <script type="application/ld+json">
+        {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "我能否使用同一个代码库来开发 Android 应用和 iOS 应用呢？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "是的，根据你采用的方法不同，你可以使用相同的代码库为这两个平台构建应用。Kotlin Multiplatform 允许你选择需要共享哪些部分：你可以同时共享逻辑代码和用户界面，也可以只共享逻辑代码而保持用户界面的原生特性，或者仅共享其中的一部分逻辑代码。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "跨平台版本真的比原生版本更好吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "这两种方法并没有哪一种绝对更优，它们只是为实现不同的目标而存在的。跨平台解决方案通常能够减少重复开发的工作量，并加快各平台之间功能的一致性建设，但原生开发则能让你完全控制平台的行为及用户体验。究竟应该选择哪种方法，取决于原生用户体验、性能表现以及平台专属功能集成对你的项目来说到底有多重要。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "使用 Kotlin Multiplatform 可以共享哪些内容？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "借助 Kotlin Multiplatform，你可以自主选择需要共享的内容。使用 Kotlin 和 Compose Multiplatform，你可以共享应用中高达 100% 的代码，包括用户界面部分，同时仍能与原生 API 进行集成；或者，你也可以仅共享逻辑代码，而将用户界面保持为原生形式。Kotlin Multiplatform 允许你共享从小型、针对特定目标的模块到整个应用组件在内的各种内容。领域模型、业务规则、网络通信逻辑、缓存机制以及状态管理相关代码，都属于可以共享的范围。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kotlin Multiplatform 已经准备好用于生产环境了吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "是的，许多团队都在生产环境中使用 Kotlin Multiplatform 来共享业务逻辑，在某些情况下也会用来共享用户界面。其核心工具和语言支持始终保持稳定，而各类专用库及应用场景的成熟度则各有不同。与任何架构决策一样，至关重要的是要根据你所在产品的技术需求和组织架构来测试这种方案是否适用。"
+      }
+    }
+  ]
+}</script>
+    ]]>
+  </include-in-head>
+
+  <tldr>
+    <p>在选择开发方式时，需要考虑原生用户体验对你的产品来说有多重要，以及有多少业务逻辑需要在不同平台上保持相同的运行方式。</p>
+    <p>想想你期望该产品发生多大的变化，以及你能够多容易地调整其架构。</p>
+  </tldr>
+
+  <web-summary>了解如何构建 Android 应用和 iOS 应用，对比各种架构与框架，从而明白 Kotlin Multiplatform 在哪些方面能够发挥作用。</web-summary>
+
+  <p>在同时为 iOS 和 Android 开发应用时，首先需要面对的一个重要决策就是架构方面的选择：是采用原生开发方式，还是通过跨平台技术来共享代码？这一选择会直接影响产品的上市时间、开发成本，以及团队在未来面临的技术复杂性。原生开发能够带来对平台的最佳控制效果和更高的开发质量，但同时也意味着需要维护两个不同的代码库。<a href="cross-platform-mobile-development.topic">跨平台</a>跨平台开发方式则可以通过共享代码来缩短开发周期、降低成本，但与此同时也会引发关于性能、灵活性以及长期维护性等方面的担忧。</p>
+
+  <p>这场讨论也有数据支撑。根据<a href="https://devecosystem-2025.jetbrains.com/">《2025 年开发者生态系统现状》</a>，从 2024 年到 2025 年，跨平台开发和代码共享技术的使用率增长了一倍多。越来越多的团队在探索如何复用代码，同时保持良好的用户体验。</p>
+
+  <!--![KMP usage increased from 7% in 2024 to 18% in 2025 among respondents to the last two Developer Ecosystem surveys](kmp-growth-deveco.svg){width=700}-->
+
+  <img src="kmp-growth-deveco.svg" alt="在最近两次针对开发者生态系统的调查中，使用 KMP 的比例从 2024 年的 7%上升到了 2025 年的 18%" width="700"/>
+
+  <p>在本文中，我们将从实际角度来探讨原生应用与跨平台应用这两种开发方式。我们不会提供一种适用于所有情况的解决方案，而是会分析开发团队在规划、架构设计以及开发实施过程中所面临的各种权衡因素。通过这些分析，你将能够更清晰地了解这两种方式的优缺点，从而为选择最适合自己产品、团队以及具体发展需求的方案奠定坚实的基础。</p>
+
+  <chapter title="如何构建 Android 应用和 iOS 应用：三种主要的架构选择" id="main-architecture-options">
+
+    <p>一旦你决定同时在 iOS 和 Android 平台上发布你的应用，接下来就需要考虑如何在不同平台上进行开发工作。这个决策将会直接影响你后续的应用构建、发布以及后续的开发方向。</p>
+
+    <chapter title="完全原生开发" id="fully-native-development">
+
+      <p>完全原生开发将 iOS 和 Android 视为不同的产品。你需要使用苹果提供的工具和框架来开发一个应用，而使用 Google 提供的工具和框架来开发另一个应用，分别利用每个平台所支持的原生语言、用户界面系统以及 SDK。尽管这两个代码库在某些设计理念上可能存在共性，但从技术层面来看它们仍然是截然不同的，而且每个平台都会在其自身的生态系统和版本更新周期内不断发展演变。</p>
+
+    </chapter>
+
+    <chapter title="跨平台框架（如 Flutter、React Native 等）" id="cross-platform-frameworks">
+
+      <p><a href="cross-platform-frameworks.topic">跨平台框架</a>诸如 Flutter 和 React Native 这样的技术，其目标就是围绕同一个代码库来统一开发流程。这种开发方式使得各团队能够共享业务逻辑代码和用户界面代码，而跨平台层则负责确保该应用能够在不同的操作系统中正常运行。其优势显而易见：同一个代码库即可支持两种平台，从而显著缩短从想法产生到最终版本发布的整个开发周期。</p>
+    </chapter>
+
+    <chapter title="灵活的代码共享机制（Kotlin Multiplatform）" id="flexible-code-sharing">
+
+      <p><a href="https://kotlinlang.org/multiplatform/">Kotlin Multiplatform（KMP）</a>提供了更丰富的代码共享选项。它并不要求团队做出非此即彼的选择，而是允许他们仅共享与自身产品相关的内容，同时仍能够灵活地构建完全原生的使用体验。</p>
+
+      <!--![Illustration of gradual KMP adoption: share part of logic and none of the UI, share all logic without UI, share logic and UI](kmp-graphic.png){width="700"}-->
+      <img src="kmp-graphic.png" alt="KMP 逐步应用的示意图：部分逻辑被共享，而用户界面则不被共享；所有逻辑都被共享，但用户界面仍然不被共享；逻辑与用户界面都被共享" width="700"/>
+
+      <a href="https://kotlinlang.org/multiplatform/"><img src="discover-kmp.svg" alt="了解 Kotlin Multiplatform" width="600" style="block"/></a>
+      <!--[![Discover Kotlin Multiplatform](discover-kmp.svg){width="600" style="block"}](https://www.jetbrains.com/kotlin-multiplatform/)-->
+
+      <p>在接下来的章节中，我们将探讨这三种方法在实际项目中的应用方式，以及它们对日常开发工作意味着什么。</p>
+    </chapter>
+  </chapter>
+  <chapter title="针对 Android 和 iOS 的完全原生开发" id="fully-native-development-for-android-and-ios">
+
+    <p>完全原生开发意味着需要构建两个不同的应用：一个使用苹果提供的工具为 iOS 平台开发，另一个则使用 Google 的工具为 Android 平台开发。每个平台都有自己独立的代码库、开发流程和版本发布机制。实际上，你就是在创建两个解决相同问题但运行在不同生态系统中的产品。</p>
+
+    <p>这种方法的主要优势在于：<b>平台兼容性/适配性</b>。原生应用能够直接使用平台的 UI 框架、交互模式以及无障碍技术，因此开发出在各种设备上都能提供良好使用体验的应用会变得更加容易。由于不存在中间抽象层，动画效果、手势操作以及导航功能都能正常发挥作用，且不会带来任何性能上的负担。</p>
+
+    <p>另一个显著优势在于<b>快速访问平台 API</b>。当苹果或 Google 推出新的系统功能、SDK 或硬件技术时，原生应用可以立即将其集成到自己的产品中。无需等待跨平台层对这些新功能进行适配并提供相应的 API 接口，这对于那些需要利用最先进的操作系统功能或进行深度系统集成的产品来说尤为重要。</p>
+
+    <chapter title="注意事项" id="native-considerations">
+      <p>其中一个需要权衡的问题就是<b>维护成本的增加</b>。维护两个代码库必然会导致在功能开发、错误修复、测试以及长期维护过程中出现重复性工作。此外，为每个平台聘请专门的维护人员也会增加成本，进而延缓那些需要在所有平台上同时推进的改进工作。</p>
+
+      <p>当平台专属的用户体验成为关键区别因素，当你需要尽早或深入地使用操作系统的相关功能，或者当你已经拥有成熟的、独立的 iOS 开发团队和 Android 开发团队时，原生开发无疑是一个非常不错的选择。对于那些共享逻辑部分较少，但对用户界面、性能或硬件集成要求较高的产品来说，原生开发也同样是一种理想的解决方案。</p>
+
+    </chapter>
+
+  </chapter>
+
+  <chapter title="跨平台移动开发框架" id="frameworks-for-cross-platform-mobile-development">
+
+    <p>跨平台框架采用了直接的方式来实现跨平台开发：它们并不创建两种不同的用户界面，而是使用同一个渲染层来让应用在 iOS 和 Android 平台上都能正常运行。开发团队会制作一套统一的 UI 组件以及一个整体上保持一致的应用层，而框架会将这些内容转换成每个平台都能显示和使用的形式。实际上，用户界面与业务逻辑一样，都具有很高的复用性。</p>
+
+    <p>最明显的优势在于<b>提高了用户界面代码的复用率</b>。大量代码，有时甚至是大部分代码，都可以被纳入同一个代码库中。这样一来，同步开发这两个平台的功能并同时推送更新就变得容易多了。因此，各个开发团队通常能够更快地实现 iOS 与 Android 版本之间的功能同步，因为新的功能、修复措施以及用户界面升级通常只需要进行一次开发即可应用于两个平台。</p>
+
+    <p>当<b>一致性和交付速度比平台细节更重要</b>时，这种模式尤其有吸引力。统一的界面层能减少平台团队间的协调工作，简化规划、测试和版本管理，也能降低某个平台在功能或视觉设计上落后于其他平台的风险。</p>
+
+    <chapter title="注意事项" id="cross-platform-considerations">
+
+      <p>然而，跨平台框架存在一些局限性。<b>抽象层面的权衡取舍</b>渲染层位于你的代码与操作系统之间，因此你实际上并不是在直接使用平台专属的 UI 框架。虽然这种抽象机制能够消除许多差异，但某些原生行为、交互方式或特殊情况可能会因此变得更加难以定义或调整。当你需要超越这种抽象层所提供的功能时，往往就必须编写平台专属的代码。</p>
+
+      <p>还有<b>生态系统与插件依赖性</b>。该框架及其配套工具能够支持新的操作系统功能、设备性能以及第三方 SDK。如果某些功能目前还不可用，相关团队可能就需要等待一段时间，或者自行开发定制的连接组件，又或者调整他们的开发计划。</p>
+
+      <p>简而言之，跨平台框架旨在实现跨平台的重用与同步，这类框架既具有明显的优势，也存在某些结构上的限制。</p>
+    </chapter>
+  </chapter>
+  <chapter title="Kotlin Multiplatform：灵活的代码共享方案" id="kotlin-multiplatform-flexible-code-sharing">
+
+    <p>Kotlin Multiplatform 更像是一系列可供选择的方案，而非一种固定的架构设计。它并不要求开发者必须完全采用共享代码库这种方式；开发团队可以根据实际需求来决定哪些代码部分应该被共享，以及何时进行共享。</p>
+
+    <p>在这个范围的一端，<a href="https://kotlinlang.org/compose-multiplatform/">Compose Multiplatform</a>，也就是 Kotlin Multiplatform 生态系统中的一款声明式 UI 框架，能够让开发团队在多个平台上共享用户界面。当一个项目需要在 iOS 和 Android 平台上采用统一的设计体系、一致的交互模式以及相同的呈现层，同时仍能生成原生代码时，这种框架就会显得非常有用。在这种架构中，屏幕布局、导航逻辑以及 UI 状态都存储在共享代码中，而每个平台则保留自己的应用入口点以及针对该平台的特定集成功能。</p>
+
+    <a href="https://kotlinlang.org/compose-multiplatform/"><img src="explore-compose.svg" alt="探索 Compose Multiplatform" width="500"/></a>
+    <p>你可以将共享模块的应用范围限制在系统的某个特定部分，比如定价引擎、验证模块或同步策略这些在两个平台上都需要保持相同功能的组件。这种方式有利于实现逐步推进的应用方案：团队可以先从使用一个共享模块开始，评估其效果，然后再逐渐扩展应用范围。随着需求的变化，共享代码与平台专属代码之间的界限也可能会发生变动。</p>
+
+    <p>对于具备 Kotlin 使用经验的团队来说，这是一个合理的选择：Android 项目继续使用 Kotlin 开发，而 iOS 项目则通过使用 Swift 或 SwiftUI 来保持原生开发方式。这样做的目的并非是为了最大化代码的重用程度，而是为了在必要时根据实际需求共享代码，从而降低开发成本或风险，同时不会影响产品的最终设计决策。</p>
+
+    <p>实际上，Kotlin Multiplatform 并不是要在原生代码与跨平台代码之间做出选择，它的目的在于保持架构的灵活性，并且只在那些确实能够带来实际价值的情况下才共享代码。</p>
+
+    <a href="https://kotlinlang.org/case-studies/?type=multiplatform"><img src="kmp-success-stories.svg" alt="借鉴 Kotlin Multiplatform 的成功经验" width="500"/></a>
+
+    <chapter title="注意事项" id="flexible-considerations">
+
+      <list>
+        <li><b>需要明确的架构边界：</b> 各团队需要确定哪些代码应该属于共享代码，哪些应该属于平台专用代码，这一决策过程实际上涉及一定的架构规划工作。</li>
+        <li><b>跨平台协作：</b> 共享模块意味着 Android 团队和 iOS 团队需要在版本更新以及共享逻辑的修改方面保持协调一致。</li>
+        <li><b>不同应用场景下，生态系统的成熟程度也会有所不同。</b> 某些库或集成方案可能仍然需要平台专属的实现方式。</li>
+      </list>
+    </chapter>
+  </chapter>
+  <chapter title="比较原生框架、跨平台框架以及 Kotlin Multiplatform" id="comparing-native-cross-platform-frameworks-and-kotlin-multiplatform">
+
+    <p>下表总结了原生开发、跨平台框架与 Kotlin Multiplatform 之间的主要区别。</p>
+
+    <table style="both">
+      <tr>
+        <td></td>
+        <td>完全原生开发</td>
+        <td>跨平台框架（Flutter、React Native）</td>
+        <td>灵活的代码共享机制（Kotlin Multiplatform）</td>
+      </tr>
+      <tr>
+        <td>代码共享</td>
+        <td width="250">无</td>
+        <td width="250">大部分或全部代码都是共享的。</td>
+        <td width="250">选择性使用：从小模块开始，逐步扩展到应用的大部分功能。</td>
+      </tr>
+      <tr>
+        <td>用户界面设计策略</td>
+        <td>在每个平台上都采用原生技术实现（SwiftUI/UIKit、Compose/Views）</td>
+        <td>单个共享的用户界面层被直接呈现出来，或者被桥接到了原生系统上。</td>
+        <td>要么是完全原生的用户界面，要么是通过 Compose Multiplatform 实现的共享用户界面。</td>
+      </tr>
+      <tr>
+        <td>API 访问权限</td>
+        <td>能够完全、即时地使用所有平台的 API</td>
+        <td>通过插件/中间层来实现间接连接</td>
+        <td>可以通过各种平台层进行完全访问；共享代码与具体平台无关</td>
+      </tr>
+      <tr>
+        <td>最佳匹配方案</td>
+        <td>那些在平台专属的用户体验、性能或操作系统层面存在特殊设计的应用</td>
+        <td>那些优先使用同一代码库、并致力于实现各平台间功能同步发展的团队</td>
+        <td>那些既希望拥有原生用户体验，同时又希望减少业务逻辑中重复代码的团队</td>
+      </tr>
+      <tr>
+        <td>主要的权衡因素</td>
+        <td>重复的业务逻辑会导致开发与维护成本增加。</td>
+        <td>对原生用户体验的控制力较弱，且必须依赖框架/插件生态系统。</td>
+        <td>需要明确的架构边界，以及一定的跨平台协作机制。</td>
+      </tr>
+    </table>
+
+    <p>借助 Kotlin Multiplatform，团队可以自主决定要共享哪些内容以及何时共享。你或许可以先从小处入手，先共享业务逻辑或部分用户界面代码，然后逐渐逐步添加更多内容。这种方式使得代码共享具有渐进性且可逆性，而不是需要一次性的决策；这样一来，架构设计就变成了一种灵活的、可以不断发展的方案，而不再是一种固定的承诺。</p>
+
+    <p>你可以通过以下这些对比来更深入地了解 Kotlin Multiplatform：<a href="https://kotlinlang.org/docs/multiplatform/kotlin-multiplatform-flutter.html">Kotlin Multiplatform 与 Flutter</a>和<a href="https://kotlinlang.org/docs/multiplatform/kotlin-multiplatform-react-native.html">Kotlin Multiplatform 与 React Native 的对比</a>。</p>
+  </chapter>
+  <chapter title="如何为 Android 应用和 iOS 应用选择合适的开发方式" id="how-to-choose-the-right-approach">
+
+    <p>在完全采用原生开发方式与各种跨平台解决方案之间做出选择，是一个至关重要的架构决策。</p>
+
+    <chapter title="平台原生用户体验的重要性" id="importance-of-platform-native-ux">
+
+      <p>首先需要考虑的因素是原生用户体验的重要性。如果你的产品依赖于严格遵循平台规范、采用专门的交互方式或实现与操作系统的深度集成，那么那些能够保持对原生用户界面的完全控制的方法无疑能够有效降低长期风险。而如果不同平台之间的视觉效果及交互方式差异并不明显，那么使用统一的用户界面层来实现代码的重用，或许也是一个可行的折中方案。</p>
+    </chapter>
+    <chapter title="所需的逻辑共享程度" id="degree-of-logic-sharing-required">
+
+      <p>另一个需要考虑的因素是逻辑共享的必要性。有些产品要求在不同平台上使用相同的业务规则、数据模型和工作流程；而另一些产品则可以从共享用户界面层的核心部分中获益。你和你的团队需要明确系统中哪些组件必须保持完全一致，哪些组件可以有所不同。这样才能够避免出现逻辑共享不足（导致关键逻辑被重复编写）或共享过度（造成不必要的统一性）的情况。</p>
+    </chapter>
+    <chapter title="架构决策的可逆性" id="reversibility-of-architectural-decisions">
+
+      <p>架构决策的可逆性也是另一个需要重点考虑的因素。某些选择会让你陷入某种特定的架构中，之后想要对其进行修改将会耗费大量成本，尤其是当用户界面与底层功能紧密相连时。那些允许你逐步调整通用代码与平台专属代码之间的界限的架构，能够有效降低未来进行调整或重构所需的成本。</p>
+    </chapter>
+    <chapter title="产品预期的使用寿命及其发展趋势" id="expected-product-lifespan-and-evolution">
+
+      <p>最后，还需要考虑产品的预期使用寿命及其发展演变趋势。那些会经历重大变化、会增加新功能，或者需要适应新的平台技术的产品，更适合采用那种能够明确划分各功能模块的职责、并限制各组件之间的依赖关系的设计方案。我们的目标并不是立即实现代码的最大化复用，而是要选择一种能够确保随着产品的不断发展与变化，这些变更仍然能够被有效管理的设计方法。</p>
+    </chapter>
+  </chapter>
+
+  <chapter title="双平台开发中常见的错误" id="common-mistakes-in-dual-platform-development">
+
+    <chapter title="将各种平台视为完全相同的存在" id="treating-platforms-as-identical">
+
+      <p>最常见的错误之一就是将所有平台视为完全相同的。iOS 和 Android 在用户期望、系统行为以及技术限制方面存在差异。如果在这两个平台上使用相同的交互模式或流程，即使功能上实现了完全一致，用户体验也会出现一些不适感。功能上的一致性比视觉或行为上的统一性更为重要。</p>
+    </chapter>
+
+    <chapter title="在不考虑用户体验的情况下过度设计用户界面" id="oversharing-ui-without-ux-consideration">
+
+      <p>另一个常见的问题是，人们在开发过程中不考虑其对用户体验的影响，就盲目地过度使用可共享的界面元素。虽然共享屏幕和组件确实可以缩短开发时间，但这样做也会使不同平台之间的交互规范变得统一，从而限制了原生交互方式的使用。当用户界面变得过于通用化时，产品的可用性、无障碍性以及长期使用的稳定性都会受到影响。</p>
+    </chapter>
+    <chapter title="低估了维护成本" id="underestimating-maintenance-costs">
+
+      <p>许多团队常常低估维护成本。跨平台应用不仅会使测试和版本发布的工作量增加一倍以上，还会带来协调上的额外负担，引发更多的边缘情况，并导致需要支持的操作系统版本和设备种类变得更多。忽视这一现实会导致版本发布流程出现问题，进而加剧技术债务。</p>
+    </chapter>
+    <chapter title="避免架构锁定" id="locking-into-irreversible-architecture">
+
+      <p>选择一种不可更改的架构也是另一种结构上的错误。根据你采取的不同方法，后来在判断哪些内容应该被共享、哪些内容属于平台专属时改变主意，可能会带来巨大的代价。当产品的发展方向或平台需求发生变化时，这些僵化的限制会使得常规的改进工作变成大规模的重构工程。</p>
+    </chapter>
+    <chapter title="忽视团队的专业能力" id="ignoring-team-expertise">
+
+      <p>最后，忽视团队的专业能力会导致不必要的摩擦。那些在纸上看起来很完美的架构，如果与构建它们的人所具备的技能、经验以及工作流程不相匹配，那么在实际应用中很可能会失败。要想保持稳定的开发速度，通常需要使所选择的技术方案与团队的实际工作流程相协调，而不是让它们产生冲突。</p>
+    </chapter>
+  </chapter>
+  <chapter title="常见问题" id="faq">
+
+    <p><b>问：我能否使用同一个代码库来开发 Android 应用和 iOS 应用呢？</b></p>
+
+    <p><b>答：</b> 是的，根据你采用的方法不同，你可以使用相同的代码库为这两个平台构建应用。Kotlin Multiplatform 允许你选择需要共享哪些内容：你可以同时共享逻辑代码和用户界面，也可以只共享逻辑代码而保持用户界面的原生特性，或者仅共享其中的一部分逻辑代码。</p>
+
+    <p><b>问：跨平台应用是否比原生应用更好？</b></p>
+
+    <p><b>答：</b> 这两种方法并没有哪一种绝对更优，它们只是为实现不同的目标而存在的。跨平台解决方案通常能够减少重复开发的工作量，并加快各平台之间功能的一致性建设，但原生开发则能让你完全控制平台的行为及用户体验。究竟应该选择哪种方法，取决于原生用户体验、性能表现以及平台专属功能集成对你的项目来说到底有多重要。</p>
+
+    <p><b>问：使用 Kotlin Multiplatform 可以共享哪些内容？</b></p>
+
+    <p><b>答：</b>通过 Kotlin Multiplatform，你可以自主选择哪些代码部分进行共享。使用 Kotlin 与 Compose Multiplatform，你可以共享应用中高达 100%的代码，包括用户界面相关代码，同时仍能与原生 API 进行集成；或者，你也可以仅共享逻辑代码，而将用户界面保持为原生形式。Kotlin Multiplatform 允许你共享从小型、针对特定目标的模块到整个应用组件在内的各种代码。领域模型、业务规则、网络通信逻辑、缓存机制以及状态管理相关代码，都属于可以被共享的代码范围。</p>
+
+    <p><b>问：Kotlin Multiplatform 已经可以用于生产环境了吗？</b></p>
+
+    <p><b>答：</b>的确，许多团队都在生产环境中使用 Kotlin Multiplatform 来共享业务逻辑，在某些情况下也会用来共享用户界面。其核心工具和语言支持本身是稳定的，但专用库及应用场景的成熟程度则各有不同。与任何架构决策一样，至关重要的是要根据你产品的技术需求和组织架构来测试这种方案是否适用。</p>
+
+    <p><b>问：我可以先从原生开发开始，之后再采用 Kotlin Multiplatform 吗？</b></p>
+
+    <p><b>答：</b> 是的，Kotlin Multiplatform 正是为逐步推广而设计的——你可以在现有的原生项目中添加共享模块，而无需重写原有的代码；随着团队逐渐熟悉这种技术，并且其优势变得越来越明显，你也可以逐步扩大共享代码的应用范围。</p>
+
+    <p><b>问：使用 Kotlin Multiplatform 构建 iOS 应用，是否需要一台 Mac？</b></p>
+
+    <p><b>答：</b> 是的，由于苹果公司的工具要求，构建和运行 Kotlin Multiplatform 项目中的 iOS 部分需要使用安装了 Xcode 的 macOS 机器。而 Android、桌面端、Web 和服务器端的开发则可以在 Windows 和 Linux 上进行。有关完整的环境配置说明，请参阅……
+      <a href="https://kotlinlang.org/docs/multiplatform/quickstart.html">Kotlin Multiplatform 快速入门指南</a>
+      指南。</p>
+
+    <p><b>问：Kotlin Multiplatform 与 Flutter 这样的跨平台框架有何不同？</b></p>
+
+    <p><b>答：</b> 像 Flutter 这样的跨平台框架会为 UI 和逻辑部分使用同一个渲染层。而 Kotlin Multiplatform 采取了不同的方法——它允许开发团队有选择地仅共享那些对他们的产品来说真正有用的内容。这样一来，iOS 应用就可以继续使用 Swift 或 SwiftUI 保持原生特性，同时只共享用 Kotlin 编写的业务逻辑代码。如需详细对比，请参阅……
+      <a href="https://kotlinlang.org/docs/multiplatform/kotlin-multiplatform-flutter.html">Kotlin Multiplatform 与 Flutter</a>。</p>
+
+    <a href="get-started.topic">
+      <img src="get-started-with-kmp.svg" alt="开始使用 Kotlin Multiplatform" width="500"/>
+    </a>
+  </chapter>
+
+  <chapter title="术语表" id="glossary">
+    <deflist>
+      <def title="Compose Multiplatform">
+        Kotlin Multiplatform 生态系统中的一种声明式 UI 框架，用于实现跨平台的用户界面共享功能。
+      </def>
+      <def title="共享模块">
+        Kotlin Multiplatform 代码库中的一部分，其中包含了通用逻辑以及可选的共享用户界面，这些内容可以在多个平台上复用，从而有效避免代码重复编写。
+      </def>
+      <def title="逐步采用这种方式进行推广">
+        先从一个简单的共享模块开始，逐步增加共享代码的数量，而不是在一开始就决定对整个架构进行彻底的重写。
+      </def>
+      <def title="插件或桥接依赖项">
+        跨平台框架之所以需要依赖插件或桥接机制来访问原生平台的 API，而不是直接调用这些 API，原因就在于这一点。
+      </def>
+    </deflist>
+  </chapter>
+
+  <chapter title="总结" id="conclusion">
+
+    <p>构建 iOS 应用和 Android 应用并没有唯一正确的方法。关键在于将这一决策视为一种架构层面的选择，而非工具使用上的偏好。平台专属的用户体验需求、对业务逻辑一致性的要求，以及未来进行修改时可能产生的成本，都应该成为你在区分通用代码与平台专属代码时所需要考虑的因素。</p>
+
+    <p>与其追求代码的最大复用性，不如注重其适应性。像 Kotlin Multiplatform 这样的技术，能够让你根据需求随时调整那些可以被共享的部分，因此当产品不断发展变化时，这类技术往往能更好地适应这些变化。正确的选择不仅能帮助你实现当前的目标，还能确保未来的修改仍然能够被有效管理。</p>
+  </chapter>
+</topic>

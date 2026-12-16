@@ -50,3 +50,234 @@ html .article .emphasis {
     font-weight: 600;
     font-style: normal;
 }
+
+/* 教程导航和独立操作按钮。 */
+.article a.link.kotlin-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 7px 23px;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  background: #7f52ff;
+  color: white;
+  line-height: 24px;
+  font-weight: 400;
+  text-align: center;
+  text-decoration: none;
+}
+
+.article a.kotlin-action[data-mode="rock"] {
+  background: var(--wh-color-text-heading, #19191c);
+  color: var(--wh-color-bg-main, white);
+}
+
+.article a.kotlin-action[data-mode="outline"] {
+  background: transparent;
+  color: inherit;
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.article a.link.kotlin-action:hover {
+  background: #6b46db;
+  color: white;
+}
+
+.article a.kotlin-action:focus-visible {
+  outline: 2px solid var(--wh-color-text-heading, #6440d9);
+  outline-offset: 3px;
+}
+
+.article a.kotlin-action[data-icon="arrow-right"]::after,
+.article a.kotlin-action[data-icon="arrow-left"]::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 14px;
+  background: currentColor;
+  clip-path: polygon(0 43%, 65% 43%, 65% 0, 100% 50%, 65% 100%, 65% 57%, 0 57%);
+}
+.article a.kotlin-action[data-icon="arrow-left"]::before { transform: rotate(180deg); }
+.article a.kotlin-action[data-icon="download"]::after { content: "↓"; }
+
+/* 教程导航铺满正文，独立操作按钮仍按内容确定宽度。 */
+.article #tour-nav {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  max-width: var(--wh-max-width-l, 706px);
+  padding: 0;
+  list-style: none;
+}
+
+.article #tour-nav > li.list__item,
+.article #tour-nav > li.list__item > p {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.article #tour-nav > li::before { display: none; }
+.article #tour-nav .kotlin-action { width: 100%; }
+
+@media (max-width: 640px) {
+  .article #tour-nav {
+    grid-auto-flow: row;
+    row-gap: 22px;
+  }
+}
+
+/* 只调整顶层练习，保留提示和参考答案的原生开关。 */
+.article dl[data-appearance="clear"] > .definition-list__group {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-top: 1px solid var(--wh-color-border-default, #d1d1d2);
+  border-radius: 0;
+  background: transparent;
+
+  &:last-child {
+    border-bottom: 1px solid var(--wh-color-border-default, #d1d1d2);
+  }
+
+  & > dt.collapse__header {
+    display: flex;
+    padding: 24px 0 24px 40px;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 530;
+  }
+
+  /* IDE 将开关放在标题末尾，独立构建放在开头。保留原生点击和键盘行为。 */
+  & > dt > .collapse__button {
+    top: 24px;
+    left: 0;
+    width: 28px;
+    height: 28px;
+    color: var(--wh-color-text-heading, inherit);
+    transform: none;
+  }
+
+  & > dt > .collapse__button > svg { display: none; }
+
+  & > dt > .collapse__button::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 8px;
+    width: 12px;
+    height: 12px;
+    box-sizing: border-box;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    border-radius: 1px;
+    background: none;
+    transform: rotate(45deg);
+  }
+
+  & > dt.collapse__header--expanded > .collapse__button { transform: rotate(180deg); }
+
+  & > .collapse__body {
+    /* Writerside 的默认左右内边距使用了 !important。 */
+    padding: 0 !important;
+  }
+
+  & > .collapse__body > dd {
+    margin: 0;
+    padding: 0 0 32px;
+  }
+
+  & > .collapse__body > dd > :is(.kotlin-playground__wrapper, .code-collapse__wrapper):not(:first-child) {
+    margin-top: 24px;
+  }
+}
+
+dl[data-numbered="true"] { counter-reset: exercise; }
+dl[data-numbered="true"] > .definition-list__group { counter-increment: exercise; }
+dl[data-numbered="true"] > .definition-list__group > dt::before {
+  content: counter(exercise) ". ";
+  flex: none;
+  margin-inline-end: 16px;
+}
+
+.tour-progress {
+  display: block;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Writerside 会省略上游的 panels。用首项锚点限定卡片样式，普通定义列表保持原样。 */
+dl.definition-list:has(> div > dt:is(
+  #kotlin-tour-starting-page, #kotlin-tour-whats-next, #kotlin-ai-skills,
+  #api-references-cards, #native-swift-export-cards
+)) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(40%, min(100%, 270px)), 1fr));
+  gap: 20px;
+
+  & > .definition-list__group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    padding: 22px;
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  & .tour-resume {
+    margin-inline-start: 16px;
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  & dt {
+    font-size: 1.2em;
+    line-height: 1.35;
+  }
+
+  & dd {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin: 12px 0 0;
+  }
+
+  & dd > p:last-child {
+    margin-top: auto;
+    padding-top: 20px;
+  }
+
+  & dd > p:last-child > a.link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 18px;
+    border: none;
+    border-radius: 24px;
+    background: #6440d9;
+    color: white;
+    text-decoration: none;
+  }
+
+  & dd > p:last-child > a.link::after {
+    content: "→";
+  }
+
+  & dd > p:last-child > a.link:hover {
+    background: #5130ba;
+  }
+
+  & dd > p:last-child > a.link:focus-visible {
+    outline: 2px solid var(--wh-color-text-heading, currentColor);
+    outline-offset: 3px;
+  }
+}

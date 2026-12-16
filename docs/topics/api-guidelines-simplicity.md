@@ -1,53 +1,37 @@
-[//]: # (title: Simplicity)
+[//]: # (title: 简洁性)
 
-The fewer concepts your users need to understand and the more explicitly these are communicated, the simpler their mental
-model is likely to be. This can be achieved by limiting the number of operations and abstractions in the API.
+需要掌握的概念越少，解释越清楚，用户就越容易理解库的工作方式。为此，可以限制 API 中操作和抽象的数量。
 
-Ensure that the [visibility](visibility-modifiers.md) of declarations in your library is set appropriately to keep internal implementation details
-out of the public API. Only APIs that are explicitly designed and documented for public use should be accessible to users.
+为库中的声明设置恰当的[可见性](visibility-modifiers.md)，避免在公开 API 中暴露内部实现细节。用户应当只能访问那些明确为公开使用而设计、并且有文档说明的 API。
 
-In the next part of the guide, we'll discuss some guidelines for promoting simplicity.
+以下做法有助于保持 API 简洁。
 
-## Use explicit API mode
+## 使用显式 API 模式 {id=use-explicit-api-mode}
 
-We recommend using the [explicit API mode](whatsnew14.md#explicit-api-mode-for-library-authors) feature of the Kotlin compiler,
-which forces you to explicitly state your intentions when you're designing the API for your library.
+建议启用 Kotlin 编译器的[显式 API 模式](whatsnew14.md#explicit-api-mode-for-library-authors)。在这种模式下，你必须在设计库的 API 时明确表达自己的意图。
 
-With explicit API mode, you must:
+* 公开声明时，显式添加可见性修饰符，避免依赖默认的公有可见性。这能促使你仔细考虑要将哪些声明纳入公开 API。
+* 显式指定所有公有函数的返回类型和公有属性的类型，避免类型推断结果的变化意外改变 API。
 
-* Add visibility modifiers to your declarations to make them public, instead of relying on the default public visibility. This ensures that you've considered what you're exposing as part of the public API.
-* Define the types for all your public functions and properties to prevent unintended changes to your API from inferred types.
+## 复用已有概念 {id=reuse-existing-concepts}
 
-## Reuse existing concepts
+复用已有类型可以控制 API 的规模。例如，需要表示时长时，可以直接使用 [`kotlin.time.Duration`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/)，省去定义新类型的工作。这样既能简化开发，也能提高与其他库的互操作性。
 
-One way to limit the size of your API is to reuse existing types. For example, instead of creating a new type for durations, you can use [`kotlin.time.Duration`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/).
-This approach not only streamlines development but also improves interoperability with other libraries.
+依赖第三方库的类型或平台专属类型时要慎重，因为这可能会让你的库与特定依赖或平台紧密绑定，代价有时会超过收益。
 
-Be careful when relying on types from third-party libraries or platform-specific types, as they can tie your library to these elements.
-In such cases, the costs may outweigh the benefits.
+`String`、`Long`、`Pair` 和 `Triple` 等通用类型往往很实用。不过，如果自定义抽象数据类型更适合封装领域逻辑，就值得为此定义新类型。
 
-Reusing common types such as `String`, `Long`, `Pair`, and `Triple` can be effective, but this should not stop you from
-developing abstract data types if they better encapsulate domain-specific logic.
+## 定义核心 API 并在此基础上扩展 {id=define-and-build-on-top-of-core-api}
 
-## Define and build on top of core API
+另一种保持简洁的方法是围绕少数核心操作建立一个小型概念模型。先用文档清楚说明这些操作的行为，再直接复用或组合核心函数来开发新操作，扩展 API。
 
-Another route to simplicity is to define a small conceptual model based around a limited set of core operations.
-Once the behavior of these operations is clearly documented, you can expand the API by developing new operations that
-build directly on or combine these core functions.
+* 在 [Kotlin Flow API](coroutines-flow.md) 中，[`filter`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/filter.html) 和 [`map`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/map.html) 等常用操作都基于 [`transform`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/transform.html) 实现。
+* 在 [Kotlin 时间 API](time-measurement.md) 中，[`measureTime`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/measure-time.html) 函数使用了 [`TimeSource.Monotonic`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-time-source/-monotonic/)。
 
-For example:
+在核心组件上构建其他操作通常很有帮助，但也可以灵活处理。例如，你可以提供经过优化的实现或平台专属的变体，以扩展功能或支持更多种类的输入。
 
-* In the [Kotlin Flows API](flow.md), common operations like [`filter`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/filter.html) and [`map`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/map.html) are built on top of the [`transform`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/transform.html) operation.
-* In the [Kotlin Time API](time-measurement.md) the [`measureTime`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/measure-time.html) function utilizes [`TimeSource.Monotonic`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-time-source/-monotonic/).
+只要用户能用核心操作解决较复杂的问题，又能在保持行为不变的前提下用其他操作重构解法，概念模型就能保持简洁。
 
-While it's often beneficial to base additional operations on these core components, it's not always necessary.
-You may find opportunities to introduce optimized or platform-specific variations that expand the functionality or adapt more broadly to different inputs.
+## 下一步 {id=next-step}
 
-As long as users are able to solve non-trivial problems with the core operations and can refactor their solutions with
-additional operations without altering any behavior, the simplicity of the conceptual model is preserved.
-
-## Next step
-
-In the next part of the guide, you'll learn about readability. 
-
-[Proceed to the next part](api-guidelines-readability.md)
+下一节将介绍如何提高 API 的[可读性](api-guidelines-readability.md)。

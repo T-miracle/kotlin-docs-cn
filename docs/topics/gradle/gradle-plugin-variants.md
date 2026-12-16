@@ -1,48 +1,31 @@
-[//]: # (title: Support for Gradle plugin variants)
+[//]: # (title: Gradle 插件变体支持)
 
-Gradle 7.0 introduced a new feature for Gradle plugin authors
-— [plugins with variants](https://docs.gradle.org/7.0/userguide/implementing_gradle_plugins.html#plugin-with-variants).
-This feature makes it easier to add support for latest Gradle features while maintaining compatibility with older Gradle versions. 
-Learn more about [variant selection in Gradle](https://docs.gradle.org/current/userguide/variant_model.html).
+从 Gradle 7.0 开始，插件作者可以[为插件提供多个变体](https://docs.gradle.org/7.0/userguide/implementing_gradle_plugins.html#plugin-with-variants)。借助这项功能，插件可以在保持对较早 Gradle 版本兼容性的同时，支持新版本的功能。详见 [Gradle 如何选择变体](https://docs.gradle.org/current/userguide/variant_model.html)。
 
-With Gradle plugin variants, the Kotlin team can ship different Kotlin Gradle plugin (KGP) variants for different Gradle versions. 
-The goal is to support the base Kotlin compilation in the `main` variant, which corresponds to the oldest supported versions of
-Gradle. Each variant will have implementations for Gradle features from a corresponding release. The latest variant will
-support the latest Gradle feature set. With this approach, it is possible to extend support for older Gradle versions 
-with limited functionality.
+通过 Gradle 插件变体，Kotlin 团队可以针对不同的 Gradle 版本发布不同的 Kotlin Gradle 插件（KGP）变体。其中，`main` 变体面向受支持的最早一批 Gradle 版本，提供基本的 Kotlin 编译功能。每个变体都针对相应版本的 Gradle 功能提供实现，最新变体支持最新的 Gradle 功能集。这样，即使部分功能受限，也能延长对旧版 Gradle 的支持时间。
 
-Currently, there are the following variants of the Kotlin Gradle plugin:
+Kotlin Gradle 插件目前提供以下变体：
 
-| Variant's name | Corresponding Gradle versions |
+| 变体名称 | 对应的 Gradle 版本 |
 |----------------|-------------------------------|
-| `main`         | 7.6.0–7.6.3                   |
-| `gradle80`     | 8.0–8.0.2                     |
-| `gradle81`     | 8.1.1                         |
-| `gradle82`     | 8.2.1–8.4                     |
-| `gradle85`     | 8.5                           |
-| `gradle86`     | 8.6-8.7                       |
-| `gradle88`     | 8.8-8.10                      |
-| `gradle811`    | 8.11-8.12                     |
-| `gradle813`    | 8.13 and higher               |
+| `main`         | 8.14–9.5                      |
+| `gradle96`     | 9.6–9.8                       |
 
-In future Kotlin releases, more variants will be added.
+后续 Kotlin 版本还会增加更多变体。
 
-To check which variant your build uses, enable
-the [`--info` log level](https://docs.gradle.org/current/userguide/logging.html#sec:choosing_a_log_level) and find a
-string in the output starting with `Using Kotlin Gradle plugin`, for example, `Using Kotlin Gradle plugin main variant`.
+要检查构建使用的是哪个变体，请启用 [`--info` 日志级别](https://docs.gradle.org/current/userguide/logging.html#sec:choosing_a_log_level)，然后在输出中查找以 `Using Kotlin Gradle plugin` 开头的行，例如 `Using Kotlin Gradle plugin main variant`。
 
-## Troubleshooting
+## 排查问题 {id=troubleshooting}
 
-> Here are workarounds for some known issues with variant selection in Gradle:
-> * [ResolutionStrategy in pluginManagement is not working for plugins with multivariants](https://github.com/gradle/gradle/issues/20545)
-> * [Plugin variants are ignored when a plugin is added as the `buildSrc` common dependency](https://github.com/gradle/gradle/issues/20847)
+> 以下链接介绍了 Gradle 选择变体时一些已知问题的解决办法：
+> * [pluginManagement 中的 ResolutionStrategy 对多变体插件不起作用](https://github.com/gradle/gradle/issues/20545)
+> * [将插件作为 `buildSrc` 的普通依赖项添加时，插件变体会被忽略](https://github.com/gradle/gradle/issues/20847)
 >
 {style="note"}
 
-### Gradle can't select a KGP variant in a custom configuration
+### Gradle 无法在自定义配置中选择 KGP 变体 {id=gradle-can-t-select-a-kgp-variant-in-a-custom-configuration}
 
-This is an expected situation that Gradle can't select a KGP variant in a custom configuration.
-If you use a custom Gradle configuration:
+在自定义配置中，Gradle 默认无法选择 KGP 变体，这是预期行为。假设你使用了以下自定义 Gradle 配置：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -65,7 +48,7 @@ configurations.register("customConfiguration") {
 </tab>
 </tabs>
 
-And want to add a dependency on the Kotlin Gradle plugin, for example:
+并且希望添加对 Kotlin Gradle 插件的依赖，例如：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -88,7 +71,7 @@ dependencies {
 </tab>
 </tabs>
 
-You need to add the following attributes to your `customConfiguration`:
+那么，你需要为 `customConfiguration` 添加以下属性：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -143,7 +126,7 @@ configurations {
 </tab>
 </tabs>
 
-Otherwise, you will receive an error similar to this:
+否则，就会收到类似下面的错误消息：
 
 ```none
  > Could not resolve all files for configuration ':customConfiguration'.
@@ -158,6 +141,6 @@ Otherwise, you will receive an error similar to this:
                  - Unmatched attributes:
 ```
 
-## What's next?
+## 下一步 {id=what-s-next}
 
-Learn more about [Gradle basics and specifics](https://docs.gradle.org/current/userguide/userguide.html).
+进一步了解 [Gradle 基础知识和具体用法](https://docs.gradle.org/current/userguide/userguide.html)。

@@ -1,303 +1,263 @@
-[//]: # (title: Advent of Code puzzles in idiomatic Kotlin)
+[//]: # (title: 用 Kotlin 惯用写法解答 Advent of Code 谜题)
 
-[Advent of Code](https://adventofcode.com/) is an annual December event, where holiday-themed puzzles are published
-every day from December 1 to December 25. With the permission of [Eric Wastl](http://was.tl/), creator of Advent of Code,
-we'll show how to solve these puzzles using the idiomatic Kotlin style:
+[Advent of Code](https://adventofcode.com/) 是每年 12 月举办的编程解谜活动。按传统，从 12 月 1 日到 25 日，每天都会发布一道节日主题的谜题。经活动创办人 [Eric Wastl](http://was.tl/) 许可，我们将在这里演示如何用地道的 Kotlin 代码解答这些谜题：
 
+* [Advent of Code 2025](https://www.youtube.com/playlist?list=PLlFc5cFwUnmx9-VIcfxqhjHrwD3Lab4o4)
 * [Advent of Code 2024](https://www.youtube.com/playlist?list=PLlFc5cFwUnmwHaD3-qeoLHnho_PY2g9JX)
 * [Advent of Code 2023](https://www.youtube.com/playlist?list=PLlFc5cFwUnmzk0wvYW4aTl57F2VNkFisU)
 * [](#advent-of-code-2022)
 * [](#advent-of-code-2021)
 * [](#advent-of-code-2020)
 
-## Get ready for Advent of Code
+## 为 Advent of Code 做准备 {id=get-ready-for-advent-of-code}
 
-We'll take you through the basic tips on how to get up and running with solving Advent of Code challenges with Kotlin:
+下面两项资源能帮你快速上手，用 Kotlin 挑战 Advent of Code：
 
-* Use [this GitHub template](https://github.com/kotlin-hands-on/advent-of-code-kotlin-template) to create projects
-* Check out the welcome video by Kotlin Developer Advocate, Sebastian Aigner:
+* 使用[这个 GitHub 模板](https://github.com/kotlin-hands-on/advent-of-code-kotlin-template)创建项目。
+* 观看 Kotlin 开发者布道师 Sebastian Aigner 录制的入门视频：
 
-<video width="560" height="315" src="https://www.youtube.com/v/6-XSehwRgSY" title="Get Ready for Advent of Code 2021"/>
+<video width="560" height="315" src="https://www.youtube.com/v/6-XSehwRgSY" title="准备参加 Advent of Code 2021"/>
 
 ## Advent of Code 2022
 
-### Day 1: Calorie counting
+### 第 1 天：统计热量 {id=day-1-calorie-counting}
 
-Learn about the [Kotlin Advent of Code template](https://github.com/kotlin-hands-on/advent-of-code-kotlin-template) and convenience functions for working with strings and collections in Kotlin, 
-such as [`maxOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/max-of.html) and [`sumOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/sum-of.html).
-See how extension functions can help you structure your solution in a nice manner.
+了解 [Kotlin Advent of Code 模板](https://github.com/kotlin-hands-on/advent-of-code-kotlin-template)和 Kotlin 中处理字符串、集合的便捷函数，例如 [`maxOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/max-of.html) 和 [`sumOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/sum-of.html)。学习如何用扩展函数清晰地组织解题代码。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2022/day/1)
-* Check out the solution in the video:
+* 在 [Advent of Code](https://adventofcode.com/2022/day/1) 上阅读题目。
+* 观看视频解答：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 Day 1 | Kotlin](https://www.youtube.com/watch?v=ntbsbqLCKDs)
+![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 第 1 天 | Kotlin](https://www.youtube.com/watch?v=ntbsbqLCKDs)
 
-### Day 2: Rock paper scissors
+### 第 2 天：石头剪刀布 {id=day-2-rock-paper-scissors}
 
-Understand operations on the `Char` type in Kotlin, see how the `Pair` type and the `to` constructor work well with pattern matching.
-Understand how to order your own objects using the [`compareTo()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-comparable/compare-to.html) function.
+学习 Kotlin 中 `Char` 类型的操作，了解如何将 `Pair` 类型和用于构造序对的 `to` 中缀函数与模式匹配结合使用。还将学习如何用 [`compareTo()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-comparable/compare-to.html) 函数为自定义对象定义排序规则。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2022/day/2)
-* Check out the solution in the video:
+* 在 [Advent of Code](https://adventofcode.com/2022/day/2) 上阅读题目。
+* 观看视频解答：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 Day 2 | Kotlin](https://www.youtube.com/watch?v=Fn0SY2yGDSA)
+![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 第 2 天 | Kotlin](https://www.youtube.com/watch?v=Fn0SY2yGDSA)
 
-### Day 3: Rucksack reorganization
+### 第 3 天：整理背包 {id=day-3-rucksack-reorganization}
 
-Learn how the [kotlinx.benchmark](https://github.com/Kotlin/kotlinx-benchmark) library helps
-you understand the performance characteristics of your code.
-See how set operations like `intersect` can help you select overlapping data,
-and see performance comparisons between different implementations of the same solution.
+了解如何借助 [kotlinx.benchmark](https://github.com/Kotlin/kotlinx-benchmark) 库分析代码性能，用 `intersect` 等集合操作找出重叠的数据，并比较同一种解法的不同实现的性能。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2022/day/3)
-* Check out the solution in the video:
+* 在 [Advent of Code](https://adventofcode.com/2022/day/3) 上阅读题目。
+* 观看视频解答：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 Day 3 | Kotlin](https://www.youtube.com/watch?v=IPLfo4zXNjk)
+![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 第 3 天 | Kotlin](https://www.youtube.com/watch?v=IPLfo4zXNjk)
 
-### Day 4: Camp cleanup
+### 第 4 天：清理营地 {id=day-4-camp-cleanup}
 
-See how `infix` and `operator` functions can make your code more expressive,
-and how extension functions for the `String` and `IntRange` types make it easy to parse input.
+学习如何用 `infix` 和 `operator` 函数增强代码的表现力，以及如何通过 `String` 和 `IntRange` 的扩展函数简化输入解析。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2022/day/4)
-* Check out the solution in the video:
+* 在 [Advent of Code](https://adventofcode.com/2022/day/4) 上阅读题目。
+* 观看视频解答：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 Day 4 | Kotlin](https://www.youtube.com/watch?v=dBIbr55YS0A)
+![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 第 4 天 | Kotlin](https://www.youtube.com/watch?v=dBIbr55YS0A)
 
-### Day 5: Supply stacks
+### 第 5 天：堆放补给品 {id=day-5-supply-stacks}
 
-Learn about constructing more complex objects with factory functions,
-how to use regular expressions, and the double-ended [`ArrayDeque`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-array-deque/) type.
+学习如何用工厂函数构造较复杂的对象、使用正则表达式，以及操作双端队列 [`ArrayDeque`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-array-deque/)。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2022/day/5)
-* Check out the solution in the video:
+* 在 [Advent of Code](https://adventofcode.com/2022/day/5) 上阅读题目。
+* 观看视频解答：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 Day 5 | Kotlin](https://www.youtube.com/watch?v=lKq6r5Nt8Yo)
+![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 第 5 天 | Kotlin](https://www.youtube.com/watch?v=lKq6r5Nt8Yo)
 
-### Day 6: Tuning trouble
+### 第 6 天：调谐故障 {id=day-6-tuning-trouble}
 
-See more in-depth performance investigations with the [kotlinx.benchmark](https://github.com/Kotlin/kotlinx-benchmark) library,
-comparing the characteristics of 16 different variations of the same solution.
+使用 [kotlinx.benchmark](https://github.com/Kotlin/kotlinx-benchmark) 库深入分析性能，对比同一种解法的 16 种变体。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2022/day/6)
-* Check out the solution in the video:
+* 在 [Advent of Code](https://adventofcode.com/2022/day/6) 上阅读题目。
+* 观看视频解答：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 Day 6 | Kotlin](https://www.youtube.com/watch?v=VbBhaQhW0zk)
+![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 第 6 天 | Kotlin](https://www.youtube.com/watch?v=VbBhaQhW0zk)
 
-### Day 7: No space left on device
+### 第 7 天：设备空间不足 {id=day-7-no-space-left-on-device}
 
-Learn how to model tree structures, and see a demo of generating Kotlin code programmatically.
+学习如何为树形结构建模，观看通过程序生成 Kotlin 代码的演示。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2022/day/7)
-* Check out the solution in the video:
+* 在 [Advent of Code](https://adventofcode.com/2022/day/7) 上阅读题目。
+* 观看视频解答：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 Day 7 | Kotlin](https://www.youtube.com/watch?v=Q819VW8yxFo)
+![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 第 7 天 | Kotlin](https://www.youtube.com/watch?v=Q819VW8yxFo)
 
-### Day 8: Treetop tree house
+### 第 8 天：树梢上的树屋 {id=day-8-treetop-tree-house}
 
-See the `sequence` builder in action,
-and how far a first draft of a program and an idiomatic Kotlin solution can differ (with special guest Roman Elizarov!).
+与特邀嘉宾 Roman Elizarov 一起了解 `sequence` 构建器的实际用法，看看程序初稿与采用 Kotlin 惯用写法的解法之间能有多大差别。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2022/day/8)
-* Check out the solution in the video:
+* 在 [Advent of Code](https://adventofcode.com/2022/day/8) 上阅读题目。
+* 观看视频解答：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 Day 8 | Kotlin](https://www.youtube.com/watch?v=6d6FXFh-UdA)
+![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 第 8 天 | Kotlin](https://www.youtube.com/watch?v=6d6FXFh-UdA)
 
-### Day 9: Rope bridge
+### 第 9 天：绳桥 {id=day-9-rope-bridge}
 
-See the `run` function, labeled returns, and convenient standard library functions like `coerceIn`, or `zipWithNext`.
-See how you can construct lists of given sizes using the `List` and `MutableList` constructors,
-and get a peek at a Kotlin-based visualization of the problem statement.
+了解 `run` 函数、带标签的返回以及 `coerceIn`、`zipWithNext` 等实用的标准库函数。学习如何用 `List` 和 `MutableList` 构造函数创建指定大小的列表，并看看用 Kotlin 实现的题意可视化演示。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2022/day/9)
-* Check out the solution in the video:
+* 在 [Advent of Code](https://adventofcode.com/2022/day/9) 上阅读题目。
+* 观看视频解答：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 Day 9 | Kotlin](https://www.youtube.com/watch?v=ShU9dNUa_3g)
+![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 第 9 天 | Kotlin](https://www.youtube.com/watch?v=ShU9dNUa_3g)
 
-### Day 10: Cathode-ray tube
+### 第 10 天：阴极射线管 {id=day-10-cathode-ray-tube}
 
-Learn how ranges and the `in` operator make checking ranges natural,
-how function parameters can be turned into receivers, and a brief exploration of the `tailrec` modifier.
+了解如何结合区间和 `in` 运算符判断值是否落在指定范围内，学习将函数参数改为接收者，并初步认识 `tailrec` 修饰符。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2022/day/10)
-* Check out the solution in the video:
+* 在 [Advent of Code](https://adventofcode.com/2022/day/10) 上阅读题目。
+* 观看视频解答：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 Day 10 | Kotlin](https://www.youtube.com/watch?v=KVyeNmFHoL4)
+![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 第 10 天 | Kotlin](https://www.youtube.com/watch?v=KVyeNmFHoL4)
 
-### Day 11: Monkey in the middle
+### 第 11 天：猴子抢球 {id=day-11-monkey-in-the-middle}
 
-See how you can move from mutable,
-imperative code to a more functional approach that makes use of immutable and read-only data structures.
-Learn about context receivers and how our guest built his own visualization library just for Advent of Code.
+将依赖可变状态的命令式代码改写为使用不可变和只读数据结构的函数式代码。了解上下文接收者，以及嘉宾如何专为 Advent of Code 开发自己的可视化库。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2022/day/11)
-* Check out the solution in the video:
+* 在 [Advent of Code](https://adventofcode.com/2022/day/11) 上阅读题目。
+* 观看视频解答：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 Day 11 | Kotlin](https://www.youtube.com/watch?v=1eBSyPe_9j0)
+![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 第 11 天 | Kotlin](https://www.youtube.com/watch?v=1eBSyPe_9j0)
 
-### Day 12: Hill Climbing algorithm
+### 第 12 天：爬山算法 {id=day-12-hill-climbing-algorithm}
 
-Use queues, `ArrayDeque`, function references, and the `tailrec` modifier to solve path finding problems with Kotlin.
+使用队列、`ArrayDeque`、函数引用和 `tailrec` 修饰符，在 Kotlin 中解决寻路问题。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2022/day/12)
-* Check out the solution in the video:
+* 在 [Advent of Code](https://adventofcode.com/2022/day/12) 上阅读题目。
+* 观看视频解答：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 Day 12 | Kotlin](https://www.youtube.com/watch?v=tJ74hi_3sk8)
+![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2022 第 12 天 | Kotlin](https://www.youtube.com/watch?v=tJ74hi_3sk8)
 
 ## Advent of Code 2021
 
-> Read our [blog post about Advent of Code 2021](https://blog.jetbrains.com/kotlin/2021/11/advent-of-code-2021-in-kotlin/)
+> 阅读我们[介绍 Advent of Code 2021 的博文](https://blog.jetbrains.com/kotlin/2021/11/advent-of-code-2021-in-kotlin/)。
 > 
 {style="tip"}
 
-### Day 1: Sonar sweep
+### 第 1 天：声呐扫描 {id=day-1-sonar-sweep}
 
-Apply windowed and count functions to work with pairs and triplets of integers.
+用 `windowed()` 和 `count()` 函数处理由两个或三个整数组成的组。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2021/day/1)
-* Check out the solution from Anton Arhipov on the [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/12/advent-of-code-2021-in-kotlin-day-1)
-  or watch the video:
+* 在 [Advent of Code](https://adventofcode.com/2021/day/1) 上阅读题目。
+* 在 [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/12/advent-of-code-2021-in-kotlin-day-1) 上阅读 Anton Arhipov 的解答，或观看视频：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2021 in Kotlin, Day 1: Sonar Sweep](https://www.youtube.com/watch?v=76IzmtOyiHw)
+![YouTube](youtube.svg){width=25}{type="joined"} [用 Kotlin 解答 Advent of Code 2021 第 1 天：声呐扫描](https://www.youtube.com/watch?v=76IzmtOyiHw)
 
-### Day 2: Dive!
+### 第 2 天：下潜！ {id=day-2-dive}
 
-Learn about destructuring declarations and the `when` expression.
+学习解构声明和 `when` 表达式。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2021/day/2)
-* Check out the solution from Pasha Finkelshteyn on [GitHub](https://github.com/asm0dey/aoc-2021/blob/main/src/Day02.kt)
-  or watch the video:
+* 在 [Advent of Code](https://adventofcode.com/2021/day/2) 上阅读题目。
+* 在 [GitHub](https://github.com/asm0dey/aoc-2021/blob/main/src/Day02.kt) 上阅读 Pasha Finkelshteyn 的解答，或观看视频：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2021 in Kotlin, Day 2: Dive!](https://www.youtube.com/watch?v=4A2WwniJdNc)
+![YouTube](youtube.svg){width=25}{type="joined"} [用 Kotlin 解答 Advent of Code 2021 第 2 天：下潜！](https://www.youtube.com/watch?v=4A2WwniJdNc)
 
-### Day 3: Binary diagnostic
+### 第 3 天：二进制诊断 {id=day-3-binary-diagnostic}
 
-Explore different ways to work with binary numbers.
+探索处理二进制数的不同方法。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2021/day/3)
-* Check out the solution from Sebastian Aigner on [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/12/advent-of-code-2021-in-kotlin-day-3/)
-  or watch the video:
+* 在 [Advent of Code](https://adventofcode.com/2021/day/3) 上阅读题目。
+* 在 [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/12/advent-of-code-2021-in-kotlin-day-3/) 上阅读 Sebastian Aigner 的解答，或观看视频：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2021 in Kotlin, Day 3: Binary Diagnostic](https://www.youtube.com/watch?v=mF2PTnnOi8w)
+![YouTube](youtube.svg){width=25}{type="joined"} [用 Kotlin 解答 Advent of Code 2021 第 3 天：二进制诊断](https://www.youtube.com/watch?v=mF2PTnnOi8w)
 
-### Day 4: Giant squid
+### 第 4 天：巨型鱿鱼 {id=day-4-giant-squid}
 
-Learn how to parse the input and introduce some domain classes for more convenient processing.
+学习如何解析输入，并引入领域类来简化数据处理。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2021/day/4)
-* Check out the solution from Anton Arhipov on the [GitHub](https://github.com/antonarhipov/advent-of-code-2021/blob/main/src/Day04.kt)
-  or watch the video:
+* 在 [Advent of Code](https://adventofcode.com/2021/day/4) 上阅读题目。
+* 在 [GitHub](https://github.com/antonarhipov/advent-of-code-2021/blob/main/src/Day04.kt) 上阅读 Anton Arhipov 的解答，或观看视频：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Advent of Code 2021 in Kotlin, Day 4: Giant Squid](https://www.youtube.com/watch?v=wL6sEoLezPQ)
+![YouTube](youtube.svg){width=25}{type="joined"} [用 Kotlin 解答 Advent of Code 2021 第 4 天：巨型鱿鱼](https://www.youtube.com/watch?v=wL6sEoLezPQ)
 
 ## Advent of Code 2020
 
-> You can find all the solutions for the Advent of Code 2020 puzzles in our [GitHub repository](https://github.com/kotlin-hands-on/advent-of-code-2020/).
+> 你可以在我们的 [GitHub 仓库](https://github.com/kotlin-hands-on/advent-of-code-2020/)中找到 Advent of Code 2020 全部谜题的解答。
 >
 {style="tip"}
 
-### Day 1: Report repair
+### 第 1 天：修复报告 {id=day-1-report-repair}
 
-Explore input handling, iterating over a list, different ways of building a map, and using the [`let`](scope-functions.md#let)
-function to simplify your code.
+探索如何处理输入、遍历列表、用不同方式构建映射，以及通过 [`let`](scope-functions.md#let) 函数简化代码。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2020/day/1)
-* Check out the solution from Svetlana Isakova on the [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/07/advent-of-code-in-idiomatic-kotlin/)
-or watch the video:
+* 在 [Advent of Code](https://adventofcode.com/2020/day/1) 上阅读题目。
+* 在 [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/07/advent-of-code-in-idiomatic-kotlin/) 上阅读 Svetlana Isakova 的解答，或观看视频：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Learn Kotlin With the Kotlin Team: Advent of Code 2020 #1](https://www.youtube.com/watch?v=o4emra1xm88)
+![YouTube](youtube.svg){width=25}{type="joined"} [跟 Kotlin 团队学 Kotlin： Advent of Code 2020 #1](https://www.youtube.com/watch?v=o4emra1xm88)
 
-### Day 2: Password philosophy
+### 第 2 天：密码规则 {id=day-2-password-philosophy}
 
-Explore string utility functions, regular expressions, operations on collections, and how the [`let`](scope-functions.md#let)
-function can be helpful to transform your expressions.
+了解字符串工具函数、正则表达式和集合操作，学习如何使用 [`let`](scope-functions.md#let) 函数改写表达式。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2020/day/2)
-* Check out the solution from Svetlana Isakova on the [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/07/advent-of-code-in-idiomatic-kotlin-day2/)
-or watch the video:
+* 在 [Advent of Code](https://adventofcode.com/2020/day/2) 上阅读题目。
+* 在 [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/07/advent-of-code-in-idiomatic-kotlin-day2/) 上阅读 Svetlana Isakova 的解答，或观看视频：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Learn Kotlin with The Kotlin Team: Advent of Code 2020 #2](https://www.youtube.com/watch?v=MyvJ7G6aErQ)
+![YouTube](youtube.svg){width=25}{type="joined"} [跟 Kotlin 团队学 Kotlin：Advent of Code 2020 #2](https://www.youtube.com/watch?v=MyvJ7G6aErQ)
 
-### Day 3: Toboggan trajectory
+### 第 3 天：雪橇轨迹 {id=day-3-toboggan-trajectory}
 
-Compare imperative and more functional code styles, work with pairs and the [`reduce()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/reduce.html)
-function, edit code in the column selection mode, and fix integer overflows.
+对比命令式与函数式风格的代码，使用序对和 [`reduce()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/reduce.html) 函数，在列选择模式下编辑代码，并解决整数溢出问题。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2020/day/3)
-* Check out the solution from Mikhail Dvorkin on [GitHub](https://github.com/kotlin-hands-on/advent-of-code-2020/blob/master/src/day03/day3.kt)
-or watch the video:
+* 在 [Advent of Code](https://adventofcode.com/2020/day/3) 上阅读题目。
+* 在 [GitHub](https://github.com/kotlin-hands-on/advent-of-code-2020/blob/master/src/day03/day3.kt) 上阅读 Mikhail Dvorkin 的解答，或观看视频：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Learn Kotlin with the Kotlin Team: Advent of Code 2020 #3](https://www.youtube.com/watch?v=ounCIclwOAw)
+![YouTube](youtube.svg){width=25}{type="joined"} [跟 Kotlin 团队学 Kotlin：Advent of Code 2020 #3](https://www.youtube.com/watch?v=ounCIclwOAw)
 
-### Day 4: Passport processing
+### 第 4 天：护照处理 {id=day-4-passport-processing}
 
-Apply the [`when`](control-flow.md#when-expressions-and-statements) expression and explore different ways of how to validate the input:
-utility functions, working with ranges, checking set membership, and matching a particular regular expression.
+使用 [`when`](control-flow.md#when-expressions-and-statements) 表达式，尝试通过工具函数、区间、集合成员检查和正则表达式匹配等方式验证输入。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2020/day/4)
-* Check out the solution from Sebastian Aigner on the [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/09/validating-input-advent-of-code-in-kotlin/)
-or watch the video:
+* 在 [Advent of Code](https://adventofcode.com/2020/day/4) 上阅读题目。
+* 在 [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/09/validating-input-advent-of-code-in-kotlin/) 上阅读 Sebastian Aigner 的解答，或观看视频：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Learn Kotlin with the Kotlin Team: Advent of Code 2020 #4](https://www.youtube.com/watch?v=-kltG4Ztv1s)
+![YouTube](youtube.svg){width=25}{type="joined"} [跟 Kotlin 团队学 Kotlin：Advent of Code 2020 #4](https://www.youtube.com/watch?v=-kltG4Ztv1s)
 
-### Day 5: Binary boarding
+### 第 5 天：二进制登机 {id=day-5-binary-boarding}
 
-Use the Kotlin standard library functions (`replace()`, `toInt()`, `find()`) to work with the binary representation of numbers,
-explore powerful local functions, and learn how to use the `max()` function in Kotlin 1.5.
+使用 Kotlin 标准库函数 `replace()`、`toInt()` 和 `find()` 处理数字的二进制表示，探索局部函数的用法，并学习如何在 Kotlin 1.5 中使用 `max()` 函数。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2020/day/5)
-* Check out the solution from Svetlana Isakova on the [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/09/idiomatic-kotlin-binary-representation/)
-or watch the video:
+* 在 [Advent of Code](https://adventofcode.com/2020/day/5) 上阅读题目。
+* 在 [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/09/idiomatic-kotlin-binary-representation/) 上阅读 Svetlana Isakova 的解答，或观看视频：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Learn Kotlin with the Kotlin Team: Advent of Code 2020 #5](https://www.youtube.com/watch?v=XEFna3xyxeY)
+![YouTube](youtube.svg){width=25}{type="joined"} [跟 Kotlin 团队学 Kotlin：Advent of Code 2020 #5](https://www.youtube.com/watch?v=XEFna3xyxeY)
 
-### Day 6: Custom customs
+### 第 6 天：海关问卷 {id=day-6-custom-customs}
 
-Learn how to group and count characters in strings and collections using the standard library functions: `map()`,
-`reduce()`, `sumOf()`, `intersect()`, and `union()`.
+使用标准库函数 `map()`、`reduce()`、`sumOf()`、`intersect()` 和 `union()` 对字符串与集合中的字符进行分组和计数。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2020/day/6)
-* Check out the solution from Anton Arhipov on the [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/09/idiomatic-kotlin-set-operations/)
-or watch the video:
+* 在 [Advent of Code](https://adventofcode.com/2020/day/6) 上阅读题目。
+* 在 [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/09/idiomatic-kotlin-set-operations/) 上阅读 Anton Arhipov 的解答，或观看视频：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Learn Kotlin with the Kotlin Team: Advent of Code 2020 #6](https://www.youtube.com/watch?v=QLAB0kZ-Tqc)
+![YouTube](youtube.svg){width=25}{type="joined"} [跟 Kotlin 团队学 Kotlin：Advent of Code 2020 #6](https://www.youtube.com/watch?v=QLAB0kZ-Tqc)
 
-### Day 7: Handy haversacks
+### 第 7 天：便携背包 {id=day-7-handy-haversacks}
 
-Learn how to use regular expressions, use Java's `compute()` method for HashMaps from Kotlin for dynamic calculations
-of the value in the map, use the `forEachLine()` function to read files, and compare two types of search algorithms:
-depth-first and breadth-first.
+学习使用正则表达式，在 Kotlin 中调用 Java 的 `HashMap.compute()` 方法动态计算映射中的值，用 `forEachLine()` 逐行读取文件，并比较深度优先搜索与广度优先搜索。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2020/day/7)
-* Check out the solution from Pasha Finkelshteyn on the [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/09/idiomatic-kotlin-traversing-trees/)
-or watch the video:
+* 在 [Advent of Code](https://adventofcode.com/2020/day/7) 上阅读题目。
+* 在 [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/09/idiomatic-kotlin-traversing-trees/) 上阅读 Pasha Finkelshteyn 的解答，或观看视频：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Learn Kotlin with the Kotlin Team: Advent of Code 2020 #7](https://www.youtube.com/watch?v=KyZiveDXWHw)
+![YouTube](youtube.svg){width=25}{type="joined"} [跟 Kotlin 团队学 Kotlin：Advent of Code 2020 #7](https://www.youtube.com/watch?v=KyZiveDXWHw)
 
-### Day 8: Handheld halting
+### 第 8 天：掌机停机 {id=day-8-handheld-halting}
 
-Apply sealed classes and lambdas to represent instructions, apply Kotlin sets to discover loops in the program execution,
-use sequences and the `sequence { }` builder function to construct a lazy collection, and try the experimental
-`measureTimedValue()` function to check performance metrics.
+使用密封类和 Lambda 表达式表示指令，借助 Kotlin 集合检测程序执行过程中的循环，用序列和 `sequence { }` 构建器实现惰性求值，并试用当时处于实验阶段的 `measureTimedValue()` 函数测量性能。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2020/day/8)
-* Check out the solution from Sebastian Aigner on the [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/10/idiomatic-kotlin-simulating-a-console/)
-or watch the video:
+* 在 [Advent of Code](https://adventofcode.com/2020/day/8) 上阅读题目。
+* 在 [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/10/idiomatic-kotlin-simulating-a-console/) 上阅读 Sebastian Aigner 的解答，或观看视频：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Learn Kotlin with the Kotlin Team: Advent of Code 2020 #8](https://www.youtube.com/watch?v=0GWTTSMatO8)
+![YouTube](youtube.svg){width=25}{type="joined"} [跟 Kotlin 团队学 Kotlin：Advent of Code 2020 #8](https://www.youtube.com/watch?v=0GWTTSMatO8)
 
-### Day 9: Encoding error
+### 第 9 天：编码错误 {id=day-9-encoding-error}
 
-Explore different ways to manipulate lists in Kotlin using the `any()`, `firstOrNull()`, `firstNotNullOfOrNull()`,
-`windowed()`, `takeIf()`, and `scan()` functions, which exemplify an idiomatic Kotlin style.
+通过 `any()`、`firstOrNull()`、`firstNotNullOfOrNull()`、`windowed()`、`takeIf()` 和 `scan()` 函数，学习以符合 Kotlin 习惯的多种方式处理列表。
 
-* Read the puzzle description on [Advent of Code](https://adventofcode.com/2020/day/9)
-* Check out the solution from Svetlana Isakova on the [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/10/idiomatic-kotlin-working-with-lists/)
-or watch the video:
+* 在 [Advent of Code](https://adventofcode.com/2020/day/9) 上阅读题目。
+* 在 [Kotlin Blog](https://blog.jetbrains.com/kotlin/2021/10/idiomatic-kotlin-working-with-lists/) 上阅读 Svetlana Isakova 的解答，或观看视频：
 
-![YouTube](youtube.svg){width=25}{type="joined"} [Learn Kotlin with the Kotlin Team: Advent of Code 2020 #9](https://www.youtube.com/watch?v=vj3J9MuF1mI)
+![YouTube](youtube.svg){width=25}{type="joined"} [跟 Kotlin 团队学 Kotlin：Advent of Code 2020 #9](https://www.youtube.com/watch?v=vj3J9MuF1mI)
 
-## What's next?
+## 下一步 {id=what-s-next}
 
-* Complete more tasks with [Kotlin Koans](koans.md) 
-* Create working applications with the free [Kotlin Core track](https://hyperskill.org/tracks?category=4&utm_source=jbkotlin_hs&utm_medium=referral&utm_campaign=kotlinlang-docs&utm_content=button_1&utm_term=22.03.23) by JetBrains Academy
+* 通过 [Kotlin Koans](koans.md) 完成更多练习。
+* 通过 JetBrains Academy 的免费 [Kotlin 核心课程](https://hyperskill.org/tracks?category=4&utm_source=jbkotlin_hs&utm_medium=referral&utm_campaign=kotlinlang-docs&utm_content=button_1&utm_term=22.03.23)构建可运行的应用。

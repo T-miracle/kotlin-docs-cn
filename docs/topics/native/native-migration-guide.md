@@ -1,85 +1,76 @@
-[//]: # (title: Migrate to the new memory manager)
+[//]: # (title: 迁移到新的内存管理器)
 
-> Support for the legacy memory manager has been completely removed in Kotlin 1.9.20. Migrate your projects to 
-> the current memory model, enabled by default since Kotlin 1.7.20.
+> Kotlin 1.9.20 已完全移除对旧版内存管理器的支持。请将项目迁移到当前的内存模型。该模型自 Kotlin 1.7.20 起默认启用。
 >
 {style="note"}
 
-This guide compares the new [Kotlin/Native memory manager](native-memory-manager.md) with the legacy one and
-describes how to migrate your projects.
+本指南比较新旧两版[Kotlin/Native 内存管理器](native-memory-manager.md)，并介绍如何迁移项目。
 
-The most noticeable change in the new memory manager is lifting restrictions on object sharing. You don't
-need to freeze objects to share them between threads, specifically:
+新版内存管理器最明显的变化是解除了对象共享限制。在线程之间共享对象时，无需再冻结对象。具体变化如下。
 
-* Top-level properties can be accessed and modified by any thread without using `@SharedImmutable`.
-* Objects passing through interop can be accessed and modified by any thread without freezing them.
-* `Worker.executeAfter` no longer requires operations to be frozen.
-* `Worker.execute` no longer requires producers to return an isolated object subgraph.
-* Reference cycles containing `AtomicReference` and `FreezableAtomicReference` do not cause memory leaks.
+* 无需使用 `@SharedImmutable`，任何线程都可以访问和修改顶层属性。
+* 通过互操作机制传递的对象无需冻结，任何线程都可以访问和修改它们。
+* `Worker.executeAfter` 不再要求冻结待执行的操作。
+* `Worker.execute` 不再要求生产者返回隔离的对象子图。
+* 包含 `AtomicReference` 和 `FreezableAtomicReference` 的循环引用不会导致内存泄漏。
 
-Apart from easy object sharing, the new memory manager also brings other major changes:
+除了简化对象共享，新版内存管理器还带来了以下重要变化。
 
-* Global properties are initialized lazily when the file they are defined in is accessed first. Previously global
-  properties were initialized at the program startup. As a workaround, you can mark
-  properties that must be initialized at the program start with the `@EagerInitialization` annotation. Before using, check
-  its [documentation](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native/-eager-initialization/).
-* `by lazy {}` properties support thread-safety modes and do not handle unbounded recursion.
-* Exceptions that escape `operation` in `Worker.executeAfter` are processed like in other runtime parts, by trying to
-  execute a user-defined unhandled exception hook or terminating the program if the hook was not found or failed with
-  an exception itself.
-* Freezing is deprecated and always disabled.
+* 全局属性改为延迟初始化，在首次访问定义它们的文件时才初始化。之前，全局属性会在程序启动时初始化。对于必须在程序启动时初始化的属性，可以使用 `@EagerInitialization` 注解。使用前请查阅相关[文档](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native/-eager-initialization/)。
+* 使用 `by lazy {}` 声明的属性支持线程安全模式，但不处理无限递归。
+* 如果异常从 `Worker.executeAfter` 的 `operation` 中逸出，运行时会像处理其他未捕获异常一样，尝试执行用户定义的未处理异常钩子。如果找不到钩子或钩子本身抛出异常，程序就会终止。
+* 对象冻结功能已弃用，并且始终处于停用状态。
 
-Follow these guidelines to migrate your projects from the legacy memory manager:
+请按照以下指南将项目从旧版内存管理器迁移到新版。
 
-## Update Kotlin
+## 更新 Kotlin {id="update-kotlin"}
 
-The new Kotlin/Native memory manager has been enabled by default since Kotlin 1.7.20. Check the Kotlin version and [update
-to the latest one](releases.md#update-to-a-new-kotlin-version) if necessary.
+从 Kotlin 1.7.20 开始，Kotlin/Native 默认启用新版内存管理器。请检查 Kotlin 版本，必要时[更新到最新版本](releases.md#update-to-a-new-kotlin-version)。
 
-## Update dependencies
+## 更新依赖项 {id="update-dependencies"}
 
-<deflist style="medium">
+<deflist type="medium">
     <def title="kotlinx.coroutines">
-        <p>Update to version 1.6.0 or later. Do not use versions with the <code>native-mt</code> suffix.</p>
-        <p>There are also some specifics with the new memory manager you should keep in mind:</p>
+        <p>更新到 1.6.0 或更高版本。不要使用带有 <code>native-mt</code> 后缀的版本。</p>
+        <p>使用新版内存管理器时还应注意以下几点。</p>
         <list>
-            <li>Every common primitive (channels, flows, coroutines) works through the Worker boundaries, since freezing is not required.</li>
-            <li><code>Dispatchers.Default</code> is backed by a pool of Workers on Linux and Windows and by a global queue on Apple targets.</li>
-            <li>Use <code>newSingleThreadContext</code> to create a coroutine dispatcher that is backed by a Worker.</li>
-            <li>Use <code>newFixedThreadPoolContext</code> to create a coroutine dispatcher backed by a pool of <code>N</code> Workers.</li>
-            <li><code>Dispatchers.Main</code> is backed by the main queue on Darwin and by a standalone Worker on other platforms.</li>
+            <li>由于无需冻结对象，通道、流和协程等通用原语都可以跨 Worker 使用。</li>
+            <li>在 Linux 和 Windows 上，<code>Dispatchers.Default</code> 由 Worker 池提供支持；在 Apple 平台上则由全局队列提供支持。</li>
+            <li>使用 <code>newSingleThreadContext</code> 可以创建由单个 Worker 支持的协程调度器。</li>
+            <li>使用 <code>newFixedThreadPoolContext</code> 可以创建由包含 <code>N</code> 个 Worker 的池支持的协程调度器。</li>
+            <li>在 Darwin 上，<code>Dispatchers.Main</code> 使用主队列，在其他平台上则使用独立的 Worker。</li>
         </list>
     </def>
     <def title="Ktor">
-        Update to version 2.0 or later.
+        更新到 2.0 或更高版本。
     </def>
-    <def title="Other dependencies">
-        <p>The majority of libraries should work without any changes, however, there might be exceptions.</p>
-        <p>Make sure that you update dependencies to the latest versions, and there is no difference between library versions for the legacy and the new memory manager.</p>
+    <def title="其他依赖项">
+        <p>大多数库无需修改即可使用，但也可能有例外。</p>
+        <p>请确保所有依赖项都已更新到最新版本，并确认这些库不再为新旧内存管理器提供不同的版本。</p>
     </def>
 </deflist>
 
-## Update your code
+## 更新代码 {id="update-your-code"}
 
-To support the new memory manager, remove usages of the affected API:
+要支持新版内存管理器，请按下表移除或替换受影响的 API。
 
-| Old API                                                                                                                                         | What to do                                                                                                                                                        |
-|-------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`@SharedImmutable`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-shared-immutable/)                                  | You can remove all usages, though there are no warnings for using this API in the new memory manager.                                                             |
-| [The `FreezableAtomicReference` class](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-freezable-atomic-reference/)      | Use [`AtomicReference`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-atomic-reference/) instead.                                        |
-| [The `FreezingException` class](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-freezing-exception/)                     | Remove all usages.                                                                                                                                                |
-| [The `InvalidMutabilityException` class](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-invalid-mutability-exception/)  | Remove all usages.                                                                                                                                                |
-| [The `IncorrectDereferenceException` class](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native/-incorrect-dereference-exception/)       | Remove all usages.                                                                                                                                                |
-| [The `freeze()` function](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/freeze.html)                                    | Remove all usages.                                                                                                                                                |
-| [The `isFrozen` property](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/is-frozen.html)                                 | You can remove all usages. Since freezing is deprecated, the property always returns `false`.                                                                     |                                                                                                                  
-| [The `ensureNeverFrozen()` function](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/ensure-never-frozen.html)            | Remove all usages.                                                                                                                                                |
-| [The `atomicLazy()` function](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/atomic-lazy.html)                           | Use [`lazy()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/lazy.html) instead.                                                                            |
-| [The `MutableData` class](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-mutable-data/)                                 | Use any regular collection instead.                                                                                                                               |
-| [The `WorkerBoundReference<out T : Any>` class](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-worker-bound-reference/) | Use `T` directly.                                                                                                                                                 |
-| [The `DetachedObjectGraph<T>` class](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-detached-object-graph/)             | Use `T` directly. To pass the value through the C interop, use [the StableRef class](https://kotlinlang.org/api/latest/jvm/stdlib/kotlinx.cinterop/-stable-ref/). |
+| 旧版 API | 迁移方法 |
+|---|---|
+| [`@SharedImmutable`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-shared-immutable/) | 可以移除所有用法。使用新版内存管理器时，即使保留这个 API 也不会出现警告。 |
+| [`FreezableAtomicReference` 类](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-freezable-atomic-reference/) | 改用 [`AtomicReference`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-atomic-reference/)。 |
+| [`FreezingException` 类](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-freezing-exception/) | 移除所有用法。 |
+| [`InvalidMutabilityException` 类](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-invalid-mutability-exception/) | 移除所有用法。 |
+| [`IncorrectDereferenceException` 类](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native/-incorrect-dereference-exception/) | 移除所有用法。 |
+| [`freeze()` 函数](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/freeze.html) | 移除所有用法。 |
+| [`isFrozen` 属性](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/is-frozen.html) | 可以移除所有用法。由于冻结功能已弃用，此属性始终返回 `false`。 |
+| [`ensureNeverFrozen()` 函数](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/ensure-never-frozen.html) | 移除所有用法。 |
+| [`atomicLazy()` 函数](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/atomic-lazy.html) | 改用 [`lazy()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/lazy.html)。 |
+| [`MutableData` 类](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-mutable-data/) | 改用任意常规集合。 |
+| [`WorkerBoundReference<out T : Any>` 类](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-worker-bound-reference/) | 直接使用 `T`。 |
+| [`DetachedObjectGraph<T>` 类](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native.concurrent/-detached-object-graph/) | 直接使用 `T`。要通过 C 互操作传递值，请使用[`StableRef` 类](https://kotlinlang.org/api/latest/jvm/stdlib/kotlinx.cinterop/-stable-ref/)。 |
 
-## What's next
+## 后续步骤 {id="what-s-next"}
 
-* [Learn more about the new memory manager](native-memory-manager.md)
-* [Check the specifics of integration with Swift/Objective-C ARC](native-arc-integration.md)
-* [Learn how to reference objects safely from different coroutines](native-faq.md#how-do-i-reference-objects-safely-from-different-coroutines)
+* [深入了解新版内存管理器](native-memory-manager.md)
+* [了解与 Swift/Objective-C ARC 集成的细节](native-arc-integration.md)
+* [了解如何在不同协程中安全地引用对象](native-faq.md#how-do-i-reference-objects-safely-from-different-coroutines)

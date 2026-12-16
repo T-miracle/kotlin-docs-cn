@@ -1,9 +1,8 @@
 [//]: # (title: 运算符重载)
 
-Kotlin 允许您为预定义的一组类型操作符提供自定义实现。这些操作符具有预定义的符号表示（例如 `+` 或 `*`）和优先级。
-要实现一个操作符，可以为相应的类型提供一个 [成员函数](functions.md#成员函数) 或者 [扩展函数](extensions.md)，并使用特定的名称。
+Kotlin 允许你为自己的类型重载一组预定义的运算符。运算符的符号（如 `+` 或 `*`）和优先级由语言规定。要为某个类型实现运算符，请按约定的名称定义[成员函数](functions.md#成员函数)或[扩展函数](extensions.md)。
 
-为了重载一个操作符，需要在相应的函数上标记 `operator` 修饰符：
+在相应的函数声明前加上 `operator` 修饰符，即可重载运算符。
 
 ```kotlin
 interface IndexedContainer {
@@ -11,7 +10,7 @@ interface IndexedContainer {
 }
 ```
 
-当您重写操作符重载时，可以省略 `operator`：
+重写已有的运算符函数时，可以省略 `operator`。
 
 ```kotlin
 class OrdersList: IndexedContainer {
@@ -19,9 +18,9 @@ class OrdersList: IndexedContainer {
 }
 ```
 
-## 一元操作符 {id=unary-operations}
+## 一元运算符 {id=unary-operations}
 
-### 一元前缀操作符 {id=unary-prefix-operators}
+### 一元前缀运算符 {id=unary-prefix-operators}
 
 | 表达式  | 转换为              |
 |------|------------------|
@@ -29,18 +28,18 @@ class OrdersList: IndexedContainer {
 | `-a` | `a.unaryMinus()` |
 | `!a` | `a.not()`        |
 
-这个表格说明当编译器处理例如表达式 `+a` 时，它执行以下步骤：
+以 `+a` 为例，编译器会按以下步骤解析表中的表达式。
 
 - 确定 `a` 的类型，假设为 `T`。
-- 查找具有 `operator` 修饰符且没有参数的 `unaryPlus()` 函数，用于接收者 `T`，即成员函数或扩展函数。
-- 如果函数不存在或不确定，则会编译错误。
+- 为类型为 `T` 的接收者查找不带参数且标有 `operator` 的 `unaryPlus()` 成员函数或扩展函数。
+- 如果找不到适用的函数，或无法唯一确定要调用的函数，编译器就会报错。
 - 如果函数存在且其返回类型为 `R`，则表达式 `+a` 的类型为 `R`。
 
-> 这些操作以及其他所有操作都针对 [基本类型](types-overview.md) 进行了优化，不会为它们引入函数调用开销。
+> 编译器会针对[基本类型](types-overview.md)优化这些运算及其他运算，避免额外的函数调用开销。
 >
 {style="note"}
 
-以下是重载一元减号操作符的示例：
+以下是重载一元减号运算符的示例：
 
 ```kotlin
 data class Point(val x: Int, val y: Int)
@@ -56,16 +55,16 @@ fun main() {
 
 {kotlin-runnable="true"}
 
-### 增量和减量操作符 {id=increments-and-decrements}
+### 自增和自减运算符 {id=increments-and-decrements}
 
 | 表达式   | 转换为              |
 |-------|------------------|
-| `a++` | `a.inc()` + 详见下文 |
-| `a--` | `a.dec()` + 详见下文 |
+| `a++` | 调用 `a.inc()` 并重新赋值，详见下文 |
+| `a--` | 调用 `a.dec()` 并重新赋值，详见下文 |
 
-`inc()` 和 `dec()` 函数必须返回一个值，该值将赋给使用 `++` 或 `--` 操作的变量。它们不应该改变调用 `inc` 或 `dec` 的对象。
+`inc()` 和 `dec()` 必须返回一个新值，供 `++` 或 `--` 赋回原变量。它们不应直接修改接收者对象。
 
-编译器为解析 **后缀** 形式的操作符（例如 `a++`）执行以下步骤：
+编译器按以下步骤解析**后缀**形式的运算符（以 `a++` 为例）。
 
 - 确定 `a` 的类型，假设为 `T`。
 - 查找具有 `operator` 修饰符且没有参数的 `inc()` 函数，适用于类型为 `T` 的接收者。
@@ -73,20 +72,20 @@ fun main() {
 
 计算表达式的效果如下：
 
-- 将 `a` 的初始值存储到临时存储 `a0` 中。
+- 将 `a` 的原值保存在临时变量 `a0` 中。
 - 将 `a0.inc()` 的结果赋给 `a`。
 - 将 `a0` 作为表达式的结果返回。
 
-对于 `a--`，步骤完全类似。
+`a--` 的处理方式相同，只需将 `inc()` 换成 `dec()`。
 
-对于 **前缀** 形式 `++a` 和 `--a`，解析方式相同，效果是：
+**前缀**形式 `++a` 和 `--a` 的解析规则相同，但表达式的结果是更新后的值。以 `++a` 为例：
 
 - 将 `a.inc()` 的结果赋给 `a`。
 - 将 `a` 的新值作为表达式的结果返回。
 
-## 二元操作符 {id=binary-operations}
+## 二元运算符 {id=binary-operations}
 
-### 算术操作符 {id=arithmetic-operators}
+### 算术运算符 {id=arithmetic-operators}
 
 | 表达式     | 转换为               |
 |---------|-------------------|
@@ -98,9 +97,9 @@ fun main() {
 | `a..b`  | `a.rangeTo(b)`    |
 | `a..<b` | `a.rangeUntil(b)` |
 
-对于这个表中的操作，编译器会直接解析为 **转换为** 列中的表达式。
+对于上表中的运算，编译器会将左列的表达式直接解析为右列的函数调用。
 
-下面是一个示例 `Counter` 类，它从给定的值开始，并可以使用重载的 `+` 操作符进行增量：
+下面的 `Counter` 类从指定值开始计数，通过重载 `+` 运算符来增加计数。
 
 ```kotlin
 data class Counter(val dayIndex: Int) {
@@ -110,18 +109,18 @@ data class Counter(val dayIndex: Int) {
 }
 ```
 
-### `in` 操作符 {id=in-operator}
+### `in` 运算符 {id=in-operator}
 
 | 表达式       | 转换为              |
 |-----------|------------------|
 | `a in b`  | `b.contains(a)`  |
 | `a !in b` | `!b.contains(a)` |
 
-对于 `in` 和 `!in`，解析过程相同，但参数的顺序是相反的。
+对于 `in` 和 `!in`，右操作数是 `contains()` 的接收者，左操作数作为实参传入。
 
-### 索引访问操作符 {id=indexed-access-operator}
+### 索引访问运算符 {id=indexed-access-operator}
 
-| 表达式                     | 转换为                       |
+| 表达式 | 转换为 |
 |-------------------------|---------------------------|
 | `a[i]`                  | `a.get(i)`                |
 | `a[i, j]`               | `a.get(i, j)`             |
@@ -130,20 +129,20 @@ data class Counter(val dayIndex: Int) {
 | `a[i, j] = b`           | `a.set(i, j, b)`          |
 | `a[i_1, ...,  i_n] = b` | `a.set(i_1, ..., i_n, b)` |
 
-方括号被转换为对应数量参数的 `get` 和 `set` 方法的调用。
+通过方括号读取元素时，编译器会将各个索引传给 `get()`。写入元素时，编译器会将索引和待写入的值依次传给 `set()`。
 
-### 调用操作符 {id=invoke-operator}
+### 调用运算符 {id=invoke-operator}
 
-| 表达式                 | 转换为                        |
+| 表达式 | 转换为 |
 |---------------------|----------------------------|
 | `a()`               | `a.invoke()`               |
 | `a(i)`              | `a.invoke(i)`              |
 | `a(i, j)`           | `a.invoke(i, j)`           |
 | `a(i_1, ...,  i_n)` | `a.invoke(i_1, ...,  i_n)` |
 
-圆括号被转换为对应数量参数的 `invoke` 方法的调用。
+在对象后加上圆括号，相当于调用该对象的 `invoke()`，括号内的实参会依次传给这个函数。
 
-### 复合赋值操作符 {id=augmented-assignments}
+### 复合赋值运算符 {id=augmented-assignments}
 
 | 表达式      | 转换为                |
 |----------|--------------------|
@@ -153,38 +152,34 @@ data class Counter(val dayIndex: Int) {
 | `a /= b` | `a.divAssign(b)`   |
 | `a %= b` | `a.remAssign(b)`   |
 
-对于赋值操作，例如 `a += b`，编译器执行以下步骤：
+以 `a += b` 为例，编译器按以下步骤解析复合赋值。
 
-- 如果右列的函数可用：
-    - 如果相应的二元函数（即 `plus()` 对应于 `plusAssign()`）也可用，并且 `a` 是可变变量，并且 `plus` 的返回类型是 `a`
-      类型的子类型，则报告错误（模糊性）。
-    - 确保其返回类型为 `Unit`，否则报告错误。
+- 如果存在适用的 `plusAssign()` 函数：
+  - 如果相应的二元运算符函数 `plus()` 也适用，且 `a` 可以重新赋值、`plus()` 的返回类型是 `a` 的类型的子类型，则两种解释都成立，编译器会报告歧义。
+  - 检查 `plusAssign()` 的返回类型是否为 `Unit`，否则报错。
     - 生成 `a.plusAssign(b)` 的代码。
-- 否则，尝试生成 `a = a + b` 的代码（包括类型检查：`a + b` 的类型必须是 `a` 的子类型）。
+- 如果没有适用的 `plusAssign()`，则尝试生成 `a = a + b` 对应的代码，并检查 `a + b` 的结果是否能赋给 `a`。
 
 > Kotlin 中的赋值操作 **不是** 表达式。
 >
 {style="note"}
 
-### 相等性和不等性操作符 {id=equality-and-inequality-operators}
+### 相等性和不等性运算符 {id=equality-and-inequality-operators}
 
 | 表达式      | 转换为                               |
 |----------|-----------------------------------|
 | `a == b` | `a?.equals(b) ?: (b === null)`    |
 | `a != b` | `!(a?.equals(b) ?: (b === null))` |
 
-These operators only work with the function [`equals(other: Any?): Boolean`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-any/equals.html), 
-which you can override to provide a custom equality check implementation.
-Any other function with the same name (like `equals(other: Foo)`) is ignored.
+这两个运算符只使用 [`equals(other: Any?): Boolean`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-any/equals.html) 这一签名的函数。你可以重写它，自定义相等性判断。其他同名函数（例如 `equals(other: Foo)`）不会参与此判断。
 
-Kotlin calls `.equals()` when neither operand compares directly to `null` in the `==` expression and the comparison isn't between two floating-point types.
-Otherwise, Kotlin uses `===` for direct `null` comparisons and compares non-null floating-point values by numeric value.
+对于 `==` 表达式，除直接与 `null` 比较和两个操作数的静态类型均为浮点类型的情况外，Kotlin 通常会调用 `equals()`。直接与 `null` 比较时使用 `===`。比较两个静态类型已知的非空浮点值时，按数值比较。
 
-> `===` and `!==` (identity checks) aren't overloadable, so no conventions exist for them.
+> 判断引用是否相同的 `===` 和 `!==` 不能重载，因此没有对应的运算符函数。
 >
 {style="note"}
 
-### Comparison operators
+### 比较运算符 {id=comparison-operators}
 
 | 表达式      | 转换为                   |
 |----------|-----------------------|
@@ -193,12 +188,12 @@ Otherwise, Kotlin uses `===` for direct `null` comparisons and compares non-null
 | `a >= b` | `a.compareTo(b) >= 0` |
 | `a <= b` | `a.compareTo(b) <= 0` |
 
-所有比较操作都被转换为调用 `compareTo`，该函数需要返回 `Int` 类型。
+这些比较运算都会调用 `compareTo()`，再将返回的 `Int` 值与零比较。
 
-### 属性委托操作符 {id=property-delegation-operators}
+### 属性委托运算符 {id=property-delegation-operators}
 
-`provideDelegate`、`getValue` 和 `setValue` 操作符函数在 [Delegated properties](delegated-properties.md) 中有详细描述。
+有关 `provideDelegate`、`getValue` 和 `setValue` 运算符函数的详细说明，请参阅[委托属性](delegated-properties.md)。
 
 ## 命名函数的中缀调用 {id=infix-calls-for-named-functions}
 
-您可以通过使用 [中缀函数调用](functions.md#infix-notation) 来模拟自定义的中缀操作。
+你可以通过[中缀函数调用](functions.md#infix-notation)模拟自定义的中缀运算。

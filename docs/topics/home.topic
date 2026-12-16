@@ -4,37 +4,37 @@
 <topic
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
-	title="Kotlin Docs" id="home">
+	title="Kotlin 中文文档" id="home">
     <section-starting-page>
-        <title>Kotlin 官方中文文档（翻译施工中...）</title>
+        <title>Kotlin 中文文档</title>
         <description>
             最新稳定版本：%kotlinVersion%
         </description>
         <spotlight>
-            <a href="getting-started.md" summary="为您选择的平台创建第一个 Kotlin 项目，使用的 IDE：IntelliJ IDEA 或 Android Studio" type="start">开始使用 Kotlin</a>
+            <a href="getting-started.md" summary="使用 IntelliJ IDEA 或 Android Studio 为目标平台创建第一个 Kotlin 项目" type="start">开始使用 Kotlin</a>
             <a href="https://play.kotlinlang.org/" summary="直接在浏览器中编写、编辑、运行和分享 Kotlin 代码" type="install">在线体验 Kotlin</a>
         </spotlight>
         <primary>
             <title>入门</title>
-            <a href="basic-syntax.md" summary="Kotlin 语法简介：关键字、运算符、程序结构">基础语法</a>
-            <a href="kotlin-tour-welcome.md" summary="带您了解 Kotlin 编程语言的基础知识">Kotlin 之旅</a>
+            <a href="basic-syntax.md" summary="了解 Kotlin 的关键字、运算符和程序结构">基础语法</a>
+            <a href="kotlin-tour-welcome.md" summary="通过交互式练习掌握 Kotlin 基础知识">Kotlin 之旅</a>
         </primary>
         <secondary>
-            <title>Kotlin 跨平台</title>
-            <a href="https://kotlinlang.org/docs/multiplatform/get-started.html" summary="探索 Kotlin 跨平台技术，以便在您的应用程序之间共享代码">Kotlin 跨平台概述</a>
-            <a href="https://kmp.jetbrains.com/" summary="快速创建并下载一个跨平台项目模板">Kotlin 跨平台向导</a>
-            <a href="https://kotlinlang.org/docs/multiplatform/multiplatform-create-first-app.html" summary="创建一个同时适用于 Android 和 iOS 的移动应用程序">开始使用 Kotlin 跨平台</a>
-            <a href="https://kotlinlang.org/docs/multiplatform/compose-multiplatform-create-first-app.html" summary="使用 Compose 跨平台在移动、桌面和 Web 上实现统一的用户界面">开始使用 Compose 跨平台</a>
+            <title>Kotlin Multiplatform</title>
+            <a href="https://kotlinlang.org/docs/multiplatform/quickstart.html" summary="设置你的首个 Kotlin Multiplatform项目">Kotlin Multiplatform快速入门</a>
+            <a href="https://kotlinlang.org/docs/multiplatform/kmp-overview.html" summary="了解 Kotlin Multiplatform的特性和优势">什么是 Kotlin Multiplatform</a>
+            <a href="https://kotlinlang.org/docs/multiplatform/compose-multiplatform-create-first-app.html" summary="使用 Compose Multiplatform创建在 Android、iOS 和桌面端共享界面的应用">共享逻辑和界面</a>
+            <a href="https://kotlinlang.org/docs/multiplatform/multiplatform-create-first-app.html" summary="使用 Kotlin Multiplatform创建适用于 Android 和 iOS 的移动应用">共享逻辑并保留原生界面</a>
         </secondary>
         <misc>
             <cards narrow="false">
                 <title>特色主题</title>
-                <a href="whatsnew2220.md" summary="针对 Web 开发的重要更新，以及其他改进和错误修复">Kotlin 2.2.20 的最新变化</a>
-                <a href="releases.md" summary="最新的 Kotlin 发布版本以及如何更新">Kotlin 发布版本</a>
-                <a href="https://kotlinlang.org/api/latest/jvm/stdlib/" summary="使用 Kotlin 进行日常开发所需的核心内容：IO、文件、线程、集合等等">标准库 API 参考</a>
-                <a href="types-overview.md" summary="Kotlin 类型系统：数字、字符串、数组，以及其他内置类型">类型概览</a>
-                <a href="collections-overview.md" summary="集合：list、set、map">集合</a>
-                <a href="coroutines-overview.md" summary="并发：协程、flow、channel">协程</a>
+                <a href="whatsnew25.md" summary="了解新进入稳定阶段的特性、工具更新和性能改进">Kotlin 2.5.0 的最新变化</a>
+                <a href="https://kotlinlang.org/api/latest/jvm/stdlib/" summary="查阅 I/O、文件、线程和集合等常用 API">标准库 API 参考</a>
+                <a href="gradle.md" summary="了解如何使用 Gradle 自动执行和管理项目构建">Gradle</a>
+                <a href="maven.md" summary="了解如何使用 Maven 自动执行和管理项目构建">Maven</a>
+                <a href="collections-overview.md" summary="学习如何使用 List、Set 和 Map">集合</a>
+                <a href="coroutines-overview.md" summary="使用协程、流和通道编写并发程序">协程</a>
             </cards>
         </misc>
     </section-starting-page>

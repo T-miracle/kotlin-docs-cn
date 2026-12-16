@@ -1,16 +1,14 @@
 [//]: # (title: 类型检查和强制转换)
 
-In Kotlin, you can do two things with types at runtime: check whether an object is a specific type, or convert it to another type.
-Type **checks** help you confirm the kind of object you're dealing with, while type **casts** attempt to convert the object to another type.
+在 Kotlin 中，你可以在运行时执行**类型检查**，判断对象是否属于某个类型，也可以尝试进行**强制类型转换**，将对象视为另一种类型的实例。
 
-> 要了解关于 **泛型** 类型检查和转换（例如 `List<T>`、`Map<K,V>`）的具体信息，请参阅
-> [泛型类型检查和转换](generics.md#泛型类型检查和转换)。
-> 
+> 有关泛型（如 `List<T>` 和 `Map<K,V>`）的类型检查和转换，参阅[泛型类型检查和转换](generics.md#泛型类型检查和转换)。
+>
 {style="tip"}
 
-## Checks with `is` and `!is` operators {id="is-and-is-operators"}
+## 使用 `is` 和 `!is` 运算符检查类型 {id="is-and-is-operators"}
 
-Use the `is` operator (or `!is` to negate it) to check if an object matches a type at runtime:
+在运行时，使用 `is` 运算符检查对象是否属于某个类型，使用 `!is` 对检查结果取反：
 
 ```kotlin
 fun main() {
@@ -29,9 +27,9 @@ fun main() {
     }
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-typecasts-is-operator"}
+{kotlin-runnable="true" id="kotlin-typecasts-is-operator"}
 
-You can also use `is` and `!is` operators to check if an object matches a subtype:
+你也可以用 `is` 和 `!is` 检查对象是否属于某个子类型：
 
 ```kotlin
 interface Animal {
@@ -84,30 +82,27 @@ fun main() {
     // ---
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-typecasts-is-operator-subtype"}
+{kotlin-runnable="true" id="kotlin-typecasts-is-operator-subtype"}
 
-This example uses the `is` operator to check if the `Animal` class instance has subtype `Dog` or `Cat` to print the relevant
-care instructions.
+在这个例子中，程序使用 `is` 运算符判断 `Animal` 类型的对象是 `Dog` 还是 `Cat` 的实例，然后打印相应的照料说明。
 
-You can check if an object is a supertype of its declared type, but it's not worthwhile because the answer is always true.
-Every class instance is already an instance of its supertypes.
+你还可以检查对象是否属于其声明类型的某个超类型。不过，这种检查没有实际意义，因为每个类的实例也都是其所有超类型的实例，检查结果始终为真。
 
-> To identify the type of an object at runtime, see [Reflection](reflection.md).
-> 
+> 要了解如何在运行时确定对象的类型，请参阅[反射](reflection.md)。
+>
 {type="tip"}
 
-## Type casts
+## 强制类型转换 {id=type-casts}
 
-To convert the type of an object in Kotlin to another type is called **casting**.
+在 Kotlin 中，将对象视为另一种类型的实例称为**强制类型转换**。
 
-In some cases, the compiler automatically casts objects for you. This is called smart-casting.
+有时编译器可以自动完成类型转换，这称为智能转换。
 
-If you need to explicitly cast a type, use `as?` or `as` [cast operators](#unsafe-cast-operator). 
+要显式转换类型，请使用 `as?` 或 `as` [类型转换运算符](#unsafe-cast-operator)。
 
 ## 智能转换 {id=smart-casts}
 
-The compiler tracks the type checks and [explicit casts](#unsafe-cast-operator) for immutable
-values and inserts implicit (safe) casts automatically:
+编译器会跟踪对不可变值进行的类型检查和[显式转换](#unsafe-cast-operator)，并在安全的情况下自动插入隐式转换：
 
 ```kotlin
 fun logMessage(data: Any) {
@@ -123,9 +118,9 @@ fun main() {
     logMessage(404)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-typecasts-smartcast"}
+{kotlin-runnable="true" id="kotlin-typecasts-smartcast"}
 
-编译器甚至可以智能地识别，当负面检查导致 return 时，类型转换是安全的：
+即使代码在否定条件成立时提前返回，编译器也能判断出后续的类型转换是安全的：
 
 ```kotlin
 fun logMessage(data: Any) {
@@ -141,11 +136,11 @@ fun main() {
     logMessage(true)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-typecasts-smartcast-negative"}
+{kotlin-runnable="true" id="kotlin-typecasts-smartcast-negative"}
 
 ### 控制流 {id=control-flow}
 
-Smart casts work not only for `if` conditional expressions, but also for [`when` expressions](control-flow.md#when-expressions-and-statements):
+智能转换既适用于 `if` 条件表达式，也适用于 [`when` 表达式](control-flow.md#when-expressions-and-statements)：
 
 ```kotlin
 fun processInput(data: Any) {
@@ -168,9 +163,9 @@ fun main() {
     // Log: Processed scores, total = 60
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-typecasts-smartcast-when"}
+{kotlin-runnable="true" id="kotlin-typecasts-smartcast-when"}
 
-And for [`while` loops](control-flow.md#while-loops):
+[`while` 循环](control-flow.md#while-loops)同样支持智能转换：
 
 ```kotlin
 sealed interface Status
@@ -211,19 +206,13 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-typecasts-smartcast-while"}
+{kotlin-runnable="true" id="kotlin-typecasts-smartcast-while"}
 
-In this example, the sealed interface `Status` has two implementations: the data class `Ok` and the data object `Error`.
-Only the `Ok` data class has the `currentRoom` property. When the `while` loop condition evaluates to true, the
-compiler smart casts the `status` variable to `Ok` type, making the `currentRoom` property accessible within the loop body.
+在这个例子中，密封接口 `Status` 有两个实现，分别是数据类 `Ok` 和数据对象 `Error`。只有数据类 `Ok` 具有 `currentRoom` 属性。当 `while` 循环的条件为真时，编译器会将变量 `status` 智能转换为 `Ok` 类型，因此可以在循环体内访问 `currentRoom` 属性。
 
-If you declare a variable of `Boolean` type before using it in your `if`, `when`, or `while` condition, any
-information collected by the compiler about the variable is accessible in the corresponding block for
-smart-casting.
+如果先声明一个 `Boolean` 变量，再将它用作 `if`、`when` 或 `while` 的条件，编译器就能在相应的代码块中利用此前收集到的条件信息进行智能转换。
 
-This can be useful when you want to do things like extract boolean conditions into variables. Then, you can give the
-variable a meaningful name, which improves your code readability and makes it possible to reuse the variable later
-in your code. For example:
+这样，你可以将布尔条件提取到变量中，为变量取一个有意义的名称，让代码更易读，也方便后续复用。例如：
 
 ```kotlin
 class Cat {
@@ -254,7 +243,7 @@ fun main(){
 
 ### 逻辑运算符 {id=logical-operators}
 
-如果在 `&&` 或 `||` 运算符的左侧有类型检查（不论是确认某个类型还是排除某个类型），编译器可以对右侧进行智能类型转换：
+如果 `&&` 或 `||` 运算符的左侧包含类型检查，无论是确认还是排除某个类型，编译器都可以根据检查结果在右侧进行智能转换：
 
 ```kotlin
 // 在 `||` 的右侧，x 会自动转换为 String
@@ -266,7 +255,9 @@ if (x is String && x.length > 0) {
 }
 ```
 
-如果你将对象的类型检查与 `||` 运算符结合使用，编译器会将对象智能地转换为它们的最接近的共同超类型：
+使用逻辑与运算符（`&&`）组合同一对象的多个类型检查时，编译器可以将对象智能转换为同时满足所有检查条件的类型。详见[交集类型](#intersection-types)。
+
+使用 `||` 运算符组合同一对象的多个类型检查时，编译器会将对象智能转换为这些类型最近的共同超类型：
 
 ```kotlin
 interface Status {
@@ -285,22 +276,48 @@ fun signalCheck(signalStatus: Any) {
 }
 ```
 
-> 共同超类型是对 **联合类型** 的一种 **近似**。
-> Kotlin [目前不支持](https://youtrack.jetbrains.com/issue/KT-13108/Denotable-union-and-intersection-types) 联合类型。
+> 共同超类型是对**联合类型**的一种近似表示。
+> Kotlin [目前不支持](https://youtrack.jetbrains.com/issue/KT-13108/Denotable-union-and-intersection-types)联合类型。
 >
 {style="note"}
 
+### 交集类型 {id=intersection-types}
+
+当编译器根据 `&&` 组合的多项检查对对象进行智能转换时，会推断出一个[*交集类型*](https://kotlinlang.org/spec/type-system.html#intersection-types)。这种内部类型同时满足所有检查条件：
+
+```kotlin
+interface Bird {
+    fun fly()
+}
+
+interface Fish {
+    fun swim()
+}
+
+fun describe(animal: Any) {
+    // Infers the Bird and Fish types
+    if (animal is Bird && animal is Fish) {
+        // Accesses fly() and swim() without additional checks or casts
+        animal.fly()
+        animal.swim()
+    }
+}
+```
+
+交集类型属于不可直接表示的类型。它们只存在于编译器的内部类型系统中，用于在类型检查期间保留类型信息。你无法直接在 Kotlin 代码中写出这类类型，但可能在编译器错误消息和 IDE 提示中看到它们，通常显示为 `A & B`。
+唯一的例外是用于声明[绝对非空类型](generics.md#definitely-non-nullable-types)的 `T & Any`。这种语法专门用于将类型参数与 `Any` 组合。
+
+```kotlin
+fun  <T> T.assertNotNull(): T & Any = this ?: throw IllegalStateException("null value")
+```
+
 ### 内联函数 {id=inline-functions}
 
-编译器可以对传递给 [内联函数](inline-functions.md) 的 lambda 函数中捕获的变量进行智能类型转换。
+如果传给[内联函数](inline-functions.md)的 Lambda 表达式捕获了变量，编译器可以对这些变量进行智能转换。
 
-内联函数被视为具有隐式
-[`callsInPlace`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.contracts/-contract-builder/calls-in-place.html) 合约。
-这意味着传递给内联函数的任何 lambda 函数都是在原地调用的。
-由于 lambda 函数是在原地调用的，编译器知道 lambda 函数不能泄漏对其函数体内任何变量的引用。
+编译器将内联函数视为具有隐式的 [`callsInPlace`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.contracts/-contract-builder/calls-in-place.html) 契约。这意味着内联的 Lambda 表达式会在调用该函数期间执行，因此编译器知道，Lambda 表达式捕获的变量引用不会通过它逃逸到调用范围之外。
 
-The compiler uses this knowledge, along with other analyses, to decide whether it's safe to smart-cast any of the
-captured variables. For example:
+编译器会结合这一信息和其他分析结果，判断能否安全地对捕获的变量进行智能转换。例如：
 
 ```kotlin
 interface Processor {
@@ -316,9 +333,9 @@ fun runProcessor(): Processor? {
     inlineAction {
         // 编译器知道 processor 是一个局部变量，并且 inlineAction()
         // 是一个内联函数，因此对 processor 的引用不能泄漏。
-        // 因此，智能类型转换 processor 是安全的。
+        // 因此，可以安全地对 processor 进行智能转换。
       
-        // 如果 processor 不为 null，processor 被智能转换
+        // 如果 processor 不为 null，编译器就会对它进行智能转换
         if (processor != null) {
             // 编译器知道 processor 不为 null，所以不需要安全调用
             processor.process()
@@ -333,7 +350,7 @@ fun runProcessor(): Processor? {
 
 ### 异常处理 {id=exception-handling}
 
-智能类型转换信息会传递到 `catch` 和 `finally` 块。这使代码更安全，因为编译器会跟踪对象是否具有可空类型。例如：
+智能转换所用的类型信息也会传递到 `catch` 和 `finally` 块。编译器会跟踪对象的类型是否可空，从而提高代码的安全性。例如：
 
 ```kotlin
 //sampleStart
@@ -367,10 +384,9 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="2.0" id="kotlin-smart-casts-exception-handling"}
 
-### 智能类型转换的前提条件 {id=smart-cast-prerequisites}
+### 智能转换的前提条件 {id=smart-cast-prerequisites}
 
-Smart casts work only when the compiler can guarantee that the variable won't change between the check and its usage.
-They can be used in the following conditions:
+只有当编译器能保证从检查变量到使用变量期间它的值不会改变时，才能进行智能转换。具体条件如下：
 
 <table style="none">
     <tr>
@@ -378,7 +394,7 @@ They can be used in the following conditions:
             <code>val</code> 局部变量
         </td>
         <td>
-            始终可以，除了 <a href='delegated-properties.md'>局部委托属性</a>。
+            除了<a href='delegated-properties.md'>局部委托属性</a>，都可以进行智能转换。
         </td>
     </tr>
     <tr>
@@ -386,9 +402,7 @@ They can be used in the following conditions:
             <code>val</code> 属性
         </td>
         <td>
-            如果属性是<code>private</code>、<code>internal</code>，或者检查是在声明属性的相同
-            <a href="visibility-modifiers.md#modules">模块</a>
-            内执行的，那么智能转换不能用于<code>open</code>属性或具有自定义 getter 的属性。
+            属性的可见性为 <code>private</code> 或 <code>internal</code>，或者检查与属性声明位于同一<a href="visibility-modifiers.md#modules">模块</a>时，可以进行智能转换。无论哪种情况，<code>open</code> 属性和具有自定义 getter 的属性都不支持智能转换。
         </td>
     </tr>
     <tr>
@@ -396,7 +410,7 @@ They can be used in the following conditions:
             <code>var</code> 局部变量
         </td>
         <td>
-            如果变量在检查和使用之间没有被修改，在修改它的 lambda 中没有被捕获，并且不是局部委托属性。
+            从检查到使用期间变量的值没有改变，没有会修改该变量的 Lambda 表达式捕获它，且该变量不是局部委托属性时，可以进行智能转换。
         </td>
     </tr>
     <tr>
@@ -404,17 +418,17 @@ They can be used in the following conditions:
             <code>var</code> 属性
         </td>
         <td>
-            永远不会，因为变量可能随时被其他代码修改。
+            不能进行智能转换，因为其他代码随时可能修改属性的值。
         </td>
     </tr>
 </table>
 
-## `as` and `as?` cast operators {id="unsafe-cast-operator"}
+## 类型转换运算符 `as` 和 `as?` {id="unsafe-cast-operator"}
 
-Kotlin has two cast operators: `as` and `as?`. You can use both to cast, but they have different behaviors.
+Kotlin 提供了两个类型转换运算符，分别是 `as` 和 `as?`。二者在转换失败时的行为不同。
 
-If a cast fails with the `as` operator, a `ClassCastException` is thrown at runtime. That's why it's also called the **unsafe** operator.
-You can use `as` when casting to a non-null type:
+使用 `as` 运算符进行转换时，如果类型不匹配，运行时会抛出 `ClassCastException`，因此它也称为**不安全转换运算符**。
+可以使用 `as` 将值转换为非空类型：
 
 ```kotlin
 fun main() {
@@ -433,8 +447,7 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="2.0" id="kotlin-unsafe-cast-operator" validate="false"}
 
-If you use the `as?` operator instead, and the cast fails, the operator returns `null`. That's why it's also
-called the **safe** operator:
+如果改用 `as?` 运算符，转换失败时会返回 `null`，因此它也称为**安全转换运算符**：
 
 ```kotlin
 fun main() {
@@ -453,10 +466,9 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="2.0" id="kotlin-safe-cast-operator"}
 
-To cast a nullable type safely, use the `as?` operator to prevent triggering a `ClassCastException` if the cast fails.
+转换可空类型的值时，可以使用 `as?` 运算符，避免在转换失败时抛出 `ClassCastException`。
 
-You _can_ use `as` with a nullable type. This allows the result to be `null`, but it still throws a `ClassCastException` 
-if the cast is unsuccessful. For this reason, `as?` is the safer option:
+你也可以将 `as` 的目标类型指定为可空类型。这样，转换结果可以为 `null`，但如果类型不匹配，仍会抛出 `ClassCastException`。因此，使用 `as?` 更安全：
 
 ```kotlin
 fun main() {
@@ -489,12 +501,11 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="2.0" id="kotlin-cast-nullable-types"}
 
-### Up and downcasting
+### 向上转换和向下转换 {id=up-and-downcasting}
 
-In Kotlin, you can cast objects to supertypes and subtypes. 
+在 Kotlin 中，可以将对象转换为其超类型或子类型。
 
-Casting an object to an instance of its superclass is called **upcasting**. Upcasting doesn't need any special syntax or
-cast operators. For example:
+将对象转换为其超类的实例称为**向上转换**。向上转换不需要特殊语法或类型转换运算符。例如：
 
 ```kotlin
 interface Animal {
@@ -521,12 +532,9 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="2.0" id="kotlin-upcast"}
 
-In this example, when the `printAnimalInfo()` function is called with a `Dog` instance, the compiler upcasts it
-to `Animal` because that's the expected parameter type. Since the actual object is still a `Dog` instance, the compiler dynamically
-resolves the `makeSound()` function from the `Dog` class, printing `"Dog says woof!"`.
+在这个例子中，将 `Dog` 实例传给 `printAnimalInfo()` 函数时，编译器会将它向上转换为形参要求的 `Animal` 类型。由于实际对象仍是 `Dog` 实例，运行时会通过动态分派调用 `Dog` 类的 `makeSound()` 函数，打印出 `"Dog says woof!"`。
 
-You'll often see explicit upcasting in Kotlin APIs where behavior depends on an abstract type. It's also common in Jetpack Compose
-and UI toolkits, which typically treat all UI elements as supertypes and later operate on specific subclasses:
+在依赖抽象类型来定义行为的 Kotlin API 中，经常可以看到显式向上转换。Jetpack Compose 等界面工具包也常用这种方式，先将所有界面元素视为某个超类型的实例，之后再针对具体子类执行操作：
 
 ```kotlin
     val textView = TextView(this)
@@ -541,9 +549,7 @@ and UI toolkits, which typically treat all UI elements as supertypes and later o
     setContentView(view)
 ```
 
-Casting an object to an instance of a subclass is called **downcasting**. Because downcasting can be unsafe, you need to use
-explicit cast operators. To avoid throwing exceptions on failed casts, we recommend using the safe cast operator `as?`,
-to return `null` if the cast fails:
+将对象转换为某个子类的实例称为**向下转换**。由于向下转换可能不安全，需要显式使用类型转换运算符。建议使用安全转换运算符 `as?`，这样转换失败时就会返回 `null`，避免抛出异常：
 
 ```kotlin
 interface Animal {
@@ -575,8 +581,6 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="2.0" id="kotlin-downcast"}
 
-In this example, `animal` is declared as type `Animal`, but it holds a `Dog` instance. The code safely casts `animal` to 
-`Dog` type and uses a [safe call](null-safety.md#safe-call-operator) (`?.`) to access the `bark()` function.
+在这个例子中，`animal` 的声明类型为 `Animal`，实际存储的是一个 `Dog` 实例。代码先将 `animal` 安全转换为 `Dog` 类型，再通过[安全调用](null-safety.md#safe-call-operator)运算符（`?.`）调用 `bark()` 函数。
 
-You'll use downcasting in serialization when deserializing a base class to a specific subtype. It's also common when 
-working with Java libraries that return supertype objects, which you may need to downcast in Kotlin.
+反序列化时，如果要将基类对象转换为具体子类型的实例，就会用到向下转换。调用 Java 库时也常见这种情况。有些库以超类型返回对象，你可能需要在 Kotlin 中对这些对象进行向下转换。

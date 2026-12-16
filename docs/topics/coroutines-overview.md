@@ -1,77 +1,62 @@
-[//]: # (title: Coroutines)
+[//]: # (title: 协程)
 
-Applications often need to perform multiple tasks at the same time, such as responding to user input, loading data, or updating the screen.
-To support this, they rely on concurrency, which allows operations to run independently without blocking each other.
+应用通常需要同时处理多项任务，例如响应用户输入、加载数据和更新屏幕。通过并发，这些操作可以独立运行，互不阻塞。
 
-The most common way to run tasks concurrently is by using threads, which are independent paths of execution managed by the operating system.
-However, threads are relatively heavy, and creating many of them can lead to performance issues.
+实现并发最常见的方式是使用线程。线程是由操作系统管理的独立执行路径，但线程本身的开销较大，创建大量线程可能导致性能问题。
 
-To support efficient concurrency, Kotlin uses asynchronous programming built around _coroutines_, which let you write asynchronous code in a natural, sequential style using suspending functions.
-Coroutines are lightweight alternatives to threads.
-They can suspend without blocking system resources and are resource-friendly, making them better suited for fine-grained concurrency.
+为了高效地实现并发，Kotlin 提供了以 _协程_ 为核心的异步编程方式。借助挂起函数，你可以按自然的先后顺序编写异步代码。协程比线程轻量，挂起时无需阻塞线程，占用的资源较少，适合实现细粒度并发。
 
-Most coroutine features are provided by the [`kotlinx.coroutines`](https://github.com/Kotlin/kotlinx.coroutines) library,
-which includes tools for launching coroutines, handling concurrency, working with asynchronous streams, and more.
+大部分协程功能由 [`kotlinx.coroutines`](https://github.com/Kotlin/kotlinx.coroutines) 库提供，包括启动协程、管理并发和处理异步数据流等工具。
 
-If you're new to coroutines in Kotlin, start with the [Coroutine basics](coroutines-basics.md) guide before diving into more complex topics.
-This guide introduces the key concepts of suspending functions, coroutine builders, and structured concurrency through simple examples:
+如果刚开始接触 Kotlin 协程，建议先阅读[协程基础](coroutines-basics.md)，再学习更复杂的主题。这篇指南通过简单的示例介绍挂起函数、协程构建器和结构化并发等核心概念。
 
-<a href="coroutines-basics.md"><img src="get-started-coroutines.svg" width="700" alt="Get started with coroutines" style="block"/></a>
+<a href="coroutines-basics.md" as="button" mode="rock" icon="arrow-right" icon-position="right">开始使用协程</a>
 
-> Check out the [KotlinConf app](https://github.com/JetBrains/kotlinconf-app) for a sample project to see how coroutines are used in practice.
+> 可以查看 [KotlinConf app](https://github.com/JetBrains/kotlinconf-app) 示例项目，了解如何在实际应用中使用协程。
 > 
 {style="tip"}
 
-## Coroutine concepts
+## 协程的基本概念 {id="coroutine-concepts"}
 
-The `kotlinx.coroutines` library provides the core building blocks for running tasks concurrently, structuring coroutine execution, and managing shared state.
+`kotlinx.coroutines` 库提供了并发执行任务、组织协程执行和管理共享状态所需的核心组件。
 
-### Suspending functions and coroutine builders
+### 挂起函数和协程构建器 {id="suspending-functions-and-coroutine-builders"}
 
-Coroutines in Kotlin are built on suspending functions, which allow code to pause and resume without blocking a thread.
-The `suspend` keyword marks functions that can perform long-running operations asynchronously.
+Kotlin 协程以挂起函数为基础，让代码可以暂停和恢复执行，同时避免阻塞线程。用 `suspend` 关键字标记的函数可以挂起，从而以异步方式执行耗时操作。
 
-To launch new coroutines, use coroutine builders like [`.launch()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/launch.html) and [`.async()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/async.html).
-These builders are extension functions on [`CoroutineScope`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-scope/),
-which defines the coroutine's lifecycle and provides the coroutine context.
+要启动新协程，请使用 [`.launch()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/launch.html) 和 [`.async()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/async.html) 等协程构建器。这些构建器是 [`CoroutineScope`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-scope/) 的扩展函数。作用域定义协程的生命周期，并提供协程上下文。
 
-You can learn more about these builders in [Coroutine basics](coroutines-basics.md) and [Composing suspend functions](coroutines-and-channels.md).
+有关这些构建器的更多信息，请参阅[协程基础](coroutines-basics.md)和[组合挂起函数](composing-suspending-functions.md)。
 
-### Coroutine context and behavior
+### 协程上下文与执行行为 {id="coroutine-context-and-behavior"}
 
-Launching a coroutine from a `CoroutineScope` creates a context that governs its execution.
-Builder functions like `.launch()` and `.async()` automatically create a set of elements that define how the coroutine behaves:
+从 `CoroutineScope` 启动协程时，会为新协程创建控制其执行方式的上下文。`.launch()` 和 `.async()` 等构建器会自动为协程配置一组上下文元素。
 
-* The [`Job`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-job/) interface tracks the coroutine's lifecycle and enables structured concurrency.
-* [`CoroutineDispatcher`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-dispatcher/) controls where the coroutine runs, such as on a background thread or the main thread in UI applications.
-* [`CoroutineExceptionHandler`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-exception-handler/) handles uncaught exceptions.
+* [`Job`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-job/) 接口跟踪协程的生命周期，并为结构化并发提供支持。
+* [`CoroutineDispatcher`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-dispatcher/) 决定协程在哪里运行，例如在后台线程上，或在 UI 应用的主线程上。
+* [`CoroutineExceptionHandler`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-exception-handler/) 处理未捕获的异常。
 
-These, along with other possible elements, make up the [_coroutine context_](coroutine-context-and-dispatchers.md), which is inherited by default from the coroutine's parent.
-This context forms a hierarchy that enables structured concurrency, where related coroutines can be [canceled](cancellation-and-timeouts.md) together or [handle exceptions](exception-handling.md) as a group.
+这些元素与其他可选元素共同构成[_协程上下文_](coroutine-context-and-dispatchers.md)。默认情况下，子协程会继承父协程的上下文。协程之间的父子层次关系使结构化并发成为可能，你可以一起[取消](coroutines-cancellation.md)相关的协程，也可以统一[处理异常](exception-handling.md)。
 
-### Asynchronous flow and shared mutable state
+### 异步流与共享可变状态 {id="asynchronous-flow-and-shared-mutable-state"}
 
-Kotlin provides several ways for coroutines to communicate.
-Use one of the following options based on how you want to share values between coroutines:
+Kotlin 提供了多种协程间通信方式。请根据协程之间共享值的需求选择合适的方式。
 
-* [`Flow`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/-flow/) produces values only when a coroutine actively collects them.
-* [`Channel`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.channels/-channel/) allows multiple coroutines to send and receive values, with each value delivered to exactly one coroutine.
-* [`SharedFlow`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/-shared-flow/) continuously shares every value with all active collecting coroutines.
+* 普通的冷流（[`Flow`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/-flow/)）只在协程主动收集时才产生值。
+* [`Channel`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.channels/-channel/) 允许多个协程发送和接收值，每个值只交给一个接收协程。
+* [`SharedFlow`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/-shared-flow/) 持续向所有正在收集的协程广播值。
 
-When multiple coroutines need to access or update the same data, they _share mutable state_.
-Without coordination, this can lead to race conditions, where operations interfere with each other in unpredictable ways.
-To safely manage shared mutable state, use [`StateFlow`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/-state-flow/#) to wrap the shared data.
-Then, you can update it from one coroutine and collect its latest value from others.
+多个协程访问或更新同一份可变数据时，就会 _共享可变状态_。如果缺乏协调，就可能出现竞态条件，使各项操作以难以预测的方式相互干扰。可以用 [`StateFlow`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/-state-flow/#) 封装共享数据，在一个协程中更新状态，在其他协程中收集最新值。
 <!-- Learn more in [Shared mutable state and concurrency](shared-mutable-state-and-concurrency.md). -->
 
-For more information, see [Asynchronous flow](flow.md), [Channels](channels.md), and the [Coroutines and channels tutorial](coroutines-and-channels.md).
+详情请参阅[流](coroutines-flow.md)、[通道](channels.md)和[协程与流教程](coroutines-and-flows-tutorial.md)。
 
-## What's next
+## 下一步 {id="what-s-next"}
 
-* Learn the fundamentals of coroutines, suspending functions, and builders in the [Coroutine basics guide](coroutines-basics.md).
-* Explore how to combine suspending functions and build coroutine pipelines in [Composing suspending functions](coroutine-context-and-dispatchers.md).
-* Learn how to [debug coroutines](debug-coroutines-with-idea.md) using built-in tools in IntelliJ IDEA.
-* For flow-specific debugging, see the [Debug Kotlin Flow using IntelliJ IDEA](debug-flow-with-idea.md) tutorial.
-* Read the [Guide to UI programming with coroutines](https://github.com/Kotlin/kotlinx.coroutines/blob/master/ui/coroutines-guide-ui.md) to learn about coroutine-based UI development.
-* Review [best practices for using coroutines in Android](https://developer.android.com/kotlin/coroutines/coroutines-best-practices).
-* Check out the [`kotlinx.coroutines` API reference](https://kotlinlang.org/api/kotlinx.coroutines/).
+* 阅读[协程基础](coroutines-basics.md)，了解协程、挂起函数和构建器。
+* 阅读[协程上下文与调度器](coroutine-context-and-dispatchers.md)，了解如何控制协程的执行方式。
+* 了解如何使用 IntelliJ IDEA 的内置工具[调试协程](debug-coroutines-with-idea.md)。
+* 要专门调试流，请参阅[使用 IntelliJ IDEA 调试 Kotlin Flow](debug-flow-with-idea.md)教程。
+* 阅读[使用协程进行 UI 编程的指南](https://github.com/Kotlin/kotlinx.coroutines/blob/master/ui/coroutines-guide-ui.md)，了解如何用协程开发用户界面。
+* 了解[在 Android 中使用协程的最佳实践](https://developer.android.com/kotlin/coroutines/coroutines-best-practices)。
+* 查阅 [`kotlinx.coroutines` API 参考](https://kotlinlang.org/api/kotlinx.coroutines/)。

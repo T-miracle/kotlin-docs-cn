@@ -1,14 +1,10 @@
-[//]: # (title: Kotlin and OSGi)
+[//]: # (title: Kotlin 与 OSGi)
 
-To enable Kotlin [OSGi](https://www.osgi.org/) support in your Kotlin project, include `kotlin-osgi-bundle` instead of
-the regular Kotlin libraries. It is recommended to remove `kotlin-runtime`, `kotlin-stdlib` and `kotlin-reflect` dependencies
-as `kotlin-osgi-bundle` already contains all of them. You also should pay attention in case when external Kotlin libraries
-are included. Most regular Kotlin dependencies are not OSGi-ready, so you shouldn't use them and should remove them from
-your project.
+要在 Kotlin 项目中启用 [OSGi](https://www.osgi.org/) 支持，请用 `kotlin-osgi-bundle` 替换常规 Kotlin 库。该包已包含 `kotlin-runtime`、`kotlin-stdlib` 和 `kotlin-reflect`，建议移除对这三个库的单独依赖。引入外部 Kotlin 库时也要注意，大多数常规 Kotlin 依赖项都未针对 OSGi 打包，应从项目中移除。
 
 ## Maven
 
-To include the Kotlin OSGi bundle to a Maven project:
+在 Maven 项目中引入 Kotlin OSGi 包：
 
 ```xml
 <dependencies>
@@ -20,7 +16,7 @@ To include the Kotlin OSGi bundle to a Maven project:
 </dependencies>
 ```
 
-To exclude the standard library from external libraries (notice that "star exclusion" works in Maven 3 only):
+从外部库的传递依赖中排除标准库（仅 Maven 3 支持用星号通配符排除依赖）：
 
 ```xml
 <dependency>
@@ -39,7 +35,7 @@ To exclude the standard library from external libraries (notice that "star exclu
 
 ## Gradle
 
-To include `kotlin-osgi-bundle` to a Gradle project:
+在 Gradle 项目中引入 `kotlin-osgi-bundle`：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -62,7 +58,7 @@ dependencies {
 </tab>
 </tabs>
 
-To exclude default Kotlin libraries that comes as transitive dependencies you can use the following approach:
+可以用以下方式排除通过传递依赖引入的默认 Kotlin 库：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -89,12 +85,8 @@ dependencies {
 </tab>
 </tabs>
 
-## FAQ
+## 常见问题 {id=faq}
 
-### Why not just add required manifest options to all Kotlin libraries
+### 为什么不直接在所有 Kotlin 库的清单中添加必要的配置项？ {id=why-not-just-add-required-manifest-options-to-all-kotlin-libraries}
 
-Even though it is the most preferred way to provide OSGi support, unfortunately it couldn't be done for now due to so called
-["package split" issue](https://docs.osgi.org/specification/osgi.core/7.0.0/framework.module.html#d0e5999) that couldn't be easily eliminated and such a big change is
-not planned for now. There is `Require-Bundle` feature but it is not the best option too and not recommended to use.
-So it was decided to make a separate artifact for OSGi.
-
+虽然这是支持 OSGi 的首选方式，但目前仍难以解决[拆分包（split package）问题](https://docs.osgi.org/specification/osgi.core/7.0.0/framework.module.html#d0e5999)，暂时也没有计划进行如此大规模的改动。另一种方案是使用 `Require-Bundle`，但这种做法也有局限，因此不推荐。基于这些考虑，Kotlin 为 OSGi 单独提供了一个制品。

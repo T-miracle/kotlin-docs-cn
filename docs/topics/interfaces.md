@@ -1,10 +1,8 @@
 [//]: # (title: 接口)
 
-Kotlin 中的接口可以包含抽象方法的声明，同时也可以包含方法的实现。
-与抽象类的区别在于接口不能存储状态。
-接口可以有属性，但这些属性需要是抽象的或者提供访问器的实现。
+Kotlin 接口可以声明抽象方法，也可以为方法提供默认实现。接口与抽象类的一个重要区别是接口不能保存实例状态。接口可以声明属性，但属性必须是抽象的，或由接口提供访问器实现。
 
-使用关键字 `interface` 来定义接口：
+使用 `interface` 关键字定义接口。
 
 ```kotlin
 interface MyInterface {
@@ -17,7 +15,7 @@ interface MyInterface {
 
 ## 实现接口
 
-一个类或对象可以实现一个或多个接口：
+一个类或对象可以实现一个或多个接口。
 
 ```kotlin
 class Child : MyInterface {
@@ -29,8 +27,7 @@ class Child : MyInterface {
 
 ## 接口中的属性
 
-你可以在接口中声明属性。在接口中声明的属性可以是抽象的，也可以提供访问器的实现。
-在接口中声明的属性不能有幕后字段，因此在接口中声明的访问器不能引用它们：
+接口中的属性可以是抽象的，也可以自定义访问器。由于接口属性不能有幕后字段，访问器中不能用 `field` 引用幕后字段。
 
 ```kotlin
 interface MyInterface {
@@ -51,8 +48,7 @@ class Child : MyInterface {
 
 ## 接口继承
 
-一个接口可以继承自其他接口，这意味着它既可以为它们的成员提供实现，也可以声明新的函数和属性。
-很自然地，实现这样一个接口的类只需要定义缺失的实现：
+接口可以继承其他接口，为继承来的成员提供实现，还可以声明新的函数和属性。实现该接口的具体类只需补齐仍然缺少的实现。
 
 ```kotlin
 interface Named {
@@ -74,9 +70,9 @@ data class Employee(
 ) : Person
 ```
 
-## 解决覆盖冲突
+## 解决重写冲突 {id=解决覆盖冲突}
 
-当在<tooltip term="超类型列表">超类型列表</tooltip>中声明多个类型时，可能会继承相同方法的多个实现：
+如果<tooltip term="超类型列表">超类型列表</tooltip>中有多个类型，就可能从不同的超类型继承同一方法的多个实现。
 
 ```kotlin
 interface A {
@@ -105,24 +101,19 @@ class D : A, B {
 }
 ```
 
-接口 **A** 和 **B** 都声明了 **foo()** 和 **bar()** 函数。
-它们都实现了 **foo()**，但只有 **B** 实现了 **bar()**（**bar()** 在 **A** 中虽然没有标记为抽象，但是对于没有具体实现的函数，接口默认将其视为抽象）。
-现在，如果你从 **A** <tooltip term="派生">派生</tooltip>一个具体类 **C**，你必须覆盖 **bar()** 并提供实现。
+接口 `A` 和 `B` 都声明了 `foo()` 和 `bar()`。两个接口都实现了 `foo()`，但只有 `B` 实现了 `bar()`。接口中没有方法体的函数默认为抽象函数，因此 `A.bar()` 即使没有标记 `abstract` 也是抽象的。只实现 `A` 的具体类 `C` 必须重写 `bar()` 并提供实现。
 
-However, if you derive *D* from *A* and *B*, you need to implement all the methods that you have
-inherited from multiple interfaces, and you need to specify how exactly *D* should implement them. This rule applies
-both to methods for which you've inherited a single implementation (*bar()*) and to those for which you've inherited multiple implementations (*foo()*).
+`D` 同时实现了 `A` 和 `B`，因此必须显式重写两个接口共同声明的方法，明确采用哪种实现。无论继承到的是多个实现（`foo()`），还是一个抽象声明和一个实现（`bar()`），都需要这样处理。
 
-## JVM default method generation for interface functions
+## 在 JVM 上为接口函数生成默认方法 {id=jvm-default-method-generation-for-interface-functions}
 
-On the JVM, functions declared in interfaces are compiled to default methods.
-You can control this behavior using the `-jvm-default` compiler option with the following values:
+在 JVM 上，接口中有函数体的函数默认会编译为 JVM 默认方法。可以通过编译器选项 `-jvm-default` 控制这一行为。
 
-* `enable` (default): generates default implementations in interfaces and includes bridge functions in subclasses and `DefaultImpls` classes. Use this mode to maintain binary compatibility with older Kotlin versions.
-* `no-compatibility`: generates only default implementations in interfaces. This mode skips compatibility bridges and `DefaultImpls` classes, making it suitable for new Kotlin code.
-* `disable`: skips default methods and generates only compatibility bridges and `DefaultImpls` classes.
+* `enable`（默认值）在接口中生成默认实现，同时生成子类中的桥接方法及 `DefaultImpls` 类。需要与旧版 Kotlin 保持二进制兼容时，使用此模式。
+* `no-compatibility` 只在接口中生成默认实现，省略兼容性桥接方法和 `DefaultImpls` 类，适合新编写的 Kotlin 代码。
+* `disable` 不生成默认方法，只生成兼容性桥接方法和 `DefaultImpls` 类。
 
-To configure the `-jvm-default` compiler option, set the `jvmDefault` property in your Gradle Kotlin DSL:
+要在 Gradle Kotlin DSL 中配置 `-jvm-default` 编译器选项，请设置 `jvmDefault` 属性。
 
 ```kotlin
 kotlin {
@@ -131,4 +122,3 @@ kotlin {
     }
 }
 ```
-

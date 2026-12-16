@@ -1,67 +1,50 @@
-[//]: # (title: Contribution)
+[//]: # (title: 参与 Kotlin 项目)
 
-Kotlin is an open-source project under the [Apache 2.0 License](https://github.com/JetBrains/kotlin/blob/master/license/LICENSE.txt).
-The source code, tooling, documentation, and even this website are maintained on [GitHub](https://github.com/jetbrains/kotlin). 
-Kotlin is developed by JetBrains, but we are always on the lookout for more people to help us.
+Kotlin 是采用 [Apache 2.0 许可证](https://github.com/JetBrains/kotlin/blob/master/license/LICENSE.txt)的开源项目。
+源码、工具、文档乃至本网站都在 [GitHub](https://github.com/jetbrains/kotlin) 上维护。
+Kotlin 由 JetBrains 开发，我们也一直欢迎更多人参与。
 
-## Participate in Early Access Preview
+## 参与抢先体验计划 {id=participate-in-early-access-preview}
 
-You can help us improve Kotlin by [participating in Kotlin Early Access Preview (EAP)](eap.md) and providing us with your valuable feedback.
+你可以[参与 Kotlin 抢先体验计划（EAP）](eap.md)，向我们提供反馈，帮助改进 Kotlin。
  
-For every release, Kotlin ships a few preview builds where you can try out the latest features before they go to production.
-You can report any bugs you find to our issue tracker [YouTrack](https://kotl.in/issue) 
-and we will try to fix them before a final release. This way, you can get bug fixes earlier than the standard Kotlin release cycle.
+在每个版本正式发布前，Kotlin 都会提供几个预览构建版本，让你提前试用最新功能。如果发现缺陷，请在问题跟踪系统 [YouTrack](https://kotl.in/issue) 中报告。我们会争取在正式版发布前修复这些问题，这样你就不必再等一个常规发布周期。
 
-## Contribute to the compiler and standard library
+## 为编译器和标准库做贡献 {id=contribute-to-the-compiler-and-standard-library}
 
-If you want to contribute to the Kotlin compiler and standard library, go to [JetBrains/Kotlin GitHub](https://github.com/jetbrains/kotlin), 
-check out the latest Kotlin version, and follow [the instructions on how to contribute](https://github.com/JetBrains/kotlin/blob/master/docs/contributing.md).
+如果想参与 Kotlin 编译器和标准库的开发，请前往 GitHub 上的 [JetBrains/Kotlin 仓库](https://github.com/jetbrains/kotlin)，检出 Kotlin 的最新版本，然后按照[贡献指南](https://github.com/JetBrains/kotlin/blob/master/docs/contributing.md)操作。
 
-You can help us by completing [open tasks](https://youtrack.jetbrains.com/issues/KT?q=tag:%20%7BUp%20For%20Grabs%7D%20and%20State:%20Open). 
-Please keep an open line of communication with us because we may have questions and comments on your changes. 
-Otherwise, we won't be able to incorporate your contributions.
+你可以从[待处理的任务](https://youtrack.jetbrains.com/issues/KT?q=tag:%20%7BUp%20For%20Grabs%7D%20and%20State:%20Open)中挑选感兴趣的任务。
+请保持联系，以便我们就你的改动提问或提出建议。否则，我们可能无法合入你的改动。
 
-## Contribute to the Kotlin IDE plugin
+## 为 Kotlin IDE 插件做贡献 {id=contribute-to-the-kotlin-ide-plugin}
 
-Kotlin IDE plugin is a part of the [IntelliJ IDEA repository](https://github.com/JetBrains/intellij-community/tree/master/plugins/kotlin).
+Kotlin IDE 插件是 [IntelliJ IDEA 仓库](https://github.com/JetBrains/intellij-community/tree/master/plugins/kotlin)的一部分。
 
-To contribute to the Kotlin IDE plugin, clone the [IntelliJ IDEA repository](https://github.com/JetBrains/intellij-community/) 
-and follow the [instructions on how to contribute](https://github.com/JetBrains/intellij-community/blob/master/plugins/kotlin/CONTRIBUTING.md).
+要参与 Kotlin IDE 插件的开发，请克隆 [IntelliJ IDEA 仓库](https://github.com/JetBrains/intellij-community/)并按照[贡献指南](https://github.com/JetBrains/intellij-community/blob/master/plugins/kotlin/CONTRIBUTING.md)操作。
 
-## Contribute to other Kotlin libraries and tools
+## 为其他 Kotlin 库和工具做贡献 {id=contribute-to-other-kotlin-libraries-and-tools}
 
-Besides the standard library that provides core capabilities, Kotlin has a number of additional (kotlinx) libraries that extend its functionality. 
-Each kotlinx library is developed in a separate repository, has its own versioning and release cycle.
+除了提供核心功能的标准库，Kotlin 还有一系列用于扩展功能的 kotlinx 库。每个 kotlinx 库都在单独的仓库中开发，有自己的版本号和发布周期。
 
-If you want to contribute to a kotlinx library (such as [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) or
-[kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization)) and tools, go to [Kotlin GitHub](https://github.com/Kotlin), 
-choose the repository you are interested in and clone it.
+如果想参与 kotlinx 库（例如 [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) 或 [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization)）和工具的开发，请前往 [Kotlin 的 GitHub 组织页面](https://github.com/Kotlin)，选择并克隆你感兴趣的仓库。
 
-Follow the contribution process described for each library and tool, such as
-[kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization/blob/master/CONTRIBUTING.md),
-[ktor](https://github.com/ktorio/ktor/blob/master/CONTRIBUTING.md) and others.
+请遵循各个库和工具各自的贡献流程，例如 [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization/blob/master/CONTRIBUTING.md) 和 [Ktor](https://github.com/ktorio/ktor/blob/master/CONTRIBUTING.md) 的贡献指南。
 
-If you have a library that could be useful to other Kotlin developers, let us know via <feedback@kotlinlang.org>.
+如果你开发的库也能帮助其他 Kotlin 开发者，欢迎发邮件到 <feedback@kotlinlang.org> 告诉我们。
 
-## Contribute to the documentation
+## 参与文档编写 {id=contribute-to-the-documentation}
 
-If you've found an issue in the Kotlin documentation, 
-feel free to check out [the documentation source code on GitHub](https://github.com/JetBrains/kotlin-web-site/tree/master/docs/topics)
-and send us a pull request.
-Follow [these guidelines on style and formatting](https://docs.google.com/document/d/1mUuxK4xwzs3jtDGoJ5_zwYLaSEl13g_SuhODdFuh2Dc/edit?usp=sharing).
+如果发现 Kotlin 文档有问题，欢迎检出 [GitHub 上的文档源码](https://github.com/JetBrains/kotlin-web-site/tree/master/docs/topics)并提交拉取请求。请遵循[写作风格和格式指南](https://docs.google.com/document/d/1mUuxK4xwzs3jtDGoJ5_zwYLaSEl13g_SuhODdFuh2Dc/edit?usp=sharing)。
 
-Please keep an open line of communication with us because we may have questions and comments on your changes. 
-Otherwise, we won't be able to incorporate your contributions.
+请保持联系，以便我们就你的改动提问或提出建议。否则，我们可能无法合入你的改动。
 
-## Translate documentation to other languages
+## 将文档翻译成其他语言 {id=translate-documentation-to-other-languages}
 
-You are welcome to translate the Kotlin documentation into your own language and publish the translation on your website.
-However, we won't be able to host your translation in the main repository and publish it on [kotlinlang.org](https://kotlinlang.org/).
+欢迎你将 Kotlin 文档翻译成自己的语言，并在自己的网站上发布译文。不过，我们无法在主仓库中托管译文，也无法在 [kotlinlang.org](https://kotlinlang.org/) 上发布译文。
 
-This site is the official documentation for the language, and we ensure that all the information here
-is correct and up to date. Unfortunately, we won't be able to review documentation in other languages. 
+本站提供 Kotlin 语言的官方文档，我们需要确保所有内容准确且及时更新。目前我们还没有能力审核其他语言的文档。
 
-## Hold events and presentations
+## 举办活动和发表演讲 {id=hold-events-and-presentations}
 
-If you've given or just plan to give presentations or hold events on Kotlin, please fill out [the form](https://surveys.jetbrains.com/s3/Submit-a-Kotlin-Talk).
-We'll feature them on [the event list](https://kotlinlang.org/docs/events.html).
+如果你已经举办或计划举办 Kotlin 相关活动或演讲，请填写[这份表单](https://surveys.jetbrains.com/s3/Submit-a-Kotlin-Talk)。我们会将其列入[活动列表](https://kotlinlang.org/docs/events.html)。

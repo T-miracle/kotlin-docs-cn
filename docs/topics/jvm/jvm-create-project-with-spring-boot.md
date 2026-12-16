@@ -1,37 +1,28 @@
-[//]: # (title: Create a Spring Boot project with Kotlin)
+[//]: # (title: 使用 Kotlin 创建 Spring Boot 项目)
 
-<web-summary>Create a Spring Boot application with Kotlin using IntelliJ IDEA.</web-summary>
+<web-summary>在 IntelliJ IDEA 中使用 Kotlin 创建 Spring Boot 应用。</web-summary>
 
-<tldr>
-    <p>这是 <strong>Spring Boot 和 Kotlin 入门</strong> 教程的第一部分：</p><br/>  
-    <p><img src="icon-1.svg" width="20" alt="第一步"/><strong> 用 Kotlin 创建一个 Spring Boot 项目 </strong><br/>
-      <img src="icon-2-todo.svg" width="20" alt="第二步"/> 向 Spring Boot 项目添加一个数据类<br/>
-      <img src="icon-3-todo.svg" width="20" alt="第三步"/> 为 Spring Boot 项目添加数据库支持<br/>
-      <img src="icon-4-todo.svg" width="20" alt="第四步"/> 使用 Spring Data CrudRepository 进行数据库访问<br/></p>  
-</tldr>
+本教程的第一部分介绍如何在 IntelliJ IDEA 的项目向导中使用 Gradle 创建 Spring Boot 项目。
 
-The first part of the tutorial shows how to create a Spring Boot project with Gradle in IntelliJ IDEA using the Project Wizard.
-
-> This tutorial doesn't require using Gradle as the build system. You can follow the same steps if you use Maven.
+> 如果你使用 Maven，也可以按照相同的步骤完成本教程。
 > 
 {style="note"}
 
 ### 开始之前 {id=before-you-start}
 
-下载并安装最新版本的[IntelliJ IDEA Ultimate Edition](https://www.jetbrains.com/idea/download/index.html)。
+下载并安装最新版本的 [IntelliJ IDEA](https://www.jetbrains.com/idea/download/)，并使用 Ultimate 订阅。
 
-> If you use IntelliJ IDEA Community Edition or another IDE, you can generate a Spring Boot project using
-> a [web-based project generator](https://start.spring.io/#!language=kotlin&type=gradle-project-kotlin).
+> 如果没有订阅 IntelliJ IDEA Ultimate，或者使用其他 IDE，也可以通过 [Spring Initializr](https://start.spring.io/#!language=kotlin&type=gradle-project-kotlin) 网站生成 Spring Boot 项目。
 > 
 {style="tip"}
 
 ### 创建一个 Spring Boot 项目 {id=create-a-spring-boot-project}
 
-通过 IntelliJ IDEA Ultimate Edition 中的项目向导使用 Kotlin 创建一个新的 Spring Boot 项目：
+通过 IntelliJ IDEA 的项目向导创建一个使用 Kotlin 的 Spring Boot 项目：
 
-1. In IntelliJ IDEA, select **File** | **New** | **Project**. 
-2. In the panel on the left, select **New Project** | **Spring Boot**.
-3. Specify the following fields and options in the **New Project** window:
+1. 在 IntelliJ IDEA 中，依次选择 **File** | **New** | **Project**。
+2. 在左侧面板的 **Generators** 部分选择 **Spring Boot**。
+3. 在 **New Project** 窗口中指定以下字段和选项：
    
    * **Name**: demo
    * **Language**: Kotlin
@@ -45,17 +36,17 @@ The first part of the tutorial shows how to create a Spring Boot project with Gr
    * **JDK**: Java JDK
 
      > 本教程使用 **Amazon Corretto version 23**。
-     > 如果您尚未安装 JDK，可以从下拉列表中下载。
+     > 如果尚未安装 JDK，可以从下拉列表中下载。
      >
      {style="note"}
    
    * **Java**: 17
    
-     > If you don't have Java 17 installed, you can download it from the JDK dropdown list.
+     > 如果尚未安装 Java 17，可以在 JDK 下拉列表中下载。
      >
      {style="tip"}
 
-   ![创建 Spring Boot 项目](create-spring-boot-project.png){width=800}
+   ![创建 Spring Boot 项目](create-spring-boot-project.png){width=700}
 
 4. 确保已填写所有字段，然后单击 **Next**。
 
@@ -65,7 +56,7 @@ The first part of the tutorial shows how to create a Spring Boot project with Gr
    * **SQL | Spring Data JDBC**
    * **SQL | H2 Database**
 
-   ![设置 Spring Boot 项目](set-up-spring-boot-project.png){width=800}
+   ![设置 Spring Boot 项目](set-up-spring-boot-project.png){width=700}
 
 6. 单击 **Create** 以生成并设置项目。
 
@@ -73,19 +64,19 @@ The first part of the tutorial shows how to create a Spring Boot project with Gr
    >
    {style="tip"}
 
-7. 完成后，您可以在 **Project view** 中观察到以下结构：
+7. 完成后，在 **Project** 视图中可以看到以下结构：
 
    ![Spring Boot 项目视图](spring-boot-project-view.png){width=400}
 
    生成的 Gradle 项目符合 Maven 的标准目录布局：
-   * 应用程序的包和类位于 `main/kotlin` 文件夹下。
-   * 应用程序的入口点是 `DemoApplication.kt` 文件中的 `main()` 方法。
+   * 应用的包和类位于 `src/main/kotlin` 目录下。
+   * 应用的入口是 `DemoApplication.kt` 文件中的 `main()` 函数。
 
-### 探索项目的 Gradle 构建文件 {id=explore-the-project-gradle-build-file collapsible="true" collapsible="true"}
+### 了解项目的 Gradle 构建文件 {id=explore-the-project-gradle-build-file collapsible="true"}
 
-打开 `build.gradle.kts` 文件：这是 Gradle 的 Kotlin 构建脚本，包含应用程序所需依赖项的列表。
+打开 `build.gradle.kts` 文件。这是使用 Kotlin DSL 编写的 Gradle 构建脚本，其中列出了应用所需的依赖项。
 
-Gradle 文件是 Spring Boot 的标准配置，但它还包含必要的 Kotlin 依赖项，包括 Kotlin-Spring Gradle 插件——`kotlin("plugin.spring")`。
+除了 Spring Boot 的标准配置，Gradle 文件还引入了 Kotlin 所需的依赖项和插件，包括 [`kotlin-spring` Gradle 插件](kotlin-spring-plugin.md)，即 `kotlin("plugin.spring")`。
 
 以下是完整的脚本，并对其各部分及依赖项进行了解释：
 
@@ -112,19 +103,21 @@ repositories {
 }
 
 dependencies {
+    implementation("org.springframework.boot:spring-boot-h2console")
     implementation("org.springframework.boot:spring-boot-starter-data-jdbc")
-    implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin") // 用于使用 JSON 的 Kotlin 的 Jackson 扩展
-    implementation("org.jetbrains.kotlin:kotlin-reflect") // Kotlin 反射库，使用 Spring 所需
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.jetbrains.kotlin:kotlin-reflect") // Kotlin reflection library, required for working with Spring
+    implementation("tools.jackson.module:jackson-module-kotlin") // Jackson extensions for Kotlin for working with JSON
     runtimeOnly("com.h2database:h2")
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-data-jdbc-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 kotlin {
     compilerOptions {
-        freeCompilerArgs.addAll("-Xjsr305=strict") // `-Xjsr305=strict` 启用 JSR-305 注释的严格模式
+        freeCompilerArgs.addAll("-Xjsr305=strict", "-Xannotation-default-target=param-property") // `-Xjsr305=strict` enables the strict mode for JSR-305 annotations
     }
 }
 
@@ -133,24 +126,23 @@ tasks.withType<Test> {
 }
 ```
 
-如您所见，Gradle 构建文件中添加了几个与 Kotlin 相关的构件：
+这个 Gradle 构建文件包含以下 Kotlin 相关配置：
 
 1. 在 `plugins` 块中，有两个 Kotlin 插件：
 
-   * `kotlin("jvm")` – 该插件定义了项目中使用的 Kotlin 版本
-   * `kotlin("plugin.spring")` – Kotlin Spring 编译插件，用于将 `open` 修饰符添加到 Kotlin 类，以使其与 Spring 框架功能兼容
+   * `kotlin("jvm")` 指定项目使用的 Kotlin 版本。
+   * `kotlin("plugin.spring")` 是 Kotlin Spring 编译器插件，用于为带有特定注解的 Kotlin 类及其成员添加 `open` 修饰符，使它们兼容 Spring 框架。
 
 2. 在 `dependencies` 块中，列出了几个与 Kotlin 相关的模块：
 
-   * `com.fasterxml.jackson.module:jackson-module-kotlin` – 该模块为 Kotlin 类和数据类的序列化与反序列化提供支持
-   * `org.jetbrains.kotlin:kotlin-reflect` – Kotlin 反射库
+   * `tools.jackson.module:jackson-module-kotlin` 模块支持对 Kotlin 类和数据类进行序列化与反序列化。
+   * `org.jetbrains.kotlin:kotlin-reflect` 是 Kotlin 反射库，为[反射功能](reflection.md)提供完整支持。
 
-3. 在依赖项部分之后，您可以看到 `kotlin` 插件配置块。  
-   在这里，您可以添加额外的参数给编译器，以启用或禁用各种语言特性。
+3. 在依赖项之后是 `kotlin` 插件配置块。你可以在这里向编译器传入额外参数，启用或禁用各种语言特性。
 
-Learn more about the Kotlin compiler options in [](gradle-compiler-options.md).
+有关 Kotlin 编译器选项的更多信息，请参阅[](gradle-compiler-options.md)。
 
-### 探索生成的 Spring Boot 应用程序 {id=explore-the-generated-spring-boot-application}
+### 了解生成的 Spring Boot 应用 {id=explore-the-generated-spring-boot-application}
 
 打开 `DemoApplication.kt` 文件：
 
@@ -171,33 +163,31 @@ fun main(args: Array<String>) {
 
 <deflist collapsible="true">
    <def title="声明类 – class DemoApplication">
-      <p>在包声明和导入语句之后，您可以看到第一个类声明，<code>class DemoApplication</code>。</p>
-      <p>在 Kotlin 中，如果一个类没有任何成员（属性或函数），您可以省略类体（<code>{}</code>）。</p>
+      <p>包声明和导入语句之后是第一个类声明 <code>class DemoApplication</code>。</p>
+      <p>在 Kotlin 中，如果类没有声明任何成员（属性或函数），就可以省略类体（<code>{}</code>）。</p>
    </def>
    <def title="@SpringBootApplication 注解">
-      <p><a href="https://docs.spring.io/spring-boot/docs/current/reference/html/using.html#using.using-the-springbootapplication-annotation"><code>@SpringBootApplication</code> 注解</a> 是 Spring Boot 应用程序中的便捷注解。
-      它启用 Spring Boot 的 <a href="https://docs.spring.io/spring-boot/docs/current/reference/html/using.html#using.auto-configuration">自动配置</a>、<a href="https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/annotation/ComponentScan.html">组件扫描</a>，并能够在“应用程序类”中定义额外的配置。</p>
+      <p><a href="https://docs.spring.io/spring-boot/reference/using/using-the-springbootapplication-annotation.html#using.using-the-springbootapplication-annotation"><code>@SpringBootApplication</code> 注解</a> 是 Spring Boot 应用程序中的便捷注解。
+      它启用 Spring Boot 的 <a href="https://docs.spring.io/spring-boot/reference/using/auto-configuration.html#using.auto-configuration">自动配置</a>、<a href="https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/annotation/ComponentScan.html">组件扫描</a>，并能够在“应用程序类”中定义额外的配置。</p>
    </def>
    <def title="程序入口点 – main()">
       <p><a href="basic-syntax.md#program-entry-point"><code>main()</code></a> 函数是程序的入口点。</p>
-      <p>它被声明为 <a href="functions.md#function-scope">顶级函数</a>，在 <code>DemoApplication</code> 类之外。<code>main()</code> 函数调用 Spring 的 <code>runApplication(*args)</code> 函数，以便使用 Spring 框架启动应用程序。</p>
+      <p>它在 <code>DemoApplication</code> 类之外声明，是一个<a href="functions.md#function-scope">顶层函数</a>。<code>main()</code> 调用 Spring 的 <code>runApplication(*args)</code> 函数来启动应用。</p>
    </def>
    <def title="可变参数 – args: Array&lt;String&gt;">
-      <p>如果查看 <code>runApplication()</code> 函数的声明，您会看到该函数的参数被标记为 <a href="functions.md#可变参数数量varargs"><code>vararg</code> 修饰符</a>：<code>vararg args: String</code>。这意味着您可以将任意数量的 String 类型参数传递给该函数。</p>
+      <p>查看 <code>runApplication()</code> 的声明，可以看到参数 <code>vararg args: String</code> 使用了 <a href="functions.md#可变参数数量varargs"><code>vararg</code> 修饰符</a>。这意味着调用该函数时可以传入任意数量的 <code>String</code> 类型的实参。</p>
    </def>
-   <def title="展开操作符 – (*args)">
-      <p><code>args</code> 是传递给 <code>main()</code> 函数的参数，声明为一个字符串数组。由于它是一个字符串数组，并且您希望将其内容传递给函数，因此使用展开操作符（在数组前面加上星号 <code>*</code>）。</p>
+   <def title="展开运算符 – (*args)">
+      <p>传给 <code>main()</code> 函数的参数 <code>args</code> 是一个字符串数组。要把数组中的元素逐个传给函数，请在数组名前加上展开运算符，即星号 <code>*</code>。</p>
    </def>
 </deflist>
 
 
-### 创建 Controller {id=create-a-controller}
+### 创建控制器 {id=create-a-controller}
 
-应用程序已准备好运行，但首先让我们更新其逻辑。
+应用现在已经可以运行。接下来先为它添加一些业务逻辑。
 
-In the Spring application, a controller is used to handle the web requests.
-In the same package, next to the `DemoApplication.kt` file, create the `MessageController.kt` file with the
-`MessageController` class as follows:
+在 Spring 应用中，控制器负责处理 Web 请求。在 `DemoApplication.kt` 所在的包中新建 `MessageController.kt` 文件，并在其中声明 `MessageController` 类：
 
 ```kotlin
 // MessageController.kt
@@ -216,11 +206,11 @@ class MessageController {
 
 <deflist collapsible="true">
    <def title="@RestController 注解">
-      <p>您需要告诉 Spring <code>MessageController</code> 是一个 REST Controller，因此应使用 <code>@RestController</code> 注解标记它。</p>
-      <p>这个注解意味着该类将被组件扫描识别，因为它与我们的 <code>DemoApplication</code> 类在同一个包中。</p>
+      <p>为 <code>MessageController</code> 添加 <code>@RestController</code> 注解，告诉 Spring 这是一个 REST 控制器。</p>
+      <p>这个类与 <code>DemoApplication</code> 位于同一个包中，因此 Spring 扫描组件时可以通过该注解识别它。</p>
    </def>
    <def title="@GetMapping 注解">
-      <p><code>@GetMapping</code> 标记 REST Controller的函数，这些函数实现对应 HTTP GET 请求的端点：</p>
+      <p><code>@GetMapping</code> 将 HTTP GET 请求映射到 REST 控制器中的相应函数：</p>
       <code-block lang="kotlin">
       @GetMapping("/")
       fun index(@RequestParam("name") name: String) = "Hello, $name!"
@@ -228,20 +218,20 @@ class MessageController {
    </def>
    <def title="@RequestParam 注解">
       <p>函数参数 <code>name</code> 被 <code>@RequestParam</code> 注解标记。这个注解表示方法参数应该绑定到 Web 请求的参数。</p>
-      <p>因此，如果您在根路径访问应用程序并提供一个名为 "name" 的请求参数，如 <code>/?name=&lt;your-value&gt;</code>，参数的值将作为参数传递给 <code>index()</code> 函数。</p>
+      <p>因此，如果访问应用的根路径并提供名为 <code>name</code> 的请求参数，例如 <code>/?name=&lt;your-value&gt;</code>，Spring 就会将该参数值传给 <code>index()</code> 函数。</p>
    </def>
    <def title="单表达式函数 – index()">
-      <p>由于 <code>index()</code> 函数只包含一个语句，您可以将其声明为 <a href="functions.md#single-expression-functions">单表达式函数</a>。</p>
-      <p>这意味着花括号可以省略，函数体通过等号 <code>=</code> 后面的语句来指定。</p>
+      <p>由于 <code>index()</code> 的函数体只有一个表达式，可以将它声明为<a href="functions.md#single-expression-functions">单表达式函数</a>。</p>
+      <p>这样就可以省略花括号，直接将函数体写在等号 <code>=</code> 后。</p>
    </def>
    <def title="函数返回类型的类型推断">
-      <p><code>index()</code> 函数没有显式声明返回类型。相反，编译器通过查看等号 <code>=</code> 右边的语句结果来推断返回类型。</p>
+      <p><code>index()</code> 没有显式声明返回类型。编译器会根据等号 <code>=</code> 右侧表达式的类型推断返回类型。</p>
       <p><code>Hello, $name!</code> 表达式的类型是 <code>String</code>，因此函数的返回类型也是 <code>String</code>。</p>
    </def>
    <def title="字符串模板 – $name">
       <p><code>Hello, $name!</code> 表达式在 Kotlin 中称为 <a href="strings.md#string-templates"><i>字符串模板</i></a>。</p>
       <p>字符串模板是包含嵌入式表达式的字符串字面量。</p>
-      <p>这是一种便捷的替代字符串连接操作的方式。</p>
+      <p>使用字符串模板可以省去手动拼接字符串的步骤。</p>
    </def>
 </deflist>
 
@@ -249,15 +239,15 @@ class MessageController {
 
 Spring 应用程序现在已经准备好运行：
 
-1. In the `DemoApplication.kt` file, click the green **Run** icon in the gutter beside the `main()` method:
+1. 打开 `DemoApplication.kt` 文件，点击 `main()` 函数旁编辑器边栏中的绿色 **Run** 图标：
 
-   ![运行 Spring Boot 应用程序](run-spring-boot-application.png){width=706}
+    ![运行 Spring Boot 应用](run-spring-boot-application.png){width=700}
 
-   > 您也可以在终端中运行 `./gradlew bootRun` 命令。
-   >
-   {style="tip"}
+   > 也可以在终端中运行 `./gradlew bootRun` 命令。
+    >
+    {style="tip"}
 
-   这将在您的计算机上启动本地服务器。
+   这会在你的计算机上启动本地服务器。
 
 2. 一旦应用程序启动，打开以下 URL：
 
@@ -265,12 +255,16 @@ Spring 应用程序现在已经准备好运行：
     http://localhost:8080?name=John
     ```
 
-   您应该看到响应为 "Hello, John!"：
+   你应该会看到响应内容为 `Hello, John!`：
 
-   ![Spring Application response](spring-application-response.png){width=706}
+   ![Spring 应用的响应](spring-application-response.png){width=700}
 
 ## 下一步 {id=next-step}
 
-在接下来的教程部分，您将学习 Kotlin 数据类以及如何在您的应用程序中使用它们。
+教程的下一部分将介绍 Kotlin 数据类，以及如何在应用中使用它们。
 
-**[继续下一章节](jvm-spring-boot-add-data-class.md)**
+<list id="tour-nav">
+  <li>
+    <a as="button" href="jvm-spring-boot-add-data-class.md" mode="classic" icon="arrow-right" icon-position="right">下一步</a>
+  </li>
+</list>

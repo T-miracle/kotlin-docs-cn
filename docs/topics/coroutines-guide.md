@@ -1,41 +1,35 @@
 <contribute-url>https://github.com/Kotlin/kotlinx.coroutines/edit/master/docs/topics/</contribute-url>
 
+[//]: # (title: 协程指南)
 
-[//]: # (title: Coroutines guide)
+Kotlin 标准库只提供一组最基本的底层 API，供其他库实现协程功能。在 Kotlin 中，`async` 和 `await` 既不是关键字，也不属于标准库。对于异步操作，Kotlin 的 _挂起函数_ 提供了比 Future 和 Promise 更安全、更不易出错的抽象。
 
-Kotlin provides only minimal low-level APIs in its standard library to enable other 
-libraries to utilize coroutines. Unlike many other languages with similar capabilities, `async` and `await`
-are not keywords in Kotlin and are not even part of its standard library. Moreover, Kotlin's concept
-of _suspending function_ provides a safer and less error-prone abstraction for asynchronous 
-operations than futures and promises.  
+`kotlinx.coroutines` 是 JetBrains 开发的协程库，提供了丰富的高级协程原语，包括本指南介绍的 `.launch()`、`.async()` 等。
 
-`kotlinx.coroutines` is a rich library for coroutines developed by JetBrains. It contains a number of high-level 
-coroutine-enabled primitives that this guide covers, including `launch`, `async`, and others. 
+本指南分主题介绍 `kotlinx.coroutines` 的核心功能，并提供了一系列示例。如果你更喜欢通过视频学习，可以观看 [Sebastian Aigner 的 Kotlin 协程四小时完整课程](https://www.youtube.com/watch?v=2kkvXR-J45E)。课程从协程基础讲起，结合示例和练习介绍结构化并发、取消、异常处理和流。
 
-This is a guide about the core features of `kotlinx.coroutines` with a series of examples, divided up into different topics.
+要使用协程，请为项目[添加对 `kotlinx-coroutines-core` 模块的依赖](coroutines-basics.md#add-the-kotlinx-coroutines-library-to-your-project)。
 
-In order to use coroutines as well as follow the examples in this guide, you need to add a dependency on the `kotlinx-coroutines-core` module as explained 
-[in the project README](https://github.com/Kotlin/kotlinx.coroutines/blob/master/README.md#using-in-your-projects).
+## 目录 {id="table-of-contents"}
 
-## Table of contents
+* [协程基础](coroutines-basics.md)
+* [协程与流入门教程](coroutines-and-flows-tutorial.md)
+* [取消与超时](coroutines-cancellation.md)
+* [流](coroutines-flow.md)
+* [组合挂起函数](composing-suspending-functions.md)
+* [协程上下文与调度器](coroutine-context-and-dispatchers.md)
+* [调试协程](coroutines-debugging.md)
+* [通道](channels.md)
+* [协程异常处理](exception-handling.md)
+* [共享可变状态与并发](shared-mutable-state-and-concurrency.md)
+* [Select 表达式（实验性）](select-expression.md)
+* [使用 IntelliJ IDEA 调试协程教程](debug-coroutines-with-idea.md)
+* [使用 IntelliJ IDEA 调试 Kotlin Flow 教程](debug-flow-with-idea.md)
 
-* [Coroutines basics](coroutines-basics.md)
-* [Tutorial: Intro to coroutines and channels](coroutines-and-channels.md)
-* [Cancellation and timeouts](cancellation-and-timeouts.md)
-* [Composing suspending functions](composing-suspending-functions.md)
-* [Coroutine context and dispatchers](coroutine-context-and-dispatchers.md)
-* [Asynchronous Flow](flow.md)
-* [Channels](channels.md)
-* [Coroutine exceptions handling](exception-handling.md)
-* [Shared mutable state and concurrency](shared-mutable-state-and-concurrency.md)
-* [Select expression (experimental)](select-expression.md)
-* [Tutorial: Debug coroutines using IntelliJ IDEA](debug-coroutines-with-idea.md)
-* [Tutorial: Debug Kotlin Flow using IntelliJ IDEA](debug-flow-with-idea.md)
+## 更多参考资料 {id="additional-references"}
 
-## Additional references
-
-* [Guide to UI programming with coroutines](https://github.com/Kotlin/kotlinx.coroutines/blob/master/ui/coroutines-guide-ui.md)
-* [Coroutines design document (KEEP)](https://github.com/Kotlin/KEEP/blob/master/proposals/coroutines.md)
-* [Full kotlinx.coroutines API reference](https://kotlinlang.org/api/kotlinx.coroutines/)
-* [Best practices for coroutines in Android](https://developer.android.com/kotlin/coroutines/coroutines-best-practices)
-* [Additional Android resources for Kotlin coroutines and flow](https://developer.android.com/kotlin/coroutines/additional-resources)
+* [使用协程进行 UI 编程的指南](https://github.com/Kotlin/kotlinx.coroutines/blob/master/ui/coroutines-guide-ui.md)
+* [协程设计文档（KEEP）](https://github.com/Kotlin/KEEP/blob/master/proposals/coroutines.md)
+* [完整的 kotlinx.coroutines API 参考](https://kotlinlang.org/api/kotlinx.coroutines/)
+* [在 Android 中使用协程的最佳实践](https://developer.android.com/kotlin/coroutines/coroutines-best-practices)
+* [Android 上的 Kotlin 协程与流学习资源](https://developer.android.com/kotlin/coroutines/additional-resources)

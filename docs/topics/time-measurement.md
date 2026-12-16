@@ -1,20 +1,16 @@
-[//]: # (title: Time measurement)
+[//]: # (title: 时间测量)
 
-The Kotlin standard library gives you the tools to calculate and measure time in different units.
-Accurate time measurement is important for activities like:
-  * Managing threads or processes
-  * Collecting statistics
-  * Detecting timeouts
-  * Debugging
+Kotlin 标准库提供了以不同单位计算和测量时间的工具。以下任务都需要准确计时：
+* 管理线程或进程
+* 收集统计数据
+* 检测超时
+* 调试
 
-By default, time is measured using a monotonic time source, but other time sources can be configured.
-For more information, see [Create time source](#create-time-source).
+默认使用单调时间源计时，也可以配置其他时间源。详情请参阅[创建时间源](#create-time-source)。
 
-## Calculate duration
+## 计算时长 {id=calculate-duration}
 
-To represent an amount of time, the standard library has the [`Duration`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/)
-class. A `Duration` can be expressed in the following units from the [`DurationUnit`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration-unit/)
-enum class:
+标准库使用 [`Duration`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/) 类表示一段时间。`Duration` 可以用 [`DurationUnit`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration-unit/) 枚举类中的以下单位表示：
   * `NANOSECONDS`
   * `MICROSECONDS`
   * `MILLISECONDS`
@@ -23,19 +19,17 @@ enum class:
   * `HOURS`
   * `DAYS`
 
-A `Duration` can be positive, negative, zero, positive infinity, or negative infinity.
+`Duration` 的值可以是正数、负数、零、正无穷或负无穷。
 
-### Create duration
+### 创建时长 {id=create-duration}
 
-To create a `Duration`, use the [extension properties](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/#companion-object-properties) 
-available for `Int`, `Long`, and `Double` types: `nanoseconds`, `microseconds`, `milliseconds`, `seconds`, `minutes`, 
-`hours`, and `days`.
+要创建 `Duration`，可以使用 `Int`、`Long` 和 `Double` 类型的[扩展属性](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/#companion-object-properties)：`nanoseconds`、`microseconds`、`milliseconds`、`seconds`、`minutes`、`hours` 和 `days`。
 
-> Days refer to periods of 24 hours. They are not calendar days.
+> 这里的每一天都固定为 24 小时，与日历日的概念不同。
 >
 {style="tip"}
 
-For example:
+例如：
 
 ```kotlin
 import kotlin.time.*
@@ -63,9 +57,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-time-create-duration"}
+{kotlin-runnable="true" id="kotlin-time-create-duration"}
 
-You can also perform basic arithmetic with `Duration` objects:
+还可以对 `Duration` 对象进行基本算术运算：
 
 ```kotlin
 import kotlin.time.*
@@ -93,17 +87,15 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-time-create-duration-arithmetic"}
+{kotlin-runnable="true" id="kotlin-time-create-duration-arithmetic"}
 
-### Get string representation
+### 获取字符串表示 {id=get-string-representation}
 
-It can be useful to have a string representation of a `Duration` so that you can print, serialize, transfer, or store it.
+将 `Duration` 表示为字符串，便于打印、序列化、传输或存储。
 
-To get a string representation, use the `.toString()` function. By default, the time is reported using each unit that is
-present. For example: `1h 0m 45.677s` or `-(6d 5h 5m 28.284s)`
+调用 `.toString()` 即可获取字符串表示。默认情况下，输出会按所需的各个时间单位分段显示，例如 `1h 0m 45.677s` 或 `-(6d 5h 5m 28.284s)`。
 
-To configure the output, use the `.toString()` function with your desired `DurationUnit` and number of decimal places
-as function parameters:
+要自定义输出格式，请将所需的 `DurationUnit` 和小数位数传给 `.toString()`：
 
 ```kotlin
 import kotlin.time.Duration
@@ -118,10 +110,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-time-string-representation"}
+{kotlin-runnable="true" id="kotlin-time-string-representation"}
 
-To get an [ISO-8601-compatible](https://en.wikipedia.org/wiki/ISO_8601) string, use the [`toIsoString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-iso-string.html)
-function:
+要获取符合 [ISO 8601 标准](https://en.wikipedia.org/wiki/ISO_8601)的字符串，请使用 [`toIsoString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-iso-string.html) 函数：
 
 ```kotlin
 import kotlin.time.Duration.Companion.seconds
@@ -132,11 +123,11 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-time-iso-string-representation"}
+{kotlin-runnable="true" id="kotlin-time-iso-string-representation"}
 
-### Convert duration
+### 换算时长单位 {id=convert-duration}
 
-To convert your `Duration` into a different `DurationUnit`, use the following properties:
+要以其他 `DurationUnit` 为单位获取 `Duration` 的整数部分，可以使用以下属性：
 * `inWholeNanoseconds`
 * `inWholeMicroseconds`
 * `inWholeSeconds`
@@ -144,7 +135,7 @@ To convert your `Duration` into a different `DurationUnit`, use the following pr
 * `inWholeHours`
 * `inWholeDays`
 
-For example:
+例如：
 
 ```kotlin
 import kotlin.time.Duration
@@ -158,14 +149,14 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-time-convert-duration"}
+{kotlin-runnable="true" id="kotlin-time-convert-duration"}
 
-Alternatively, you can use your desired `DurationUnit` as a function parameter in the following extension functions:
+也可以将所需的 `DurationUnit` 传给以下扩展函数：
 * `.toInt()`
 * `.toDouble()`
 * `.toLong()`
 
-For example:
+例如：
 
 ```kotlin
 import kotlin.time.Duration.Companion.seconds
@@ -178,11 +169,11 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-time-convert-duration-extension"}
+{kotlin-runnable="true" id="kotlin-time-convert-duration-extension"}
 
-### Compare duration
+### 比较时长 {id=compare-duration}
 
-To check if `Duration` objects are equal, use the equality operator (`==`):
+使用相等运算符（`==`）判断两个 `Duration` 对象是否相等：
 
 ```kotlin
 import kotlin.time.Duration
@@ -198,9 +189,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-time-equality-duration"}
+{kotlin-runnable="true" id="kotlin-time-equality-duration"}
 
-To compare `Duration` objects, use the comparison operators (`<`, `>`):
+使用比较运算符（`<`、`>`）比较两个 `Duration` 对象的大小：
 
 ```kotlin
 import kotlin.time.Duration.Companion.microseconds
@@ -213,15 +204,13 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-time-compare-duration"}
+{kotlin-runnable="true" id="kotlin-time-compare-duration"}
 
-### Break duration into components
+### 分解时长 {id=break-duration-into-components}
 
-To break down a `Duration` into its time components and perform a further action, use the overload of the 
-[`toComponents()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-components.html) function. 
-Add your desired action as a function or lambda expression as a function parameter.
+要将 `Duration` 分解为不同时间单位的分量并进一步处理，请选择 [`toComponents()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-components.html) 函数的相应重载，并将要执行的操作以函数或 Lambda 表达式的形式传入。
 
-For example:
+例如：
 
 ```kotlin
 import kotlin.time.Duration
@@ -235,25 +224,22 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-time-duration-components"}
+{kotlin-runnable="true" id="kotlin-time-duration-components"}
 
-In this example, the lambda expression has `hours` and `minutes` as function parameters with underscores (`_`) for the 
-unused `seconds` and `nanoseconds` parameters. The expression returns a concatenated string using [string templates](strings.md#string-templates) 
-to get the desired output format of `hours` and `minutes`.
+本例的 Lambda 表达式使用 `hours` 和 `minutes` 两个参数，并用下划线（`_`）代替未使用的 `seconds` 和 `nanoseconds` 参数。表达式通过[字符串模板](strings.md#string-templates)将小时数和分钟数按指定格式组合成字符串并返回。
 
-## Measure time
+## 测量时间 {id=measure-time}
 
-To track the passage of time, the standard library provides tools so that you can easily:
-* Measure the time taken to execute some code with your desired time unit.
-* Mark a moment in time.
-* Compare and subtract two moments in time.
-* Check how much time has passed since a specific moment in time.
-* Check whether the current time has passed a specific moment in time.
+标准库提供的计时工具可以帮助你完成以下任务：
+* 以指定单位测量代码的执行时间。
+* 标记某个时刻。
+* 比较两个时刻并计算时间差。
+* 检查自某个时刻起经过了多长时间。
+* 判断某个时刻是否已过。
 
-### Measure code execution time
+### 测量代码执行时间 {id=measure-code-execution-time}
 
-To measure the time taken to execute a block of code, use the [`measureTime`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/measure-time.html)
-inline function:
+使用内联函数 [`measureTime`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/measure-time.html) 测量代码块的执行时间：
 
 ```kotlin
 import kotlin.time.measureTime
@@ -267,11 +253,11 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-time-measure-time"}
+{kotlin-runnable="true" id="kotlin-time-measure-time"}
 
-To measure the time taken to execute a block of code **and** return the value of the block of code, use inline function [`measureTimedValue`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/measure-time.html).
+要测量代码块的执行时间**并同时获取**代码块的返回值，请使用内联函数 [`measureTimedValue`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/measure-time.html)。
 
-For example:
+例如：
 
 ```kotlin
 import kotlin.time.measureTimedValue
@@ -287,15 +273,13 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-time-measure-timed-value"}
+{kotlin-runnable="true" id="kotlin-time-measure-timed-value"}
 
-By default, both functions use a monotonic time source.
+这两个函数默认都使用单调时间源。
 
-### Mark moments in time
+### 标记时刻 {id=mark-moments-in-time}
 
-To mark a specific moment in time, use the [`TimeSource`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-time-source/)
-interface and the [`markNow()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-time-source/mark-now.html) function
-to create a [`TimeMark`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-time-mark/):
+要标记某个时刻，请调用 [`TimeSource`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-time-source/) 接口的 [`markNow()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-time-source/mark-now.html) 函数，创建一个 [`TimeMark`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-time-mark/)：
 
 ```kotlin
 import kotlin.time.*
@@ -306,13 +290,13 @@ fun main() {
 }
 ```
 
-### Measure differences in time
+### 测量时间差 {id=measure-differences-in-time}
 
-To measure differences between `TimeMark` objects from the same time source, use the subtraction operator (`-`).
+使用减法运算符（`-`）计算同一时间源生成的两个可比较时间标记之间的时间差。
 
-To compare `TimeMark` objects from the same time source, use the comparison operators (`<`, `>`).
+使用比较运算符（`<`、`>`）判断同一时间源生成的两个可比较时间标记的先后顺序。
 
-For example:
+例如：
 
 ```kotlin
 import kotlin.time.*
@@ -337,11 +321,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-time-measure-difference"}
+{kotlin-runnable="true" id="kotlin-time-measure-difference"}
 
-To check if a deadline has passed or a timeout has been reached, use the [`hasPassedNow()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-time-mark/has-passed-now.html)
-and [`hasNotPassedNow()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-time-mark/has-not-passed-now.html) 
-extension functions:
+要判断是否已过截止时间或是否已超时，可以使用 [`hasPassedNow()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-time-mark/has-passed-now.html) 和 [`hasNotPassedNow()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-time-mark/has-not-passed-now.html) 扩展函数：
 
 ```kotlin
 import kotlin.time.*
@@ -366,30 +348,26 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-time-deadline=passed"}
+{kotlin-runnable="true" id="kotlin-time-deadline=passed"}
 
-## Time sources
+## 时间源 {id=time-sources}
 
-By default, time is measured using a monotonic time source. Monotonic time sources only move forward and are not affected
-by variations like timezones. An alternative to monotonic time is elapsed real time which is also known as wall-clock time.
-Elapsed real time is measured relative to another point in time.
+默认使用单调时间源计时。单调时间源的读数不会倒退，也不受时区变化等因素影响。另一种方式是使用挂钟时间（wall-clock time），以另一个时刻为参照计算实际经过的时间。
 
-### Default time sources per platform
+### 各平台的默认时间源 {id=default-time-sources-per-platform}
 
-This table explains the default source of monotonic time for each platform:
+下表列出了各平台默认使用的单调时间源：
 
-| Platform            | Source |
-|---------------------|---|
-| Kotlin/JVM          | `System.nanoTime()`|
-| Kotlin/JS (Node.js) | `process.hrtime()`|
-| Kotlin/JS (browser) | `window.performance.now()` or `Date.now()`|
-| Kotlin/Native       | `std::chrono::high_resolution_clock` or `std::chrono::steady_clock`|
+| 平台 | 时间源 |
+|---------------------|---------------------------------------------------------------------|
+| Kotlin/JVM          | `System.nanoTime()`                                                 |
+| Kotlin/JS (Node.js) | `process.hrtime()`                                                  |
+| Kotlin/JS（浏览器） | `window.performance.now()` 或 `Date.now()` |
+| Kotlin/Native | `std::chrono::high_resolution_clock` 或 `std::chrono::steady_clock` |
 
-### Create time source
+### 创建时间源 {id=create-time-source}
 
-There are some cases where you might want to use a different time source. For example in Android, `System.nanoTime()`
-only counts time while the device is active. It loses track of time when the device enters deep sleep. To keep track of
-time while the device is in deep sleep, you can create a time source that uses [`SystemClock.elapsedRealtimeNanos()`](https://developer.android.com/reference/android/os/SystemClock#elapsedRealtimeNanos()):
+有时你可能需要使用其他时间源。例如，在 Android 上，`System.nanoTime()` 只在设备处于活动状态时计时，不计入深度休眠的时间。要把深度休眠的时间也计算在内，可以用 [`SystemClock.elapsedRealtimeNanos()`](https://developer.android.com/reference/android/os/SystemClock#elapsedRealtimeNanos()) 创建时间源：
 
 ```kotlin
 object RealtimeMonotonicTimeSource : AbstractLongTimeSource(DurationUnit.NANOSECONDS) {
@@ -397,7 +375,7 @@ object RealtimeMonotonicTimeSource : AbstractLongTimeSource(DurationUnit.NANOSEC
 }
 ```
 
-Then you can use your time source to make time measurements:
+现在就可以用这个时间源计时了：
 
 ```kotlin
 fun main() {
@@ -409,4 +387,4 @@ fun main() {
 ```
 {validate="false"}
 
-For more information about the `kotlin.time` package, see our [standard library API reference](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/).
+有关 `kotlin.time` 包的更多信息，请参阅[标准库 API 参考](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/)。

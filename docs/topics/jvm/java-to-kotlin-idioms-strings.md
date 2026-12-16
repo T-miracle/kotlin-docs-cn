@@ -1,10 +1,8 @@
-[//]: # (title: Strings in Java and Kotlin)
+[//]: # (title: Java 和 Kotlin 中的字符串)
 
-<web-summary>Learn how to migrate from Java String to Kotlin String. This guide covers Java StringBuilder, 
-string concatenation and splitting strings, multiline strings, streams, and other topics.</web-summary>
+<web-summary>了解如何将使用 Java String 的代码迁移到 Kotlin。本指南涵盖 Java StringBuilder、字符串拼接与拆分、多行字符串和流等内容。</web-summary>
 
-本指南包含了如何在 Java 和 Kotlin 中处理字符串的常见任务示例。  
-它将帮助你从 Java 迁移到 Kotlin，并以真正的 Kotlin 风格编写代码。
+本指南对照 Java 和 Kotlin 示例介绍常见的字符串操作，帮助你在迁移时写出地道的 Kotlin 代码。
 
 ## 字符串拼接 {id="concatenate-strings"}
 
@@ -32,7 +30,7 @@ fun main() {
 ```
 {kotlin-runnable="true" id="concatenate-strings-kotlin"}
 
-你可以通过将复杂的表达式放在花括号中，像 `${name.length}` 这样，来插入其值。
+对于复杂的表达式，将其放在花括号内即可插入表达式的值，例如 `${name.length}`。
 有关更多信息，请参阅 [字符串模板](strings.md#string-templates)。
 
 ## 构建字符串 {id="build-a-string"}
@@ -50,8 +48,7 @@ System.out.println(countDown);
 ```
 {id="build-string-java"}
 
-在 Kotlin 中，使用 [buildString()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/build-string.html) ——
-一个将构建字符串的逻辑作为 lambda 参数的 [内联函数](inline-functions.md)：
+在 Kotlin 中，可以使用 [`buildString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/build-string.html)。这个[内联函数](inline-functions.md)接受一个 lambda 表达式，用来指定如何构建字符串：
 
 ```kotlin
 fun main() {
@@ -76,8 +73,7 @@ fun main() {
 
 ## 从集合项创建字符串 {id="create-string-from-collection-items"}
 
-在 Java 中，你使用 [Stream API](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/stream/package-summary.html)
-来过滤、映射，然后收集项：
+在 Java 中，可以使用 [Stream API](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/stream/package-summary.html) 筛选、映射并收集元素：
 
 ```java
 // Java
@@ -92,8 +88,7 @@ System.out.println(invertedOddNumbers);
 ```
 {id="create-string-from-collection-java"}
 
-在 Kotlin 中，使用 [joinToString()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/join-to-string.html) 函数，
-Kotlin 为每个 List 定义了这个函数：
+在 Kotlin 中，所有列表都可以使用 [`joinToString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/join-to-string.html) 函数：
 
 ```kotlin
 fun main() {
@@ -115,7 +110,7 @@ fun main() {
 
 了解更多关于 [joinToString()](collection-transformations.md#string-representation) 的使用。
 
-## 如果字符串为空则设置默认值 {id="set-default-value-if-the-string-is-blank"}
+## 字符串为空或仅含空白字符时使用默认值 {id="set-default-value-if-the-string-is-blank"}
 
 在 Java 中，你可以使用 [三元运算符](https://en.wikipedia.org/wiki/%3F:)：
 
@@ -134,8 +129,7 @@ public String getName() {
 ```
 {id="set-default-value-if-blank-java"}
 
-Kotlin 提供了内联函数 [ifBlank()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/if-blank.html)，
-该函数接受默认值作为参数：
+Kotlin 提供了内联函数 [`ifBlank()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/if-blank.html)，它接受一个返回默认值的 lambda 表达式：
 
 ```kotlin
 // Kotlin
@@ -181,11 +175,9 @@ fun main() {
 ```
 {kotlin-runnable="true" id="replace-characters-kotlin"}
 
-## 替换出现的匹配项 {id="replace-occurrences"}
+## 替换匹配项 {id="replace-occurrences"}
 
-在 Java 中，你可以使用 [Pattern](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/regex/Pattern.html)
-和 [Matcher](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/regex/Matcher.html) 类，  
-例如，用于模糊处理一些数据：
+在 Java 中，可以使用 [`Pattern`](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/regex/Pattern.html) 和 [`Matcher`](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/regex/Matcher.html) 类替换匹配项，例如对数据进行脱敏：
 
 ```java
 // Java
@@ -228,8 +220,7 @@ System.out.println(Arrays.toString("Sometimes.text.should.be.split".split("\\.")
 ```
 {id="split-string-java"}
 
-在 Kotlin 中，使用 Kotlin 函数 [split()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/split.html)，  
-该函数接受可变数量的分隔符作为输入参数：
+在 Kotlin 中，[`split()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/split.html) 函数可以接受任意数量的分隔符：
 
 ```kotlin
 fun main() {
@@ -257,8 +248,7 @@ System.out.println(answer);
 ```
 {id="take-substring-java"}
 
-在 Kotlin 中，使用 [substringAfter()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/substring-after.html) 函数，  
-你不需要计算想要获取子字符串后面的字符的索引：
+在 Kotlin 中，使用 [`substringAfter()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/substring-after.html) 函数即可获取指定字符之后的子串，无需计算索引：
 
 ```kotlin
 fun main() {
@@ -302,8 +292,7 @@ System.out.println(result);
 ```
 {id="join-strings-11-java"}
 
-在 Java 15 中，[文本块](https://docs.oracle.com/en/java/javase/15/text-blocks/index.html) 被引入。  
-需要注意的是，如果你打印一个多行字符串，并且三引号位于下一行，结果中会出现一个额外的空行：
+Java 15 引入了[文本块](https://docs.oracle.com/en/java/javase/15/text-blocks/index.html)。如果结束三引号独占一行，打印多行字符串时会多出一个空行：
 
 ```java
 // Java
@@ -317,12 +306,11 @@ System.out.println(result);
 
 输出结果：
 
-![Java 15 multiline output](java-15-multiline-output.png){width=700}
+![Java 15 的多行输出](java-15-multiline-output.png){width=700}
 
 如果将三引号放在与最后一个单词相同的行上，这种行为差异就会消失。
 
-在 Kotlin 中，你可以将引号放在新的一行中进行格式化，输出中不会出现额外的空行。  
-每行的最左边字符标识该行的开始位置。与 Java 的不同之处在于，Java 会自动去除缩进，而在 Kotlin 中，你需要显式地处理缩进问题：
+在 Kotlin 中，可以将结束三引号单独放在一行，并使用 `trimIndent()` 去除首尾空行和公共缩进。Java 会自动去除公共缩进，Kotlin 则需要显式处理：
 
 ```kotlin
 fun main() {
@@ -340,7 +328,7 @@ fun main() {
 
 输出结果：
 
-![Kotlin multiline output](kotlin-multiline-output.png){width=700}
+![Kotlin 的多行输出](kotlin-multiline-output.png){width=700}
 
 如果你想要额外的空行，可以显式地将空行添加到你的多行字符串中。
 
@@ -358,11 +346,11 @@ fun main() {
 ```
 {kotlin-runnable="true" id="join-strings-trim-margin-kotlin"}
 
-了解更多关于 [多行字符串](coding-conventions.md#strings)。
+详细了解[多行字符串](coding-conventions.md#strings)。
 
 ## 接下来做什么？ {id="whats-next"}
 
-* 浏览其他 [Kotlin 惯用语法](idioms.md)。
+* 浏览其他 [Kotlin 惯用法](idioms.md)。
 * 学习如何使用 [Java 到 Kotlin 转换器](mixing-java-kotlin-intellij.md#convert-java-files-to-kotlin) 将现有的 Java 代码转换为 Kotlin。
 
 如果你有自己喜欢的习惯用法，欢迎通过发送 Pull Request 分享给我们。

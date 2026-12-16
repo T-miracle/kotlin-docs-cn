@@ -1,42 +1,46 @@
-[//]: # (title: What's new in Kotlin 1.5.30)
+[//]: # (title: Kotlin 1.5.30 新特性)
 
-_[Released: 24 August 2021](releases.md#release-details)_
+<web-summary>阅读 Kotlin 1.5.30 发行说明，了解新的语言特性、Kotlin Multiplatform、JVM、Native 和 JS 的更新，以及对 Gradle 和 Maven 构建工具的支持。</web-summary>
 
-Kotlin 1.5.30 offers language updates including previews of future changes, various improvements in platform support and tooling, and new standard library functions.
+_[发布日期：2021 年 8 月 24 日](releases.md#release-history)_
 
-Here are some major improvements:
-* Language features, including experimental sealed `when` statements, changes in using opt-in requirement, and others
-* Native support for Apple silicon
-* Kotlin/JS IR backend reaches Beta
-* Improved Gradle plugin experience
+Kotlin 1.5.30 更新了语言特性，提供了未来变更的预览，改进了平台支持和开发工具，还新增了一些标准库函数。
 
-You can also find a short overview of the changes in the [release blog post](https://blog.jetbrains.com/kotlin/2021/08/kotlin-1-5-30-released/) and this video:
+主要改进包括：
+* 语言特性更新，包括实验性的 `when` 语句穷尽性检查、显式选择加入机制的变更等
+* 原生支持 Apple 芯片
+* Kotlin/JS IR 后端进入 Beta 阶段
+* 改善 Gradle 插件的使用体验
+
+也可以阅读[发布公告](https://blog.jetbrains.com/kotlin/2021/08/kotlin-1-5-30-released/)或观看以下视频，快速了解这些变化：
 
 <video src="https://www.youtube.com/v/rNbb3A9IdOo" title="Kotlin 1.5.30"/>
 
-## Language features
+> 有关 Kotlin 发布周期的信息，请参阅 [Kotlin 发布流程](releases.md)。
+>
+{style="tip"}
 
-Kotlin 1.5.30 is presenting previews of future language changes and bringing improvements to the opt-in requirement mechanism
-and type inference:
-* [Exhaustive when statements for sealed and Boolean subjects](#exhaustive-when-statements-for-sealed-and-boolean-subjects)
-* [Suspending functions as supertypes](#suspending-functions-as-supertypes)
-* [Requiring opt-in on implicit usages of experimental APIs](#requiring-opt-in-on-implicit-usages-of-experimental-apis)
-* [Changes to using opt-in requirement annotations with different targets](#changes-to-using-opt-in-requirement-annotations-with-different-targets)
-* [Improvements to type inference for recursive generic types](#improvements-to-type-inference-for-recursive-generic-types)
-* [Eliminating builder inference restrictions](#eliminating-builder-inference-restrictions)
+## 语言特性 {id=language-features}
 
-### Exhaustive when statements for sealed and Boolean subjects
+Kotlin 1.5.30 提供了后续语言变更的预览，并改进了显式选择加入机制和类型推断：
+* [对密封类型和布尔类型的 when 语句进行穷尽性检查](#exhaustive-when-statements-for-sealed-and-boolean-subjects)
+* [使用挂起函数类型作为超类型](#suspending-functions-as-supertypes)
+* [隐式使用实验性 API 也需要显式选择加入](#requiring-opt-in-on-implicit-usages-of-experimental-apis)
+* [在不同目标上使用选择加入要求注解的规则变更](#changes-to-using-opt-in-requirement-annotations-with-different-targets)
+* [改进递归泛型类型的类型推断](#improvements-to-type-inference-for-recursive-generic-types)
+* [取消构建器推断限制](#eliminating-builder-inference-restrictions)
 
-> Support for sealed (exhaustive) when statements is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> Opt-in is required (see the details below), and you should use it only for evaluation purposes. We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-12380).
+### 对密封类型和布尔类型的 when 语句进行穷尽性检查 {id=exhaustive-when-statements-for-sealed-and-boolean-subjects}
+
+> 对穷尽式 when 语句的支持处于[实验阶段](components-stability.md)，随时可能更改或移除。此特性需显式启用（详见下文），请仅用于评估。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-12380) 反馈。
 >
 {style="warning"}
 
-An _exhaustive_ [`when`](control-flow.md#when-expressions-and-statements) statement contains branches for either all possible types or values of its subject, or for certain types and includes an `else` branch to cover any remaining cases.
+_穷尽式_ [`when`](control-flow.md#when-expressions-and-statements) 语句的分支覆盖主体表达式所有可能的类型或值，也可以只列出部分类型，再用 `else` 分支覆盖其余情况。
 
-We're planning to prohibit non-exhaustive `when` statements soon to make the behavior consistent with `when` expressions. To ensure smooth migration, you can configure the compiler to report warnings about non-exhaustive `when` statements with a sealed class or a Boolean. Such warnings will appear by default in Kotlin 1.6 and will become errors later.
+我们计划禁止不穷尽的 `when` 语句，使其行为与 `when` 表达式一致。为便于平稳迁移，现在可以配置编译器，在以密封类或布尔值为判断对象的 `when` 语句未覆盖所有情况时发出警告。Kotlin 1.6 将默认发出这些警告，后续版本则会将其提升为错误。
 
-> Enums already get a warning.
+> 对于枚举类型，编译器已经会发出警告。
 >
 {style="note"}
 
@@ -63,7 +67,7 @@ fun main() {
 }
 ```
 
-To enable this feature in Kotlin 1.5.30, use language version `1.6`. You can also change the warnings to errors by enabling [progressive mode](whatsnew13.md#progressive-mode).
+要在 Kotlin 1.5.30 中启用此特性，请使用语言版本 `1.6`。也可以启用[渐进模式](whatsnew13.md#progressive-mode)，将这些警告提升为错误。
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -96,14 +100,13 @@ kotlin {
 </tab>
 </tabs>
 
-### Suspending functions as supertypes
+### 使用挂起函数类型作为超类型 {id=suspending-functions-as-supertypes}
 
-> Support for suspending functions as supertypes is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> Opt-in is required (see the details below), and you should use it only for evaluation purposes. We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-18707).
+> 使用挂起函数类型作为超类型是[实验性特性](components-stability.md)，随时可能更改或移除。此特性需显式启用（详见下文），请仅用于评估。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-18707) 反馈。
 >
 {style="warning"}
 
-Kotlin 1.5.30 provides a preview of the ability to use a `suspend` functional type as a supertype with some limitations.
+Kotlin 1.5.30 提供了将 `suspend` 函数类型用作超类型的预览功能，目前仍有一些限制。
 
 ```kotlin
 class MyClass: suspend () -> Unit {
@@ -111,7 +114,7 @@ class MyClass: suspend () -> Unit {
 }
 ```
 
-Use the `-language-version 1.6` compiler option to enable the feature:
+要启用此特性，请使用 `-language-version 1.6` 编译器选项：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -142,21 +145,19 @@ kotlin {
 </tab>
 </tabs>
 
-The feature has the following restrictions:
-* You can't mix an ordinary functional type and a `suspend` functional type as supertype. This is because of the implementation details of `suspend` functional types in the JVM backend. They are represented in it as ordinary functional types with a marker interface. Because of the marker interface, there is no way to tell which of the superinterfaces are suspended and which are ordinary.
-* You can't use multiple `suspend` functional supertypes. If there are type checks, you also can't use multiple ordinary functional supertypes.
+此特性有以下限制：
+* 不能同时将普通函数类型和 `suspend` 函数类型用作超类型。这与 JVM 后端实现 `suspend` 函数类型的方式有关。在 JVM 后端中，挂起函数类型表示为带有标记接口的普通函数类型。仅凭标记接口无法区分哪些父接口表示挂起函数，哪些表示普通函数。
+* 不能将多个 `suspend` 函数类型用作超类型。涉及类型检查时，也不能同时将多个普通函数类型用作超类型。
 
-### Requiring opt-in on implicit usages of experimental APIs
+### 隐式使用实验性 API 也需要显式选择加入 {id=requiring-opt-in-on-implicit-usages-of-experimental-apis}
 
-> The opt-in requirement mechanism is [Experimental](components-stability.md).
-> It may change at any time. [See how to opt-in](opt-in-requirements.md).
-> Use it only for evaluation purposes. We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issues/KT).
+> 选择加入要求机制处于[实验阶段](components-stability.md)，随时可能变化。[了解如何显式选择加入](opt-in-requirements.md)。请仅用于评估，欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issues/KT) 反馈。
 >
 {style="warning"}
 
-The author of a library can mark an experimental API as [requiring opt-in](opt-in-requirements.md#create-opt-in-requirement-annotations) to inform users about its experimental state. The compiler raises a warning or error when the API is used and requires [explicit consent](opt-in-requirements.md#opt-in-to-api) to suppress it.
+库作者可以将实验性 API 标记为[需要显式选择加入](opt-in-requirements.md#create-opt-in-requirement-annotations)，提醒用户该 API 仍处于实验阶段。使用此 API 时，编译器会发出警告或报告错误，只有在用户[明确同意](opt-in-requirements.md#opt-in-to-api)后才会停止报告。
 
-In Kotlin 1.5.30, the compiler treats any declaration that has an experimental type in the signature as experimental. Namely, it requires opt-in even for implicit usages of an experimental API. For example, if the function's return type is marked as an experimental API element, a usage of the function requires you to opt-in even if the declaration is not marked as requiring an opt-in explicitly.
+在 Kotlin 1.5.30 中，只要声明的签名包含实验性类型，编译器就会将整个声明视为实验性的。也就是说，隐式使用实验性 API 也需要显式选择加入。例如，如果函数的返回类型被标记为实验性 API，即使函数声明本身没有显式标记这一要求，使用该函数时也必须选择加入。
 
 ```kotlin
 // Library code
@@ -180,27 +181,25 @@ fun getDate(): Date {
 }
 ```
 
-Learn more about [opt-in requirements](opt-in-requirements.md).
+详细了解[选择加入要求](opt-in-requirements.md)。
 
-### Changes to using opt-in requirement annotations with different targets
+### 在不同目标上使用选择加入要求注解的规则变更 {id=changes-to-using-opt-in-requirement-annotations-with-different-targets}
 
-> The opt-in requirement mechanism is [Experimental](components-stability.md).
-> It may change at any time. [See how to opt-in](opt-in-requirements.md).
-> Use it only for evaluation purposes. We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issues/KT).
+> 选择加入要求机制处于[实验阶段](components-stability.md)，随时可能变化。[了解如何显式选择加入](opt-in-requirements.md)。请仅用于评估，欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issues/KT) 反馈。
 >
 {style="warning"}
 
-Kotlin 1.5.30 presents new rules for using and declaring opt-in requirement annotations on different [targets](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-target/). The compiler now reports an error for use cases that are impractical to handle at compile time. In Kotlin 1.5.30:
-* Marking local variables and value parameters with opt-in requirement annotations is forbidden at the use site.
-* Marking override is allowed only if its basic declaration is also marked.
-* Marking backing fields and getters is forbidden. You can mark the basic property instead.
-* Setting `TYPE` and `TYPE_PARAMETER` annotation targets is forbidden at the opt-in requirement annotation declaration site.
+Kotlin 1.5.30 为在不同[目标](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-target/)上使用和声明选择加入要求注解引入了新规则。对于编译时难以切实处理的用法，编译器现在会报错。具体规则如下：
+* 在使用处，禁止使用选择加入要求注解标记局部变量和值形参。
+* 只有被重写的原声明也带有标记时，才可以标记重写声明。
+* 禁止标记幕后字段和 getter。可以改为标记对应属性。
+* 声明选择加入要求注解时，禁止将注解目标设为 `TYPE` 或 `TYPE_PARAMETER`。
 
-Learn more about [opt-in requirements](opt-in-requirements.md).
+详细了解[选择加入要求](opt-in-requirements.md)。
 
-### Improvements to type inference for recursive generic types
+### 改进递归泛型类型的类型推断 {id=improvements-to-type-inference-for-recursive-generic-types}
 
-In Kotlin and Java, you can define a recursive generic type, which references itself in its type parameters. In Kotlin 1.5.30, the Kotlin compiler can infer a type argument based only on upper bounds of the corresponding type parameter if it is a recursive generic. This makes it possible to create various patterns with recursive generic types that are often used in Java to make builder APIs.
+Kotlin 和 Java 都允许定义递归泛型类型，即在类型形参中引用自身的泛型类型。在 Kotlin 1.5.30 中，对于递归泛型，编译器可以仅根据相应类型形参的上界推断出类型实参。这样就能使用多种基于递归泛型类型的设计模式，Java 中常用这些模式设计构建器 API。
 
 ```kotlin
 // Kotlin 1.5.20
@@ -219,15 +218,15 @@ val containerB = PostgreSQLContainer(DockerImageName.parse("postgres:13-alpine")
     .withInitScript("sql/schema.sql")
 ```
 
-You can enable the improvements by passing the `-Xself-upper-bound-inference` or the `-language-version 1.6` compiler options. See other examples of newly supported use cases in [this YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-40804).
+可以传入 `-Xself-upper-bound-inference` 或 `-language-version 1.6` 编译器选项启用此项改进。更多新支持的用法示例见[这条 YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-40804)。
 
-### Eliminating builder inference restrictions
+### 取消构建器推断限制 {id=eliminating-builder-inference-restrictions}
 
-Builder inference is a special kind of type inference that allows you to infer the type arguments of a call based on type information from other calls inside its lambda argument. This can be useful when calling generic builder functions such as [`buildList()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/build-list.html) or [`sequence()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.sequences/sequence.html): `buildList { add("string") }`.
+构建器推断是一种特殊的类型推断方式，可以根据 lambda 实参内部其他调用提供的类型信息，推断外层调用的类型实参。调用 [`buildList()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/build-list.html) 或 [`sequence()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.sequences/sequence.html) 等泛型构建器函数时，这一机制很有用，例如 `buildList { add("string") }`。
 
-Inside such a lambda argument, there was previously a limitation on using the type information that the builder inference tries to infer. This means you can only specify it and cannot get it. For example, you cannot call [`get()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-list/get.html) inside a lambda argument of `buildList()` without explicitly specified type arguments.
+此前，在这类 lambda 实参中，构建器推断正在推断的类型信息只能提供给编译器，无法在代码中使用。例如，如果没有显式指定类型实参，就无法在 `buildList()` 的 lambda 实参中调用 [`get()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-list/get.html)。
 
-Kotlin 1.5.30 removes these limitations with the `-Xunrestricted-builder-inference` compiler option. Add this option to enable previously prohibited calls inside a lambda argument of generic builder functions:
+Kotlin 1.5.30 提供了 `-Xunrestricted-builder-inference` 编译器选项来取消这些限制。添加该选项后，就能在泛型构建器函数的 lambda 实参中使用以前禁止的调用：
 
 ```kotlin
 @kotlin.ExperimentalStdlibApi
@@ -249,24 +248,23 @@ val map = buildMap {
 }
 ```
 
-Also, you can enable this feature with the `-language-version 1.6` compiler option.
+也可以通过 `-language-version 1.6` 编译器选项启用此特性。
 
 ## Kotlin/JVM
 
-With Kotlin 1.5.30, Kotlin/JVM receives the following features:
-* [Instantiation of annotation classes](#instantiation-of-annotation-classes)
-* [Improved nullability annotation support configuration](#improved-nullability-annotation-support-configuration)
+Kotlin 1.5.30 为 Kotlin/JVM 带来了以下新功能：
+* [实例化注解类](#instantiation-of-annotation-classes)
+* [改进可空性注解的支持配置](#improved-nullability-annotation-support-configuration)
 
-See the [Gradle](#gradle) section for Kotlin Gradle plugin updates on the JVM platform.
+有关 JVM 平台上 Kotlin Gradle 插件的更新，请参阅 [Gradle](#gradle) 一节。
 
-### Instantiation of annotation classes
+### 实例化注解类 {id=instantiation-of-annotation-classes}
 
-> Instantiation of annotation classes is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> Opt-in is required (see the details below), and you should use it only for evaluation purposes. We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-45395).
+> 实例化注解类是[实验性特性](components-stability.md)，随时可能更改或移除。此特性需显式启用（详见下文），请仅用于评估。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-45395) 反馈。
 >
 {style="warning"}
 
-With Kotlin 1.5.30 you can now call constructors of [annotation classes](annotations.md) in arbitrary code to obtain a resulting instance. This feature covers the same use cases as the Java convention that allows the implementation of an annotation interface.
+从 Kotlin 1.5.30 开始，可以在任意代码中调用[注解类](annotations.md)的构造函数来创建实例。此功能适用于 Java 中通过实现注解接口来解决的同类场景。
 
 ```kotlin
 annotation class InfoMarker(val info: String)
@@ -281,59 +279,59 @@ fun main(args: Array<String>) {
 }
 ```
 
-Use the `-language-version 1.6` compiler option to enable this feature. Note that all current annotation class limitations, such as restrictions to define non-`val` parameters or members different from secondary constructors, remain intact.
+使用 `-language-version 1.6` 编译器选项即可启用此功能。现有的注解类限制仍然适用，例如参数必须声明为 `val`，且不能定义次构造函数以外的成员。
 
-Learn more about instantiation of annotation classes in [this KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/annotation-instantiation.md)
+在[这份 KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/annotation-instantiation.md)中详细了解注解类的实例化。
 
-### Improved nullability annotation support configuration
+### 改进可空性注解的支持配置 {id=improved-nullability-annotation-support-configuration}
 
-The Kotlin compiler can read various types of [nullability annotations](java-interop.md#nullability-annotations) to get nullability information from Java. This information allows it to report nullability mismatches in Kotlin when calling Java code.
+Kotlin 编译器能够读取多种[可空性注解](java-interop.md#nullability-annotations)，从 Java 获取可空性信息。这样，在 Kotlin 中调用 Java 代码时，编译器就能报告可空性不匹配的问题。
 
-In Kotlin 1.5.30, you can specify whether the compiler reports a nullability mismatch based on the information from specific types of nullability annotations. Just use the compiler option `-Xnullability-annotations=@<package-name>:<report-level>`. In the argument, specify the fully qualified nullability annotations package and one of these report levels:
-* `ignore` to ignore nullability mismatches
-* `warn` to report warnings
-* `strict` to report errors.
+从 Kotlin 1.5.30 开始，可以针对特定类型的可空性注解配置编译器如何报告可空性不匹配。使用编译器选项 `-Xnullability-annotations=@<package-name>:<report-level>`，在参数中指定可空性注解所在包的全限定名及以下报告级别之一：
+* `ignore`：忽略可空性不匹配。
+* `warn`：发出警告。
+* `strict`：报告错误。
 
-See the [full list of supported nullability annotations](java-interop.md#nullability-annotations) along with their fully qualified package names.
+请查看[受支持的可空性注解的完整列表](java-interop.md#nullability-annotations)及其所在包的全限定名。
 
-Here is an example showing how to enable error reporting for the newly supported [RxJava](https://github.com/ReactiveX/RxJava) 3 nullability annotations: `-Xnullability-annotations=@io.reactivex.rxjava3.annotations:strict`. Note that all such nullability mismatches are warnings by default.
+例如，要为新支持的 [RxJava](https://github.com/ReactiveX/RxJava) 3 可空性注解启用错误报告，请使用 `-Xnullability-annotations=@io.reactivex.rxjava3.annotations:strict`。默认情况下，这类可空性不匹配只会触发警告。
 
 ## Kotlin/Native
 
-Kotlin/Native has received various changes and improvements:
-* [Apple silicon support](#apple-silicon-support)
-* [Improved Kotlin DSL for the CocoaPods Gradle plugin](#improved-kotlin-dsl-for-the-cocoapods-gradle-plugin)
-* [Experimental interoperability with Swift 5.5 async/await](#experimental-interoperability-with-swift-5-5-async-await)
-* [Improved Swift/Objective-C mapping for objects and companion objects](#improved-swift-objective-c-mapping-for-objects-and-companion-objects)
-* [Deprecation of linkage against DLLs without import libraries for MinGW targets](#deprecation-of-linkage-against-dlls-without-import-libraries-for-mingw-targets)
+Kotlin/Native 获得了多项更新和改进：
+* [支持 Apple 芯片](#apple-silicon-support)
+* [改进 CocoaPods Gradle 插件的 Kotlin DSL](#improved-kotlin-dsl-for-the-cocoapods-gradle-plugin)
+* [实验性支持与 Swift 5.5 的 async/await 互操作](#experimental-interoperability-with-swift-5-5-async-await)
+* [改进对象和伴生对象到 Swift 和 Objective-C 的映射](#improved-swift-objective-c-mapping-for-objects-and-companion-objects)
+* [弃用 MinGW 目标平台上不使用导入库直接链接 DLL 的方式](#deprecation-of-linkage-against-dlls-without-import-libraries-for-mingw-targets)
 
-### Apple silicon support
+### 支持 Apple 芯片 {id=apple-silicon-support}
 
-Kotlin 1.5.30 introduces native support for [Apple silicon](https://support.apple.com/en-us/HT211814).
+Kotlin 1.5.30 引入了对 [Apple 芯片](https://support.apple.com/en-us/HT211814)的原生支持。
 
-Previously, the Kotlin/Native compiler and tooling required the [Rosetta translation environment](https://developer.apple.com/documentation/apple-silicon/about-the-rosetta-translation-environment) for working on Apple silicon hosts. In Kotlin 1.5.30, the translation environment is no longer needed – the compiler and tooling can run on Apple silicon hardware without requiring any additional actions.
+以前，在搭载 Apple 芯片的主机上使用 Kotlin/Native 编译器和工具需要 [Rosetta 转译环境](https://developer.apple.com/documentation/apple-silicon/about-the-rosetta-translation-environment)。从 Kotlin 1.5.30 开始，编译器和工具可以直接在 Apple 芯片硬件上运行，无需额外操作。
 
-We've also introduced new targets that make Kotlin code run natively on Apple silicon:
+我们还引入了以下新目标，使 Kotlin 代码可以在 Apple 芯片上原生运行：
 * `macosArm64`
 * `iosSimulatorArm64`
 * `watchosSimulatorArm64`
 * `tvosSimulatorArm64`
 
-They are available on both Intel-based and Apple silicon hosts. All existing targets are available on Apple silicon hosts as well.
+使用 Intel 处理器或 Apple 芯片的主机都支持这些新目标。已有的所有目标也都可在 Apple 芯片主机上使用。
 
-Note that in 1.5.30 we provide only basic support for Apple silicon targets in the `kotlin-multiplatform` Gradle plugin. Particularly, the new simulator targets aren't included in the `ios`, `tvos`, and `watchos` target shortcuts.
-We will keep working to improve the user experience with the new targets.
+请注意，在 1.5.30 中，`kotlin-multiplatform` Gradle 插件仅为 Apple 芯片目标提供基本支持。具体来说，`ios`、`tvos` 和 `watchos` 这些目标快捷函数还不包含新的模拟器目标。
+我们会继续改善新目标的使用体验。
 
-### Improved Kotlin DSL for the CocoaPods Gradle plugin
+### 改进 CocoaPods Gradle 插件的 Kotlin DSL {id=improved-kotlin-dsl-for-the-cocoapods-gradle-plugin}
 
-#### New parameters for Kotlin/Native frameworks
+#### Kotlin/Native 框架的新参数 {id=new-parameters-for-kotlinnative-frameworks}
 
-Kotlin 1.5.30 introduces the improved CocoaPods Gradle plugin DSL for Kotlin/Native frameworks. In addition to the name of the framework, you can specify other parameters in the Pod configuration:
-* Specify the dynamic or static version of the framework
-* Enable export dependencies explicitly
-* Enable Bitcode embedding
+Kotlin 1.5.30 改进了用于配置 Kotlin/Native 框架的 CocoaPods Gradle 插件 DSL。现在，除了框架名称，还可以在 Pod 配置中设置以下参数：
+* 指定生成动态框架还是静态框架
+* 显式启用依赖项导出
+* 启用位码嵌入
 
-To use the new DSL, update your project to Kotlin 1.5.30, and specify the parameters in the `cocoapods` section of your `build.gradle(.kts)` file:
+要使用新 DSL，请将项目更新到 Kotlin 1.5.30，并在 `build.gradle(.kts)` 文件的 `cocoapods` 部分指定参数：
 
 ```kotlin
 cocoapods {
@@ -356,11 +354,11 @@ cocoapods {
 }
 ```
 
-#### Support custom names for Xcode configuration
+#### 支持自定义 Xcode 配置名称 {id=support-custom-names-for-xcode-configuration}
 
-The Kotlin CocoaPods Gradle plugin supports custom names in the Xcode build configuration. It will also help you if you're using special names for the build configuration in Xcode, for example `Staging`.
+Kotlin CocoaPods Gradle 插件支持自定义 Xcode 构建配置名称。如果你在 Xcode 中为构建配置使用了 `Staging` 等特殊名称，也可以利用这项功能。
 
-To specify a custom name, use the `xcodeConfigurationToNativeBuildType` parameter in the `cocoapods` section of your `build.gradle(.kts)` file:
+要指定自定义名称，请在 `build.gradle(.kts)` 文件的 `cocoapods` 部分使用 `xcodeConfigurationToNativeBuildType` 参数：
 
 ```kotlin
 cocoapods {
@@ -370,28 +368,27 @@ cocoapods {
 }
 ```
 
-This parameter will not appear in the Podspec file. When Xcode runs the Gradle build process, the Kotlin CocoaPods Gradle plugin will select the necessary native build type.
+此参数不会出现在 Podspec 文件中。Xcode 启动 Gradle 构建流程时，Kotlin CocoaPods Gradle 插件会选择相应的原生构建类型。
 
-> There's no need to declare the `Debug` and `Release` configurations because they are supported by default.
+> 默认支持 `Debug` 和 `Release` 配置，无需显式声明。
 >
 {style="note"}
 
-### Experimental interoperability with Swift 5.5 async/await
+### 实验性支持与 Swift 5.5 的 async/await 互操作 {id=experimental-interoperability-with-swift-5-5-async-await}
 
-> Concurrency interoperability with Swift async/await is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> You should use it only for evaluation purposes. We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-47610).
+> 与 Swift async/await 的并发互操作处于[实验阶段](components-stability.md)，随时可能更改或移除。请仅用于评估，欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-47610) 反馈。
 >
 {style="warning"}
 
-We added [support for calling Kotlin's suspending functions from Objective-C and Swift in 1.4.0](whatsnew14.md#support-for-kotlin-s-suspending-functions-in-swift-and-objective-c), and now we're improving it to keep up with a new Swift 5.5 feature – [concurrency with `async` and `await` modifiers](https://github.com/apple/swift-evolution/blob/main/proposals/0296-async-await.md).
+我们在 [1.4.0 中增加了从 Objective-C 和 Swift 调用 Kotlin 挂起函数的支持](whatsnew14.md#support-for-kotlin-s-suspending-functions-in-swift-and-objective-c)，现在继续改进这一功能，以支持 Swift 5.5 引入的[使用 `async` 和 `await` 修饰符的并发编程](https://github.com/apple/swift-evolution/blob/main/proposals/0296-async-await.md)。
 
-The Kotlin/Native compiler now emits the `_Nullable_result` attribute in the generated Objective-C headers for suspending functions with nullable return types. This makes it possible to call them from Swift as `async` functions with the proper nullability.
+对于返回类型可空的挂起函数，Kotlin/Native 编译器现在会在生成的 Objective-C 头文件中写入 `_Nullable_result` 特性。这样，在 Swift 中就能将它们作为可空性正确的 `async` 函数调用。
 
-Note that this feature is experimental and can be affected in the future by changes in both Kotlin and Swift. For now, we're offering a preview of this feature that has certain limitations, and we are eager to hear what you think. Learn more about its current state and leave your feedback in [this YouTrack issue](https://youtrack.jetbrains.com/issue/KT-47610).
+此特性仍处于实验阶段，将来可能受到 Kotlin 和 Swift 两方面变化的影响。目前提供的预览版仍有一些限制，欢迎在[这条 YouTrack 问题记录](https://youtrack.jetbrains.com/issue/KT-47610)中查看最新进展并反馈意见。
 
-### Improved Swift/Objective-C mapping for objects and companion objects
+### 改进对象和伴生对象到 Swift 和 Objective-C 的映射 {id=improved-swift-objective-c-mapping-for-objects-and-companion-objects}
 
-Getting objects and companion objects can now be done in a way that is more intuitive for native iOS developers. For example, if you have the following objects in Kotlin:
+现在，原生 iOS 开发者可以用更符合习惯的方式获取对象和伴生对象。例如，假设 Kotlin 中有以下对象：
 
 ```kotlin
 object MyObject {
@@ -405,7 +402,7 @@ class MyClass {
 }
 ```
 
-To access them in Swift, you can use the `shared` and `companion` properties:
+在 Swift 中，可以通过 `shared` 和 `companion` 属性访问它们：
 
 ```swift
 MyObject.shared
@@ -414,26 +411,26 @@ MyClass.companion
 MyClass.Companion.shared
 ```
 
-Learn more about [Swift/Objective-C interoperability](native-objc-interop.md).
+详细了解 [Swift 和 Objective-C 互操作](native-objc-interop.md)。
 
-### Deprecation of linkage against DLLs without import libraries for MinGW targets
+### 弃用 MinGW 目标平台上不使用导入库直接链接 DLL 的方式 {id=deprecation-of-linkage-against-dlls-without-import-libraries-for-mingw-targets}
 
-[LLD](https://lld.llvm.org/) is a linker from the LLVM project, which we plan to start using in Kotlin/Native for MinGW targets because of its benefits over the default ld.bfd – primarily its better performance.
+[LLD](https://lld.llvm.org/) 是 LLVM 项目中的链接器。与默认的 ld.bfd 相比，它具备多项优势，尤其是性能更好，因此我们计划在 Kotlin/Native 的 MinGW 目标上采用 LLD。
 
-However, the latest stable version of LLD doesn't support direct linkage against DLL for MinGW (Windows) targets. Such linkage requires using [import libraries](https://stackoverflow.com/questions/3573475/how-does-the-import-library-work-details/3573527#3573527). Although they aren't needed with Kotlin/Native 1.5.30, we're adding a warning to inform you that such usage is incompatible with LLD that will become the default linker for MinGW in the future.
+不过，最新稳定版 LLD 在 MinGW（Windows）目标上不支持直接链接 DLL，需要使用[导入库](https://stackoverflow.com/questions/3573475/how-does-the-import-library-work-details/3573527#3573527)。虽然 Kotlin/Native 1.5.30 尚不要求提供导入库，但我们添加了一条警告，提醒你直接链接 DLL 与将来 MinGW 的默认链接器 LLD 不兼容。
 
-Please share your thoughts and concerns about the transition to the LLD linker in [this YouTrack issue](https://youtrack.jetbrains.com/issue/KT-47605).
+欢迎在[这条 YouTrack 问题记录](https://youtrack.jetbrains.com/issue/KT-47605)中分享你对切换到 LLD 链接器的看法和顾虑。
 
 ## Kotlin Multiplatform
 
-1.5.30 brings the following notable updates to Kotlin Multiplatform:
-* [Ability to use custom `cinterop` libraries in shared native code](#ability-to-use-custom-cinterop-libraries-in-shared-native-code)
-* [Support for XCFrameworks](#support-for-xcframeworks)
-* [New default publishing setup for Android artifacts](#new-default-publishing-setup-for-android-artifacts)
+1.5.30 为 Kotlin Multiplatform 带来了以下重要更新：
+* [在共享原生代码中使用自定义 `cinterop` 库](#ability-to-use-custom-cinterop-libraries-in-shared-native-code)
+* [支持 XCFramework](#support-for-xcframeworks)
+* [Android 构件的新默认发布配置](#new-default-publishing-setup-for-android-artifacts)
 
-### Ability to use custom cinterop libraries in shared native code
+### 在共享原生代码中使用自定义 cinterop 库 {id=ability-to-use-custom-cinterop-libraries-in-shared-native-code}
 
-Kotlin Multiplatform gives you an [option](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#connect-platform-specific-libraries) to use platform-dependent interop libraries in shared source sets. Before 1.5.30, this worked only with [platform libraries](native-platform-libs.md) shipped with Kotlin/Native distribution. Starting from 1.5.30, you can use it with your custom `cinterop` libraries. To enable this feature, add the `kotlin.mpp.enableCInteropCommonization=true` property in your `gradle.properties`:
+Kotlin Multiplatform 提供了[在共享源码集中使用平台相关互操作库的选项](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#connect-platform-specific-libraries)。在 1.5.30 之前，此选项仅适用于 Kotlin/Native 发行包随附的[平台库](native-platform-libs.md)。从 1.5.30 开始，也可以使用自定义 `cinterop` 库。要启用此功能，请在 `gradle.properties` 中添加 `kotlin.mpp.enableCInteropCommonization=true` 属性：
 
 ```none
 kotlin.mpp.enableGranularSourceSetsMetadata=true
@@ -441,15 +438,15 @@ kotlin.native.enableDependencyPropagation=false
 kotlin.mpp.enableCInteropCommonization=true
 ```
 
-### Support for XCFrameworks
+### 支持 XCFramework {id=support-for-xcframeworks}
 
-All Kotlin Multiplatform projects can now have XCFrameworks as an output format. Apple introduced XCFrameworks as a replacement for universal (fat) frameworks. With the help of XCFrameworks you:
-* Can gather logic for all the target platforms and architectures in a single bundle.
-* Don't need to remove all unnecessary architectures before publishing the application to the App Store.
+所有 Kotlin Multiplatform 项目现在都支持将 XCFramework 作为输出格式。Apple 引入 XCFramework 来替代通用（fat）框架。借助 XCFramework，你可以：
+* 将适用于所有目标平台和架构的代码打包在一起。
+* 将应用发布到 App Store 前，无需手动移除所有不需要的架构。
 
-XCFrameworks is useful if you want to use your Kotlin framework for devices and simulators on Apple M1.
+如果希望在 Apple M1 上同时为真机和模拟器使用 Kotlin 框架，XCFramework 会很有用。
 
-To use XCFrameworks, update your `build.gradle(.kts)` script:
+要使用 XCFramework，请更新 `build.gradle(.kts)` 脚本：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -522,69 +519,68 @@ kotlin {
 </tab>
 </tabs>
 
-When you declare XCFrameworks, these new Gradle tasks will be registered:
+声明 XCFramework 后，会注册以下新的 Gradle 任务：
 * `assembleXCFramework`
-* `assembleDebugXCFramework` (additionally debug artifact that [contains dSYMs](native-debugging.md#debug-ios-applications))
+* `assembleDebugXCFramework`（额外生成[包含 dSYM 文件](native-debugging.md#debug-ios-applications)的调试构件）
 * `assembleReleaseXCFramework`
 
-Learn more about XCFrameworks in [this WWDC video](https://developer.apple.com/videos/play/wwdc2019/416/).
+观看[这段 WWDC 视频](https://developer.apple.com/videos/play/wwdc2019/416/)了解有关 XCFramework 的更多信息。
 
-### New default publishing setup for Android artifacts
+### Android 构件的新默认发布配置 {id=new-default-publishing-setup-for-android-artifacts}
 
-Using the `maven-publish` Gradle plugin, you can [publish your multiplatform library for the Android target](https://kotlinlang.org/docs/multiplatform/multiplatform-publish-lib-setup.html#publish-an-android-library) by specifying [Android variant](https://developer.android.com/studio/build/build-variants) names in the build script. The Kotlin Gradle plugin will generate publications automatically.
+使用 `maven-publish` Gradle 插件时，可以通过在构建脚本中指定 [Android 目标平台的多平台库发布配置](https://kotlinlang.org/docs/multiplatform/multiplatform-publish-lib-setup.html#publish-an-android-library)所需的 [Android 变体](https://developer.android.com/studio/build/build-variants)名称来发布库。Kotlin Gradle 插件会自动生成发布项。
 
-Before 1.5.30, the generated publication [metadata](https://docs.gradle.org/current/userguide/publishing_gradle_module_metadata.html) included the build type attributes for every published Android variant, making it compatible only with the same build type used by the library consumer. Kotlin 1.5.30 introduces a new default publishing setup:
-* If all Android variants that the project publishes have the same build type attribute, then the published variants won't have the build type attribute and will be compatible with any build type.
-* If the published variants have different build type attributes, then only those with the `release` value will be published without the build type attribute. This makes the release variants compatible with any build type on the consumer side, while non-release variants will only be compatible with the matching consumer build types.
+在 1.5.30 之前，生成的发布[元数据](https://docs.gradle.org/current/userguide/publishing_gradle_module_metadata.html)会包含每个已发布 Android 变体的构建类型属性，因此只有使用相同构建类型的库用户才能使用该变体。Kotlin 1.5.30 引入了新的默认发布配置：
+* 如果项目发布的所有 Android 变体都具有相同的构建类型属性，则发布时会省略该属性，使这些变体兼容任意构建类型。
+* 如果发布的变体具有不同的构建类型属性，则仅对属性值为 `release` 的变体省略该属性。这样，发行版变体可以兼容使用方的任意构建类型，其他变体则只兼容使用方匹配的构建类型。
 
-To opt-out and keep the build type attributes for all variants, you can set this Gradle property: `kotlin.android.buildTypeAttribute.keep=true`.
+要停用此行为并保留所有变体的构建类型属性，请设置 Gradle 属性 `kotlin.android.buildTypeAttribute.keep=true`。
 
 ## Kotlin/JS
 
-Two major improvements are coming to Kotlin/JS with 1.5.30:
-* [JS IR compiler backend reaches Beta](#js-ir-compiler-backend-reaches-beta)
-* [Better debugging experience for applications with the Kotlin/JS IR backend](#better-debugging-experience-for-applications-with-the-kotlin-js-ir-backend)
+1.5.30 为 Kotlin/JS 带来了两项主要改进：
+* [JS IR 编译器后端进入 Beta 阶段](#js-ir-compiler-backend-reaches-beta)
+* [改善使用 Kotlin/JS IR 后端时的应用调试体验](#better-debugging-experience-for-applications-with-the-kotlin-js-ir-backend)
 
-### JS IR compiler backend reaches Beta
+### JS IR 编译器后端进入 Beta 阶段 {id=js-ir-compiler-backend-reaches-beta}
 
-The [IR-based compiler backend](whatsnew14.md#unified-backends-and-extensibility) for Kotlin/JS, which was introduced in 1.4.0 in [Alpha](components-stability.md), has reached Beta.
+Kotlin/JS [基于 IR 的编译器后端](whatsnew14.md#unified-backends-and-extensibility)在 1.4.0 中以 [Alpha 版](components-stability.md)亮相，现已进入 Beta 阶段。
 
-Previously, we published the migration guide for the JS IR backend to help you migrate your projects to the new backend. Now we would like to present the [Kotlin/JS Inspection Pack](https://plugins.jetbrains.com/plugin/17183-kotlin-js-inspection-pack/) IDE plugin, which displays the required changes directly in IntelliJ IDEA.
+此前，我们发布了 JS IR 后端迁移指南，帮助你将项目迁移到新后端。现在，我们又推出了 [Kotlin/JS Inspection Pack](https://plugins.jetbrains.com/plugin/17183-kotlin-js-inspection-pack/) IDE 插件，可在 IntelliJ IDEA 中直接显示需要做的修改。
 
-### Better debugging experience for applications with the Kotlin/JS IR backend
+### 改善使用 Kotlin/JS IR 后端时的应用调试体验 {id=better-debugging-experience-for-applications-with-the-kotlin-js-ir-backend}
 
-Kotlin 1.5.30 brings JavaScript source map generation for the Kotlin/JS IR backend. This will improve the Kotlin/JS debugging experience when the IR backend is enabled, with full debugging support that includes breakpoints, stepping, and readable stack traces with proper source references.
+Kotlin 1.5.30 为 Kotlin/JS IR 后端增加了 JavaScript 源码映射生成功能。启用 IR 后端后，即可获得完整的 Kotlin/JS 调试支持，包括断点、单步执行，以及清晰易读且能准确定位到源码的栈跟踪信息。
 
-Learn how to [debug Kotlin/JS in the browser or IntelliJ IDEA Ultimate](js-debugging.md).
+了解如何[在浏览器或 IntelliJ IDEA 中调试 Kotlin/JS](js-debugging.md)。
 
 ## Gradle
 
-As a part of our mission to [improve the Kotlin Gradle plugin user experience](https://youtrack.jetbrains.com/issue/KT-45778), we've implemented the following features:
-* [Support for Java toolchains](#support-for-java-toolchains), which includes an [ability to specify a JDK home with the `UsesKotlinJavaToolchain` interface for older Gradle versions](#ability-to-specify-jdk-home-with-useskotlinjavatoolchain-interface)
-* [An easier way to explicitly specify the Kotlin daemon's JVM arguments](#easier-way-to-explicitly-specify-kotlin-daemon-jvm-arguments)
+为了[改善 Kotlin Gradle 插件的使用体验](https://youtrack.jetbrains.com/issue/KT-45778)，我们实现了以下功能：
+* [支持 Java 工具链](#support-for-java-toolchains)，包括[在旧版 Gradle 中通过 `UsesKotlinJavaToolchain` 接口指定 JDK 主目录](#ability-to-specify-jdk-home-with-useskotlinjavatoolchain-interface)。
+* [更方便地显式指定 Kotlin 守护进程的 JVM 参数](#easier-way-to-explicitly-specify-kotlin-daemon-jvm-arguments)。
 
-### Support for Java toolchains
+### 支持 Java 工具链 {id=support-for-java-toolchains}
 
-Gradle 6.7 introduced the ["Java toolchains support"](https://docs.gradle.org/current/userguide/toolchains.html) feature.
-Using this feature, you can:
-* Run compilations, tests, and executables using JDKs and JREs that are different from the Gradle ones.
-* Compile and test code with an unreleased language version.
+Gradle 6.7 引入了对 [Java 工具链](https://docs.gradle.org/current/userguide/toolchains.html)的支持。
+使用此功能可以：
+* 使用与运行 Gradle 本身不同的 JDK 和 JRE 来编译代码、运行测试和执行程序。
+* 使用尚未发布的语言版本编译和测试代码。
 
-With toolchains support, Gradle can autodetect local JDKs and install missing JDKs that Gradle requires for the build. Now Gradle itself can run on any JDK and still reuse the [build cache feature](gradle-compilation-and-caches.md#gradle-build-cache-support).
+借助工具链，Gradle 可以自动检测本地 JDK，并安装构建所需但尚未安装的 JDK。现在，无论 Gradle 本身在哪个 JDK 上运行，都可以复用[构建缓存](gradle-compilation-and-caches.md#gradle-build-cache-support)。
 
-The Kotlin Gradle plugin supports Java toolchains for Kotlin/JVM compilation tasks.
-A Java toolchain:
-* Sets the [`jdkHome` option](gradle-compiler-options.md#attributes-specific-to-jvm) available for JVM targets.
-  > [The ability to set the `jdkHome` option directly has been deprecated](https://youtrack.jetbrains.com/issue/KT-46541).
+Kotlin Gradle 插件支持为 Kotlin/JVM 编译任务使用 Java 工具链。
+Java 工具链的作用包括：
+* 设置 JVM 目标平台可用的 [`jdkHome` 选项](gradle-compiler-options.md#attributes-specific-to-jvm)。
+  > [直接设置 `jdkHome` 选项的方式已弃用](https://youtrack.jetbrains.com/issue/KT-46541)。
   >
   {style="warning"}
 
-* Sets the [`kotlinOptions.jvmTarget`](gradle-compiler-options.md#attributes-specific-to-jvm) to the toolchain's JDK version if the user didn't set the `jvmTarget` option explicitly.
-  If the toolchain is not configured, the `jvmTarget` field uses the default value. Learn more about [JVM target compatibility](gradle-configure-project.md#check-for-jvm-target-compatibility-of-related-compile-tasks).
+* 如果用户没有显式设置 `jvmTarget`，则将 [`kotlinOptions.jvmTarget`](gradle-compiler-options.md#attributes-specific-to-jvm) 设为工具链的 JDK 版本。如果未配置工具链，`jvmTarget` 字段使用默认值。详细了解 [JVM 目标兼容性](gradle-configure-project.md#check-for-jvm-target-compatibility-of-related-compile-tasks)。
 
-* Affects which JDK [`kapt` workers](kapt.md#run-kapt-tasks-in-parallel) are running on.
+* 影响 [`kapt` 工作进程](kapt.md#run-kapt-tasks-in-parallel)运行时使用的 JDK。
 
-Use the following code to set a toolchain. Replace the placeholder `<MAJOR_JDK_VERSION>` with the JDK version you would like to use:
+使用以下代码设置工具链。请将占位符 `<MAJOR_JDK_VERSION>` 替换为要使用的 JDK 版本：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -611,9 +607,9 @@ kotlin {
 </tab>
 </tabs>
 
-Note that setting a toolchain via the `kotlin` extension will update the toolchain for Java compile tasks as well.
+请注意，通过 `kotlin` 扩展设置工具链也会更新 Java 编译任务的工具链。
 
-You can set a toolchain via the `java` extension, and Kotlin compilation tasks will use it:
+也可以通过 `java` 扩展设置工具链，Kotlin 编译任务会使用它：
 
 ```kotlin
 java {
@@ -623,13 +619,13 @@ java {
 }
 ```
 
-For information about setting any JDK version for `KotlinCompile` tasks, look through the docs about [setting the JDK version with the Task DSL](gradle-configure-project.md#set-jdk-version-with-the-task-dsl).
+有关如何为 `KotlinCompile` 任务设置任意 JDK 版本，请参阅[使用任务 DSL 设置 JDK 版本](gradle-configure-project.md#set-jdk-version-with-the-task-dsl)。
 
-For Gradle versions from 6.1 to 6.6, [use the `UsesKotlinJavaToolchain` interface to set the JDK home](#ability-to-specify-jdk-home-with-useskotlinjavatoolchain-interface).
+在 Gradle 6.1 至 6.6 中，请[使用 `UsesKotlinJavaToolchain` 接口设置 JDK 主目录](#ability-to-specify-jdk-home-with-useskotlinjavatoolchain-interface)。
 
-### Ability to specify JDK home with UsesKotlinJavaToolchain interface
+### 通过 UsesKotlinJavaToolchain 接口指定 JDK 主目录 {id=ability-to-specify-jdk-home-with-useskotlinjavatoolchain-interface}
 
-All Kotlin tasks that support setting the JDK via [`kotlinOptions`](gradle-compiler-options.md) now implement the `UsesKotlinJavaToolchain` interface. To set the JDK home, put a path to your JDK and replace the `<JDK_VERSION>` placeholder:
+所有支持通过 [`kotlinOptions`](gradle-compiler-options.md) 设置 JDK 的 Kotlin 任务现在都实现了 `UsesKotlinJavaToolchain` 接口。要设置 JDK 主目录，请填入 JDK 的路径，并替换 `<JDK_VERSION>` 占位符：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -663,33 +659,33 @@ project.tasks
 </tab>
 </tabs>
 
-Use the `UsesKotlinJavaToolchain` interface for Gradle versions from 6.1 to 6.6. Starting from Gradle 6.7, use the [Java toolchains](#support-for-java-toolchains) instead.
+Gradle 6.1 至 6.6 请使用 `UsesKotlinJavaToolchain` 接口。从 Gradle 6.7 开始，请改用 [Java 工具链](#support-for-java-toolchains)。
 
-When using this feature, note that [kapt task workers](kapt.md#run-kapt-tasks-in-parallel) will only use [process isolation mode](https://docs.gradle.org/current/userguide/worker_api.html#changing_the_isolation_mode), and the `kapt.workers.isolation` property will be ignored.
+使用此功能时，[kapt 任务的工作进程](kapt.md#run-kapt-tasks-in-parallel)仅使用[进程隔离模式](https://docs.gradle.org/current/userguide/worker_api.html#changing_the_isolation_mode)，并忽略 `kapt.workers.isolation` 属性。
 
-### Easier way to explicitly specify Kotlin daemon JVM arguments
+### 更方便地显式指定 Kotlin 守护进程的 JVM 参数 {id=easier-way-to-explicitly-specify-kotlin-daemon-jvm-arguments}
 
-In Kotlin 1.5.30, there's a new logic for the Kotlin daemon's JVM arguments. Each of the options in the following list overrides the ones that came before it:
+Kotlin 1.5.30 引入了新的 Kotlin 守护进程 JVM 参数处理逻辑。以下列表中，后面的设置会覆盖前面的设置：
 
-* If nothing is specified, the Kotlin daemon inherits arguments from the Gradle daemon (as before). For example, in the `gradle.properties` file:
+* 如果没有指定任何参数，Kotlin 守护进程会与以前一样继承 Gradle 守护进程的参数。例如，在 `gradle.properties` 文件中：
 
     ```none
     org.gradle.jvmargs=-Xmx1500m -Xms=500m
     ```
 
-* If the Gradle daemon's JVM arguments have the `kotlin.daemon.jvm.options` system property, use it as before:
+* 如果 Gradle 守护进程的 JVM 参数中包含 `kotlin.daemon.jvm.options` 系统属性，则仍按原有方式使用它：
 
     ```none
     org.gradle.jvmargs=-Dkotlin.daemon.jvm.options=-Xmx1500m -Xms=500m
     ```
 
-* You can add the`kotlin.daemon.jvmargs` property in the `gradle.properties` file:
+* 可以在 `gradle.properties` 文件中添加 `kotlin.daemon.jvmargs` 属性：
 
     ```none
     kotlin.daemon.jvmargs=-Xmx1500m -Xms=500m
     ```
 
-* You can specify arguments in the `kotlin` extension:
+* 可以在 `kotlin` 扩展中指定参数：
 
   <tabs group="build-script">
     <tab title="Kotlin" group-key="kotlin">
@@ -712,7 +708,7 @@ In Kotlin 1.5.30, there's a new logic for the Kotlin daemon's JVM arguments. Eac
     </tab>
     </tabs>
 
-* You can specify arguments for a specific task:
+* 可以为特定任务指定参数：
 
     <tabs group="build-script">
     <tab title="Kotlin" group-key="kotlin">
@@ -741,32 +737,29 @@ In Kotlin 1.5.30, there's a new logic for the Kotlin daemon's JVM arguments. Eac
     </tab>
     </tabs>
 
-    > In this case a new Kotlin daemon instance can start on task execution. Learn more about [the Kotlin daemon's interactions with JVM arguments](gradle-compilation-and-caches.md#setting-kotlin-daemon-s-jvm-arguments).
+    > 在这种情况下，执行任务时可能会启动新的 Kotlin 守护进程实例。详细了解 [JVM 参数如何影响 Kotlin 守护进程](gradle-compilation-and-caches.md#setting-kotlin-daemon-s-jvm-arguments)。
     >
     {style="note"}
 
-For more information about the Kotlin daemon, see [the Kotlin daemon and using it with Gradle](gradle-compilation-and-caches.md#the-kotlin-daemon-and-how-to-use-it-with-gradle).
+有关 Kotlin 守护进程的更多信息，请参阅 [Kotlin 守护进程及其在 Gradle 中的用法](gradle-compilation-and-caches.md#the-kotlin-daemon-and-how-to-use-it-with-gradle)。
 
-## Standard library
+## 标准库 {id=standard-library}
 
-Kotlin 1.5.30 is bringing improvements to the standard library's `Duration` and `Regex` APIs:
-* [Changing `Duration.toString()` output](#changing-duration-tostring-output)
-* [Parsing Duration from String](#parsing-duration-from-string)
-* [Matching with Regex at a particular position](#matching-with-regex-at-a-particular-position)
-* [Splitting Regex to a sequence](#splitting-regex-to-a-sequence)
+Kotlin 1.5.30 改进了标准库中的 `Duration` 和 `Regex` API：
+* [更改 `Duration.toString()` 的输出](#changing-duration-tostring-output)
+* [从字符串解析 Duration](#parsing-duration-from-string)
+* [在指定位置进行正则表达式匹配](#matching-with-regex-at-a-particular-position)
+* [使用正则表达式将字符串拆分为序列](#splitting-regex-to-a-sequence)
 
-### Changing Duration.toString() output
+### 更改 Duration.toString() 的输出 {id=changing-duration-tostring-output}
 
-> The Duration API is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> Use it only for evaluation purposes. We would appreciate hearing your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issues/KT).
+> Duration API 处于[实验阶段](components-stability.md)，随时可能更改或移除。请仅用于评估，欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issues/KT) 反馈。
 >
 {style="warning"}
 
-Before Kotlin 1.5.30, the [`Duration.toString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-string.html) function would return a string representation of its argument expressed in the unit that yielded the most compact and readable number value.
-From now on, it will return a string value expressed as a combination of numeric components, each in its own unit.
-Each component is a number followed by the unit's abbreviated name: `d`, `h`, `m`, `s`. For example:
+在 Kotlin 1.5.30 之前，[`Duration.toString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-string.html) 会选择能让数值最紧凑易读的时间单位，以该单位表示时长并返回字符串。现在，返回的字符串可以由多个数值分量组成，每个分量使用自己的单位。每个数值后跟相应单位的缩写，例如 `d`、`h`、`m` 和 `s`。示例如下：
 
-|**Example of function call**|**Previous output**|**Current output**|
+|**函数调用示例**|**原有输出**|**当前输出**|
 | --- | --- | --- |
 Duration.days(45).toString()|`45.0d`|`45d`|
 Duration.days(1.5).toString()|`36.0h`|`1d 12h`|
@@ -776,32 +769,31 @@ Duration.minutes(920).toString()|`920m`|`15h 20m`|
 Duration.seconds(1.546).toString()|`1.55s`|`1.546s`|
 Duration.milliseconds(25.12).toString()|`25.1ms`|`25.12ms`|
 
-The way negative durations are represented has also been changed. A negative duration is prefixed with a minus sign (`-`), and if it consists of multiple components, it is surrounded with parentheses: `-12m` and `-(1h 30m)`.
+负时长的表示方式也有变化。负时长以负号（`-`）开头。如果包含多个分量，还会用圆括号将它们括起来。例如 `-12m` 和 `-(1h 30m)`。
 
-Note that small durations of less than one second are represented as a single number with one of the subsecond units. For example, `ms` (milliseconds), `us` (microseconds), or `ns` (nanoseconds): `140.884ms`, `500us`, `24ns`. Scientific notation is no longer used to represent them.
+不足一秒的时长由单个数值和小于秒的单位表示，例如 `ms`（毫秒）、`us`（微秒）或 `ns`（纳秒）。示例包括 `140.884ms`、`500us` 和 `24ns`。这类时长不再使用科学记数法。
 
-If you want to express duration in a single unit, use the overloaded `Duration.toString(unit, decimals)` function.
+要用单一单位表示时长，请使用重载函数 `Duration.toString(unit, decimals)`。
 
-> We recommend using [`Duration.toIsoString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-iso-string.html) in certain cases, including serialization and interchange. `Duration.toIsoString()` uses the stricter [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) format instead of `Duration.toString()`.
+> 在序列化和数据交换等场景中，建议使用 [`Duration.toIsoString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-iso-string.html)。相比 `Duration.toString()`，它采用更严格的 [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) 格式。
 >
 {style="note"}
 
-### Parsing Duration from String
+### 从字符串解析 Duration {id=parsing-duration-from-string}
 
-> The Duration API is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> Use it only for evaluation purposes. We would appreciate hearing your feedback on it in [this issue](https://github.com/Kotlin/KEEP/issues/190).
+> Duration API 处于[实验阶段](components-stability.md)，随时可能更改或移除。请仅用于评估，欢迎在[这条问题记录](https://github.com/Kotlin/KEEP/issues/190)中反馈。
 >
 {style="warning"}
 
-In Kotlin 1.5.30, there are new functions in the Duration API:
-* [`parse()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/parse.html), which supports parsing the outputs of:
-    * [`toString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-string.html).
-    * [`toString(unit, decimals)`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-string.html).
-    * [`toIsoString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-iso-string.html).
-* [`parseIsoString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/parse-iso-string.html), which only parses from the format produced by `toIsoString()`.
-* [`parseOrNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/parse-or-null.html) and [`parseIsoStringOrNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/parse-iso-string-or-null.html), which behave like the functions above but return `null` instead of throwing `IllegalArgumentException` on invalid duration formats.
+Kotlin 1.5.30 的 Duration API 新增了以下函数：
+* [`parse()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/parse.html) 支持解析以下函数的输出：
+    * [`toString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-string.html)。
+    * [`toString(unit, decimals)`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-string.html)。
+    * [`toIsoString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-iso-string.html)。
+* [`parseIsoString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/parse-iso-string.html) 仅解析 `toIsoString()` 生成的格式。
+* [`parseOrNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/parse-or-null.html) 和 [`parseIsoStringOrNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/parse-iso-string-or-null.html) 与上面两个解析函数的行为相似，但遇到无效的时长格式时会返回 `null`，避免抛出 `IllegalArgumentException`。
 
-Here are some examples of `parse()` and `parseOrNull()` usages:
+以下是 `parse()` 和 `parseOrNull()` 的用法示例：
 
 ```kotlin
 import kotlin.time.Duration
@@ -824,7 +816,7 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5" validate="false"}
 
-And here are some examples of `parseIsoString()` and `parseIsoStringOrNull()` usages:
+以下是 `parseIsoString()` 和 `parseIsoStringOrNull()` 的用法示例：
 
 ```kotlin
 import kotlin.time.Duration
@@ -843,16 +835,15 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5" validate="false"}
 
-### Matching with Regex at a particular position
+### 在指定位置进行正则表达式匹配 {id=matching-with-regex-at-a-particular-position}
 
-> `Regex.matchAt()` and `Regex.matchesAt()` functions are [Experimental](components-stability.md). They may be dropped or changed at any time.
-> Use them only for evaluation purposes. We would appreciate hearing your feedback on them in [YouTrack](https://youtrack.jetbrains.com/issue/KT-34021).
+> `Regex.matchAt()` 和 `Regex.matchesAt()` 函数处于[实验阶段](components-stability.md)，随时可能更改或移除。请仅用于评估，欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-34021) 反馈。
 >
 {style="warning"}
 
-The new `Regex.matchAt()` and `Regex.matchesAt()` functions provide a way to check whether a regex has an exact match at a particular position in a `String` or `CharSequence`.
+新增的 `Regex.matchAt()` 和 `Regex.matchesAt()` 函数用于检查正则表达式能否从 `String` 或 `CharSequence` 中的指定位置开始匹配。
 
-`matchesAt()` returns a boolean result:
+`matchesAt()` 返回布尔值：
 
 ```kotlin
 fun main(){
@@ -867,7 +858,7 @@ fun main(){
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5" validate="false"}
 
-`matchAt()` returns the match if one is found or `null` if one isn't:
+`matchAt()` 在匹配成功时返回匹配结果，否则返回 `null`：
 
 ```kotlin
 fun main(){
@@ -881,14 +872,13 @@ fun main(){
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5" validate="false"}
 
-### Splitting Regex to a sequence
+### 使用正则表达式将字符串拆分为序列 {id=splitting-regex-to-a-sequence}
 
-> `Regex.splitToSequence()` and `CharSequence.splitToSequence(Regex)` functions are [Experimental](components-stability.md). They may be dropped or changed at any time.
-> Use them only for evaluation purposes. We would appreciate hearing your feedback on them in [YouTrack](https://youtrack.jetbrains.com/issue/KT-23351).
+> `Regex.splitToSequence()` 和 `CharSequence.splitToSequence(Regex)` 函数处于[实验阶段](components-stability.md)，随时可能更改或移除。请仅用于评估，欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-23351) 反馈。
 >
 {style="warning"}
 
-The new `Regex.splitToSequence()` function is a lazy counterpart of [`split()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-regex/split.html). It splits the string around matches of the given regex, but it returns the result as a [Sequence](sequences.md) so that all operations on this result are executed lazily.
+新增的 `Regex.splitToSequence()` 函数是 [`split()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-regex/split.html) 的惰性版本。它以给定正则表达式的匹配项为分隔符拆分字符串，以[序列（Sequence）](sequences.md)的形式返回结果，因此后续操作可以惰性执行。
 
 ```kotlin
 fun main(){
@@ -904,21 +894,20 @@ fun main(){
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5" validate="false"}
 
-A similar function was also added to `CharSequence`:
+`CharSequence` 也新增了类似的函数：
 
 ```kotlin
     val mixedColor = colorsText.splitToSequence(regex)
 ```
 {kotlin-runnable="false"}
 
-## Serialization 1.3.0-RC
+## 序列化 1.3.0-RC {id=serialization-130-rc}
 
-`kotlinx.serialization` [1.3.0-RC](https://github.com/Kotlin/kotlinx.serialization/releases/tag/v1.3.0-RC) is here with 
-new JSON serialization capabilities:
-* Java IO streams serialization
-* Property-level control over default values
-* An option to exclude null values from serialization
-* Custom class discriminators in polymorphic serialization
+`kotlinx.serialization` [1.3.0-RC](https://github.com/Kotlin/kotlinx.serialization/releases/tag/v1.3.0-RC) 为 JSON 序列化带来了以下新功能：
+* 支持通过 Java I/O 流进行序列化
+* 在属性级别控制默认值
+* 可选择在序列化时排除空值
+* 在多态序列化中自定义类判别符
 
-Learn more in the [changelog](https://github.com/Kotlin/kotlinx.serialization/releases/tag/v1.3.0-RC).
-<!-- and the [kotlinx.serialization 1.3.0 release blog post](TODO). -->
+详情请参阅[变更日志](https://github.com/Kotlin/kotlinx.serialization/releases/tag/v1.3.0-RC)。
+<!-- 以及 [kotlinx.serialization 1.3.0 发布公告](TODO)。 -->

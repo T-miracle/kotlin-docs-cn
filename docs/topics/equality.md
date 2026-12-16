@@ -1,21 +1,19 @@
 [//]: # (title: 相等性)
 
-在 Kotlin 中，有两种类型的相等性：
+Kotlin 提供了两种判断相等性的方式：
 
-* _结构性_ 相等性 (`==`) - 使用 `equals()` 函数检查
-* _引用性_ 相等性 (`===`) - 检查两个引用是否指向同一个对象
+* _结构相等_（`==`）通过 `equals()` 函数判断两个值是否相等。
+* _引用相等_（`===`）检查两个引用是否指向同一个对象。
 
-## 结构性相等性 {id=structural-equality}
+## 结构相等 {id=structural-equality}
 
-结构性相等性验证两个对象是否具有相同的内容或结构。
-结构性相等性通过 `==` 运算符及其相反的 `!=` 运算符来检查。
-按照约定惯例，类似 `a == b` 的表达式会被转换为：
+结构相等关注的是两个对象的内容或结构是否相同。使用 `==` 运算符检查相等性，使用 `!=` 检查是否不相等。按照约定，`a == b` 这样的表达式会转换为：
 
 ```kotlin
 a?.equals(b) ?: (b === null)
 ```
 
-如果 `a` 不是 `null`，则调用 `equals(Any?)` 函数。否则（`a` 为 `null`），则检查 `b` 是否引用性等于 `null`：
+如果 `a` 不为 `null`，就调用它的 `equals(Any?)` 函数。否则，直接检查 `b` 是否也为 `null`：
 
 ```kotlin
 fun main() {
@@ -33,26 +31,19 @@ fun main() {
     // true
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true" validate="false"}
 
-注意，当显式比较 `null` 时，优化代码没有意义：
-`a == null` 会自动转换为 `a === null`。
+显式与 `null` 比较时，无需手动优化。编译器会自动将 `a == null` 转换为 `a === null`。
 
-在 Kotlin 中，`equals()` 函数是所有类从 `Any` 类继承来的。
-默认情况下，`equals()` 函数实现了[引用性相等](#referential-equality)。
-然而，Kotlin 中的类可以重写 `equals()` 函数，以提供自定义的相等逻辑，从而实现结构性相等。
+在 Kotlin 中，所有类都从 `Any` 继承 `equals()` 函数。它默认检查[引用相等](#referential-equality)。你可以重写 `equals()`，自定义判断结构相等的规则。
 
-值类（Value Class）和数据类（Data Class）是两种特殊的 Kotlin 类型，它们会自动重写 `equals()` 函数。
-这就是它们默认实现结构性相等的原因。
+编译器会为值类和数据类自动生成 `equals()` 的重写实现，因此它们默认支持结构相等。
 
-然而，在数据类的情况下，如果父类中的 `equals()` 函数被标记为 `final`，其行为将保持不变。
+但如果超类将 `equals()` 声明为 `final`，数据类就会沿用超类的实现。
 
-与此不同的是，非数据类（未使用 `data` 修饰符声明的类）默认不会重写 `equals()` 函数。
-相反，非数据类实现了从 `Any` 类继承的引用性相等行为。
-要实现结构性相等，非数据类需要重写 `equals()` 函数，提供自定义的相等逻辑。
+对于未使用 `data` 修饰符声明的普通类，编译器不会自动重写 `equals()`。如果这类对象沿用 `Any` 的默认实现，比较时就会检查引用是否相等。要按内容判断相等性，需要重写 `equals()`。
 
-为了提供自定义的 `equals` 检查实现，重写
-[`equals(other: Any?): Boolean`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-any/equals.html) 函数：
+要自定义相等性检查，请重写 [`equals(other: Any?): Boolean`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-any/equals.html) 函数：
 
 ```kotlin
 class Point(val x: Int, val y: Int) {
@@ -65,22 +56,19 @@ class Point(val x: Int, val y: Int) {
     }
 }
 ```
-> 当重写 `equals()` 函数时，还应该重写 [`hashCode()` 函数](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-any/hash-code.html)
-> 以保持相等性和哈希的一致性，确保这些函数的正确行为。
+> 重写 `equals()` 时，还应重写 [`hashCode()` 函数](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-any/hash-code.html)，以确保相等的对象具有相同的哈希值。
 >
 {style="note"}
 
-具有相同名称和其他签名（例如 `equals(other: Foo)`）的函数不会影响使用
-`==` 和 `!=` 操作符的相等性检查。
+名称相同但签名不同的函数（如 `equals(other: Foo)`）不会影响 `==` 和 `!=` 运算符的行为。
 
-结构性相等与 `Comparable<...>` 接口定义的比较无关，因此只有自定义的
-`equals(Any?)` 实现可能会影响操作符的行为。
+结构相等与 `Comparable<...>` 接口定义的比较无关。要自定义相等运算符的行为，必须重写 `equals(Any?)`。
 
 ## 引用相等 {id=referential-equality}
 
-引用相等验证两个对象的内存地址，以确定它们是否是相同的实例。
+引用相等检查两个引用是否指向同一个实例。
 
-引用相等通过 `===` 操作符及其否定操作符 `!==` 来检查。只有当 `a` 和 `b` 指向同一个对象时，`a === b` 的结果才为 true：
+使用 `===` 运算符检查引用是否相等，使用 `!==` 检查引用是否不相等。当 `a` 和 `b` 指向同一对象或都为 `null` 时，`a === b` 的结果为 `true`：
 
 ```kotlin
 fun main() {
@@ -98,31 +86,28 @@ fun main() {
 
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true" validate="false"}
 
-对于在运行时由原始类型表示的值（例如 `Int`），`===` 相等性检查等同于 `==` 检查。
+对于运行时以原始类型表示的值（例如未装箱的 `Int`），`===` 和 `==` 的检查结果相同。
 
-> 引用相等在 Kotlin/JS 中的实现方式不同。有关相等性的更多信息，请参见 [Kotlin/JS](js-interop.md#equality) 文档。
+> Kotlin/JS 对引用相等的实现有所不同。详情请参阅 [Kotlin/JS 文档](js-interop.md#equality)。
 >
 {style="tip"}
 
-## 浮点数相等 {id=floating-point-numbers-equality}
+## 浮点数的相等性 {id=floating-point-numbers-equality}
 
-当相等性检查的操作数在静态类型上被认为是 `Float` 或 `Double`（可为空或不可为空）时，检查遵循
-[IEEE 754 浮点数运算标准](https://en.wikipedia.org/wiki/IEEE_754)。
+如果两个操作数的静态类型都是浮点类型（`Float`、`Double` 或它们的可空类型），相等性检查遵循 [IEEE 754 浮点算术标准](https://en.wikipedia.org/wiki/IEEE_754)。
 
-对于静态类型不是浮点数的操作数，行为有所不同。在这些情况下，结构性相等性被实现。
-因此，对于静态类型不是浮点数的操作数的检查与 IEEE 标准不同。
-在这种情况下：
+如果无法从静态类型确定操作数是浮点数，则按结构相等的规则判断。此时，相等性检查和排序与 IEEE 754 的规定有以下差异：
 
-* `NaN` 等于它自身
-* `NaN` 大于任何其他元素（包括 `POSITIVE_INFINITY`）
-* `-0.0` 不等于 `0.0`
+* `NaN` 等于自身。
+* 排序时，`NaN` 大于其他任何值（包括 `POSITIVE_INFINITY`）。
+* `-0.0` 不等于 `0.0`。
 
-有关更多信息，请参见 [浮点数比较](numbers.md#floating-point-numbers-comparison)。
+详情请参阅[浮点数比较](numbers.md#floating-point-number-comparison)。
 
-## 数组相等 {id=array-equality}
+## 数组的相等性 {id=array-equality}
 
-要比较两个数组是否具有相同的元素并且顺序相同，请使用 [`contentEquals()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/content-equals.html)。
+要检查两个数组的元素及其顺序是否相同，请使用 [`contentEquals()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/content-equals.html)。
 
-有关更多信息，请参见 [比较数组](arrays.md#compare-arrays)。
+详情请参阅[比较数组](arrays.md#compare-arrays)。

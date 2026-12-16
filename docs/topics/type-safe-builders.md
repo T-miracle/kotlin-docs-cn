@@ -1,61 +1,216 @@
 [//]: # (title: 类型安全的构建器)
 
-通过使用良好命名的函数作为构建器，并结合[带接受者的函数字面值](lambdas.md#function-literals-with-receiver)，可以在
-Kotlin 中创建类型安全、静态类型的构建器。
+在 Kotlin 中，你可以用命名清晰的函数配合[带接收者的函数字面量](lambdas.md#function-literals-with-receiver)来创建构建器，让编译器通过静态类型检查来保证类型安全。
 
-类型安全的构建器允许创建基于 Kotlin 的领域特定语言（DSL），适合以半声明方式构建复杂的层次数据结构。构建器的示例用例包括：
+类型安全的构建器可以用来创建基于 Kotlin 的领域特定语言（DSL），以半声明式的写法构建复杂的层次结构。例如：
 
-* 使用 Kotlin 代码生成标记语言，例如[HTML](https://github.com/Kotlin/kotlinx.html) 或 XML
-* 配置 Web 服务器的路由：[Ktor](https://ktor.io/docs/routing.html)
+* 使用 Kotlin 代码生成 [HTML](https://github.com/Kotlin/kotlinx.html) 或 XML 等标记文档
+* 为 [Ktor](https://ktor.io/docs/routing.html) Web 服务器配置路由
 
 请考虑以下代码：
 
 ```kotlin
-import com.example.html.* // 参见下方声明
+package html
 
-fun result() =
-    html {
+fun main() {
+    //sampleStart
+    val result = html {
         head {
-            title {+"用 Kotlin 进行 XML 编码"}
+            title { +"HTML encoding with Kotlin" }
         }
         body {
-            h1 {+"用 Kotlin 进行 XML 编码"}
-            p  {+"这种格式可以作为 XML 的替代标记"}
+            h1 { +"HTML encoding with Kotlin" }
+            p {
+                +"this format can be used as an"
+                +"alternative markup to HTML"
+            }
 
-            // 一个具有属性和文本内容的元素
-            a(href = "https://kotlinlang.org") {+"Kotlin"}
+            // An element with attributes and text content
+            a(href = "http://kotlinlang.org") { +"Kotlin" }
 
             // 混合内容
             p {
-                +"这是一些"
-                b {+"混合"}
-                +"文本。更多内容请参见"
-                a(href = "https://kotlinlang.org") {+"Kotlin"}
-                +"项目"
+                +"This is some"
+                b { +"mixed" }
+                +"text. For more see the"
+                a(href = "http://kotlinlang.org") {
+                    +"Kotlin"
+                }
+                +"project"
             }
-            p {+"一些文本"}
-
-            // 由内容生成
             p {
-                for (arg in args)
-                    +arg
+                +"some text"
+                ul {
+                    for (i in 1..5)
+                        li { +"${i}*2 = ${i*2}" }
+                }
             }
         }
     }
-```
+    //sampleEnd
+    println(result)
+}
 
-这是完全合法的 Kotlin 代码。
-你可以[在这里在线尝试这段代码（修改并在浏览器中运行）](https://play.kotlinlang.org/byExample/09_Kotlin_JS/06_HtmlBuilder)。
+interface Element {
+    fun render(builder: StringBuilder, indent: String)
+}
+
+class TextElement(val text: String) : Element {
+    override fun render(builder: StringBuilder, indent: String) {
+        builder.append("$indent$text\n")
+    }
+}
+
+@DslMarker
+annotation class HtmlTagMarker
+
+@HtmlTagMarker
+abstract class Tag(val name: String) : Element {
+    val children = arrayListOf<Element>()
+    val attributes = hashMapOf<String, String>()
+
+    protected fun <T : Element> initTag(tag: T, init: T.() -> Unit): T {
+        tag.init()
+        children.add(tag)
+        return tag
+    }
+
+    override fun render(builder: StringBuilder, indent: String) {
+        builder.append("$indent<$name${renderAttributes()}>\n")
+        for (c in children) {
+            c.render(builder, indent + "  ")
+        }
+        builder.append("$indent</$name>\n")
+    }
+
+    private fun renderAttributes(): String {
+        val builder = StringBuilder()
+        for ((attr, value) in attributes) {
+            builder.append(" $attr=\"$value\"")
+        }
+        return builder.toString()
+    }
+
+    override fun toString(): String {
+        val builder = StringBuilder()
+        render(builder, "")
+        return builder.toString()
+    }
+}
+
+abstract class TagWithText(name: String) : Tag(name) {
+    operator fun String.unaryPlus() {
+        children.add(TextElement(this))
+    }
+}
+class HTML() : TagWithText("html") {
+    fun head(init: Head.() -> Unit) = initTag(Head(), init)
+    fun body(init: Body.() -> Unit) = initTag(Body(), init)
+}
+
+
+class Head() : TagWithText("head") {
+    fun title(init: Title.() -> Unit) = initTag(Title(), init)
+}
+
+class Title() : TagWithText("title")
+
+abstract class BodyTag(name: String) : TagWithText(name) {
+    fun b(init: B.() -> Unit) = initTag(B(), init)
+    fun p(init: P.() -> Unit) = initTag(P(), init)
+    fun h1(init: H1.() -> Unit) = initTag(H1(), init)
+    fun ul(init: UL.() -> Unit) = initTag(UL(), init)
+    fun a(href: String, init: A.() -> Unit) {
+        val a = initTag(A(), init)
+        a.href = href
+    }
+}
+
+class Body() : BodyTag("body")
+class UL() : BodyTag("ul") {
+    fun li(init: LI.() -> Unit) = initTag(LI(), init)
+}
+
+class B() : BodyTag("b")
+class LI() : BodyTag("li")
+class P() : BodyTag("p")
+class H1() : BodyTag("h1")
+
+class A : BodyTag("a") {
+    var href: String
+        get() = attributes["href"]!!
+        set(value) {
+            attributes["href"] = value
+        }
+}
+
+fun html(init: HTML.() -> Unit): HTML {
+    val html = HTML()
+    html.init()
+    return html
+}
+```
+{kotlin-runnable="true" id="kotlin-type-safe-builders"}
+
+```
+<html>
+  <head>
+    <title>
+      HTML encoding with Kotlin
+    </title>
+  </head>
+  <body>
+    <h1>
+      HTML encoding with Kotlin
+    </h1>
+    <p>
+      this format can be used as an
+      alternative markup to HTML
+    </p>
+    <a href="http://kotlinlang.org">
+      Kotlin
+    </a>
+    <p>
+      This is some
+      <b>
+        mixed
+      </b>
+      text. For more see the
+      <a href="http://kotlinlang.org">
+        Kotlin
+      </a>
+      project
+    </p>
+    <p>
+      some text
+      <ul>
+        <li>
+          1*2 = 2
+        </li>
+        <li>
+          2*2 = 4
+        </li>
+        <li>
+          3*2 = 6
+        </li>
+        <li>
+          4*2 = 8
+        </li>
+        <li>
+          5*2 = 10
+        </li>
+      </ul>
+    </p>
+  </body>
+</html>
+```
+{collapsible="true" collapsed-title="示例输出"}
 
 ## 原理 {id=how-it-works}
 
-假设你需要在 Kotlin 中实现一个类型安全的构建器。
-首先，定义你要构建的模型。在这种情况下，你需要建模 HTML 标签。
-这可以通过一组类轻松完成。
-例如，`HTML` 是一个描述 `<html>` 标签的类，定义了诸如 `<head>` 和 `<body>` 的子元素。
-（参见其声明 [下方](#full-definition-of-the-com-example-html-package)。）
+要在 Kotlin 中实现类型安全的构建器，首先需要定义要构建的模型。本例用一组类为 HTML 标签建模。例如，`HTML` 类表示 `<html>` 标签，并定义 `<head>`、`<body>` 等子元素，详见[下方的声明](#full-definition-of-the-comexamplehtml-package)。
 
-现在，让我们回想一下为什么你可以在代码中这样说：
+下面看看为什么可以这样写：
 
 ```kotlin
 html {
@@ -63,8 +218,7 @@ html {
 }
 ```
 
-`html` 实际上是一个函数调用，它接受一个 [lambda 表达式](lambdas.md) 作为参数。
-此函数定义如下：
+这里调用了 `html` 函数，并传入一个 [Lambda 表达式](lambdas.md)。函数定义如下：
 
 ```kotlin
 fun html(init: HTML.() -> Unit): HTML {
@@ -74,10 +228,7 @@ fun html(init: HTML.() -> Unit): HTML {
 }
 ```
 
-此函数接受一个名为 `init` 的参数，该参数本身是一个函数。
-函数的类型是 `HTML.() -> Unit`，这是一个**具备接收者的函数类型**。
-这意味着你需要将一个 `HTML` 类型的实例（**接收者**）传递给该函数，
-并且你可以在函数内部调用该实例的成员。
+参数 `init` 的类型是 `HTML.() -> Unit`，这是一种**带接收者的函数类型**。调用 `init` 时，需要提供一个 `HTML` 实例作为**接收者**。在函数体内可以直接调用该实例的成员。
 
 接收者可以通过 `this` 关键字访问：
 
@@ -90,7 +241,7 @@ html {
 
 （`head` 和 `body` 是 `HTML` 的成员函数。）
 
-现在，`this` 可以像往常一样省略，你得到的代码看起来已经非常像一个构建器了：
+和往常一样，你可以省略 `this`，这样代码就有了构建器的形式：
 
 ```kotlin
 html {
@@ -99,10 +250,7 @@ html {
 }
 ```
 
-那么，这个调用会做什么呢？让我们看看上面定义的 `html` 函数的主体。
-它创建了一个 `HTML` 的新实例，然后通过调用作为参数传递的函数来初始化它
-（在这个例子中，这归结为在 `HTML` 实例上调用 `head` 和 `body`），然后返回这个实例。
-这正是构建器应该做的。
+再看 `html` 的函数体。它先创建一个 `HTML` 实例，接着在该实例上调用传入的 `init` 函数来完成初始化，最后返回这个实例。在本例中，`init` 会调用 `HTML` 实例的 `head` 和 `body` 函数。
 
 `HTML` 类中的 `head` 和 `body` 函数的定义与 `html` 类似。
 唯一的区别是它们将构建的实例添加到外部 `HTML` 实例的 `children` 集合中：
@@ -123,7 +271,7 @@ fun body(init: Body.() -> Unit): Body {
 }
 ```
 
-实际上，这两个函数做的是相同的事情，所以你可以有一个泛型版本，即 `initTag`：
+这两个函数的处理逻辑相同，可以提取为泛型函数 `initTag`：
 
 ```kotlin
 protected fun <T : Element> initTag(tag: T, init: T.() -> Unit): T {
@@ -133,7 +281,7 @@ protected fun <T : Element> initTag(tag: T, init: T.() -> Unit): T {
 }
 ```
 
-所以，现在你的函数非常简单：
+现在就能简化这两个函数的定义：
 
 ```kotlin
 fun head(init: Head.() -> Unit) = initTag(Head(), init)
@@ -143,7 +291,7 @@ fun body(init: Body.() -> Unit) = initTag(Body(), init)
 
 你可以用它们来构建 `<head>` 和 `<body>` 标签。
 
-这里还需要讨论的另一个问题是如何向标签主体添加文本。在上面的例子中，你可以这样说：
+那么，如何在标签内添加文本？回顾上面的写法：
 
 ```kotlin
 html {
@@ -154,8 +302,7 @@ html {
 }
 ```
 
-基本上，你只需将一个字符串放入标签主体，但在它前面有一个小小的 `+`，这实际上是一个函数调用，调用的是前缀 `unaryPlus()` 操作。
-该操作实际上是通过扩展函数 `unaryPlus()` 定义的，该函数是 `TagWithText` 抽象类（`Title` 的父类）的成员：
+在字符串前加上一元运算符 `+`，就会调用 `unaryPlus()`。这是一个为 `String` 定义的扩展函数，声明在 `Title` 的超类、抽象类 `TagWithText` 中：
 
 ```kotlin
 operator fun String.unaryPlus() {
@@ -163,16 +310,14 @@ operator fun String.unaryPlus() {
 }
 ```
 
-所以，前缀 `+` 在这里的作用是将字符串包装成一个 `TextElement` 实例，并将其添加到 `children` 集合中，使其成为标签树的适当部分。
+这里的前缀 `+` 将字符串包装为 `TextElement` 实例并添加到 `children` 集合中。这样，文本也成了标签树中的节点。
 
 所有这些都定义在 `com.example.html` 包中，该包在上述构建器示例的顶部导入。
 在最后一节，你可以阅读该包的完整定义。
 
 ## 作用域控制：`@DslMarker` {id=scope-control}
 
-When using DSLs, one might have come across the problem that too many functions can be called in the context. 
-You can call methods of every available [implicit receiver](lambdas.md#function-literals-with-receiver) inside a lambda and therefore get an inconsistent result, 
-like the tag `head` inside another `head`: 
+使用领域特定语言（DSL）时，当前作用域内可调用的函数有时过多。默认情况下，在 Lambda 表达式内可以调用所有可用的[隐式接收者](lambdas.md#function-literals-with-receiver)的方法。这可能导致结构不合理，例如在 `head` 标签内又嵌套一个 `head` 标签。
 
 ```kotlin
 html {
@@ -183,22 +328,34 @@ html {
 }
 ```
 
-在这个例子中，只有最近的隐式接收者 `this@head` 的成员应该是可用的；`head()` 是外部接收者 `this@html` 的成员，因此调用它必须是非法的。
+这里应当只能直接调用最近的隐式接收者 `this@head` 的成员。`head()` 属于外层接收者 `this@html`，因此编译器应当拒绝对它的隐式调用。
 
-为了解决这个问题，有一种特殊的机制来控制接收者的作用域。
+Kotlin 提供了专门的机制来控制接收者的作用域。
 
 要让编译器开始控制作用域，你只需要用相同的标记注解标注 DSL 中使用的所有接收者的类型。
 例如，对于 HTML 构建器，你可以声明一个注解 `@HtmlTagMarker`：
 
 ```kotlin
 @DslMarker
+@Target(AnnotationTarget.CLASS)
 annotation class HtmlTagMarker
 ```
 
 一个带有 `@DslMarker` 注解的注解类被称为 DSL 标记。
 
-在我们的 DSL 中，所有的标签类都继承同一个超类 `Tag`。
-只需要用 `@HtmlTagMarker` 注解超类即可，之后 Kotlin 编译器将会将所有继承的类视为已注解：
+`@Target` 注解限制了 `@HtmlTagMarker` 的适用位置。只有将 DSL 标记用于以下目标时，它才会影响作用域。
+
+* 类型声明（`CLASS`），即用作 DSL 接收者的类或接口。
+* 类型使用处（`TYPE`），例如函数类型签名中的接收者类型。
+* 类型别名（`TYPEALIAS`），即展开后为 DSL 接收者类型的别名。
+
+将 DSL 标记用于函数、属性等其他目标不会影响作用域。
+
+> 有关 DSL 标记的工作原理，详见相应的 [Kotlin 演进与改进提案（KEEP）](https://github.com/Kotlin/KEEP/blob/main/notes/0005-dsl-marker.md)。
+>
+{style="note"}
+
+在这个 DSL 中，所有标签类都继承自 `Tag`。只需用 `@HtmlTagMarker` 标注这个超类，Kotlin 编译器就会将它的所有子类视为带有同一标记：
 
 ```kotlin
 @HtmlTagMarker
@@ -235,16 +392,15 @@ html {
 }
 ```
 
-您也可以直接将 `@DslMarker` 注解应用于[函数类型](lambdas.md#function-types)。  
-只需为 `@DslMarker` 注解添加 `@Target(AnnotationTarget.TYPE)` 注解目标：
+你也可以直接用 DSL 标记注解标注[函数类型](lambdas.md#function-types)。为此，需要在注解目标中包含 `AnnotationTarget.TYPE`：
 
 ```kotlin
-@Target(AnnotationTarget.TYPE)
 @DslMarker
+@Target(AnnotationTarget.CLASS, AnnotationTarget.TYPE)
 annotation class HtmlTagMarker
 ```
 
-这样，`@DslMarker` 注解就可以应用于函数类型，最常见的是带接收者的 lambda 表达式。例如：
+现在就可以用这个标记标注函数类型了。最常见的用法是标注带接收者的 Lambda 表达式的类型。例如：
 
 ```kotlin
 fun html(init: @HtmlTagMarker HTML.() -> Unit): HTML { ... }
@@ -254,7 +410,7 @@ fun HTML.head(init: @HtmlTagMarker Head.() -> Unit): Head { ... }
 fun Head.title(init: @HtmlTagMarker Title.() -> Unit): Title { ... }
 ```
 
-当您调用这些函数时，`@DslMarker` 注解会限制在被标记的 lambda 表达式体内对外部接收者的访问，除非显式指定：
+调用这些函数时，要在带标记的 Lambda 表达式中访问外层接收者，就必须显式指定该接收者：
 
 ```kotlin
 html {
@@ -266,11 +422,11 @@ html {
 }
 ```
 
-在 lambda 表达式内部，只有最近接收者的成员和扩展是可访问的，这可以防止嵌套作用域之间的意外交互。
+在 Lambda 表达式中，同一 DSL 的多个接收者里，只有最近的接收者的成员和扩展可以直接访问。这样可以避免意外调用外层作用域中的函数。
 
-When both a member of an implicit receiver and a declaration from a [context parameter](context-parameters.md) are in a scope with the same name,
-the compiler reports a warning because the implicit receiver is shadowed by the context parameter.
-To resolve this, use a `this` qualifier to explicitly call the receiver, or use `contextOf<T>()` to call the context declaration:
+如果同一作用域内，隐式接收者的成员与通过[上下文参数](context-parameters.md)提供的声明同名，上下文参数就会遮蔽隐式接收者，编译器会发出警告。
+
+要明确指定调用目标，可以用 `this` 调用接收者的成员，或用 `contextOf<T>()` 获取上下文中的值，再调用它的成员。
 
 ```kotlin
 interface HtmlTag {
@@ -302,9 +458,7 @@ fun test(head: HtmlTag, extraInfo: HtmlTag) {
 
 ### com.example.html 包的完整定义 {id=full-definition-of-the-comexamplehtml-package}
 
-这是 `com.example.html` 包的定义（仅包含上述示例中使用的元素）。
-它构建了一个 HTML 树。
-它大量使用了 [扩展函数](extensions.md) 和 [具有接收者的 lambda 表达式](lambdas.md#function-literals-with-receiver)。
+以下是 `com.example.html` 包的定义，仅包含上述示例用到的元素。它大量使用[扩展函数](extensions.md)和[带接收者的 Lambda 表达式](lambdas.md#function-literals-with-receiver)来构建 HTML 树。
 
 ```kotlin
 package com.example.html
@@ -320,6 +474,7 @@ class TextElement(val text: String) : Element {
 }
 
 @DslMarker
+@Target(AnnotationTarget.CLASS, AnnotationTarget.TYPE)
 annotation class HtmlTagMarker
 
 @HtmlTagMarker

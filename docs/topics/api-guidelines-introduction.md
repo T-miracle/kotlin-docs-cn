@@ -1,34 +1,29 @@
-[//]: # (title: Introduction to library authors' guidelines)
+[//]: # (title: 库作者指南简介)
 
-This guide contains a summary of best practices and ideas to consider when designing libraries.
+本指南汇总了设计库时值得考虑的做法和思路。
 
-To be effective, a library must achieve certain fundamental objectives. Specifically, it should:
+一个实用的库需要满足两项基本要求。
 
-* Define its problem domain and implement a set of related functional requirements that solve the problems it defined. 
-For example, an HTTP client may aim to support all HTTP request types and understand the various headers, content types, and status codes.
-* Meet the non-functional criteria appropriate to the problem domain. These typically involve performance, reliability, security, and usability. 
-The relative importance of these criteria varies widely. For example, a library designed for batch processing may not require the same level of performance as one intended for day trading.
+* 明确要解决哪一类问题，并实现解决这些问题所需的相关功能。例如，HTTP 客户端可能需要支持所有类型的 HTTP 请求，并能识别各种 HTTP 头字段、内容类型和状态码。
+* 满足该领域的非功能需求，通常包括性能、可靠性、安全性和易用性。各项需求的重要程度因场景而异。例如，批处理库和日内交易系统使用的库对性能的要求可能相差很大。
 
-    > The process of identifying and defining functional and non-functional requirements is a complex topic that has been extensively studied in software engineering.
-    > This guide does not cover these topics in depth, as they are beyond its scope.
+    > 如何识别和定义功能需求与非功能需求是软件工程中一个复杂且已有广泛研究的课题。本指南不深入讨论这一主题。
     >
     {style="note"}
 
-The main focus of this guide is to explore the characteristics that a library must have to stay relevant and popular with its users. These characteristics include:
+本指南重点讨论如何让一个库持续满足用户的需求，让用户愿意长期使用它。
 
-* **Minimize mental complexity:**  All developers must consider the readability and maintainability of their code. It's crucial to reduce the mental effort required for others to read, understand, and use your APIs. Achieving this involves creating libraries that are clear, consistent, predictable, and easy to debug.
-* **Backward compatibility:** When releasing a new version of an API, ensure the existing API remains operational. Clearly communicate and document any breaking changes well in advance. Provide a straightforward, clear, and gradual pathway for users to adopt the new API or design changes.
-* **Informative documentation:** The documentation that accompanies the library needs to do more than repeat function and type declarations. It should be comprehensive and specifically tailored to the library's audience. It should accurately reflect the needs and scenarios of various user roles, ensuring it provides essential information without being overly simplistic or complex. Always include clear examples, balancing explanatory text with practical code samples.
+* **降低认知负担**。每个开发者都需要考虑代码的可读性和可维护性。要让他人更轻松地阅读、理解和使用你的 API，库的设计应当清晰、一致，行为可预测，并且便于调试。
+* **保持向后兼容**。发布新版本时，确保已有 API 仍能正常工作。对于破坏性变更，应尽早通知用户并写入文档，提供清晰、易行的迁移步骤，方便用户逐步采用新 API 或适应设计变更。
+* **提供实用的文档**。除了函数和类型声明，文档还要全面介绍目标读者关心的内容。针对不同角色的需求和使用场景，提供必要的细节，深浅适度。用清晰的示例说明用法，让文字讲解和实际代码相互补充。
 
-Additionally, **building your Kotlin library with multiplatform support** can broaden its applicability across projects targeting various environments.
-Designing APIs to work reliably in both shared and platform-specific code can improve the library’s versatility and usability across all supported targets.
+此外，为 **Kotlin 库提供多平台支持**，可以让更多面向不同运行环境的项目使用它。设计 API 时，确保它在共享代码和平台专属代码中都能可靠运行，这样用户在各个受支持的目标平台上都能方便地使用这个库。
 
-The following sections dig deeper into these characteristics, with practical advice on how you can provide the 
-best possible experience to users of your libraries.
+接下来的章节会详细讨论这些特点，并提供改善库使用体验的实用建议。
 
-## What's next
+## 接下来读什么 {id=what-s-next}
 
-* Explore strategies for minimizing mental complexity in [Minimizing mental complexity](api-guidelines-minimizing-mental-complexity.md).
-* Learn about maintaining backward compatibility in [Backward compatibility](api-guidelines-backward-compatibility.md).
-* For an extensive overview on effective documentation practices, see [Informative documentation](api-guidelines-informative-documentation.md).
-* Discover best practices for building multiplatform libraries in [Building Kotlin library for multiplatform](api-guidelines-build-for-multiplatform.md).
+* [降低认知负担](api-guidelines-minimizing-mental-complexity.md)介绍如何让用户更容易理解和使用 API。
+* [向后兼容性](api-guidelines-backward-compatibility.md)介绍如何在发布新版本时保持兼容。
+* [编写实用的文档](api-guidelines-informative-documentation.md)系统介绍了编写文档的有效做法。
+* [构建多平台 Kotlin 库](api-guidelines-build-for-multiplatform.md)介绍如何设计和构建多平台库。

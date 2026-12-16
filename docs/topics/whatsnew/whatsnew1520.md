@@ -1,44 +1,41 @@
-[//]: # (title: What's new in Kotlin 1.5.20)
+[//]: # (title: Kotlin 1.5.20 新特性)
 
-_[Released: 24 June 2021](releases.md#release-details)_
+<web-summary>阅读 Kotlin 1.5.20 发行说明，了解新的语言特性、Kotlin Multiplatform、JVM、Native 和 JS 的更新，以及对 Gradle 和 Maven 构建工具的支持。</web-summary>
 
-Kotlin 1.5.20 has fixes for issues discovered in the new features of 1.5.0, and it also includes various tooling improvements.
+_[发布日期：2021 年 6 月 24 日](releases.md#release-history)_
 
-You can find an overview of the changes in the [release blog post](https://blog.jetbrains.com/kotlin/2021/06/kotlin-1-5-20-released/)
-and this video:
+Kotlin 1.5.20 修复了在 1.5.0 新特性中发现的问题，并对工具做了多项改进。
+
+可以阅读[发布公告](https://blog.jetbrains.com/kotlin/2021/06/kotlin-1-5-20-released/)或观看以下视频，了解主要变更：
 
 <video src="https://www.youtube.com/v/SV8CgSXQe44" title="Kotlin 1.5.20"/>
 
+> 有关 Kotlin 发布周期的信息，请参阅 [Kotlin 发布流程](releases.md)。
+>
+{style="tip"}
+
 ## Kotlin/JVM
 
-Kotlin 1.5.20 is receiving the following updates on the JVM platform: 
-* [String concatenation via invokedynamic](#string-concatenation-via-invokedynamic)
-* [Support for JSpecify nullness annotations](#support-for-jspecify-nullness-annotations)
-* [Support for calling Java's Lombok-generated methods within modules that have Kotlin and Java code](#support-for-calling-java-s-lombok-generated-methods-within-modules-that-have-kotlin-and-java-code)
+Kotlin 1.5.20 在 JVM 平台上带来了以下更新：
+* [通过 invokedynamic 拼接字符串](#string-concatenation-via-invokedynamic)
+* [支持 JSpecify 可空性注解](#support-for-jspecify-nullness-annotations)
+* [支持在 Kotlin 与 Java 混合模块中调用 Lombok 为 Java 生成的方法](#support-for-calling-java-s-lombok-generated-methods-within-modules-that-have-kotlin-and-java-code)
 
-### String concatenation via invokedynamic
+### 通过 invokedynamic 拼接字符串 {id=string-concatenation-via-invokedynamic}
 
-Kotlin 1.5.20 compiles string concatenations into [dynamic invocations](https://docs.oracle.com/javase/7/docs/technotes/guides/vm/multiple-language-support.html#invokedynamic)
-(`invokedynamic`) on JVM 9+ targets, thereby keeping up with modern Java versions.
-More precisely, it uses [`StringConcatFactory.makeConcatWithConstants()`](https://docs.oracle.com/javase/9/docs/api/java/lang/invoke/StringConcatFactory.html#makeConcatWithConstants-java.lang.invoke.MethodHandles.Lookup-java.lang.String-java.lang.invoke.MethodType-java.lang.String-java.lang.Object...-)
-for string concatenation.
+当目标为 JVM 9 或更高版本时，Kotlin 1.5.20 会将字符串拼接编译为[动态调用](https://docs.oracle.com/javase/7/docs/technotes/guides/vm/multiple-language-support.html#invokedynamic)（`invokedynamic`），与新版 Java 保持一致。具体来说，它使用 [`StringConcatFactory.makeConcatWithConstants()`](https://docs.oracle.com/javase/9/docs/api/java/lang/invoke/StringConcatFactory.html#makeConcatWithConstants-java.lang.invoke.MethodHandles.Lookup-java.lang.String-java.lang.invoke.MethodType-java.lang.String-java.lang.Object...-) 拼接字符串。
 
-To switch back to concatenation via [`StringBuilder.append()`](https://docs.oracle.com/javase/9/docs/api/java/lang/StringBuilder.html#append-java.lang.String-)
-used in previous versions, add the compiler option `-Xstring-concat=inline`.
+要切换回早期版本通过 [`StringBuilder.append()`](https://docs.oracle.com/javase/9/docs/api/java/lang/StringBuilder.html#append-java.lang.String-) 拼接字符串的方式，请添加编译器选项 `-Xstring-concat=inline`。
 
-Learn how to add compiler options in [Gradle](gradle-compiler-options.md), [Maven](maven.md#specify-compiler-options), and the [command-line compiler](compiler-reference.md#compiler-options).
+了解如何在 [Gradle](gradle-compiler-options.md)、[Maven](maven-kotlin-compiler.md#specify-compiler-options) 和[命令行编译器](compiler-reference.md#compiler-options)中添加编译器选项。
 
-### Support for JSpecify nullness annotations
+### 支持 JSpecify 可空性注解 {id=support-for-jspecify-nullness-annotations}
 
-The Kotlin compiler can read various types of [nullability annotations](java-interop.md#nullability-annotations) to pass
-nullability information from Java to Kotlin. Version 1.5.20 introduces support for the [JSpecify project](https://jspecify.dev/),
-which includes the standard unified set of Java nullness annotations.
+Kotlin 编译器可以读取多种[可空性注解](java-interop.md#nullability-annotations)，将 Java 代码中的可空性信息传递给 Kotlin。1.5.20 新增了对 [JSpecify 项目](https://jspecify.dev/)的支持，该项目提供了一组统一的 Java 可空性标准注解。
 
-With JSpecify, you can provide more detailed nullability information to help Kotlin keep null-safety interoperating with
-Java. You can set default nullability for the declaration, package, or module scope, specify parametric nullability,
-and more. You can find more details about this in the [JSpecify user guide](https://jspecify.dev/docs/user-guide).
+使用 JSpecify 可以提供更详细的可空性信息，帮助 Kotlin 在与 Java 互操作时保持空安全。例如，可以为声明、包或模块的作用域设置默认可空性，也可以指定参数化的可空性。详情请参阅 [JSpecify 用户指南](https://jspecify.dev/docs/user-guide)。
 
-Here is the example of how Kotlin can handle JSpecify annotations:
+以下示例展示了 Kotlin 如何处理 JSpecify 注解：
 
 ```java
 // JavaClass.java
@@ -59,60 +56,49 @@ fun kotlinFun() = with(JavaClass()) {
 }
 ```
 
-In 1.5.20, all nullability mismatches according to the JSpecify-provided nullability information are reported as warnings.
-Use the `-Xjspecify-annotations=strict` and `-Xtype-enhancement-improvements-strict-mode` compiler options to enable
-strict mode (with error reporting) when working with JSpecify.
-Please note that the JSpecify project is under active development. Its API and implementation can change significantly at any time.
+在 1.5.20 中，根据 JSpecify 提供的信息检测到的所有可空性不匹配都会以警告形式报告。要在使用 JSpecify 时启用严格模式，将这些警告提升为错误，请使用编译器选项 `-Xjspecify-annotations=strict` 和 `-Xtype-enhancement-improvements-strict-mode`。
+请注意，JSpecify 项目正在积极开发中，其 API 和实现随时可能发生重大变化。
 
-[Learn more about null-safety and platform types](java-interop.md#null-safety-and-platform-types).
+[详细了解空安全和平台类型](java-interop.md#null-safety-and-platform-types)。
 
-### Support for calling Java's Lombok-generated methods within modules that have Kotlin and Java code
+### 支持在 Kotlin 与 Java 混合模块中调用 Lombok 为 Java 生成的方法 {id=support-for-calling-java-s-lombok-generated-methods-within-modules-that-have-kotlin-and-java-code}
 
-> The Lombok compiler plugin is [Experimental](components-stability.md).
-> It may be dropped or changed at any time. Use it only for evaluation purposes.
-> We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-7112).
+> Lombok 编译器插件处于[实验阶段](components-stability.md)，随时可能更改或移除。请仅用于评估，欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-7112) 反馈。
 >
 {style="warning"}
 
-Kotlin 1.5.20 introduces an experimental [Lombok compiler plugin](lombok.md). This plugin makes it possible to generate
-and use Java's [Lombok](https://projectlombok.org/) declarations within modules that have Kotlin and Java code. Lombok
-annotations work only in Java sources and are ignored if you use them in Kotlin code.
+Kotlin 1.5.20 引入了实验性的 [Lombok 编译器插件](lombok.md)。借助此插件，可以在 Kotlin 和 Java 混合模块中生成和使用 Java 的 [Lombok](https://projectlombok.org/) 声明。此版本中，Lombok 注解只在 Java 源码中生效，在 Kotlin 代码中使用时会被忽略。
 
-The plugin supports the following annotations:
+该插件支持以下注解：
 * `@Getter`, `@Setter`
-* `@NoArgsConstructor`, `@RequiredArgsConstructor`, and `@AllArgsConstructor`
+* `@NoArgsConstructor`、`@RequiredArgsConstructor` 和 `@AllArgsConstructor`
 * `@Data`
 * `@With`
 * `@Value`
 
-We're continuing to work on this plugin. To find out the detailed current state, visit the [Lombok compiler plugin's README](https://github.com/JetBrains/kotlin/tree/master/plugins/lombok).
+我们会继续开发此插件。有关当前进展的详情，请参阅 [Lombok 编译器插件的 README 文件](https://github.com/JetBrains/kotlin/tree/master/plugins/lombok)。
 
-Currently, we don't have plans to support the `@Builder` annotation. However, we can consider this if you vote
-for [`@Builder` in YouTrack](https://youtrack.jetbrains.com/issue/KT-46959).
+目前我们没有支持 `@Builder` 注解的计划。如果你在 [YouTrack 中为 `@Builder` 投票](https://youtrack.jetbrains.com/issue/KT-46959)，我们会考虑增加支持。
 
-[Learn how to configure the Lombok compiler plugin](lombok.md#gradle).
+[了解如何配置 Lombok 编译器插件](lombok.md#gradle)。
 
 ## Kotlin/Native
 
-Kotlin/Native 1.5.20 offers a preview of the new feature and the tooling improvements:
+Kotlin/Native 1.5.20 带来了新功能预览和工具改进：
 
-* [Opt-in export of KDoc comments to generated Objective-C headers](#opt-in-export-of-kdoc-comments-to-generated-objective-c-headers)
-* [Compiler bug fixes](#compiler-bug-fixes)
-* [Improved performance of Array.copyInto() inside one array](#improved-performance-of-array-copyinto-inside-one-array)
+* [可选择将 KDoc 注释导出到生成的 Objective-C 头文件中](#opt-in-export-of-kdoc-comments-to-generated-objective-c-headers)
+* [编译器错误修复](#compiler-bug-fixes)
+* [提高 Array.copyInto() 在同一数组内复制时的性能](#improved-performance-of-array-copyinto-inside-one-array)
 
-### Opt-in export of KDoc comments to generated Objective-C headers
+### 可选择将 KDoc 注释导出到生成的 Objective-C 头文件中 {id=opt-in-export-of-kdoc-comments-to-generated-objective-c-headers}
 
-> The ability to export KDoc comments to generated Objective-C headers is [Experimental](components-stability.md).
-> It may be dropped or changed at any time.
-> Opt-in is required (see the details below), and you should use it only for evaluation purposes.
-> We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-38600).
+> 将 KDoc 注释导出到生成的 Objective-C 头文件中的功能处于[实验阶段](components-stability.md)，随时可能更改或移除。此功能需显式启用（详见下文），请仅用于评估。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-38600) 反馈。
 >
 {style="warning"}
 
-You can now set the Kotlin/Native compiler to export the [documentation comments (KDoc)](kotlin-doc.md) from Kotlin code
-to the Objective-C frameworks generated from it, making them visible to the frameworks' consumers.
+现在可以配置 Kotlin/Native 编译器，将 Kotlin 代码中的[文档注释（KDoc）](kotlin-doc.md)导出到生成的 Objective-C 框架中，让框架用户也能看到这些注释。
 
-For example, the following Kotlin code with KDoc:
+例如，以下 Kotlin 代码包含 KDoc 注释：
 
 ```kotlin
 /**
@@ -122,7 +108,7 @@ For example, the following Kotlin code with KDoc:
 fun printSum(a: Int, b: Int) = println(a.toLong() + b)
 ```
 
-produces the following Objective-C headers:
+生成的 Objective-C 头文件如下：
 
 ```objc
 /**
@@ -132,10 +118,9 @@ produces the following Objective-C headers:
 + (void)printSumA:(int32_t)a b:(int32_t)b __attribute__((swift_name("printSum(a:b:)")));
 ```
 
-This also works well with Swift.
+此功能同样适用于 Swift。
 
-To try out this ability to export KDoc comments to Objective-C headers, use the `-Xexport-kdoc` compiler option. Add the
-following lines to `build.gradle(.kts)` of the Gradle projects you want to export comments from:
+要试用将 KDoc 注释导出到 Objective-C 头文件的功能，请使用 `-Xexport-kdoc` 编译器选项。在需要导出注释的 Gradle 项目的 `build.gradle(.kts)` 中添加以下内容：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -162,53 +147,42 @@ kotlin {
 </tab>
 </tabs>
 
-We would be very grateful if you would share your feedback with us using this [YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-38600).
+欢迎通过这条 [YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-38600)反馈。
 
-### Compiler bug fixes
+### 编译器错误修复 {id=compiler-bug-fixes}
 
-The Kotlin/Native compiler has received multiple bug fixes in 1.5.20. You can find the complete list in the [changelog](https://github.com/JetBrains/kotlin/releases/tag/v1.5.20).
+1.5.20 修复了 Kotlin/Native 编译器的多个错误。完整列表请参阅[变更日志](https://github.com/JetBrains/kotlin/releases/tag/v1.5.20)。
 
-There is an important bug fix that affects compatibility: in previous versions, string constants that contained incorrect
-UTF [surrogate pairs](https://en.wikipedia.org/wiki/Universal_Character_Set_characters#Surrogates) were losing their
-values during compilation. Now such values are preserved. Application developers can safely update to 1.5.20 – nothing
-will break. However, libraries compiled with 1.5.20 are incompatible with earlier compiler versions.
-See [this YouTrack issue](https://youtrack.jetbrains.com/issue/KT-33175) for details.
+其中一项重要修复会影响兼容性。早期版本中，包含无效 UTF [代理对](https://en.wikipedia.org/wiki/Universal_Character_Set_characters#Surrogates)的字符串常量会在编译期间丢失其值。现在这些值会被保留。应用开发者可以放心更新到 1.5.20，现有应用不受影响。不过，使用 1.5.20 编译的库与早期版本的编译器不兼容。详情请参阅[这条 YouTrack 问题记录](https://youtrack.jetbrains.com/issue/KT-33175)。
 
-### Improved performance of Array.copyInto() inside one array
+### 提高 Array.copyInto() 在同一数组内复制时的性能 {id=improved-performance-of-array-copyinto-inside-one-array}
 
-We've improved the way `Array.copyInto()` works when its source and destination are the same array. Now such operations
-finish up to 20 times faster (depending on the number of objects being copied) due to memory management optimizations
-for this use case.
+当 `Array.copyInto()` 的源数组和目标数组是同一个数组时，针对这一场景的内存管理优化可使复制速度最高达到原来的 20 倍，具体取决于复制的对象数量。
 
 ## Kotlin/JS
 
-With 1.5.20, we're publishing a guide that will help you migrate your projects to the new [IR-based backend](js-ir-compiler.md)
-for Kotlin/JS.
+随着 1.5.20 的发布，我们也提供了一份指南，帮助你将项目迁移到 Kotlin/JS [基于 IR 的新后端](js-ir-compiler.md)。
 
-### Migration guide for the JS IR backend
+### JS IR 后端迁移指南 {id=migration-guide-for-the-js-ir-backend}
 
-The new migration guide for the JS IR backend identifies issues you may encounter during migration
-and provides solutions for them. If you find any issues that aren't covered in the guide, please report them to our [issue tracker](http://kotl.in/issue).
+新版 JS IR 后端迁移指南列出了迁移期间可能遇到的问题，并提供了解决方案。如果遇到指南未涵盖的问题，请通过[问题跟踪系统](http://kotl.in/issue)报告。
 
 ## Gradle
 
-Kotlin 1.5.20 introduces the following features that can improve the Gradle experience:
+Kotlin 1.5.20 引入了以下特性，改善了 Gradle 的使用体验：
 
-* [Caching for annotation processors classloaders in kapt](#caching-for-annotation-processors-classloaders-in-kapt)
-* [Deprecation of the `kotlin.parallel.tasks.in.project` build property](#deprecation-of-the-kotlin-parallel-tasks-in-project-build-property)
+* [在 kapt 中缓存注解处理器的类加载器](#caching-for-annotation-processors-classloaders-in-kapt)
+* [弃用 `kotlin.parallel.tasks.in.project` 构建属性](#deprecation-of-the-kotlin-parallel-tasks-in-project-build-property)
 
-### Caching for annotation processors' classloaders in kapt
+### 在 kapt 中缓存注解处理器的类加载器 {id=caching-for-annotation-processors-classloaders-in-kapt}
 
-> Caching for annotation processors' classloaders in kapt is [Experimental](components-stability.md).
-> It may be dropped or changed at any time. Use it only for evaluation purposes.
-> We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-28901).
+> 在 kapt 中缓存注解处理器的类加载器是一项[实验性特性](components-stability.md)，随时可能更改或移除。请仅用于评估，欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-28901) 反馈。
 >
 {style="warning"}
 
-There is now a new experimental feature that makes it possible to cache the classloaders of annotation processors in [kapt](kapt.md).
-This feature can increase the speed of kapt for consecutive Gradle runs.
+新增的实验性特性允许在 [kapt](kapt.md) 中缓存注解处理器的类加载器。连续运行 Gradle 时，此特性可以提高 kapt 的执行速度。
 
-To enable this feature, use the following properties in your `gradle.properties` file:
+要启用此特性，请在 `gradle.properties` 文件中设置以下属性：
 
 ```none
 # positive value will enable caching
@@ -219,32 +193,25 @@ kapt.classloaders.cache.size=5
 kapt.include.compile.classpath=false
 ```
 
-Learn more about [kapt](kapt.md).
+详细了解 [kapt](kapt.md)。
 
-### Deprecation of the kotlin.parallel.tasks.in.project build property
+### 弃用 kotlin.parallel.tasks.in.project 构建属性 {id=deprecation-of-the-kotlin-parallel-tasks-in-project-build-property}
 
-With this release, Kotlin parallel compilation is controlled by the [Gradle parallel execution flag `--parallel`](https://docs.gradle.org/current/userguide/performance.html#parallel_execution).
-Using this flag, Gradle executes tasks concurrently, increasing the speed of compiling tasks and utilizing the resources
-more efficiently.
+从此版本开始，Kotlin 的并行编译由 [Gradle 并行执行标志 `--parallel`](https://docs.gradle.org/current/userguide/performance.html#parallel_execution) 控制。使用该标志后，Gradle 会并发执行任务，加快编译速度并提高资源利用率。
 
-You no longer need to use the `kotlin.parallel.tasks.in.project` property. This property has been deprecated and will be
-removed in the next major release.
+无需再使用 `kotlin.parallel.tasks.in.project` 属性。该属性已弃用，将在下一个主要版本中移除。
 
-## Standard library
+## 标准库 {id=standard-library}
 
-Kotlin 1.5.20 changes the platform-specific implementations of several functions for working with characters and as a
-result brings unification across platforms:
-* [Support for all Unicode digits in Char.digitToInt() for Kotlin/Native and Kotlin/JS](#support-for-all-unicode-digits-in-char-digittoint-in-kotlin-native-and-kotlin-js).
-* [Unification of Char.isLowerCase()/isUpperCase() implementations across platforms](#unification-of-char-islowercase-isuppercase-implementations-across-platforms).
+Kotlin 1.5.20 修改了多个字符处理函数的平台专用实现，统一了它们在不同平台上的行为：
+* [Kotlin/Native 和 Kotlin/JS 的 Char.digitToInt() 支持所有 Unicode 数字字符](#support-for-all-unicode-digits-in-char-digittoint-in-kotlin-native-and-kotlin-js)。
+* [统一各平台的 Char.isLowerCase() 和 Char.isUpperCase() 实现](#unification-of-char-islowercase-isuppercase-implementations-across-platforms)。
 
-### Support for all Unicode digits in Char.digitToInt() in Kotlin/Native and Kotlin/JS
+### Kotlin/Native 和 Kotlin/JS 的 Char.digitToInt() 支持所有 Unicode 数字字符 {id=support-for-all-unicode-digits-in-char-digittoint-in-kotlin-native-and-kotlin-js}
 
-[`Char.digitToInt()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/digit-to-int.html) returns the numeric
-value of the decimal digit that the character represents. Before 1.5.20, the function supported all Unicode digit characters
-only for Kotlin/JVM: implementations on the Native and JS platforms supported only ASCII digits.
+[`Char.digitToInt()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/digit-to-int.html) 返回字符所表示的十进制数字的值。在 1.5.20 之前，只有 Kotlin/JVM 的实现支持全部 Unicode 数字字符，Native 和 JS 平台的实现只支持 ASCII 数字。
 
-From now, both with Kotlin/Native and Kotlin/JS, you can call `Char.digitToInt()` on any Unicode digit character and get
-its numeric representation.
+现在，在 Kotlin/Native 和 Kotlin/JS 中，都可以对任意 Unicode 十进制数字字符调用 `Char.digitToInt()` 来获取其数值。
 
 ```kotlin
 fun main() {
@@ -257,15 +224,11 @@ fun main() {
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5"}
 
 
-### Unification of Char.isLowerCase()/isUpperCase() implementations across platforms
+### 统一各平台的 Char.isLowerCase() 和 Char.isUpperCase() 实现 {id=unification-of-char-islowercase-isuppercase-implementations-across-platforms}
 
-The functions [`Char.isUpperCase()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/is-upper-case.html) and
-[`Char.isLowerCase()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/is-lower-case.html) return a boolean value
-depending on the case of the character. For Kotlin/JVM, the implementation checks both the `General_Category` and the
-`Other_Uppercase`/`Other_Lowercase` [Unicode properties](https://en.wikipedia.org/wiki/Unicode_character_property).
+[`Char.isUpperCase()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/is-upper-case.html) 和 [`Char.isLowerCase()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/is-lower-case.html) 根据字符的大小写返回布尔值。在 Kotlin/JVM 中，它们会同时检查 `General_Category` 和 `Other_Uppercase` 或 `Other_Lowercase` 这两项 [Unicode 属性](https://en.wikipedia.org/wiki/Unicode_character_property)。
 
-Prior to 1.5.20, implementations for other platforms worked differently and considered only the general category.
-In 1.5.20, implementations are unified across platforms and use both properties to determine the character case:
+在 1.5.20 之前，其他平台的实现只检查字符的通用类别。从 1.5.20 开始，各平台的实现已统一，都使用这两项属性判断字符的大小写：
 
 ```kotlin
 fun main() {
@@ -277,4 +240,3 @@ fun main() {
 }
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5"}
-

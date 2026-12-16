@@ -1,32 +1,32 @@
-[//]: # (title: What's new in Kotlin 1.1)
+[//]: # (title: Kotlin 1.1 新特性)
 
-_Released: 15 February 2016_
+<web-summary>阅读 Kotlin 1.1 发行说明，了解新的语言特性、Kotlin/JVM 和 Kotlin/JS 的更新，以及对 Gradle 和 Maven 构建工具的支持。</web-summary>
 
-## Table of contents
+_[发布日期：2017 年 3 月 1 日](https://github.com/JetBrains/kotlin/releases/tag/v1.1)_
 
-* [Coroutines](#coroutines-experimental)
-* [Other language features](#other-language-features)
-* [Standard library](#standard-library)
-* [JVM backend](#jvm-backend)
-* [JavaScript backend](#javascript-backend)
+## 目录 {id=table-of-contents}
+
+* [协程](#coroutines-experimental)
+* [其他语言特性](#other-language-features)
+* [标准库](#standard-library)
+* [JVM 后端](#jvm-backend)
+* [JavaScript 后端](#javascript-backend)
+
+> 有关 Kotlin 发布周期的信息，请参阅 [Kotlin 发布流程](releases.md)。
+>
+{style="tip"}
 
 ## JavaScript
 
-Starting with Kotlin 1.1, the JavaScript target is no longer considered experimental. All language features are supported,
-and there are many new tools for integration with the frontend development environment. See [below](#javascript-backend) for
-a more detailed list of changes.
+从 Kotlin 1.1 开始，JavaScript 目标平台已结束实验阶段。它支持所有语言特性，还新增了许多与前端开发环境集成的工具。详细变更列表见[下文](#javascript-backend)。
 
-## Coroutines (experimental)
+## 协程（实验性） {id=coroutines-experimental}
 
-The key new feature in Kotlin 1.1 is *coroutines*, bringing the support of `async`/`await`, `yield`, and similar programming
-patterns. The key feature of Kotlin's design is that the implementation of coroutine execution is part of the libraries,
-not the language, so you aren't bound to any specific programming paradigm or concurrency library.
+Kotlin 1.1 最重要的新特性是*协程*，它支持 `async`/`await`、`yield` 等编程模式。Kotlin 在设计上的关键之处在于将协程的执行机制交给库来实现，这样你就可以自由选择编程范式和并发库。
 
-A coroutine is effectively a light-weight thread that can be suspended and resumed later.
-Coroutines are supported through _[suspending functions](coroutines-basics.md)_:
-a call to such a function can potentially suspend a coroutine, and to start a new coroutine we usually use an anonymous suspending functions (i.e. suspending lambdas).  
+协程可以看作一种能挂起、稍后再恢复执行的轻量级线程。Kotlin 通过_[挂起函数](coroutines-basics.md)_支持协程。调用此类函数可能会挂起协程，而启动新协程通常使用匿名挂起函数（即挂起 lambda 表达式）。
 
-Let's look at `async`/`await` which is implemented in an external library, [kotlinx.coroutines](https://github.com/kotlin/kotlinx.coroutines): 
+下面看看外部库 [kotlinx.coroutines](https://github.com/kotlin/kotlinx.coroutines) 实现的 `async`/`await`：
 
 ```kotlin
 // runs the code in the background thread pool
@@ -47,11 +47,9 @@ launch(UI) {
 }
 ```
 
-Here, `async { ... }` starts a coroutine and, when we use `await()`, the execution of the coroutine is suspended while the operation being awaited is executed, and is resumed (possibly on a different thread) when the operation being awaited completes.
+这里，`async { ... }` 启动一个协程。调用 `await()` 时，发起等待的协程会挂起，直到所等待的操作完成后才恢复执行。恢复执行时可能会切换到另一个线程。
 
-The standard library uses coroutines to support *lazily generated sequences* with `yield` and `yieldAll` functions.
-In such a sequence, the block of code that returns sequence elements is suspended after each element has been retrieved,
-and resumed when the next element is requested. Here's an example:
+标准库通过协程和 `yield`、`yieldAll` 函数支持*惰性生成的序列*。每取出一个元素，返回序列元素的代码块就会挂起，直到请求下一个元素时才恢复执行。例如：
 
 ```kotlin
 import kotlin.coroutines.experimental.*
@@ -71,20 +69,17 @@ fun main(args: Array<String>) {
 }
 ```
 
-Run the code above to see the result. Feel free to edit it and run again!
+运行上面的代码查看结果。也可以修改代码后再次运行！
 
-For more information, please refer to the [coroutines documentation](coroutines-overview.md) and [tutorial](coroutines-and-channels.md).
+更多信息请参阅[协程文档](coroutines-overview.md)和[教程](coroutines-and-flows-tutorial.md)。
 
-Note that coroutines are currently considered an **experimental feature**, meaning that the Kotlin team is not committing
-to supporting the backwards compatibility of this feature after the final 1.1 release.
+请注意，在此版本中，协程仍是**实验性特性**。Kotlin 团队不承诺在 1.1 正式版发布后保持该特性的向后兼容性。
 
-## Other language features
+## 其他语言特性 {id=other-language-features}
 
-### Type aliases
+### 类型别名 {id=type-aliases}
 
-A type alias allows you to define an alternative name for an existing type.
-This is most useful for generic types such as collections, as well as for function types.
-Here is an example:
+类型别名可以为现有类型指定另一个名称，特别适合用在集合等泛型类型及函数类型上。例如：
 
 ```kotlin
 //sampleStart
@@ -115,15 +110,13 @@ fun main(args: Array<String>) {
     println("LaLaLandIsTheBestMovie = $laLaLandIsTheBestMovie")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-See the [type aliases documentation](type-aliases.md) and [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/type-aliases.md) for more details.
+详情请参阅[类型别名文档](type-aliases.md)和 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/type-aliases.md)。
 
-### Bound callable references
+### 绑定的可调用引用 {id=bound-callable-references}
 
-You can now use the `::` operator to get a [member reference](reflection.md#function-references) pointing to a method or
-property of a specific object instance. Previously this could only be expressed with a lambda.
-Here's an example:
+现在，可以使用 `::` 运算符获取指向特定对象实例的方法或属性的[成员引用](lambdas.md#function-references)。以前只能用 lambda 表达式来实现。例如：
 
 ```kotlin
 //sampleStart
@@ -135,16 +128,13 @@ fun main(args: Array<String>) {
     println("Result is $numbers")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-Read the [documentation](reflection.md) and [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/bound-callable-references.md) for more details.
+详情请参阅[文档](reflection.md)和 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/bound-callable-references.md)。
 
-### Sealed and data classes
+### 密封类和数据类 {id=sealed-and-data-classes}
 
-Kotlin 1.1 removes some of the restrictions on sealed and data classes that were present in Kotlin 1.0.
-Now you can define subclasses of a top-level sealed class on the top level in the same file, and not just as nested classes of the sealed class.
-Data classes can now extend other classes.
-This can be used to define a hierarchy of expression classes nicely and cleanly:
+Kotlin 1.1 取消了 Kotlin 1.0 对密封类和数据类的部分限制。现在，顶层密封类的子类既可以嵌套在密封类中，也可以定义在同一文件的顶层。数据类现在也可以继承其他类。利用这些改进，可以简洁地定义表示表达式的类层次结构：
 
 ```kotlin
 //sampleStart
@@ -166,16 +156,13 @@ fun main(args: Array<String>) {
     println("e is $e") // 3.0
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-Read the [sealed classes documentation](sealed-classes.md) or KEEPs for
-[sealed class](https://github.com/Kotlin/KEEP/blob/master/proposals/sealed-class-inheritance.md) and
-[data class](https://github.com/Kotlin/KEEP/blob/master/proposals/data-class-inheritance.md) for more detail.
+详情请参阅[密封类文档](sealed-classes.md)，或阅读有关[密封类](https://github.com/Kotlin/KEEP/blob/master/proposals/sealed-class-inheritance.md)和[数据类](https://github.com/Kotlin/KEEP/blob/master/proposals/data-class-inheritance.md)的 KEEP 提案。
 
-### Destructuring in lambdas
+### 在 lambda 表达式中解构 {id=destructuring-in-lambdas}
 
-You can now use the [destructuring declaration](destructuring-declarations.md) syntax to unpack the arguments passed to a lambda.
-Here's an example:
+现在可以使用[解构声明](destructuring-declarations.md)语法拆解传给 lambda 表达式的实参。例如：
 
 ```kotlin
 fun main(args: Array<String>) {
@@ -191,13 +178,13 @@ fun main(args: Array<String>) {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-Read the [destructuring declarations documentation](destructuring-declarations.md) and [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/destructuring-in-parameters.md) for more details.
+详情请参阅[解构声明文档](destructuring-declarations.md)和 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/destructuring-in-parameters.md)。
 
-### Underscores for unused parameters
+### 用下划线代替未使用的形参 {id=underscores-for-unused-parameters}
 
-For a lambda with multiple parameters, you can use the `_` character to replace the names of the parameters you don't use:
+对于具有多个形参的 lambda 表达式，可以用下划线 `_` 代替未使用的形参名称：
 
 ```kotlin
 fun main(args: Array<String>) {
@@ -208,9 +195,9 @@ fun main(args: Array<String>) {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-This also works in [destructuring declarations](destructuring-declarations.md):
+[解构声明](destructuring-declarations.md)也支持这种写法：
 
 ```kotlin
 data class Result(val value: Any, val status: String)
@@ -224,13 +211,13 @@ fun main(args: Array<String>) {
     println("status is '$status'")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-Read the [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/underscore-for-unused-parameters.md) for more details.
+详情请参阅 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/underscore-for-unused-parameters.md)。
 
-### Underscores in numeric literals
+### 数值字面量中的下划线 {id=underscores-in-numeric-literals}
 
-Just as in Java 8, Kotlin now allows to use underscores in numeric literals to separate groups of digits:
+与 Java 8 一样，Kotlin 现在允许在数值字面量中使用下划线分隔各组数字：
 
 ```kotlin
 //sampleStart
@@ -245,13 +232,13 @@ fun main(args: Array<String>) {
     println(bytes.toString(2))
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-Read the [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/underscores-in-numeric-literals.md) for more details.
+详情请参阅 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/underscores-in-numeric-literals.md)。
 
-### Shorter syntax for properties
+### 更简洁的属性语法 {id=shorter-syntax-for-properties}
 
-For properties with the getter defined as an expression body, the property type can now be omitted:
+如果属性的 getter 采用表达式函数体，现在就可以省略属性类型：
 
 ```kotlin
 //sampleStart
@@ -264,12 +251,11 @@ fun main(args: Array<String>) {
     println("$akari.isAdult = ${akari.isAdult}")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-### Inline property accessors
+### 内联属性访问器 {id=inline-property-accessors}
 
-You can now mark property accessors with the `inline` modifier if the properties don't have a backing field.
-Such accessors are compiled in the same way as [inline functions](inline-functions.md).
+如果属性没有幕后字段，现在可以使用 `inline` 修饰符标记其访问器。这些访问器的编译方式与[内联函数](inline-functions.md)相同。
 
 ```kotlin
 //sampleStart
@@ -283,16 +269,15 @@ fun main(args: Array<String>) {
     println("Last index of $list is ${list.lastIndex}")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-You can also mark the entire property as `inline` - then the modifier is applied to both accessors.
+也可以将整个属性标记为 `inline`，这样两个访问器都会应用此修饰符。
 
-Read the [inline functions documentation](inline-functions.md#inline-properties) and [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/inline-properties.md) for more details.
+详情请参阅[内联函数文档](inline-functions.md#inline-properties)和 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/inline-properties.md)。
 
-### Local delegated properties
+### 局部委托属性 {id=local-delegated-properties}
 
-You can now use the [delegated property](delegated-properties.md) syntax with local variables.
-One possible use is defining a lazily evaluated local variable:
+现在可以对局部变量使用[委托属性](delegated-properties.md)语法。例如，可以定义惰性求值的局部变量：
 
 ```kotlin
 import java.util.Random
@@ -314,15 +299,13 @@ fun main(args: Array<String>) {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-Read the [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/local-delegated-properties.md) for more details.
+详情请参阅 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/local-delegated-properties.md)。
 
-### Interception of delegated property binding
+### 拦截委托属性的绑定 {id=interception-of-delegated-property-binding}
 
-For [delegated properties](delegated-properties.md), it is now possible to intercept delegate to property binding using the
-`provideDelegate` operator.
-For example, if we want to check the property name before binding, we can write something like this:
+对于[委托属性](delegated-properties.md)，现在可以使用 `provideDelegate` 运算符拦截将委托绑定到属性的过程。例如，如果希望在绑定前检查属性名，可以这样写：
 
 ```kotlin
 class ResourceLoader<T>(id: ResourceID<T>) {
@@ -342,14 +325,13 @@ class MyUI {
 }
 ```
 
-The `provideDelegate` method will be called for each property during the creation of a `MyUI` instance, and it can perform
-the necessary validation right away.
+创建 `MyUI` 实例时，会为每个属性调用 `provideDelegate` 方法，因此可以立即执行必要的验证。
 
-Read the [delegated properties documentation](delegated-properties.md) for more details.
+详情请参阅[委托属性文档](delegated-properties.md)。
 
-### Generic enum value access
+### 通过泛型访问枚举值 {id=generic-enum-value-access}
 
-It is now possible to enumerate the values of an enum class in a generic way.
+现在可以使用泛型列举枚举类的所有值。
 
 ```kotlin
 //sampleStart
@@ -364,13 +346,11 @@ fun main(args: Array<String>) {
     printAllValues<RGB>() // prints RED, GREEN, BLUE
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-### Scope control for implicit receivers in DSLs
+### 控制 DSL 中隐式接收者的作用域 {id=scope-control-for-implicit-receivers-in-dsls}
 
-The [`@DslMarker`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-dsl-marker/index.html) annotation allows to restrict
-the use of receivers from outer scopes in a DSL context.
-Consider the canonical [HTML builder example](type-safe-builders.md):
+使用 [`@DslMarker`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-dsl-marker/index.html) 注解可以限制在 DSL 上下文中使用外层作用域的接收者。以经典的 [HTML 构建器示例](type-safe-builders.md)为例：
 
 ```kotlin
 table {
@@ -380,40 +360,31 @@ table {
 }
 ```
 
-In Kotlin 1.0, code in the lambda passed to `td` has access to three implicit receivers: the one passed to `table`, to `tr`
-and to `td`. This allows you to call methods that make no sense in the context - for example to call `tr` inside `td` and thus
-to put a `<tr>` tag in a `<td>`.
+在 Kotlin 1.0 中，传给 `td` 的 lambda 表达式可以访问三个隐式接收者，分别对应 `table`、`tr` 和 `td`。因此，代码可以调用一些在当前上下文中没有意义的方法，例如在 `td` 内调用 `tr`，将 `<tr>` 标签放入 `<td>` 中。
 
-In Kotlin 1.1, you can restrict that, so that only methods defined on the implicit receiver of `td`
-will be available inside the lambda passed to `td`. You do that by defining your annotation marked with the `@DslMarker` meta-annotation
-and applying it to the base class of the tag classes.
+在 Kotlin 1.1 中，可以限制传给 `td` 的 lambda 表达式，使其只能访问 `td` 的隐式接收者上定义的方法。为此，请自定义一个带有 `@DslMarker` 元注解的注解，并将它应用于各标签类的基类。
 
-Read the [type safe builders documentation](type-safe-builders.md) and [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/scope-control-for-implicit-receivers.md) for more details.
+详情请参阅[类型安全构建器文档](type-safe-builders.md)和 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/scope-control-for-implicit-receivers.md)。
 
-### rem operator
+### rem 运算符 {id=rem-operator}
 
-The `mod` operator is now deprecated, and `rem` is used instead. See [this issue](https://youtrack.jetbrains.com/issue/KT-14650) for motivation.
+`mod` 运算符现已弃用，请改用 `rem`。变更原因见[此问题](https://youtrack.jetbrains.com/issue/KT-14650)。
 
-## Standard library
+## 标准库 {id=standard-library}
 
-### String to number conversions
+### 将字符串转换为数值 {id=string-to-number-conversions}
 
-There is a bunch of new extensions on the String class to convert it to a number without throwing an exception on invalid number:
-`String.toIntOrNull(): Int?`, `String.toDoubleOrNull(): Double?` etc.
+`String` 类新增了一组将字符串转换为数值的扩展函数，例如 `String.toIntOrNull(): Int?` 和 `String.toDoubleOrNull(): Double?`。遇到无效数值时，它们会返回 `null`，避免抛出异常。
 
 ```kotlin
 val port = System.getenv("PORT")?.toIntOrNull() ?: 80
 ```
 
-Also integer conversion functions, like `Int.toString()`, `String.toInt()`, `String.toIntOrNull()`,
-each got an overload with `radix` parameter, which allows to specify the base of conversion (2 to 36).
+此外，`Int.toString()`、`String.toInt()`、`String.toIntOrNull()` 等整数转换函数都新增了带有 `radix` 参数的重载，可以指定转换时使用的进制（2 至 36）。
 
 ### onEach()
 
-`onEach` is a small, but useful extension function for collections and sequences, which allows to perform some action,
-possibly with side-effects, on each element of the collection/sequence in a chain of operations.
-On iterables it behaves like `forEach` but also returns the iterable instance further. And on sequences it returns a
-wrapping sequence, which applies the given action lazily as the elements are being iterated.
+`onEach` 是一个适用于集合和序列的实用扩展函数。它可以在链式操作中对每个元素执行某个操作，该操作可以有副作用。对可迭代对象使用时，它的行为与 `forEach` 类似，还会返回该对象本身。对序列使用时，它会返回一个包装原序列的新序列，在遍历元素时惰性地执行指定操作。
 
 ```kotlin
 inputDir.walk()
@@ -422,14 +393,11 @@ inputDir.walk()
         .forEach { moveFile(it, File(outputDir, it.toRelativeString(inputDir))) }
 ```
 
-### also(), takeIf(), and takeUnless()
+### also()、takeIf() 和 takeUnless() {id=also-takeif-and-takeunless}
 
-These are three general-purpose extension functions applicable to any receiver.
+这三个通用扩展函数适用于任何接收者。
  
-`also` is like `apply`: it takes the receiver, does some action on it, and returns that receiver. 
-The difference is that in the block inside `apply` the receiver is available as `this`, 
-while in the block inside `also` it's available as `it` (and you can give it another name if you want).
-This comes handy when you do not want to shadow `this` from the outer scope:
+与 `apply` 类似，`also` 会对接收者执行某些操作，再返回接收者本身。区别在于，`apply` 的代码块通过 `this` 访问接收者，而 `also` 的代码块通过 `it` 访问接收者，也可以为它指定其他名称。要避免遮蔽外层作用域的 `this` 时，`also` 很方便：
 
 ```kotlin
 class Block {
@@ -454,11 +422,9 @@ fun main(args: Array<String>) {
     println(block.content == copy.content)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-`takeIf` is like `filter` for a single value. It checks whether the receiver meets the predicate, and
-returns the receiver, if it does or `null` if it doesn't. 
-Combined with an elvis operator (?:) and early returns it allows writing constructs like:
+`takeIf` 类似于针对单个值的 `filter`。它检查接收者是否满足谓词，满足时返回接收者本身，否则返回 `null`。结合 Elvis 运算符（`?:`）和提前返回，可以写出如下代码：
 
 ```kotlin
 val outDirFile = File(outputDir.path).takeIf { it.exists() } ?: return false
@@ -480,16 +446,15 @@ fun main(args: Array<String>) {
     println(" ".repeat(index) + "^")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-`takeUnless` is the same as `takeIf`, but it takes the inverted predicate. It returns the receiver when it _doesn't_ meet
-the predicate and `null` otherwise. So one of the examples above could be rewritten with `takeUnless` as following:
+`takeUnless` 与 `takeIf` 的判断条件相反。接收者_不满足_谓词时返回接收者本身，否则返回 `null`。因此，上面的一个示例可以用 `takeUnless` 改写为：
 
 ```kotlin
 val index = input.indexOf(keyword).takeUnless { it < 0 } ?: error("keyword not found")
 ```
 
-It is also convenient to use when you have a callable reference instead of the lambda:
+使用可调用引用代替 lambda 表达式时，`takeUnless` 也很方便：
 
 ```kotlin
 private fun testTakeUnless(string: String) {
@@ -505,12 +470,11 @@ fun main(args: Array<String>) {
     testTakeUnless("abc")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
 ### groupingBy()
 
-This API can be used to group a collection by key and fold each group simultaneously. For example, it can be used
-to count the number of words starting with each letter:
+使用此 API，可以按键对集合进行分组，同时对每组执行折叠操作。例如，可以统计以各个字母开头的单词数量：
 
 ```kotlin
 fun main(args: Array<String>) {
@@ -526,11 +490,11 @@ fun main(args: Array<String>) {
     println("Comparing the result with using 'groupBy': ${groupBy == frequencies}.")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-### Map.toMap() and Map.toMutableMap()
+### Map.toMap() 和 Map.toMutableMap() {id=maptomap-and-maptomutablemap}
 
-These functions can be used for easy copying of maps:
+使用这些函数可以方便地复制映射：
 
 ```kotlin
 class ImmutablePropertyBag(map: Map<String, Any>) {
@@ -540,11 +504,7 @@ class ImmutablePropertyBag(map: Map<String, Any>) {
 
 ### Map.minus(key)
 
-The operator `plus` provides a way to add key-value pair(s) to a read-only map producing a new map, however there was not
-a simple way to do the opposite: to remove a key from the map you have to resort to less straightforward ways to like
-`Map.filter()` or `Map.filterKeys()`.
-Now the operator `minus` fills this gap. There are 4 overloads available: for removing a single key, a collection of keys,
-a sequence of keys and an array of keys.
+`plus` 运算符可以向只读映射中添加一个或多个键值对，生成新的映射。但以前没有同样简便的反向操作。要移除某个键，只能借助 `Map.filter()` 或 `Map.filterKeys()` 等较为间接的方式。现在可以使用 `minus` 运算符。它提供四个重载，分别接受单个键、键的集合、键的序列或键的数组。
 
 ```kotlin
 fun main(args: Array<String>) {
@@ -557,13 +517,11 @@ fun main(args: Array<String>) {
     println("emptyMap: $emptyMap")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-### minOf() and maxOf()
+### minOf() 和 maxOf() {id=minof-and-maxof}
 
-These functions can be used to find the lowest and greatest of two or three given values, where values are primitive numbers
-or `Comparable` objects. There is also an overload of each function that take an additional `Comparator` instance
-if you want to compare objects that are not comparable themselves.
+对于两个或三个基本数值或 `Comparable` 对象，可以使用这两个函数找出其中的最小值和最大值。如果对象本身不可比较，可以使用这两个函数各自提供的重载，额外传入一个 `Comparator` 实例。
 
 ```kotlin
 fun main(args: Array<String>) {
@@ -578,12 +536,11 @@ fun main(args: Array<String>) {
     println("longestList = $longestList")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-### Array-like List instantiation functions
+### 类似数组构造函数的 List 创建函数 {id=array-like-list-instantiation-functions}
 
-Similar to the `Array` constructor, there are now functions that create `List` and `MutableList` instances and initialize
-each element by calling a lambda:
+与 `Array` 构造函数类似，现在可以使用函数创建 `List` 和 `MutableList` 实例，并通过调用 lambda 表达式初始化每个元素：
 
 ```kotlin
 fun main(args: Array<String>) {
@@ -596,12 +553,11 @@ fun main(args: Array<String>) {
     println("mutable: $mutable")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
 ### Map.getValue()
 
-This extension on `Map` returns an existing value corresponding to the given key or throws an exception, mentioning which key was not found.
-If the map was produced with `withDefault`, this function will return the default value instead of throwing an exception.
+`Map` 的这个扩展函数会返回指定键对应的值。若键不存在，则抛出异常并指出未找到的键。如果映射由 `withDefault` 创建，则会返回默认值，避免抛出异常。
 
 ```kotlin
 fun main(args: Array<String>) {
@@ -621,22 +577,15 @@ fun main(args: Array<String>) {
     println("value2 is $value2")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-### Abstract collections
+### 抽象集合类 {id=abstract-collections}
 
-These abstract classes can be used as base classes when implementing Kotlin collection classes.
-For implementing read-only collections there are `AbstractCollection`, `AbstractList`, `AbstractSet` and `AbstractMap`, 
-and for mutable collections there are `AbstractMutableCollection`, `AbstractMutableList`, `AbstractMutableSet` and `AbstractMutableMap`.
-On JVM, these abstract mutable collections inherit most of their functionality from JDK's abstract collections.
+实现 Kotlin 集合类时，可以将这些抽象类用作基类。只读集合可使用 `AbstractCollection`、`AbstractList`、`AbstractSet` 和 `AbstractMap`，可变集合可使用 `AbstractMutableCollection`、`AbstractMutableList`、`AbstractMutableSet` 和 `AbstractMutableMap`。在 JVM 上，这些抽象可变集合的大部分功能继承自 JDK 的抽象集合类。
 
-### Array manipulation functions
+### 数组操作函数 {id=array-manipulation-functions}
 
-The standard library now provides a set of functions for element-by-element operations on arrays: comparison
-(`contentEquals` and `contentDeepEquals`), hash code calculation (`contentHashCode` and `contentDeepHashCode`),
-and conversion to a string (`contentToString` and `contentDeepToString`). They're supported both for the JVM
-(where they act as aliases for the corresponding functions in `java.util.Arrays`) and for JS (where the implementation
-is provided in the Kotlin standard library).
+标准库新增了一组逐个处理数组元素的函数，支持比较（`contentEquals` 和 `contentDeepEquals`）、计算哈希码（`contentHashCode` 和 `contentDeepHashCode`）以及转换为字符串（`contentToString` 和 `contentDeepToString`）。JVM 和 JS 均支持这些函数。在 JVM 上，它们是 `java.util.Arrays` 中相应函数的别名。在 JS 上，Kotlin 标准库提供了相应实现。
 
 ```kotlin
 fun main(args: Array<String>) {
@@ -647,40 +596,33 @@ fun main(args: Array<String>) {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
-## JVM Backend
+## JVM 后端 {id=jvm-backend}
 
-### Java 8 bytecode support
+### 支持 Java 8 字节码 {id=java-8-bytecode-support}
 
-Kotlin has now the option of generating Java 8 bytecode (`-jvm-target 1.8` command line option or the corresponding options
-in Ant/Maven/Gradle). For now this doesn't change the semantics of the bytecode (in particular, default methods in interfaces
-and lambdas are generated exactly as in Kotlin 1.0), but we plan to make further use of this later.
+Kotlin 现在可以生成 Java 8 字节码。使用命令行选项 `-jvm-target 1.8`，或在 Maven 或 Gradle 中设置相应选项即可。目前该选项不会改变字节码的语义，特别是接口默认方法和 lambda 表达式的生成方式仍与 Kotlin 1.0 完全相同。我们计划在后续版本中进一步利用这一能力。
 
-### Java 8 standard library support
+### 支持 Java 8 标准库 {id=java-8-standard-library-support}
 
-There are now separate versions of the standard library supporting the new JDK APIs added in Java 7 and 8.
-If you need access to the new APIs, use `kotlin-stdlib-jre7` and `kotlin-stdlib-jre8` maven artifacts instead of the standard `kotlin-stdlib`.
-These artifacts are tiny extensions on top of `kotlin-stdlib` and they bring it to your project as a transitive dependency.
+Kotlin 现在提供单独的标准库版本，支持 Java 7 和 8 新增的 JDK API。如果需要使用新 API，请将常规的 `kotlin-stdlib` 替换为相应的 Maven 构件 `kotlin-stdlib-jre7` 或 `kotlin-stdlib-jre8`。它们是对 `kotlin-stdlib` 的小幅扩展，会将其作为传递依赖项引入项目。
 
-### Parameter names in the bytecode
+### 在字节码中保留形参名 {id=parameter-names-in-the-bytecode}
 
-Kotlin now supports storing parameter names in the bytecode. This can be enabled using the `-java-parameters` command line option.
+Kotlin 现在支持在字节码中存储形参名。使用命令行选项 `-java-parameters` 即可启用。
 
-### Constant inlining
+### 常量内联 {id=constant-inlining}
 
-The compiler now inlines values of `const val` properties into the locations where they are used.
+编译器现在会将 `const val` 属性的值直接内联到使用该属性的位置。
 
-### Mutable closure variables
+### 闭包中的可变变量 {id=mutable-closure-variables}
 
-The box classes used for capturing mutable closure variables in lambdas no longer have volatile fields. This change improves
-performance, but can lead to new race conditions in some rare usage scenarios. If you're affected by this, you need to provide
-your own synchronization for accessing the variables.
+lambda 表达式中用于捕获闭包可变变量的包装类不再含有 `volatile` 字段。这一变化提高了性能，但在极少数场景下可能引入新的竞态条件。如果受到影响，请自行同步对这些变量的访问。
 
-### javax.script support
+### 支持 javax.script {id=javaxscript-support}
 
-Kotlin now integrates with the [javax.script API](https://docs.oracle.com/javase/8/docs/api/javax/script/package-summary.html) (JSR-223).
-The API allows to evaluate snippets of code at runtime:
+Kotlin 现已集成 [javax.script API](https://docs.oracle.com/javase/8/docs/api/javax/script/package-summary.html)（JSR-223）。该 API 可以在运行时执行代码片段：
 
 ```kotlin
 val engine = ScriptEngineManager().getEngineByExtension("kts")!!
@@ -688,36 +630,25 @@ engine.eval("val x = 3")
 println(engine.eval("x + 2"))  // Prints out 5
 ```
 
-See [here](https://github.com/JetBrains/kotlin/tree/1.1.0/libraries/examples/kotlin-jsr223-local-example)
-for a larger example project using the API.
+更完整的用法请参阅[使用此 API 的示例项目](https://github.com/JetBrains/kotlin/tree/1.1.0/libraries/examples/kotlin-jsr223-local-example)。
 
 ### kotlin.reflect.full
 
-To [prepare for Java 9 support](https://blog.jetbrains.com/kotlin/2017/01/kotlin-1-1-whats-coming-in-the-standard-library/), the extension functions and properties in the `kotlin-reflect.jar` library have been moved
-to the package `kotlin.reflect.full`. The names in the old package (`kotlin.reflect`) are deprecated and will be removed in
-Kotlin 1.2. Note that the core reflection interfaces (such as `KClass`) are part of the Kotlin standard library,
-not `kotlin-reflect`, and are not affected by the move.
+为[支持 Java 9 做准备](https://blog.jetbrains.com/kotlin/2017/01/kotlin-1-1-whats-coming-in-the-standard-library/)，`kotlin-reflect.jar` 库中的扩展函数和扩展属性已移至 `kotlin.reflect.full` 包。旧包（`kotlin.reflect`）中的名称已弃用，将在 Kotlin 1.2 中移除。核心反射接口（例如 `KClass`）属于 Kotlin 标准库，独立于 `kotlin-reflect`，不受此次迁移影响。
 
-## JavaScript backend
+## JavaScript 后端 {id=javascript-backend}
 
-### Unified standard library
+### 统一标准库 {id=unified-standard-library}
 
-A much larger part of the Kotlin standard library can now be used from code compiled to JavaScript.
-In particular, key classes such as collections (`ArrayList`, `HashMap` etc.), exceptions (`IllegalArgumentException` etc.) and a few
-others (`StringBuilder`, `Comparator`) are now defined under the `kotlin` package. On the JVM, the names are type
-aliases for the corresponding JDK classes, and on the JS, the classes are implemented in the Kotlin standard library.
+现在，编译为 JavaScript 的代码可以使用 Kotlin 标准库中更多的功能。其中，集合类（如 `ArrayList`、`HashMap`）、异常类（如 `IllegalArgumentException`）以及 `StringBuilder`、`Comparator` 等重要类型现在都在 `kotlin` 包中定义。在 JVM 上，这些名称是相应 JDK 类的类型别名。在 JS 上，这些类由 Kotlin 标准库实现。
 
-### Better code generation
+### 改进代码生成 {id=better-code-generation}
 
-JavaScript backend now generates more statically checkable code, which is friendlier to JS code processing tools,
-like minifiers, optimisers, linters, etc.
+JavaScript 后端生成的代码现在有更多部分可以进行静态检查，方便压缩器、优化器和代码检查器等 JS 工具处理。
 
-### The external modifier
+### external 修饰符 {id=the-external-modifier}
 
-If you need to access a class implemented in JavaScript from Kotlin in a typesafe way, you can write a Kotlin
-declaration using the `external` modifier. (In Kotlin 1.0, the `@native` annotation was used instead.)
-Unlike the JVM target, the JS one permits to use external modifier with classes and properties.
-For example, here's how you can declare the DOM `Node` class:
+如果要在 Kotlin 中以类型安全的方式访问用 JavaScript 实现的类，可以使用 `external` 修饰符编写 Kotlin 声明（Kotlin 1.0 使用的是 `@native` 注解）。与 JVM 目标平台不同，JS 目标平台允许对类和属性使用 `external` 修饰符。例如，可以这样声明 DOM 的 `Node` 类：
 
 ```kotlin
 external class Node {
@@ -731,16 +662,11 @@ external class Node {
 }
 ```
 
-### Improved import handling
+### 改进导入处理 {id=improved-import-handling}
 
-You can now describe declarations which should be imported from JavaScript modules more precisely.
-If you add the `@JsModule("<module-name>")` annotation on an external declaration it will be properly imported
-to a module system (either CommonJS or AMD) during the compilation. For example, with CommonJS the declaration will be
-imported via `require(...)` function.
-Additionally, if you want to import a declaration either as a module or as a global JavaScript object,
-you can use the `@JsNonModule` annotation.
+现在可以更准确地描述要从 JavaScript 模块导入的声明。在外部声明上添加 `@JsModule("<module-name>")` 注解后，编译器会根据模块系统（CommonJS 或 AMD）正确导入该声明。例如，使用 CommonJS 时会通过 `require(...)` 函数导入。如果希望既可以将声明作为模块导入，也可以将其作为 JavaScript 全局对象使用，请添加 `@JsNonModule` 注解。
 
-For example, here's how you can import JQuery into a Kotlin module:
+例如，可以这样将 jQuery 导入 Kotlin 模块：
 
 ```kotlin
 external interface JQuery {
@@ -754,10 +680,9 @@ external interface JQuery {
 external fun jquery(selector: String): JQuery
 ```
 
-In this case, JQuery will be imported as a module named `jquery`. Alternatively, it can be used as a $-object,
-depending on what module system Kotlin compiler is configured to use.
+此时，jQuery 会作为名为 `jquery` 的模块导入，也可以作为全局对象 `$` 使用，具体取决于 Kotlin 编译器配置的模块系统。
 
-You can use these declarations in your application like this:
+在应用中可以这样使用这些声明：
 
 ```kotlin
 fun main(args: Array<String>) {

@@ -1,106 +1,94 @@
-[//]: # (title: Migrate to Dokka Gradle plugin v2)
+[//]: # (title: 迁移到 Dokka Gradle 插件 v2)
 
-The Dokka Gradle plugin (DGP) is a tool for generating comprehensive API documentation for Kotlin projects built with Gradle.
-
-DGP seamlessly processes both Kotlin's KDoc comments and Java's Javadoc comments to extract information and create 
-structured documentation in [HTML or Javadoc](#select-documentation-output-format) format.
-
-Starting with Dokka 2.0.0, you can try the Dokka Gradle plugin v2, the new version of DGP. With Dokka 2.0.0, you can use
-the Dokka Gradle plugin either in v1 or v2 modes.
-
-DGP v2 introduces significant improvements to DGP, aligning more closely with Gradle best practices:
-
-* Adopts Gradle types, which leads to better performance.
-* Uses an intuitive top-level DSL configuration instead of a low-level task-based setup, which simplifies the build scripts and their readability.
-* Takes a more declarative approach to documentation aggregation, which makes multi-project documentation easier to manage.
-* Uses a type-safe plugin configuration, which improves the reliability and maintainability of your build scripts.
-* Fully supports Gradle [configuration cache](https://docs.gradle.org/current/userguide/configuration_cache.html) and 
-  [build cache](https://docs.gradle.org/current/userguide/build_cache.html), which improves performance and simplifies build work.
-
-## Before you start
-
-Before starting the migration, complete the following steps.
-
-### Verify supported versions
-
-Ensure that your project meets the minimum version requirements:
-
-| **Tool**                                                                          | **Version**   |
-|-----------------------------------------------------------------------------------|---------------|
-| [Gradle](https://docs.gradle.org/current/userguide/upgrading_version_8.html)      | 7.6 or higher |
-| [Android Gradle plugin](https://developer.android.com/build/agp-upgrade-assistant) | 7.0 or higher |
-| [Kotlin Gradle plugin](https://kotlinlang.org/docs/gradle-configure-project.html) | 1.9 or higher |
-
-### Enable DGP v2
-
-> Starting from Dokka 2.1.0, DGP v2 is enabled by default.
-> If you are using or updating to Dokka 2.1.0 or later,
-> you can skip this step and go directly to [Migrate your project](#migrate-your-project).
+> 本页适用于正在使用 DGP v1 并准备迁移到 DGP v2 的项目。从 Dokka 2.1.0 开始，DGP v2 已默认启用。如果你使用的是 Dokka 2.1.0 或更高版本，可以直接阅读 [Dokka Gradle 插件文档](dokka-gradle.md)。
 >
 {style="note"}
 
-Update the Dokka version to 2.0.0 in the `plugins {}` block of your project’s `build.gradle.kts` file:
+Dokka Gradle 插件（DGP）可以为使用 Gradle 构建的 Kotlin 项目生成完整的 API 文档。
+
+DGP 可以同时处理 Kotlin 的 KDoc 注释和 Java 的 Javadoc 注释，从中提取信息并生成结构化的 [HTML 或 Javadoc](#select-documentation-output-format) 文档。
+
+Dokka Gradle 插件默认启用 v2 模式。这一模式遵循 Gradle 的推荐做法。
+
+* 采用 Gradle 提供的类型，提高性能。
+* 使用直观的顶层 DSL 配置，省去逐个配置底层任务的步骤，让构建脚本更简洁易读。
+* 采用声明式方式汇总文档，方便管理多项目构建的文档。
+* 使用类型安全的插件配置，提高构建脚本的可靠性和可维护性。
+* 完整支持 Gradle 的[配置缓存](https://docs.gradle.org/current/userguide/configuration_cache.html)和[构建缓存](https://docs.gradle.org/current/userguide/build_cache.html)，提高性能，简化构建工作。
+
+本指南介绍 DGP v2 的变化，以及如何从 v1 模式迁移到 v2 模式。
+
+## 开始之前 {id=before-you-start}
+
+迁移前，请先完成以下准备工作。
+
+### 检查版本要求 {id=verify-supported-versions}
+
+请确保项目满足以下最低版本要求。
+
+| **工具** | **版本** |
+|-----------------------------------------------------------------------------------|---------------|
+| [Gradle](https://docs.gradle.org/current/userguide/upgrading_version_8.html) | 7.6 或更高版本 |
+| [Android Gradle 插件](https://developer.android.com/build/agp-upgrade-assistant) | 7.0 或更高版本 |
+| [Kotlin Gradle 插件](https://kotlinlang.org/docs/gradle-configure-project.html) | 1.9 或更高版本 |
+
+### 启用 DGP v2 {id=enable-dgp-v2}
+
+在项目 `build.gradle.kts` 文件的 `plugins {}` 块中，将 Dokka 版本更新为 %dokkaVersion%。
 
 ```kotlin
 plugins {
     kotlin("jvm") version "2.1.10"
-    id("org.jetbrains.dokka") version "2.0.0"
+    id("org.jetbrains.dokka") version "%dokkaVersion%"
 }
 ```
 
-Alternatively,
-you can use [version catalog](https://docs.gradle.org/current/userguide/platforms.html#sub:version-catalog)
-to enable the Dokka Gradle plugin v2.
+也可以通过[版本目录](https://docs.gradle.org/current/userguide/platforms.html#sub:version-catalog)启用 Dokka Gradle 插件 v2。
 
-> By default, DGP v2 generates documentation in HTML format. To generate Javadoc or both HTML and Javadoc formats,
-> add the appropriate plugins. For more information about the plugins, see [Select documentation output format](#select-documentation-output-format).
+> DGP v2 默认生成 HTML 文档。要生成 Javadoc 文档或同时生成两种格式的文档，请添加相应的插件。详见[选择文档输出格式](#select-documentation-output-format)。
 >
 {style="tip"}
 
-### Enable migration helpers
+### 启用迁移辅助功能 {id=enable-migration-helpers}
 
-In the project's `gradle.properties` file, set the following Gradle property to activate DGP v2 with helpers:
+在项目的 `gradle.properties` 文件中设置以下 Gradle 属性，同时启用 DGP v2 和迁移辅助功能。
 
 ```text
 org.jetbrains.dokka.experimental.gradle.pluginMode=V2EnabledWithHelpers
 ```
 
-> If your project doesn't have a `gradle.properties` file, create one in the root directory of your project.
+> 如果项目还没有 `gradle.properties` 文件，请在项目根目录中创建一个。
 >
 {style="tip"}
 
-This property activates the DGP v2 plugin with migration helpers. These helpers prevent compilation errors when build scripts reference
-tasks from DGP v1 that are no longer available in DGP v2.
+启用这项辅助功能后，即使构建脚本仍然引用 DGP v2 已移除的 v1 任务，也不会因此出现编译错误。
 
-> Migration helpers do not actively assist with the migration. They only keep your build script from breaking while you 
-> transition to the new API.
+> 迁移辅助功能只负责在你改用新 API 期间维持构建脚本的可用性。具体的迁移工作仍需你自行完成。
 >
 {style="note"}
 
-After completing the migration, [disable the migration helpers](#set-the-opt-in-flag).
+迁移完成后，请[关闭迁移辅助功能](#set-the-opt-in-flag)。
 
-### Sync your project with Gradle
+### 将项目与 Gradle 同步 {id=sync-your-project-with-gradle}
 
-After enabling DGP v2 and migration helpers, 
-sync your project with Gradle to ensure DGP v2 is properly applied:
+启用 DGP v2 和迁移辅助功能后，将项目与 Gradle 同步，确保 DGP v2 正确应用。
 
-* If you use IntelliJ IDEA, click the **Reload All Gradle Projects** ![Reload button](gradle-reload-button.png){width=30}{type="joined"} button in the Gradle tool window.
-* If you use Android Studio, select **File** | **Sync Project with Gradle Files**.
+* 在 IntelliJ IDEA 中，点击 Gradle 工具窗口中的 **Reload All Gradle Projects** ![重新加载按钮](gradle-reload-button.png){width=30}{type="joined"} 按钮。
+* 在 Android Studio 中，选择 **File** | **Sync Project with Gradle Files**。
 
-## Migrate your project
+## 迁移项目 {id=migrate-your-project}
 
-After updating the Dokka Gradle plugin to v2, follow the migration steps applicable to your project.
+将 Dokka Gradle 插件更新到 v2 后，请根据项目情况执行以下迁移步骤。
 
-### Adjust configuration options
+### 调整配置选项 {id=adjust-configuration-options}
 
-DGP v2 introduces some changes in the [Gradle configuration options](dokka-gradle.md#configuration-options). In the `build.gradle.kts` file, adjust the configuration 
-options according to your project setup.
+DGP v2 调整了部分 [Gradle 配置选项](dokka-gradle-configuration-options.md)。请根据项目的实际情况修改 `build.gradle.kts` 文件中的配置。
 
-#### Top-level DSL configuration in DGP v2
+#### DGP v2 中的顶层 DSL 配置 {id=top-level-dsl-configuration-in-dgp-v2}
 
-Replace the configuration syntax of DGP v1 with the top-level `dokka {}` DSL configuration of DGP v2:
+将 DGP v1 的配置语法替换为 DGP v2 的顶层 `dokka {}` DSL 配置。
 
-Configuration in DGP v1:
+DGP v1 中的配置：
 
 ```kotlin
 tasks.withType<DokkaTask>().configureEach {
@@ -128,12 +116,12 @@ tasks.dokkaHtml {
 }
 ```
 
-Configuration in DGP v2:
+DGP v2 中的配置：
 
-The syntax of `build.gradle.kts` files differs from regular `.kt` files (such as those used for custom Gradle plugins) because Gradle's Kotlin DSL uses type-safe accessors.
+Gradle 的 Kotlin DSL 使用类型安全的访问器，因此 `build.gradle.kts` 文件的语法与普通 `.kt` 文件（例如自定义 Gradle 插件的源文件）有所不同。
 
 <tabs group="dokka-configuration">
-<tab title="Gradle configuration file" group-key="gradle">
+<tab title="Gradle Kotlin DSL" group-key="kotlin">
 
 ```kotlin
 // build.gradle.kts
@@ -161,7 +149,7 @@ dokka {
 ```
 
 </tab>
-<tab title="Kotlin file" group-key="kotlin">
+<tab title="Kotlin 自定义插件" group-key="kotlin custom">
 
 ```kotlin
 // CustomPlugin.kt
@@ -204,11 +192,11 @@ abstract class CustomPlugin : Plugin<Project> {
 </tab>
 </tabs>
 
-#### Visibility settings
+#### 可见性设置 {id=visibility-settings}
 
-Set the `documentedVisibilities` property from `Visibility.PUBLIC` to `VisibilityModifier.Public`.
+将 `documentedVisibilities` 属性中的 `Visibility.PUBLIC` 改为 `VisibilityModifier.Public`。
 
-Configuration in DGP v1:
+DGP v1 中的配置：
 
 ```kotlin
 import org.jetbrains.dokka.DokkaConfiguration.Visibility
@@ -219,7 +207,7 @@ documentedVisibilities.set(
 ) 
 ```
 
-Configuration in DGP v2:
+DGP v2 中的配置：
 
 ```kotlin
 import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
@@ -234,19 +222,18 @@ documentedVisibilities.set(
 documentedVisibilities(VisibilityModifier.Public)
 ```
 
-Additionally, use DGP v2's [utility function](https://github.com/Kotlin/dokka/blob/v2.1.0/dokka-runners/dokka-gradle-plugin/src/main/kotlin/engine/parameters/HasConfigurableVisibilityModifiers.kt#L14-L16) to add documented visibilities:
+此外，还可以使用 DGP v2 的[实用函数](https://github.com/Kotlin/dokka/blob/v2.3.1/dokka-runners/dokka-gradle-plugin/src/main/kotlin/engine/parameters/HasConfigurableVisibilityModifiers.kt#L14-L16)添加要包含在文档中的可见性级别。
 
 ```kotlin
 fun documentedVisibilities(vararg visibilities: VisibilityModifier): Unit =
     documentedVisibilities.set(visibilities.asList()) 
 ```
 
-#### Source links
+#### 源码链接 {id=source-links}
 
-Configure source links to allow navigation from the generated documentation to the corresponding source code in a remote repository. 
-Use the `dokkaSourceSets.main{}` block for this configuration.
+在 `dokkaSourceSets.main {}` 块中配置源码链接，让读者能从生成的文档跳转到远程仓库中对应的源码。
 
-Configuration in DGP v1:
+DGP v1 中的配置：
 
 ```kotlin
 tasks.withType<DokkaTask>().configureEach {
@@ -262,12 +249,12 @@ tasks.withType<DokkaTask>().configureEach {
 }
 ```
 
-Configuration in DGP v2:
+DGP v2 中的配置：
 
-The syntax of `build.gradle.kts` files differs from regular `.kt` files (such as those used for custom Gradle plugins) because Gradle's Kotlin DSL uses type-safe accessors.
+Gradle 的 Kotlin DSL 使用类型安全的访问器，因此 `build.gradle.kts` 文件的语法与普通 `.kt` 文件（例如自定义 Gradle 插件的源文件）有所不同。
 
 <tabs group="dokka-configuration">
-<tab title="Gradle configuration file" group-key="gradle">
+<tab title="Gradle Kotlin DSL" group-key="kotlin">
 
 ```kotlin
 // build.gradle.kts
@@ -284,7 +271,7 @@ dokka {
 ```
 
 </tab>
-<tab title="Kotlin file" group-key="kotlin">
+<tab title="Kotlin 自定义插件" group-key="kotlin custom">
 
 ```kotlin
 // CustomPlugin.kt
@@ -313,16 +300,15 @@ abstract class CustomPlugin : Plugin<Project> {
 </tab>
 </tabs>
 
-Since the source link configuration has [changed](https://docs.gradle.org/current/userguide/upgrading_version_8.html#deprecated_invalid_url_decoding),
-use the `URI` class instead of `URL` to specify the remote URL.
+由于源码链接的配置方式[发生了变化](https://docs.gradle.org/current/userguide/upgrading_version_8.html#deprecated_invalid_url_decoding)，现在请用 `URI` 类代替 `URL` 类来指定远程 URL。
 
-Configuration in DGP v1:
+DGP v1 中的配置：
 
 ```kotlin
 remoteUrl.set(URL("https://github.com/your-repo"))
 ```
 
-Configuration in DGP v2:
+DGP v2 中的配置：
 
 ```kotlin
 remoteUrl.set(URI("https://github.com/your-repo"))
@@ -332,8 +318,7 @@ remoteUrl.set(URI("https://github.com/your-repo"))
 remoteUrl("https://github.com/your-repo")
 ```
 
-Additionally, DGP v2 has two [utility functions](https://github.com/Kotlin/dokka/blob/220922378e6c68eb148fda2ec80528a1b81478c9/dokka-runners/dokka-gradle-plugin/src/main/kotlin/engine/parameters/DokkaSourceLinkSpec.kt#L82-L96)
-for setting the URL:
+DGP v2 还提供了两个用于设置 URL 的[实用函数](https://github.com/Kotlin/dokka/blob/220922378e6c68eb148fda2ec80528a1b81478c9/dokka-runners/dokka-gradle-plugin/src/main/kotlin/engine/parameters/DokkaSourceLinkSpec.kt#L82-L96)。
 
 ```kotlin
 fun remoteUrl(@Language("http-url-reference") value: String): Unit =
@@ -345,12 +330,11 @@ fun remoteUrl(value: Provider<String>): Unit =
     remoteUrl.set(value.map(::URI))
 ```
 
-#### External documentation links
+#### 外部文档链接 {id=external-documentation-links}
 
-Register external documentation links using the `register()` method to define each link.
-The `externalDocumentationLinks` API uses this method aligning with Gradle DSL conventions.
+使用 `register()` 方法逐个注册外部文档链接。`externalDocumentationLinks` API 采用这种方式来遵循 Gradle DSL 的约定。
 
-Configuration in DGP v1:
+DGP v1 中的配置：
 
 ```kotlin
 tasks.dokkaHtml {
@@ -365,7 +349,7 @@ tasks.dokkaHtml {
 }
 ```
 
-Configuration in DGP v2:
+DGP v2 中的配置：
 
 ```kotlin
 dokka {
@@ -378,28 +362,27 @@ dokka {
 }
 ```
 
-#### Custom assets
+#### 自定义资源 {id=custom-assets}
 
-Use the [`customAssets`](dokka-html.md#customize-assets) property with collections of 
-files [(`FileCollection`)](https://docs.gradle.org/8.10/userguide/lazy_configuration.html#working_with_files_in_lazy_properties) instead of lists (`var List<File>`).
+将 [`customAssets`](dokka-html.md#customize-assets) 属性的类型从列表（`var List<File>`）改为文件集合（[`FileCollection`](https://docs.gradle.org/8.10/userguide/lazy_configuration.html#working_with_files_in_lazy_properties)）。
 
-Configuration in DGP v1:
+DGP v1 中的配置：
 
 ```kotlin
 customAssets = listOf(file("example.png"), file("example2.png"))
 ```
 
-Configuration in DGP v2:
+DGP v2 中的配置：
 
 ```kotlin
 customAssets.from("example.png", "example2.png")
 ```
 
-#### Output directory
+#### 输出目录 {id=output-directory}
 
-Use the `dokka {}` block to specify the output directory for the generated Dokka documentation.
+在 `dokka {}` 块中指定 Dokka 生成的文档的输出目录。
 
-Configuration in DGP v1:
+DGP v1 中的配置：
 
 ```kotlin
 tasks.dokkaHtml {
@@ -407,7 +390,7 @@ tasks.dokkaHtml {
 }
 ```
 
-Configuration in DGP v2:
+DGP v2 中的配置：
 
 ```kotlin
 dokka {
@@ -417,18 +400,15 @@ dokka {
 }
 ```
 
-#### Output directory for additional files
+#### 附加文件的输出目录 {id=output-directory-for-additional-files}
 
-Specify the output directory and include additional files for both single-module and multi-module projects inside the `dokka {}`
-block.
+单模块和多模块项目都可以在 `dokka {}` 块中指定输出目录并引入附加文件。
 
-In DGP v2, the configuration for single-module and multi-module projects is unified. 
-Instead of configuring `dokkaHtml` and `dokkaHtmlMultiModule` tasks separately, specify the settings in `dokkaPublications.html {}`
-within the `dokka {}` block.
+DGP v2 统一了单模块和多模块项目的配置方式。现在只需在 `dokka {}` 块内的 `dokkaPublications.html {}` 中指定设置，无需分别配置 `dokkaHtml` 和 `dokkaHtmlMultiModule` 任务。
 
-For multi-module projects, set the output directory and include additional files (such as `README.md`) in the configuration of the root project.
+对于多模块项目，请在根项目的配置中设置输出目录并引入 `README.md` 等附加文件。
 
-Configuration in DGP v1:
+DGP v1 中的配置：
 
 ```kotlin
 tasks.dokkaHtmlMultiModule {
@@ -437,12 +417,12 @@ tasks.dokkaHtmlMultiModule {
 }
 ```
 
-Configuration in DGP v2:
+DGP v2 中的配置：
 
-The syntax of `build.gradle.kts` files differs from regular `.kt` files (such as those used for custom Gradle plugins) because Gradle's Kotlin DSL uses type-safe accessors.
+Gradle 的 Kotlin DSL 使用类型安全的访问器，因此 `build.gradle.kts` 文件的语法与普通 `.kt` 文件（例如自定义 Gradle 插件的源文件）有所不同。
 
 <tabs group="dokka-configuration">
-<tab title="Gradle configuration file" group-key="gradle">
+<tab title="Gradle Kotlin DSL" group-key="kotlin">
 
 ```kotlin
 // build.gradle.kts
@@ -456,7 +436,7 @@ dokka {
 ```
 
 </tab>
-<tab title="Kotlin file" group-key="kotlin">
+<tab title="Kotlin 自定义插件" group-key="kotlin custom">
 
 ```kotlin
 // CustomPlugin.kt
@@ -481,17 +461,15 @@ abstract class CustomPlugin : Plugin<Project> {
 </tab>
 </tabs>
 
-### Configure Dokka plugins
+### 配置 Dokka 插件 {id=configure-dokka-plugins}
 
-Configuring built-in Dokka plugins with JSON is deprecated in favor of a type-safe DSL. This change improves compatibility 
-with Gradle's incremental build system and improves task input tracking.
+使用 JSON 配置内置 Dokka 插件的方式已弃用，请改用类型安全的 DSL。此变更提高了与 Gradle 增量构建系统的兼容性，也改善了对任务输入的跟踪。
 
-Configuration in DGP v1:
+DGP v1 中的配置：
 
-In DGP v1, Dokka plugins were configured manually using JSON. This approach caused issues with [registering task inputs](https://docs.gradle.org/current/userguide/incremental_build.html) 
-for Gradle up-to-date checks.
+DGP v1 需要通过 JSON 手动配置 Dokka 插件。这种方式在为 Gradle 的最新状态检查[注册任务输入](https://docs.gradle.org/current/userguide/incremental_build.html)时会遇到问题。
 
-Here is an example of the deprecated JSON-based configuration for the [Dokka Versioning plugin](https://kotl.in/dokka-versioning-plugin):
+以下示例展示了[版本管理插件](https://kotl.in/dokka-versioning-plugin)已经弃用的 JSON 配置方式。
 
 ```kotlin
 tasks.dokkaHtmlMultiModule {
@@ -505,9 +483,9 @@ tasks.dokkaHtmlMultiModule {
 }
 ```
 
-Configuration in DGP v2:
+DGP v2 中的配置：
 
-In DGP v2, Dokka plugins are configured using type-safe DSL. To configure Dokka plugins in a type-safe way, use the `pluginsConfiguration{}` block:
+DGP v2 使用类型安全的 DSL 配置 Dokka 插件。请将配置放在 `pluginsConfiguration {}` 块中。
 
 ```kotlin
 dokka {
@@ -520,50 +498,42 @@ dokka {
 }
 ```
 
-For an example of the DGP v2 configuration, see the
-[Dokka's versioning plugin](https://github.com/Kotlin/dokka/tree/master/examples/gradle-v2/versioning-multimodule-example).
+有关 DGP v2 的配置示例，请参阅 [Dokka 版本管理插件](https://github.com/Kotlin/dokka/tree/master/examples/gradle-v2/versioning-multimodule-example)。
 
-DGP v2 allows you to extend its functionality by [configuring custom plugins](https://github.com/Kotlin/dokka/blob/ae3840edb4e4afd7b3e3768a5fddfe8ec0e08f31/examples/gradle-v2/custom-dokka-plugin-example/demo-library/build.gradle.kts).
-Custom plugins enable additional processing or modifications to the documentation generation process.
+你可以通过[配置自定义插件](https://github.com/Kotlin/dokka/blob/ae3840edb4e4afd7b3e3768a5fddfe8ec0e08f31/examples/gradle-v2/custom-dokka-plugin-example/demo-library/build.gradle.kts)扩展 DGP v2 的功能，在生成文档时执行额外的处理或调整生成过程。
 
-### Share Dokka configuration across modules
+### 在子项目之间共享 Dokka 配置 {id=share-dokka-configuration-across-subprojects}
 
-DPG v2 moves away from using `subprojects {}` or `allprojects {}` to share configuration across modules. In future Gradle versions, 
-using these approaches will [lead to errors](https://docs.gradle.org/current/userguide/isolated_projects.html).
+DGP v2 不再建议使用 `subprojects {}` 或 `allprojects {}` 在子项目之间共享配置。未来的 Gradle 版本中，这些做法将[导致错误](https://docs.gradle.org/current/userguide/isolated_projects.html)。
 
-Follow the steps below to properly share Dokka configuration in multi-module projects [with existing convention plugins](#multi-module-projects-with-convention-plugins)
-or [without convention plugins](#multi-module-projects-without-convention-plugins).
+根据多模块项目[已有约定插件](#multi-module-projects-with-convention-plugins)还是[尚未使用约定插件](#multi-module-projects-without-convention-plugins)，按照以下步骤共享 Dokka 配置。
 
-After sharing the Dokka configuration, you can aggregate the documentation from multiple modules into a single output. For more information, see
-[Update documentation aggregation in multi-module projects](#update-documentation-aggregation-in-multi-module-projects).
+共享配置后，可以将多个子项目的文档汇总成一份输出。详见[更新多模块项目的文档汇总方式](#update-documentation-aggregation-in-multi-module-projects)。
 
-> For a multi-module project example, see the [Dokka GitHub repository](https://github.com/Kotlin/dokka/tree/master/examples/gradle-v2/multimodule-example).
+> 如需查看多模块项目示例，请访问 [Dokka 的 GitHub 仓库](https://github.com/Kotlin/dokka/tree/master/examples/gradle-v2/multimodule-example)。
 >
 {style="tip"}
 
-#### Multi-module projects without convention plugins
+#### 尚未使用约定插件的多模块项目 {id=multi-module-projects-without-convention-plugins}
 
-If your project doesn't use convention plugins, you can still share Dokka configurations by directly configuring each module. 
-This involves manually setting up the shared configuration in each module's `build.gradle.kts` file. While this approach is less centralized, 
-it avoids the need for additional setups like convention plugins.
+如果项目没有使用约定插件，可以直接在每个子项目的 `build.gradle.kts` 文件中手动填写相同的配置。这种方式不便于集中管理，但无需额外设置约定插件。
 
-Otherwise, if your project uses convention plugins, you can also share the Dokka configuration in multi-module projects 
-by creating a convention plugin in the `buildSrc` directory, and then applying the plugin to your modules (subprojects).
+如果希望集中管理配置，也可以在 `buildSrc` 目录中创建一个约定插件，再将它应用到各个子项目。
 
-##### Set up the buildSrc directory
+##### 设置 `buildSrc` 目录 {id=set-up-the-buildsrc-directory}
 
-1. In your project root, create a `buildSrc` directory containing two files:
+1. 在项目根目录下创建 `buildSrc` 目录，并在其中创建两个文件。
 
    * `settings.gradle.kts`
    * `build.gradle.kts`
 
-2. In the `buildSrc/settings.gradle.kts` file, add the following snippet:
+2. 在 `buildSrc/settings.gradle.kts` 文件中添加以下代码。
 
    ```kotlin
    rootProject.name = "buildSrc"
    ```
 
-3. In the `buildSrc/build.gradle.kts` file, add the following snippet:
+3. 在 `buildSrc/build.gradle.kts` 文件中添加以下代码。
 
     ```kotlin
     plugins {
@@ -576,16 +546,16 @@ by creating a convention plugin in the `buildSrc` directory, and then applying t
     }
     
     dependencies {
-        implementation("org.jetbrains.dokka:dokka-gradle-plugin:2.0.0")
+        implementation("org.jetbrains.dokka:dokka-gradle-plugin:%dokkaVersion%")
     }   
     ```
 
-##### Set up the Dokka convention plugin
+##### 设置 Dokka 约定插件 {id=set-up-the-dokka-convention-plugin}
 
-After setting up the `buildSrc` directory:
+设置好 `buildSrc` 目录后，按以下步骤操作。
 
-1. Create a `buildSrc/src/main/kotlin/dokka-convention.gradle.kts` file to host the [convention plugin](https://docs.gradle.org/current/userguide/custom_plugins.html#sec:convention_plugins).
-2. In the `dokka-convention.gradle.kts` file, add the following snippet:
+1. 创建 `buildSrc/src/main/kotlin/dokka-convention.gradle.kts` 文件，用于定义[约定插件](https://docs.gradle.org/current/userguide/custom_plugins.html#sec:convention_plugins)。
+2. 在 `dokka-convention.gradle.kts` 文件中添加以下代码。
 
     ```kotlin
     plugins {
@@ -597,12 +567,11 @@ After setting up the `buildSrc` directory:
     }
     ```
 
-   You need to add the shared Dokka [configuration](#adjust-configuration-options) common to all subprojects within the `dokka {}` block.
-   Also, you don't need to specify a Dokka version. The version is already set in the `buildSrc/build.gradle.kts` file.
+   在 `dokka {}` 块中添加所有子项目共用的 Dokka [配置](#adjust-configuration-options)。这里无需指定 Dokka 版本，因为已经在 `buildSrc/build.gradle.kts` 文件中设置了版本。
 
-##### Apply the convention plugin to your modules
+##### 将约定插件应用于子项目 {id=apply-the-convention-plugin-to-your-subprojects}
 
-Apply the Dokka convention plugin across your modules (subprojects) by adding it to each subproject's `build.gradle.kts` file:
+将以下内容添加到每个子项目的 `build.gradle.kts` 文件中，应用 Dokka 约定插件。
 
 ```kotlin
 plugins {
@@ -610,25 +579,23 @@ plugins {
 }
 ```
 
-#### Multi-module projects with convention plugins
+#### 已有约定插件的多模块项目 {id=multi-module-projects-with-convention-plugins}
 
-If you already have convention plugins, create a dedicated Dokka convention plugin following [Gradle's documentation](https://docs.gradle.org/current/userguide/custom_plugins.html#sec:convention_plugins).
+如果已经在使用约定插件，请按照 [Gradle 文档](https://docs.gradle.org/current/userguide/custom_plugins.html#sec:convention_plugins)创建一个专用于 Dokka 的约定插件。
 
-Then, follow the steps to [set up the Dokka convention plugin](#set-up-the-dokka-convention-plugin) and 
-[apply it across your modules](#apply-the-convention-plugin-to-your-modules).
+然后按步骤[设置 Dokka 约定插件](#set-up-the-dokka-convention-plugin)并[将它应用于各个子项目](#apply-the-convention-plugin-to-your-subprojects)。
 
-### Update documentation aggregation in multi-module projects
+### 更新多模块项目的文档汇总方式 {id=update-documentation-aggregation-in-multi-module-projects}
 
-Dokka can aggregate the documentation from multiple modules (subprojects) into a single output or publication.
+Dokka 可以将多个子项目的文档汇总成一份输出或一个发布物。
 
-As [explained](#apply-the-convention-plugin-to-your-modules), apply the Dokka plugin to all documentable subprojects before aggregating the documentation.
+如[前文所述](#apply-the-convention-plugin-to-your-subprojects)，汇总之前，必须为所有要生成文档的子项目应用 Dokka 插件。
 
-Aggregation in DGP v2 uses the `dependencies {}` block instead of tasks and can be added in any `build.gradle.kts` file. 
+DGP v2 使用 `dependencies {}` 块代替任务来配置文档汇总。你可以在任意 `build.gradle.kts` 文件中添加这个块。
 
-In DGP v1, aggregation was implicitly created in the root project. To replicate this behavior in DGP v2, add the `dependencies {}` block 
-in the `build.gradle.kts` file of the root project.
+DGP v1 默认在根项目中隐式配置文档汇总。要在 DGP v2 中实现相同的效果，请在根项目的 `build.gradle.kts` 文件中添加 `dependencies {}` 块。
 
-Aggregation in DGP v1:
+DGP v1 中的汇总配置：
 
 ```kotlin
     tasks.dokkaHtmlMultiModule {
@@ -636,7 +603,7 @@ Aggregation in DGP v1:
     }
 ```
 
-Aggregation in DGP v2:
+DGP v2 中的汇总配置：
 
 ```kotlin
 dependencies {
@@ -645,40 +612,33 @@ dependencies {
 }
 ```
 
-### Change directory of aggregated documentation
+### 更改汇总文档的目录 {id=change-directory-of-aggregated-documentation}
 
-When DGP aggregates modules, each subproject has its own subdirectory within the aggregated documentation.
+DGP 汇总文档时，会为每个子项目创建单独的子目录。
 
-In DGP v2, the aggregation mechanism has been updated to better align with Gradle conventions. 
-DGP v2 now preserves the full subproject directory to prevent conflicts when aggregating 
-documentation in any location.
+为了更好地遵循 Gradle 约定，DGP v2 调整了文档汇总机制。现在会保留完整的子项目目录结构，避免在不同位置汇总文档时发生冲突。
 
-Aggregation directory in DGP v1:
+DGP v1 中的汇总目录：
 
-In DGP v1, aggregated documentation was placed in a collapsed directory structure. 
-For example, given a project with an aggregation in `:turbo-lib` and a nested subproject `:turbo-lib:maths`, 
-the generated documentation was placed under:
+DGP v1 会压缩汇总文档的目录层级。例如，在 `:turbo-lib` 项目中汇总文档时，嵌套子项目 `:turbo-lib:maths` 的文档会生成到以下目录。
 
 ```text
 turbo-lib/build/dokka/html/maths/
 ```
 
-Aggregation directory in DGP v2:
+DGP v2 中的汇总目录：
 
-DGP v2 ensures each subproject has a unique directory by retaining the full project structure. The same aggregated documentation 
-now follows this structure:
+DGP v2 保留完整的项目结构，确保每个子项目都有唯一的目录。同一份汇总文档现在采用以下结构。
 
 ```text
 turbo-lib/build/dokka/html/turbo-lib/maths/
 ```
 
-This change prevents subprojects with the same name from clashing. However, since the directory structure has changed, external links 
-may become outdated, potentially causing `404` errors.
+这项变更避免了同名子项目之间的冲突。不过，目录结构发生变化后，原有的外部链接可能失效，导致 `404` 错误。
 
-#### Revert to the DGP v1 directory behavior
+#### 恢复 DGP v1 的目录结构 {id=revert-to-the-dgp-v1-directory-behavior}
 
-If your project depends on the directory structure used in DGP v1, you can revert this behavior by manually specifying the module directory.
-Add the following configuration to the `build.gradle.kts` file of each subproject:
+如果项目依赖 DGP v1 的目录结构，可以手动指定子项目目录来恢复原有行为。请在每个子项目的 `build.gradle.kts` 文件中添加以下配置。
 
 ```kotlin
 // /turbo-lib/maths/build.gradle.kts
@@ -688,16 +648,16 @@ plugins {
 }
 
 dokka {
-    // Overrides the module directory to match the V1 structure
+    // Overrides the subproject directory to match the V1 structure
     modulePath.set("maths")
 }
 ```
 
-### Generate documentation with the updated task
+### 使用更新后的任务生成文档 {id=generate-documentation-with-the-updated-task}
 
-DGP v2 has renamed the Gradle tasks that generate the API documentation.
+DGP v2 重命名了用于生成 API 文档的 Gradle 任务。
 
-Task in DGP v1:
+DGP v1 中的任务：
 
 ```text
 ./gradlew dokkaHtml
@@ -707,154 +667,81 @@ Task in DGP v1:
 ./gradlew dokkaHtmlMultiModule
 ```
 
-Task in DGP v2:
+DGP v2 中的任务：
 
 ```text
 ./gradlew :dokkaGenerate
 ```
 
-The `dokkaGenerate` task generates the API documentation in the `build/dokka/` directory.
+`dokkaGenerate` 任务会在 `build/dokka/` 目录下生成 API 文档。
 
-In the DGP v2 version, the `dokkaGenerate` task name works for both single and multi-module projects. You can use different tasks
-to generate output in HTML, Javadoc or both HTML and Javadoc. For more information, see [Select documentation output format](#select-documentation-output-format).
+在 DGP v2 中，单模块和多模块项目都使用 `dokkaGenerate` 任务。你还可以通过不同的任务生成 HTML、Javadoc 或两种格式的文档。详见[选择文档输出格式](#select-documentation-output-format)。
 
-### Select documentation output format
+### 选择文档输出格式 {id=select-documentation-output-format}
 
-> The Javadoc output format is in [Alpha](https://kotlinlang.org/docs/components-stability.html#stability-levels-explained).
-> You may find bugs and experience migration issues when using it. Successful integration with tools that accept Javadoc
-> as input is not guaranteed. Use it at your own risk.
+> Javadoc 输出格式处于 [Alpha 阶段](https://kotlinlang.org/docs/components-stability.html#stability-levels-explained)。使用时可能遇到缺陷或迁移问题。Dokka 无法保证生成的文档能与接收 Javadoc 作为输入的工具顺利集成。请自行评估使用风险。
 >
-{style="note"}
+{style="warning"}
 
-The default output format for DGP v2 is HTML. However, you can choose to generate the API documentation in HTML, Javadoc, 
-or both formats at the same time:
+DGP v2 默认输出 HTML 文档。你可以选择生成 HTML 或 Javadoc 格式的 API 文档，也可以同时生成两种格式。
 
-1. Place the corresponding plugin `id` in the `plugins {}` block of your project's `build.gradle.kts` file:
+1. 在项目的 `build.gradle.kts` 文件中，将相应的插件 `id` 添加到 `plugins {}` 块中。
 
    ```kotlin
    plugins {
        // Generates HTML documentation
-       id("org.jetbrains.dokka") version "2.0.0"
+       id("org.jetbrains.dokka") version "%dokkaVersion%"
 
        // Generates Javadoc documentation
-       id("org.jetbrains.dokka-javadoc") version "2.0.0"
+       id("org.jetbrains.dokka-javadoc") version "%dokkaVersion%"
 
        // Keeping both plugin IDs generates both formats
    }
    ```
 
-2. Run the corresponding Gradle task.
+2. 运行相应的 Gradle 任务。
 
-Here is a list of the plugin `id` and Gradle task that correspond to each format:
+下表列出了各输出格式对应的插件 `id` 和 Gradle 任务。
 
-|             | **HTML**                       | **Javadoc**                         | **Both**                          |
+| | **HTML** | **Javadoc** | **两种格式** |
 |-------------|--------------------------------|-------------------------------------|-----------------------------------|
-| Plugin `id` | `id("org.jetbrains.dokka")`    | `id("org.jetbrains.dokka-javadoc")` | Use both HTML and Javadoc plugins |
-| Gradle task | `./gradlew :dokkaGeneratePublicationHtml` | `./gradlew :dokkaGeneratePublicationJavadoc`   | `./gradlew :dokkaGenerate`        |
+| 插件 `id` | `id("org.jetbrains.dokka")` | `id("org.jetbrains.dokka-javadoc")` | 同时应用 HTML 和 Javadoc 插件 |
+| Gradle 任务 | `./gradlew :dokkaGeneratePublicationHtml` | `./gradlew :dokkaGeneratePublicationJavadoc` | `./gradlew :dokkaGenerate` |
 
-> The `dokkaGenerate` task generates documentation in all available formats based on the applied plugins. 
-> If both the HTML and Javadoc plugins are applied, you can choose to generate only HTML by running the `dokkaGeneratePublicationHtml` task, 
-> or only Javadoc by running the `dokkaGeneratePublicationJavadoc` task.
+> `dokkaGenerate` 会根据已应用的插件生成所有可用格式的文档。同时应用 HTML 和 Javadoc 插件时，仍可运行 `dokkaGeneratePublicationHtml` 只生成 HTML 文档，或运行 `dokkaGeneratePublicationJavadoc` 只生成 Javadoc 文档。
 > 
 {style="tip"}
 
-### Address deprecations and removals
+在 IntelliJ IDEA 中，你可能还会看到名为 `dokkaGenerateHtml` 的 Gradle 任务。它是 `dokkaGeneratePublicationHtml` 的别名，两者执行的操作完全相同。
 
-* **Output format support:** DGP v2 only supports HTML and Javadoc output. Experimental formats like Markdown and Jekyll are no longer supported.
-* **Collector task:** `DokkaCollectorTask` has been removed. Now, you need to generate the documentation separately for
-  each subproject and then [aggregate the documentation](#update-documentation-aggregation-in-multi-module-projects) if necessary.
+### 处理已弃用和已移除的功能 {id=address-deprecations-and-removals}
 
-## Finalize your migration
+* **输出格式支持**。DGP v2 仅支持 HTML 和 Javadoc 输出，不再支持 Markdown 和 Jekyll 等实验性格式。
+* **收集任务**。`DokkaCollectorTask` 已移除。现在需要分别为各个子项目生成文档，再根据需要[汇总文档](#update-documentation-aggregation-in-multi-module-projects)。
 
-After you've migrated your project, perform these steps to wrap up and improve performance.
+## 完成迁移 {id=finalize-your-migration}
 
-### Set the opt-in flag
+项目迁移后，请执行以下收尾步骤以改善构建性能。
 
-After successful migration, set the following opt-in flag without helpers in the project's `gradle.properties` file:
+### 设置选择加入标志 {id=set-the-opt-in-flag}
+
+迁移成功后，在项目的 `gradle.properties` 文件中设置以下标志，关闭迁移辅助功能。
 
 ```text
 org.jetbrains.dokka.experimental.gradle.pluginMode=V2Enabled
 ```
 
-If you removed references to Gradle tasks from DGP v1 that are no longer available in DGP v2, 
-you shouldn't see compilation errors related to it.
+如果已经移除对 DGP v2 不再提供的 v1 任务的引用，就不应再看到相关的编译错误。
 
-### Enable build cache and configuration cache
+## 启用构建缓存和配置缓存 {id=enable-build-cache-and-configuration-cache}
 
-DGP v2 now supports Gradle build cache and configuration cache, improving build performance.
+DGP v2 支持 Gradle 的构建缓存和配置缓存，可提高构建性能。
 
-* To enable build cache, follow instructions in the [Gradle build cache documentation](https://docs.gradle.org/current/userguide/build_cache.html#sec:build_cache_enable).
-* To enable configuration cache, follow instructions in the [Gradle configuration cache documentation](https://docs.gradle.org/current/userguide/configuration_cache.html#config_cache:usage:enable ).
+* 要启用构建缓存，请按照 [Gradle 构建缓存文档](https://docs.gradle.org/current/userguide/build_cache.html#sec:build_cache_enable)中的说明操作。
+* 要启用配置缓存，请按照 [Gradle 配置缓存文档](https://docs.gradle.org/current/userguide/configuration_cache.html#config_cache:usage:enable)中的说明操作。
 
-## Troubleshooting
+## 接下来读什么 {id=what-s-next}
 
-In large projects, Dokka can consume a significant amount of memory to generate documentation.
-This can exceed Gradle’s memory limits, especially when processing large volumes of data.
-
-When Dokka generation runs out of memory, the build fails, and Gradle can throw exceptions like `java.lang.OutOfMemoryError: Metaspace`.
-
-Active efforts are underway to improve Dokka's performance, although some limitations stem from Gradle.
-
-If you encounter memory issues, try these workarounds:
-
-* [Increasing heap space](#increase-heap-space)
-* [Running Dokka within the Gradle process](#run-dokka-within-the-gradle-process)
-
-### Increase heap space
-
-One way to resolve memory issues is to increase the amount of Java heap memory for the Dokka generator process. 
-In the `build.gradle.kts` file, adjust the 
-following configuration option:
-
-```kotlin
-    dokka {
-        // Dokka generates a new process managed by Gradle
-        dokkaGeneratorIsolation = ProcessIsolation {
-            // Configures heap size
-            maxHeapSize = "4g"
-        }
-    }
-```
-
-In this example, the maximum heap size is set to 4 GB (`"4g"`). Adjust and test the value to find the optimal setting for your build.
-
-If you find that Dokka requires a considerably expanded heap size, for example, significantly higher than Gradle's own memory usage, 
-[create an issue on Dokka's GitHub repository](https://kotl.in/dokka-issues).
-
-> You have to apply this configuration to each subproject. It is recommended that you configure Dokka in a convention 
-> plugin applied to all subprojects.
->
-{style="note"}
-
-### Run Dokka within the Gradle process
-
-When both the Gradle build and Dokka generation require a lot of memory, they may run as separate processes, 
-consuming significant memory on a single machine.
-
-To optimize memory usage, you can run Dokka within the same Gradle process instead of as a separate process. This 
-allows you to configure the memory for Gradle once instead of allocating it separately for each process.
-
-To run Dokka within the same Gradle process, adjust the following configuration option in the `build.gradle.kts` file:
-
-```kotlin
-    dokka {
-        // Runs Dokka in the current Gradle process
-        dokkaGeneratorIsolation = ClassLoaderIsolation()
-    }
-```
-
-As with [increasing heap space](#increase-heap-space), test this configuration to confirm it works well for your project.
-
-For more details on configuring Gradle's JVM memory, see the [Gradle documentation](https://docs.gradle.org/current/userguide/config_gradle.html#sec:configuring_jvm_memory).
-
-> Changing the Java options for Gradle launches a new Gradle daemon, which may stay alive for a long time. You can [manually stop any other Gradle processes](https://docs.gradle.org/current/userguide/gradle_daemon.html#sec:stopping_an_existing_daemon).
-> 
-> Additionally, Gradle issues with the `ClassLoaderIsolation()` configuration may [cause memory leaks](https://github.com/gradle/gradle/issues/18313). 
->
-{style="note"}
-
-## What's next
-
-* [Explore more DGP v2 project examples](https://github.com/Kotlin/dokka/tree/master/examples/gradle-v2). 
-* [Get started with Dokka](dokka-get-started.md).
-* [Learn more about Dokka plugins](dokka-plugins.md).
+* [查看更多 DGP v2 项目示例](https://github.com/Kotlin/dokka/tree/master/examples/gradle-v2)。
+* [开始使用 Dokka](dokka-get-started.md)。
+* [深入了解 Dokka 插件](dokka-plugins.md)。

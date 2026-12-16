@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd" id="cross-platform-mobile-development" title="什么是跨平台移动开发？" help-id="cross-platform-mobile-development">
+
+    <include-in-head>
+        <![CDATA[
+        <script type="application/ld+json">
+        {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "什么是跨平台移动开发？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "跨平台移动开发（也称为跨平台应用开发）是一种利用同一个代码库来构建能够在多种操作系统上运行的应用的方法。通过在不同平台上共享代码，开发者能够降低开发成本，并更快地将应用推向市场。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "我该如何选择一个跨平台的框架呢？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "根据你团队的技术能力、项目需求以及长期的产品发展目标，选择合适的跨平台框架。例如，对于那些注重性能、可维护性以及原生体验的团队来说，Kotlin Multiplatform 尤其具有吸引力，尤其是当使用 Compose Multiplatform 来编写通用的用户界面代码时。对于熟悉 JavaScript 和 React 的团队而言，React Native 通常是更好的选择，尤其是在进行快速原型设计时。而对于在 .NET 生态系统中工作的开发者来说，.NET MAUI 也是一个非常不错的选择。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kotlin Multiplatform 和 Compose Multiplatform 有什么区别？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Kotlin Multiplatform 是一项核心技术，它能让你在包括 Android、iOS、桌面应用、Web 应用以及服务器端在内的多个平台上共享代码。该技术的重点在于实现代码的重用，同时不会替代原有的原生用户界面，除非你有特殊需求。Compose Multiplatform 是一个基于 Kotlin Multiplatform 构建的可选 UI 框架。它允许你采用与 Jetpack Compose 在 Android 平台上的使用方式类似的现代声明式编程方法，在多个平台上共享你的用户界面设计。通过这一框架，你可以使用同一个代码库为 Android、iOS、桌面应用以及 Web 应用开发出外观美观且具有良好响应能力的用户界面。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "最流行的移动开发框架是什么？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "常用的跨平台移动应用开发框架包括 Kotlin Multiplatform、Flutter、React Native、.NET MAUI 等。你可以了解这些最受欢迎的跨平台技术的详细介绍。"
+      }
+    }
+  ]
+}</script>
+    ]]>
+    </include-in-head>
+
+    <web-summary>了解跨平台移动开发的相关内容，包括其定义、各种框架的对比（Kotlin Multiplatform、Flutter、React Native）以及相关案例分析。</web-summary>
+
+    <tldr>
+        <p>通过跨平台移动开发，你可以使用同一个代码库来构建 iOS 和 Android 应用。</p>
+        <p>通过一次性编写通用的逻辑代码，各团队可以更快地完成开发工作，并同时在这两个平台上推出新功能。</p>
+        <p>性能取决于使用的框架以及你使用了多少共享用户界面元素。现代工具能够提供对原生平台功能的直接访问，但使用这些功能可能仍然需要额外的开发工作。</p>
+    </tldr>
+
+    <p>如今，许多公司都面临着为多个平台构建移动应用的挑战，尤其是同时为 Android 和 iOS 平台开发应用。正因如此，跨平台移动开发解决方案才成为了当前最受欢迎的软件开发趋势之一。</p>
+
+    <p>根据近期的<a href="https://42matters.com/stats">应用市场数据</a>，Google Play 提供超过 230 万款应用，Apple 的 iOS App Store 则提供约 220 万款应用。Android 和 iOS 仍在<a href="https://gs.statcounter.com/os-market-share/mobile/worldwide">全球移动应用分发和使用</a>方面占据主导地位。</p>
+
+    <p>你该如何开发一款同时适用于 Android 和 iOS 用户的移动应用呢？在这篇文章中，你将会了解到为什么越来越多的移动开发工程师会选择跨平台或多平台的开发方式。</p>
+
+    <chapter title="跨平台移动开发：定义与解决方案" id="cross-platform-mobile-development-definition-and-solutions">
+        <p>跨平台移动开发（也称为多平台移动开发）是一种允许开发团队使用同一个通用代码库为多个平台构建应用的方法。工程师们无需分别开发和维护两个完全独立的原生应用，而是编写可以在不同平台上复用的通用代码。</p>
+
+        <p>现代 <a href="cross-platform-frameworks.topic">跨平台框架</a> 这使得开发者能够一次性编写应用的大部分逻辑代码，然后在这些代码在 Android 和 iOS 平台上都能被使用，从而大大减少重复性工作，加快应用的发布速度。例如， <a href="kmp-overview.md">Kotlin Multiplatform</a> 这样，工程师们就可以重新利用他们所有的业务逻辑，而通过 Compose Multiplatform，甚至还可以在不同的平台上复用 UI 代码。</p>
+
+        <p><a href="https://kotlinlang.org/multiplatform/"><img src="discover-kmp.svg" alt="了解 Kotlin Multiplatform" width="600"/></a></p>
+
+        <p>这种高程度的代码共享有助于确保不同平台上的用户体验保持一致，减少重复的开发工作，从而降低长期的维护成本。同时，现代框架也让开发者在需要时能够继续使用原生 API 以及平台专属的功能。</p>
+
+        <p>通过将代码复用与原生集成相结合，跨平台开发为那些希望高效地吸引 Android 和 iOS 用户的企业提供了一种理想的解决方案。</p>
+
+        <chapter title="关键定义" id="key-definitions">
+            <deflist>
+                <def title="渐进式 Web 应用">
+                    A <a href="https://web.dev/explore/progressive-web-apps">渐进式 Web 应用</a>
+                    这是一种 Web 应用，它可以像移动应用一样被安装和使用，但是通过浏览器而不是应用商店来访问的。这类 Web 应用无法原生地访问设备的所有功能。
+                </def>
+
+                <def title="混合应用">
+                    一种将 HTML、CSS 和 JavaScript 嵌入到原生外壳中，从而结合了原生技术与网页技术的应用。
+                </def>
+
+                <def title="Kotlin Multiplatform（KMP）">
+                    一种跨平台技术，能够在 Android、iOS、桌面端、网页端以及服务器端之间共享代码，同时保留原生开发所带来的各种优势。
+                </def>
+
+                <def title="Compose Multiplatform">
+                    这是一个建立在 Kotlin Multiplatform 之上的声明式 UI 框架，它不仅能实现业务逻辑的跨平台共享，还能让 UI 代码在不同平台上得到复用。需要注意的是，Kotlin Multiplatform 本身并不能实现 UI 代码的跨平台共享——这一功能需要借助 Compose Multiplatform 才能实现。
+                </def>
+            </deflist>
+        </chapter>
+
+        <chapter title="构建移动应用有哪些不同的方法？" id="different-approaches-to-mobile-app-development">
+            <p>在过去的十年中，跨平台解决方案取得了显著的进展。早期的混合开发工具，如 Apache Cordova 和 Ionic，使得基于 Web 的代码能够在不同平台上被共享，但这些工具往往性能有限，用户体验也不佳。而像 Kotlin Multiplatform 和 Flutter 这样的现代编译型框架，则能够在实现广泛代码复用的同时，提供接近原生的性能，并允许开发者更深入地利用原生平台的各项功能。</p>
+
+            <p>有几种主要的方法可以用于为 Android 和 iOS 平台开发应用。</p>
+
+              <list type="none">
+                  <li><a href="#1-separate-native-apps-for-each-operating-system">独立的原生应用</a></li>
+                  <li><a href="#2-progressive-web-apps-pwas">渐进式 Web 应用</a></li>
+                  <li><a href="#3-cross-platform-apps">跨平台应用</a></li>
+                  <li><a href="#4-hybrid-apps">混合应用</a></li>
+              </list>
+
+            <chapter title="为不同的操作系统分别开发原生应用" id="1-separate-native-apps-for-each-operating-system">
+                <p>在开发原生应用时，开发者会为特定的操作系统构建相应的应用，并使用专为该平台设计的工具和编程语言：对于 Android 来说，这些语言是 Kotlin 或 Java；而对于 iOS 来说，则是 Swift 或 Objective-C。</p>
+
+                <p>这些工具和语言使你能够利用特定操作系统的各种功能与特性，从而开发出界面直观、响应迅速的应用。但如果你想同时吸引 Android 和 iOS 用户，就必须分别为这两种平台创建不同的应用，而这无疑需要耗费大量的时间和精力。</p>
+            </chapter>
+
+            <chapter title="2. 进阶网络应用" id="2-progressive-web-apps-pwas">
+                <p>渐进式网络应用结合了移动应用的特性与网页开发中使用的技术。简而言之，它们兼具网站和移动应用的优点。开发者使用 JavaScript、HTML、CSS 以及 WebAssembly 等网络技术来构建这类应用。</p>
+
+                <p>Web 应用不需要进行单独的打包或分发，可以直接在线发布。用户可以通过电脑、智能手机或平板电脑上的浏览器来访问这些应用，而无需通过 Google Play 或 App Store 进行安装。</p>
+
+                <p>这里的缺点在于，用户在使用该应用时无法充分利用设备的所有功能，比如通讯录、日历、电话等功能，因此用户体验会受到限制。就应用性能而言，原生应用显然更胜一筹。</p>
+            </chapter>
+
+            <chapter title="3. 跨平台应用" id="3-cross-platform-apps">
+                <p>如前所述，多平台应用被设计为能够在不同的移动平台上以完全相同的方式运行。跨平台框架使你能够编写可共享、可复用的代码，从而用于开发这类应用。</p>
+
+                <p>这种方法具有诸多优势，比如在时间和成本方面都能提高效率。我们将在后面的章节中更详细地探讨跨平台移动开发的优缺点。</p>
+            </chapter>
+
+            <chapter title="4. 混合应用" id="4-hybrid-apps">
+                <p>浏览网站和论坛时，你可能会发现有人将<emphasis>跨平台移动开发</emphasis>与<emphasis>混合移动开发</emphasis>这两个术语混用。严格来说，这种用法并不准确。</p>
+
+                <p>对于跨平台应用而言，移动工程师可以编写一次代码，然后在不同的平台上复用它。而混合应用开发则是一种结合了原生技术与网页技术的开发方法。这种开发方式要求你将用 HTML、CSS 或 JavaScript 等网页开发语言编写的代码嵌入到原生应用中。借助 Ionic Capacitor 或 Apache Cordova 这类框架，以及一些额外的插件，你就可以实现这一目标——这些插件能够帮助你访问目标平台的原生功能。</p>
+
+                <p>跨平台开发与混合开发唯一的共同点就是代码可以共享。就性能而言，混合应用远无法与原生应用相媲美。由于混合应用使用的是同一个代码库，因此某些功能会专门针对特定的操作系统进行设计，而在其他操作系统中就无法正常使用。</p>
+            </chapter>
+        </chapter>
+
+        <chapter title="原生应用还是跨平台应用：如何选择？" id="native-or-cross-platform-app-development-a-longstanding-debate">
+            <p><a href="native-and-cross-platform.topic">关于原生开发与跨平台开发的争论</a>这一问题在技术界仍未得到解决。这两种技术都在不断发展中，它们各自具有自身的优势与局限性。</p>
+
+            <p>一些专家仍然更倾向于使用原生移动开发技术，而非跨平台解决方案；他们认为，原生应用在性能和用户体验方面具有明显优势，这些正是其最显著的好处所在。</p>
+
+            <p>如今，许多企业都希望更快地在 Android 和 iOS 上推出新功能。Kotlin Multiplatform 等跨平台开发技术正好能满足这一需求。Duolingo 等企业已经<a href="https://youtu.be/RJtiFt5pbfs?si=jNBydHcHPw-IIEVZ">看到了实际成效</a>。正如其客户端平台团队的 John Rodriguez 所说：</p>
+
+            <note>
+                <p>对于 Duolingo 来说，一个令人振奋的趋势是：我们在内部越广泛地使用 Kotlin Multiplatform，发布新功能的速度就越快。事实证明，一旦你掌握了某项技术，你就会变得非常熟练。[…]现在，我们对这项技术的信心大大增强了，我们也在不断积累相关经验。</p>
+            </note>
+
+            <p><a href="https://kotlinlang.org/case-studies/?type=multiplatform"><img src="kmp-use-cases-1.svg" alt="了解 Kotlin Multiplatform 的应用案例" width="600"/></a></p>
+        </chapter>
+    </chapter>
+
+    <chapter title="跨平台移动开发真的适合你吗？" id="is-cross-platform-mobile-development-right-for-you">
+        <p>跨平台开发之所以被人们选择，往往不仅是因为技术方面的原因，也因为它所带来的商业优势。通过在不同平台上共享代码，开发团队可以减少重复性的开发工作，加快新功能的推出速度，并简化后续的维护工作。</p>
+
+        <chapter title="跨平台移动开发的优势" id="benefits-of-cross-platform-mobile-development">
+            <p>企业选择这种方式而非其他选项，其中原因有很多。</p>
+
+              <list type="none">
+                  <li><a href="#1-reusable-code">可复用的代码</a></li>
+                  <li><a href="#2-time-savings">节省时间</a></li>
+                  <li><a href="#3-effective-resource-management">有效的资源管理</a></li>
+                  <li><a href="#4-attractive-opportunities-for-developers">为开发者提供了许多极具吸引力的机会。</a></li>
+                  <li><a href="#5-opportunity-to-reach-wider-audiences">有机会吸引更广泛的受众群体</a></li>
+                  <li><a href="#6-quicker-time-to-market-and-customization">更快的上市速度以及更高的定制化程度</a></li>
+              </list>
+
+            <chapter title="1. 可复用的代码" id="1-reusable-code">
+                <p>通过跨平台编程，移动工程师无需为每个操作系统编写新的代码。使用同一个代码库可以让开发者节省在重复性任务上花费的时间，比如 API 调用、数据存储、数据序列化以及数据分析功能的实现等。</p>
+
+                <p>像 Kotlin Multiplatform 这样的技术可以让你只需编写一次代码，就能实现应用的数据层、业务逻辑层和展示层。或者，你也可以逐步采用 Kotlin Multiplatform。选择那些经常发生变化、且容易出现不同平台间同步问题的逻辑部分（比如过滤或排序功能），将其开发成跨平台的代码，然后以共享模块的形式集成到你的项目中。</p>
+
+                <p>在 JetBrains，我们会定期开展 Kotlin Multiplatform 相关调查，询问社区成员们在不同平台上会共享哪些代码部分。</p>
+
+                <img src="survey-results-q1-q2-22.png" alt="Kotlin Multiplatform 用户可以在不同平台上共享某些代码片段" width="700"/>
+            </chapter>
+
+            <chapter title="2. 节省时间" id="2-time-savings">
+                <p>由于应用逻辑的很多部分可以在不同平台上共享，开发者就可以避免重复编写相同的功能代码。这样一来，开发工作量就会减少，各个团队也能更快地为这两个平台推出新功能。</p>
+            </chapter>
+
+            <chapter title="3. 有效的资源管理" id="3-effective-resource-management">
+                <p>使用同一个代码库有助于团队更高效地管理资源。团队无需为 iOS 和 Android 分别维护不同的代码库和开发流程，而是可以共同开发共享组件，从而将精力集中在构建产品功能上，而避免重复劳动。</p>
+            </chapter>
+
+            <chapter title="4. 为开发者提供了极具吸引力的发展机会" id="4-attractive-opportunities-for-developers">
+                <p>许多移动工程师认为，现代的跨平台技术是产品技术架构中不可或缺的重要组成部分。当开发者需要反复执行一些繁琐、常规性的任务（比如 JSON 解析）时，工作会变得枯燥无味。然而，新的技术和任务能够重新激发他们的热情与动力，让他们重新对工作产生兴趣。因此，拥有先进的现代技术架构实际上能够帮助你更轻松地组建移动开发团队，并让团队成员保持长期的热情与积极性。</p>
+            </chapter>
+
+            <chapter title="5. 有机会吸引更广泛的受众群体" id="5-opportunity-to-reach-wider-audiences">
+                <p>你不必在不同的平台之间做出选择。由于你的应用兼容多种操作系统，因此你可以同时满足 Android 和 iOS 用户的需求，从而最大限度地扩大自己的覆盖范围。</p>
+            </chapter>
+
+            <chapter title="6. 更快的上市速度以及更高的定制化程度" id="6-quicker-time-to-market-and-customization">
+                <p>由于你不需要为不同的平台构建不同的应用，因此你可以更快地开发并推出你的产品。此外，如果你的应用需要进行定制或修改，程序员也可以更轻松地对代码库中的特定部分进行小幅调整。这样一来，你也能更快地响应用户的反馈。</p>
+            </chapter>
+        </chapter>
+
+        <chapter title="跨平台开发方式所面临的挑战" id="challenges-of-a-cross-platform-development-approach">
+            <p>所有解决方案都存在各自的局限性。一些技术界人士认为，跨平台开发在性能方面仍然存在问题。此外，项目负责人也可能担心，过分专注于优化开发流程可能会对应用的用户体验产生负面影响。</p>
+
+            <p>然而，随着相关基础技术的不断改进，跨平台解决方案正变得越来越稳定、适应性强且使用起来更加灵活。</p>
+
+            <p>另一个常见的顾虑是，多平台开发可能难以支持各平台的原生功能。借助 Kotlin 的<a href="multiplatform-expect-actual.md">预期声明与实际声明</a>机制，Kotlin Multiplatform 应用可以访问平台专属 API。你可以在通用代码中声明各平台都应提供的函数，再分别提供实际实现。得益于 Kotlin 与 Java 及 Objective-C/Swift 的互操作性，这些实现可以直接与平台专属库交互。</p>
+            <p>随着现代多平台框架的不断发展，它们越来越能够帮助移动开发者创造出类似原生应用的使用体验。如果一个应用的设计得当，用户根本无法察觉其中存在的差异。然而，你的产品的质量在很大程度上取决于你所选择的跨平台应用开发工具。</p>
+        </chapter>
+    </chapter>
+
+    <chapter title="跨平台框架对比" id="cross-platform-framework-comparison">
+        <p>有一些框架允许开发者使用共享代码库来构建跨平台的移动应用。虽然这些框架的目的都是为了减少 Android 开发和 iOS 开发之间的重复工作，但它们在使用的编程语言、渲染方式、性能特点以及生态系统的成熟度方面存在差异。</p>
+
+        <p>以下概述对比了目前一些最为广泛应用的跨平台框架。</p>
+
+        <table style="both">
+            <tr>
+                <td width="160"></td>
+                <td width="50"><b>语言</b></td>
+                <td width="230"><b>跨平台代码共享</b></td>
+                <td width="140"><b>社区的成熟度</b></td>
+                <td width="130"><b>应用示例</b></td>
+            </tr>
+            <tr>
+                <td><b>Kotlin Multiplatform</b></td>
+                <td>Kotlin</td>
+                <td>
+                    能够在不同平台上灵活地共享业务逻辑和用户界面代码，同时在必要时仍保留原生平台的代码。
+                </td>
+                <td>发展迅速</td>
+                <td>
+                    Duolingo、McDonald's、Forbes、Philips、H&amp;M、Bolt
+                </td>
+            </tr>
+            <tr>
+                <td><b>Flutter</b></td>
+                <td>Dart</td>
+                <td>
+                    大多数应用逻辑和用户界面设计都是通过同一个 Dart 代码库来实现和共享的。
+                </td>
+                <td>规模庞大且成熟</td>
+                <td>
+                    eBay Motors、阿里巴巴、Google Pay 以及字节跳动的应用
+                </td>
+            </tr>
+            <tr>
+                <td><b>React Native</b></td>
+                <td>
+                    JavaScript、TypeScript
+                </td>
+                <td>
+                    从单个功能到完整的应用，这些业务逻辑和用户界面组件都可以在不同的平台上被共享使用。
+                </td>
+                <td>规模庞大且成熟</td>
+                <td>
+                    Microsoft Office、Teams、Xbox Game Pass、Facebook、Instagram
+                </td>
+            </tr>
+            <tr>
+                <td><b>.NET MAUI</b></td>
+                <td>C#、XAML</td>
+                <td>
+                    在同一代码库中，跨不同平台的业务逻辑和用户界面设计可以共享。
+                </td>
+                <td>成熟</td>
+                <td>
+                    NBC Sports Next、Escola Agil、Azure App
+                </td>
+            </tr>
+            <tr>
+                <td><b>Ionic</b></td>
+                <td>JavaScript</td>
+                <td>
+                    大部分应用逻辑和用户界面都是通过一个基于 Web 的代码库来实现的，而原生功能则是通过插件来提供的。
+                </td>
+                <td>成熟</td>
+                <td>
+                    T-Mobile、BBC 儿童应用、EA 游戏
+                </td>
+            </tr>
+            <tr>
+                <td><b>NativeScript</b></td>
+                <td>
+                    JavaScript、TypeScript
+                </td>
+                <td>
+                    大多数应用逻辑以及跨平台通用的用户界面设计，都是通过同一个 JavaScript 或 TypeScript 代码库来实现开发的。
+                </td>
+                <td>成熟</td>
+                <td>
+                    Daily Nanny、Groov、Breethe
+                </td>
+            </tr>
+        </table>
+
+        <p>你也可以查看关于<a href="cross-platform-frameworks.topic">最受欢迎的跨平台技术</a>的更详细的概述。</p>
+
+        <p><b>Kotlin Multiplatform</b></p>
+        <p>Kotlin Multiplatform 使开发团队能够使用 Kotlin 在多个平台上共享应用逻辑。借助 Compose Multiplatform，开发者可以共享高达 100%的应用代码，包括用户界面相关代码；同时，在需要时仍可与原生 API 进行集成。这种开发方式让团队能够基于同一个代码库为 Android、iOS、桌面端和 Web 平台构建应用，且这些应用依然具备原生应用所具备的功能。</p>
+
+        <p><a href="get-started.topic"><img src="get-started-with-kmp.svg" alt="开始使用 Kotlin Multiplatform" width="600"/></a></p>
+
+        <p><b>Flutter</b></p>
+        <p>Flutter 是 Google 开发的一款跨平台框架，它使用 Dart 编程语言以及自己开发的渲染引擎。由于 Flutter 能够控制 UI 的渲染过程，因此它能够在不同的平台上提供一致的外观效果和出色的性能。详细了解<a href="kotlin-multiplatform-flutter.md">Kotlin Multiplatform 与 Flutter</a>，就能更好地理解 Flutter 的功能特点，从而为你的多平台项目选择最合适的解决方案。</p>
+
+        <p><b>React Native</b></p>
+        <p>React Native 使开发者能够使用 JavaScript 和 React 库来构建移动应用。它在通过 JavaScript 运行时执行逻辑的同时，还能渲染原生 UI 组件，因此对于那些具有 Web 开发经验的团队来说，这款技术非常受欢迎。请查看<a href="kotlin-multiplatform-react-native.topic">Kotlin Multiplatform 与 React Native</a>中的概述，它可能会帮助你为你的产品和团队选择最适合的技术方案。</p>
+
+        <p><b>.NET MAUI</b></p>
+        <p>.NET MAUI 是微软推出的一款跨平台框架，开发者可以利用 C#以及.NET 生态系统来构建原生移动应用和桌面应用。该框架允许开发者使用同一个代码库来针对 Android、iOS、macOS 和 Windows 平台进行开发，并且能与 Visual Studio 等开发工具紧密集成。</p>
+
+        <p><b>Ionic</b></p>
+        <p>Ionic 是一个混合移动框架，它使用了 HTML、CSS 和 JavaScript 等 Web 技术。应用在 WebView 中运行，并通过插件或原生桥接机制来访问设备的各种功能，因此对于那些具有丰富 Web 开发经验的团队来说，Ionic 是一个非常不错的选择。</p>
+
+        <p><b>NativeScript</b></p>
+        <p>NativeScript 是一个开源框架，允许开发者使用 JavaScript 或 TypeScript 来构建原生移动应用。该框架能够渲染真正的原生用户界面组件，并提供对平台 API 的直接访问权限，从而使开发者能够打造出具备原生性能和用户体验的跨平台应用。</p>
+    </chapter>
+
+    <chapter title="Kotlin Multiplatform 在现实世界中的应用案例" id="real-world-kotlin-multiplatform-examples">
+        <p>Duolingo、麦当劳、Netflix、9GAG、VMware、Cash App 和飞利浦等大企业都在<a href="use-cases-examples.md">逐步采用 Kotlin Multiplatform</a>，并在保持原生性能和平台专属体验的同时获得了显著收益。有些企业通过共享现有 Kotlin 代码中的关键部分来提高应用稳定性。另一些企业则在保证质量的前提下尽可能复用代码，统一移动端、桌面端、Web 和电视端的应用逻辑，同时保留各平台的原生界面。以下是一些实际案例。</p>
+
+        <p><b>Duolingo</b></p>
+        <p>Duolingo 使用 Kotlin Multiplatform 来加速其在不同移动平台上的开发进度。该公司每周都会为在 176 个国家中拥有超过 4000 万日活跃用户的 Android 和 iOS 用户推送更新，开发团队表示，Kotlin Multiplatform 确实帮助他们更高效地在各个平台上推出新功能。<a href="https://youtu.be/RJtiFt5pbfs?si=b8mndETdH-tplZQA">观看完整视频</a></p>
+
+        <p><b>麦当劳</b></p>
+        <p>开发 McDonald’s 应用的 Umain 团队最初在支付功能中使用了 Kotlin Multiplatform，后来将这一技术应用到了整个移动应用中。在采用了共享的 Kotlin 代码后，该团队发现应用的崩溃次数减少了，而且跨平台的性能也得到了提升。这一转变还有助于该团队从原本独立的 Android 团队和 iOS 团队转变为一个更加统一的移动开发团队。<a href="https://youtu.be/uCkYZ-PvCmw?si=eLG2rmq5Hw3yvt0i">观看完整视频</a></p>
+
+        <p><b>Forbes</b></p>
+        <p>由于 iOS 和 Android 系统在逻辑实现上有超过 80%的部分是相同的，因此《福布斯》现在能够在这两个平台上同时推出新功能，同时也保留了根据具体平台需求对功能进行定制的灵活性。这种做法使得开发团队能够更快地开展创新工作，并及时响应市场的变化。<a href="https://www.forbes.com/sites/forbes-engineering/2023/11/13/forbes-mobile-app-shifts-to-kotlin-multiplatform/">阅读完整的故事</a></p>
+
+        <p><a href="https://kotlinlang.org/case-studies/?type=multiplatform"><img src="kmp-use-cases-1.svg" alt="了解 Kotlin Multiplatform 的应用案例" width="600"/></a></p>
+
+        <p>你也可以了解一下<a href="multiplatform-reasons-to-try.md">开发者为何应该在现有项目或新项目中考虑使用 Kotlin Multiplatform</a>，以及它为何会持续受到人们的关注。</p>
+    </chapter>
+
+    <chapter title="常见问题解答" id="frequently-asked-questions">
+        <p><b>问：什么是跨平台移动开发？</b></p>
+        <p>答：跨平台移动开发（也称为跨平台应用开发）是一种利用同一个代码库来构建能够在多种操作系统上运行的应用的方法。通过在不同平台上共享代码，开发者能够降低开发成本，并更快地将应用推向市场。</p>
+
+        <p><b>问：如何选择一款跨平台框架？</b></p>
+        <p>答：根据团队的技术能力、项目需求以及长期的产品发展目标来选择合适的跨平台框架。例如，对于那些注重性能、可维护性以及原生体验的团队来说，Kotlin Multiplatform 尤其具有吸引力，尤其是当使用 Compose Multiplatform 来编写通用的用户界面代码时。对于熟悉 JavaScript 和 React 的团队而言，React Native 通常是更好的选择，尤其是在进行快速原型开发时。而对于在 .NET 生态系统中工作的开发者来说，.NET MAUI 也是一个非常不错的选择。</p>
+
+        <p><b>问：Kotlin Multiplatform 与 Compose Multiplatform 有什么区别？</b></p>
+        <p>答：<a href="https://kotlinlang.org/multiplatform/">Kotlin Multiplatform</a> 是一种核心技术，它能让你在包括 Android、iOS、桌面应用、Web 应用以及服务器端在内的多个平台上共享代码。该技术的重点在于代码的重用，除非你有特殊需求，否则不会替换原有的原生用户界面。<a href="https://kotlinlang.org/compose-multiplatform/">Compose Multiplatform</a> 是一个基于 Kotlin Multiplatform 构建的可选 UI 框架。它允许你采用与 Jetpack Compose 在 Android 平台上的开发方式类似的现代声明式编程模型，在多个平台上共享你的用户界面设计。通过这一框架，你可以使用同一个代码库为 Android、iOS、桌面应用以及 Web 应用构建外观美观且具有良好响应能力的用户界面。</p>
+
+        <p><b>问：目前最受欢迎的移动开发框架是什么？</b></p>
+        <p>答：常用的跨平台移动应用开发框架包括 Kotlin Multiplatform、Flutter、React Native、.NET MAUI 等。你可以查看 <a href="cross-platform-frameworks.topic">最流行的跨平台技术概述</a>，以便找到最适合你需求的那一个框架。</p>
+
+        <p>如果团队在引入新的跨平台技术时需要帮助，请参阅指南《<a href="multiplatform-introduce-your-team.md"><i>如何向团队介绍多平台开发</i></a>》。</p>
+
+        <p><a href="get-started.topic"><img src="get-started-with-kmp.svg" alt="开始使用 Kotlin Multiplatform" width="600"/></a></p>
+    </chapter>
+
+    <chapter title="总结" id="conclusion">
+        <p>随着跨平台开发解决方案的不断发展，它们的各种局限性与它们所带来的好处相比，已经变得微不足道了。市场上存在着多种不同的技术，每种技术都适用于不同的工作流程和需求。本文中提到的这些工具，都能为那些考虑尝试跨平台开发的团队提供有力的支持。</p>
+
+        <p>归根结底，仔细考虑你具体的业务需求、目标以及任务，明确你希望通过该应用实现哪些目标，这些都会有助于你找到最适合自己的解决方案。</p>
+    </chapter>
+</topic>

@@ -1,22 +1,19 @@
-[//]: # (title: Work with collections in Spring Boot project)
+[//]: # (title: 在 Spring Boot 项目中处理集合)
 
 <tldr>
-    <p>This is a part of the <strong>Getting started with Spring Boot and Kotlin</strong> tutorial. Before proceeding, make sure you've completed previous steps:</p><br/>
-    <p><a href="jvm-create-project-with-spring-boot.md">Create a Spring Boot project with Kotlin</a><br/><a href="jvm-spring-boot-add-data-class.md">Add a data class to Spring Boot project</a><br/><strong>Add database support for Spring Boot project</strong><br/></p>
+    <p>本节是<strong>Spring Boot 和 Kotlin 入门</strong>教程的一部分。继续之前，请确保已完成前面的步骤。</p><br/>
+    <p><a href="jvm-create-project-with-spring-boot.md">使用 Kotlin 创建 Spring Boot 项目</a><br/><a href="jvm-spring-boot-add-data-class.md">为 Spring Boot 项目添加数据类</a><br/><strong>为 Spring Boot 项目添加数据库支持</strong><br/></p>
 </tldr>
 
-In this part, you will learn how to perform various operations on collections in Kotlin.
-While in many cases SQL can help with data operations such as filtering and sorting, in real-life applications, we often have to work with collections to manipulate data.
+本节介绍如何在 Kotlin 中对集合执行各种操作。虽然筛选、排序等操作通常可以用 SQL 完成，但在实际应用中，我们也经常需要直接操作集合来处理数据。
 
-Below you will find some useful receipts for working with collections based on the data objects that is already present in our demo application.
-In all the examples we assume to start with retrieving all the messages stored in the database by calling `service.findMessages()` function, and then perform various operations to filter, sort, group, or transform the list of messages.
+下面以示例应用中已有的数据对象为例，介绍一些实用的集合处理技巧。每个示例都先调用 `service.findMessages()` 函数，获取数据库中存储的全部消息，然后对消息列表进行筛选、排序、分组或转换。
 
-## Retrieving elements
+## 获取元素 {id=retrieving-elements}
 
-Kotlin collections provide a set of functions for retrieving single elements from collections.
-It's possible to retrieve a single element from collection either by position or by a matching condition.
+Kotlin 集合提供了一组用于获取单个元素的函数。可以按位置获取元素，也可以按条件查找匹配的元素。
 
-For instance, retrieving the first and last elements of a collection is made possible with the corresponding functions, `first()` and `last()`:
+例如，使用 `first()` 和 `last()` 函数可以分别获取集合中的第一个和最后一个元素：
 
 ```kotlin
 @GetMapping("/firstAndLast")
@@ -26,12 +23,11 @@ fun firstAndLast(): List<Message> {
 }
 ```
 
-In the example above, retrieve the collection's first and last elements and create a new list of two elements that will be serialized into a JSON document.
+上例取出集合中的首尾元素，用它们创建一个包含两个元素的新列表。随后，这个列表会被序列化为 JSON 文档。
 
-To retrieve an element at a specific position, you can use [`elementAt()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/element-at.html) function.
+要获取指定位置的元素，可以使用 [`elementAt()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/element-at.html) 函数。
 
-Both `first()` and `last()` functions also let you search a collection for elements matching a given predicate.
-For example, here's how to find the first `Message` instance in the list where the length of the message is longer than ten characters:
+`first()` 和 `last()` 函数还可以根据给定的谓词在集合中查找元素。例如，要找出列表中第一个消息文本长度大于 10 的 `Message` 实例，可以这样写：
 
 ```kotlin
 @GetMapping("/firstMessageLongerThan10")
@@ -41,10 +37,7 @@ fun firstMessageLongerThan10(): Message {
 }
 ```
 
-Of course, it might be the case that there are no messages that are longer than the given character limit.
-In this case, the code above would produce NoSuchElementException.
-Alternatively, you can use `firstOrNull()` function to return null in case there is no matching element in the collection.
-It is then the programmer's responsibility to check the result if it's null or not:
+消息列表中可能没有文本长度超过指定限制的消息。这时，上面的代码会抛出 `NoSuchElementException`。可以改用 `firstOrNull()` 函数，在没有匹配元素时返回 `null`。此时需要自行检查结果是否为 `null`：
 
 ```kotlin
 @GetMapping("/retrieveFirstMessageLongerThan10")
@@ -57,11 +50,9 @@ fun firstMessageOrNull(): Message {
 
 ```
 
-## Filtering elements
+## 筛选元素 {id=filtering-elements}
 
-_Filtering_ is one of the most popular tasks in collection processing.
-The standard library contains a group of extension functions that let you filter collections in a single call.
-These functions leave the original collection unchanged and produce a new collection with the filtered elements:
+_筛选_ 是最常见的集合操作之一。标准库提供了一组扩展函数，只需调用一次就能筛选集合。这些函数保留原集合不变，返回一个只包含筛选结果的新集合：
 
 ```kotlin
 @GetMapping("/filterMessagesLongerThan10")
@@ -71,17 +62,13 @@ fun filterMessagesLongerThan10(): List<Message> {
 }
 ```
 
-This code looks very similar to the example where you used `first()` function to find the single element with a text length greater than 10.
-The difference is that `filter()` returns a list of the elements matching a condition.
+这段代码与前面使用 `first()` 查找文本长度大于 10 的第一条消息的代码很相似。区别在于，`filter()` 会返回包含所有匹配元素的列表。
 
-## Sorting elements
+## 元素排序 {id=sorting-elements}
 
-The order of elements is an important aspect of certain collection types.
-Kotlin's standard library provides a number of functions for sorting in various ways: natural, custom, reverse, and random order.
+对于某些集合类型，元素的排列顺序十分重要。Kotlin 标准库提供了多种排序函数，支持自然顺序、自定义顺序、逆序和随机顺序。
 
-For instance, let's sort the messages in the list by the last letter.
-This is possible by using `sortedBy()` function that uses a selector to extract the required value from the collection objects.
-The comparison of the elements in the list will then be made based on the extracted values:
+例如，要按消息文本的最后一个字符对列表排序，可以使用 `sortedBy()` 函数。它会通过选择器从每个元素中提取排序依据，然后使用提取出的值比较元素：
 
 ```kotlin
 @GetMapping("/sortByLastLetter")
@@ -91,14 +78,11 @@ fun sortByLastLetter(): List<Message> {
 }
 ```
 
-## Grouping elements
+## 元素分组 {id=grouping-elements}
 
-Grouping may require implementing some pretty complex logic, of how the elements should be grouped together.
-The [`groupBy()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/group-by.html) function takes a lambda and returns a `Map`.
-In this map, each key is the lambda result, and the corresponding value is the `List` of elements on which this result is returned.
+元素的分组规则有时相当复杂。[`groupBy()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/group-by.html) 函数接收一个 Lambda 表达式，返回一个 `Map`。映射中的每个键都是 Lambda 表达式的一个计算结果，对应的值则是一个 `List`，包含产生该结果的所有元素。
 
-Let's group the messages by matching the specific words, for instance, "hello" and "bye".
-If message's text does not contain any of the provided words, then you'll add it to a separate group called "other":
+下面根据消息中包含的单词来分组。例如，查找 `"hello"` 和 `"bye"`。如果消息文本中没有出现任何指定的单词，就将它放入单独的 `"other"` 组：
 
 ```kotlin
 @GetMapping("/groups")
@@ -116,13 +100,11 @@ fun groups(): Map<String, List<Message>> {
 }
 ```
 
-## Transformation operations
+## 转换操作 {id=transformation-operations}
 
-A common task with collections is to transform the collection elements from one type to another.
-Of course, Kotlin standard library provides a number of [transformation functions](collection-transformations.md) for such tasks.
+将集合元素从一种类型转换为另一种类型是常见的集合操作。Kotlin 标准库为此提供了多种[转换函数](collection-transformations.md)。
 
-For instance, let's transform a list of `Message` objects into a list of String objects which are composed by concatenating the `id` and the `text` body of the message.
-For that, we can use `map()` function that applies the given lambda function to each subsequent element and returns the list of the lambda results:
+例如，我们可以将 `Message` 对象列表转换为字符串列表，每个字符串由相应消息的 `id` 和 `text` 拼接而成。调用 `map()` 函数即可对每个元素依次应用给定的 Lambda 表达式，并返回由计算结果组成的列表：
 
 ```kotlin
 @GetMapping("/transformMessagesToListOfStrings")
@@ -132,10 +114,9 @@ fun transformMessagesToListOfStrings(): List<String> {
 }
 ```
 
-## Aggregate operations
+## 聚合操作 {id=aggregate-operations}
 
-An aggregation operation computes a single value from a collection of values.
-An example of an aggregation operation is calculating the average of the length of all messages:
+聚合操作将集合中的多个值汇总为一个值。例如，计算所有消息的平均长度：
 
 ```kotlin
 @GetMapping("/averageMessageLength")
@@ -145,14 +126,13 @@ fun averageMessageLength(): Double {
 }
 ```
 
-First, use the `map()` function to convert the list of messages to the list of values that represent the length of each message.
-Then you can use the average function to calculate the final result.
+先使用 `map()` 函数将消息列表转换为消息长度列表，再使用 `average()` 函数计算平均值。
 
-The other examples of the aggregate functions are `mix()`, `max()`, `sum()`, and `count()`.
+其他常见的聚合函数包括 `min()`、`max()`、`sum()` 和 `count()`。
 
-For more specific cases, there are the functions [`reduce()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/reduce.html) and [`fold()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/fold.html) that apply the provided operation to the collection elements sequentially and return the accumulated result.
+如果需要自定义聚合逻辑，可以使用 [`reduce()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/reduce.html) 和 [`fold()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/fold.html) 函数。它们依次对集合元素应用给定的操作，并返回累积结果。
 
-For instance, let's find a message with the longest text in it:
+例如，找出文本最长的消息：
 
 ```kotlin
 @GetMapping("findTheLongestMessage")
@@ -164,6 +144,6 @@ fun reduce(): Message {
 }
 ```
 
-## Next step
+## 下一步 {id=next-step}
 
-Go to the [next section](jvm-spring-boot-using-crudrepository.md).
+前往[下一节](jvm-spring-boot-using-crudrepository.md)。

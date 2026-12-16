@@ -1,18 +1,12 @@
-[//]: # (title: Consistency)
+[//]: # (title: 一致性)
 
-Consistency is crucial in API design to ensure ease of use. By maintaining consistent parameter order, naming conventions,
-and error handling mechanisms, your library will be more intuitive and reliable for users. Following these best practices
-helps avoid confusion and misuse, leading to a better developer experience and more robust applications.
+一致性是 API 易用性的关键。统一参数顺序、命名约定和错误处理机制，能让用户更容易理解库的行为，也更有把握正确使用它。这些做法有助于减少困惑和误用，改善开发体验，让应用更加健壮。
 
-## Preserve parameter order, naming and usage
+## 保持参数顺序、命名和用法一致 {id=preserve-parameter-order-naming-and-usage}
 
-When designing a library, maintain consistency in the ordering of arguments, the naming scheme, and the use of overloading.
-For example, if one of your existing methods has `offset` and `length` parameters, you should not switch to alternatives like
-`startIndex` and `endIndex` for a new method unless there is a compelling reason.
+设计库时，请统一参数顺序、命名方式和函数重载的使用方式。例如，已有方法用 `offset` 和 `length` 指定范围，除非有充分的理由，新方法也应沿用这一约定，避免改用 `startIndex` 和 `endIndex`。
 
-Overloaded functions provided by the library should behave identically.
-Users expect the behavior to remain consistent when they change the type of a value they pass into your library.
-For example, these calls all create identical instances, as the input is semantically the same:
+同一函数的各个重载应当对含义相同的输入表现出相同的行为。用户通常期望仅改变传入值的类型不会影响结果。例如，下面三次调用的输入含义相同，创建的实例也彼此相等。
 
 ```kotlin
 BigDecimal(200)
@@ -20,16 +14,13 @@ BigDecimal(200L)
 BigDecimal("200")
 ```
 
-Avoid mixing parameter names like `startIndex` and `stopIndex` with synonyms like `beginIndex` and `endIndex`.
-Similarly, choose one term for values in collections, such as `element`, `item`, `entry`, or `entity`, and stick with it.
+避免将 `startIndex`、`stopIndex` 和含义相近的 `beginIndex`、`endIndex` 混用。同样，指代集合中的值时，从 `element`、`item`、`entry`、`entity` 等名称中选定一个并始终沿用。
 
-Name related methods consistently and predictably. As an example, the Kotlin standard library contains pairs like
-`first` and `firstOrNull`, `single` or `singleOrNull`.
-These pairs clearly indicate that some might return `null` while others might throw an exception.
-Parameters should be declared from the general to the specific, so essential inputs appear first and optional inputs last.
-For example, in [`CharSequence.findAnyOf`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/find-any-of.html) the `strings` collection goes first, followed by the `startIndex`, and finally the `ignoreCase` flag.
+相关方法的命名应当有规律，让用户能从名称推测行为。例如，Kotlin 标准库提供了 `first` 和 `firstOrNull`、`single` 和 `singleOrNull` 这样成对的函数。用户可以看出，在找不到符合要求的元素时，带 `OrNull` 后缀的版本可能返回 `null`，另一个版本则可能抛出异常。
 
-Consider a library managing employee records, and provides the following API to search for employees:
+参数应按从一般到具体的顺序声明，把必需的输入放在前面，可选的输入放在后面。例如，[`CharSequence.findAnyOf`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/find-any-of.html) 的第一个参数是 `strings` 集合，接着是 `startIndex`，最后是 `ignoreCase` 标志。
+
+假设一个管理员工档案的库提供了以下员工查询 API。
 
 ```kotlin
 fun findStaffBySeniority(
@@ -43,52 +34,34 @@ fun findStaffByAge(
 ): List<Employee>
 ```
 
-This API would be extremely hard to use correctly.
-There are multiple parameters of the same type presented in an inconsistent order, and used in an inconsistent way.
-Users of your library will likely make incorrect assumptions about new functions based on their experience with existing ones.
+这组 API 很容易用错。两个函数的参数都是 `Int`，但 `startIndex` 在两个函数中的位置不同，而且工龄下限不包含边界值，年龄下限却包含边界值。熟悉其中一个函数的用户，很容易误以为另一个函数也遵循同样的约定。
 
-## Use Object-Oriented design for data and state
+## 用面向对象的方式表示数据和状态 {id=use-object-oriented-design-for-data-and-state}
 
-Kotlin supports both the Object-Oriented and Functional programming styles.
-Use classes to represent data and state in your API. When the data and state is hierarchical, consider using inheritance.
+Kotlin 同时支持面向对象和函数式编程。请用类表示 API 中的数据和状态。如果数据和状态具有层次结构，可以考虑使用继承。
 
-If all the state required can be passed as parameters, prefer using top-level functions.
-When calls to these functions will be chained, consider writing them as extension functions to improve readability.
+如果能通过参数传入所需的全部状态，优先使用顶层函数。如果用户经常需要链式调用这些函数，可以将它们写成扩展函数，以提高可读性。
 
-## Choose the appropriate error handling mechanism
+## 选择合适的错误处理机制 {id=choose-the-appropriate-error-handling-mechanism}
 
-Kotlin provides several mechanisms for error handling.
-Your API can throw an exception, return a `null` value, use a custom result type, or use the built-in [`Result`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-result/) type.
-Ensure that your library uses these options consistently and appropriately.
+Kotlin 提供了多种错误处理机制。API 可以抛出异常、返回 `null`、使用自定义结果类型，或使用内置的 [`Result`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-result/) 类型。请根据场景选择合适的方式，并在整个库中保持一致。
 
-When data cannot be fetched or calculated, use a nullable return type and return `null` to indicate missing data.
-In other cases, throw an exception or return a `Result` type.
+如果无法获取或计算出数据，可以使用可空返回类型，通过 `null` 表示数据缺失。其他情况下，可以抛出异常或返回 `Result`。
 
-Consider providing overloads of functions, where one throws an exception, while the other wraps it in a result type instead.
-In these cases, use the `Catching` suffix to indicate that exceptions are caught in the function.
-For example, the standard library has the [`run`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/run.html) and [`runCatching`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/run-catching.html) functions using this convention,
-and the coroutines library has [`receive`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.channels/-receive-channel/receive.html) and [`receiveCatching`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.channels/-receive-channel/receive-catching.html) methods for channels.
+也可以为同一操作提供两个版本，一个抛出异常，另一个捕获异常并将其封装在结果类型中。用 `Catching` 后缀标明函数会在内部捕获异常。标准库中的 [`run`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/run.html) 和 [`runCatching`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/run-catching.html) 就遵循这一约定，协程库中通道的 [`receive`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.channels/-receive-channel/receive.html) 和 [`receiveCatching`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.channels/-receive-channel/receive-catching.html) 方法也是如此。
 
-Avoid using exceptions for normal control flow. Design your API to allow for condition checks before attempting operations,
-thus preventing unnecessary error handling.
-[Command / Query Separation](https://martinfowler.com/bliki/CommandQuerySeparation.html) is a useful pattern that can be applied here.
+避免用异常控制正常的执行流程。设计 API 时，让用户能在尝试操作前检查条件，减少不必要的错误处理。这里可以采用[命令与查询分离](https://martinfowler.com/bliki/CommandQuerySeparation.html)模式。
 
-## Maintain conventions and quality
+## 遵守约定并保证质量 {id=maintain-conventions-and-quality}
 
-The final aspect of consistency relates, not to the design of the library itself, but to maintaining a high level of quality.
+一致性也体现在能否持续保证库的质量。
 
-You should use automated tools (linters) for static analysis to ensure your code follows both general Kotlin conventions
-and project-specific conventions.
+使用自动化静态分析工具（linter）检查代码是否符合 Kotlin 通用约定和项目自身的约定。
 
-A Kotlin library should also provide a suite of unit and integration tests covering all documented behaviors of all the API entry points.
-Tests should include a wide range of inputs, especially known boundary and edge cases. Any untested behavior should be assumed to be (at best) unreliable.
+Kotlin 库还应配备一套单元测试和集成测试，覆盖每个 API 入口在文档中承诺的所有行为。测试应涵盖多种输入，尤其是已知的边界值和极端情况。对于未经测试的行为，应当假定其不可靠。
 
-Use this suite of tests during development to verify that changes do not break existing behavior.
-Run these tests on every release as part of a standardized build and release pipeline.
-Tools like [Kover](https://github.com/Kotlin/kotlinx-kover) can be integrated into your build process to measure coverage and generate reports.
+在开发过程中，用这套测试验证改动是否破坏了已有行为。将测试纳入标准化的构建和发布流程，每次发布都运行。还可以在构建流程中集成 [Kover](https://github.com/Kotlin/kotlinx-kover) 等工具来衡量测试覆盖率并生成报告。
 
-## Next step
+## 下一步 {id=next-step}
 
-In the next part of the guide, you'll learn about predictability.
-
-[Proceed to the next part](api-guidelines-predictability.md)
+下一节将介绍如何提高 API 的[可预测性](api-guidelines-predictability.md)。

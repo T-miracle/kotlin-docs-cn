@@ -1,67 +1,61 @@
-[//]: # (title: What's new in Kotlin 1.4.30)
+[//]: # (title: Kotlin 1.4.30 新特性)
 
-_[Released: 3 February 2021](releases.md#release-details)_
+<web-summary>阅读 Kotlin 1.4.30 发行说明，了解新的语言特性、Kotlin Multiplatform、JVM、Native 和 JS 的更新，以及对 Gradle 和 Maven 构建工具的支持。</web-summary>
 
-Kotlin 1.4.30 offers preview versions of new language features, promotes the new IR backend of the Kotlin/JVM compiler to
-Beta, and ships various performance and functional improvements.
+_[发布日期：2021 年 2 月 3 日](releases.md#release-history)_
 
-You can also learn about new features in [this blog post](https://blog.jetbrains.com/kotlin/2021/01/kotlin-1-4-30-released/).
+Kotlin 1.4.30 提供了多项新语言特性的预览版，将 Kotlin/JVM 编译器的新 IR 后端提升至 Beta 阶段，并带来了多项性能和功能改进。
 
-## Language features
+也可以阅读[这篇博客文章](https://blog.jetbrains.com/kotlin/2021/02/kotlin-1-4-30-released/)了解新特性。
 
-Kotlin 1.5.0 is going to deliver new language features – JVM records support, sealed interfaces, and Stable inline classes.
-In Kotlin 1.4.30, you can try these features and improvements in preview mode. We would be very grateful if you share your
-feedback with us in the corresponding YouTrack tickets, as that will allow us to address it before the release of 1.5.0.
+> 有关 Kotlin 发布周期的信息，请参阅 [Kotlin 发布流程](releases.md)。
+>
+{style="tip"}
 
-* [JVM records support](#jvm-records-support)
-* [Sealed interfaces](#sealed-interfaces) and [sealed class improvements](#package-wide-sealed-class-hierarchies)
-* [Improved inline classes](#improved-inline-classes)
+## 语言特性 {id=language-features}
 
-To enable these language features and improvements in preview mode, you need to opt in by adding specific compiler options.
-See the sections below for details.
+Kotlin 1.5.0 将带来多项语言新特性，包括 JVM 记录支持、密封接口和稳定版内联类。在 Kotlin 1.4.30 中，可以通过预览模式试用这些特性和改进。欢迎在相应的 YouTrack 工单中反馈意见，以便我们在 1.5.0 发布之前处理。
 
-Learn more about the new features preview in [this blog post](https://blog.jetbrains.com/kotlin/2021/01/new-language-features-preview-in-kotlin-1-4-30).
+* [支持 JVM 记录](#jvm-records-support)
+* [密封接口](#sealed-interfaces)与[密封类改进](#package-wide-sealed-class-hierarchies)
+* [内联类改进](#improved-inline-classes)
 
-### JVM records support
+要在预览模式中启用这些语言特性及改进，需要添加特定的编译器选项。详情见下文。
 
-> The JVM records feature is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> Opt-in is required (see the details below), and you should use it only for evaluation purposes.  We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-42430).
+有关新特性预览的更多信息，请参阅[这篇博客文章](https://blog.jetbrains.com/kotlin/2021/02/new-language-features-preview-in-kotlin-1-4-30/)。
+
+### 支持 JVM 记录 {id=jvm-records-support}
+
+> JVM 记录是[实验性特性](components-stability.md)，随时可能更改或移除。此特性需显式启用（详见下文），请仅用于评估。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-42430) 反馈。
 >
 {style="warning"}
 
-The [JDK 16 release](https://openjdk.java.net/projects/jdk/16/) includes plans to stabilize a new Java class type called
-[record](https://openjdk.java.net/jeps/395). To provide all the benefits of Kotlin and maintain its interoperability
-with Java, Kotlin is introducing experimental record class support.
+[JDK 16](https://openjdk.java.net/projects/jdk/16/) 计划将一种新的 Java 类类型——[记录（record）](https://openjdk.java.net/jeps/395)——提升至稳定阶段。为了在充分发挥 Kotlin 优势的同时保持与 Java 的互操作性，Kotlin 引入了对记录类的实验性支持。
 
-You can use record classes that are declared in Java just like classes with properties in Kotlin. No additional steps are
-required.
+使用 Java 中声明的记录类时，可以像使用 Kotlin 中带有属性的类一样直接操作，无需额外步骤。
 
-Starting with 1.4.30, you can declare the record class in Kotlin using the `@JvmRecord` annotation for a [data class](data-classes.md):
+从 1.4.30 开始，可以在 Kotlin 中为[数据类](data-classes.md)添加 `@JvmRecord` 注解，将其声明为记录类：
 
 ```kotlin
 @JvmRecord
 data class User(val name: String, val age: Int)
 ```
 
-To try the preview version of JVM records, add the compiler options `-Xjvm-enable-preview` and `-language-version 1.5`.
+要试用 JVM 记录的预览版，请添加编译器选项 `-Xjvm-enable-preview` 和 `-language-version 1.5`。
 
-We're continuing to work on JVM records support, and we would be very grateful if you would share your feedback with us using
-this [YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-42430).
+我们会继续完善对 JVM 记录的支持，欢迎通过这条 [YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-42430)反馈。
 
-Learn more about implementation, restrictions, and the syntax in [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/jvm-records.md).
+有关实现方式、限制和语法的更多信息，请参阅 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/jvm-records.md)。
 
-### Sealed interfaces
+### 密封接口 {id=sealed-interfaces}
 
-> Sealed interfaces are [Experimental](components-stability.md). They may be dropped or changed at any time.
-> Opt-in is required (see the details below), and you should use them only for evaluation purposes.  We would appreciate your feedback on them in [YouTrack](https://youtrack.jetbrains.com/issue/KT-42433).
+> 密封接口是[实验性特性](components-stability.md)，随时可能更改或移除。此特性需显式启用（详见下文），请仅用于评估。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-42433) 反馈。
 >
 {style="warning"}
 
-In Kotlin 1.4.30, we're shipping the prototype of _sealed interfaces_. They complement sealed classes and make it possible
-to build more flexible restricted class hierarchies.
+Kotlin 1.4.30 引入了_密封接口_的原型。密封接口是对密封类的补充，可以帮助你构建更灵活的受限类层次结构。
 
-They can serve as "internal" interfaces that cannot be implemented outside the same module. You can rely on that fact,
-for example, to write exhaustive `when` expressions.
+密封接口可以用作“内部”接口，限制直接实现只能在同一模块中声明。例如，可以利用这一点编写穷尽所有分支的 `when` 表达式。
 
 ```kotlin
 sealed interface Polygon
@@ -78,7 +72,7 @@ fun draw(polygon: Polygon) = when (polygon) {
 
 ```
 
-Another use-case: with sealed interfaces, you can inherit a class from two or more sealed superclasses.
+密封接口的另一种用途是让一个类拥有两个或更多密封超类型。
 
 ```kotlin
 sealed interface Fillable {
@@ -93,45 +87,35 @@ class Rectangle(override val vertices: List<Point>): Fillable, Polygon {
 }
 ```
 
-To try the preview version of sealed interfaces, add the compiler option `-language-version 1.5`. Once you switch to this
-version, you'll be able to use the `sealed` modifier on interfaces. We would be very grateful if you would share your feedback
-with us using this [YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-42433).
+要试用密封接口的预览版，请添加编译器选项 `-language-version 1.5`。切换到该语言版本后，就可以在接口上使用 `sealed` 修饰符。欢迎通过这条 [YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-42433)反馈。
 
-[Learn more about sealed interfaces](sealed-classes.md).
+[详细了解密封接口](sealed-classes.md)。
 
-### Package-wide sealed class hierarchies
+### 包范围内的密封类层次结构 {id=package-wide-sealed-class-hierarchies}
 
-> Package-wide hierarchies of sealed classes are [Experimental](components-stability.md). They may be dropped or changed at any time.
-> Opt-in is required (see the details below), and you should use them only for evaluation purposes.  We would appreciate your feedback on them in [YouTrack](https://youtrack.jetbrains.com/issue/KT-42433).
+> 包范围内的密封类层次结构是[实验性特性](components-stability.md)，随时可能更改或移除。此特性需显式启用（详见下文），请仅用于评估。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-42433) 反馈。
 >
 {style="warning"}
 
-Sealed classes can now form more flexible hierarchies. They can have subclasses in all files of the same compilation unit
-and the same package. Previously, all subclasses had to appear in the same file.
+现在可以更灵活地组织密封类的层次结构。只要属于同一编译单元和同一个包，直接子类就可以位于任意文件中。以前，所有直接子类都必须在同一文件中声明。
 
-Direct subclasses may be top-level or nested inside any number of other named classes, named interfaces, or named objects.
-The subclasses of a sealed class must have a name that is properly qualified – they cannot be local nor anonymous objects.
+直接子类可以是顶层声明，也可以嵌套在任意层级的具名类、具名接口或具名对象中。密封类的直接子类必须具有有效的限定名，因此不能是局部类或匿名对象。
 
-To try package-wide hierarchies of sealed classes, add the compiler option `-language-version 1.5`. We would be very grateful
-if you would share your feedback with us using this [YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-42433).
+要试用包范围内的密封类层次结构，请添加编译器选项 `-language-version 1.5`。欢迎通过这条 [YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-42433)反馈。
 
-[Learn more about package-wide hierarchies of sealed classes](sealed-classes.md#inheritance).
+[详细了解包范围内的密封类层次结构](sealed-classes.md#inheritance)。
 
-### Improved inline classes
+### 内联类改进 {id=improved-inline-classes}
 
-> Inline value classes are in [Beta](components-stability.md). They are almost stable, but migration steps may be required
-> in the future. We'll do our best to minimize any changes you have to make. We would appreciate your feedback on the inline classes feature in [YouTrack](https://youtrack.jetbrains.com/issue/KT-42434).
+> 内联值类处于 [Beta 阶段](components-stability.md)。它们已接近稳定，但将来可能仍需要执行迁移步骤。我们会尽量减少你需要做的改动。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-42434) 反馈。
 >
 {style="warning"}
 
-Kotlin 1.4.30 promotes [inline classes](inline-classes.md) to [Beta](components-stability.md) and brings the following
-features and improvements to them:
+Kotlin 1.4.30 将[内联类](inline-classes.md)提升至 [Beta 阶段](components-stability.md)，并带来了以下新特性和改进：
 
-* Since inline classes are [value-based](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/doc-files/ValueBased.html),
-  you can define them using the `value` modifier. The `inline` and `value` modifiers are now equivalent to each other.
-  In future Kotlin versions, we're planning to deprecate the `inline` modifier.
+* 由于内联类[基于值](https://docs.oracle.com/en/java/javase/15/docs/api/java.base/java/lang/doc-files/ValueBased.html)，现在可以用 `value` 修饰符定义它们。目前，`inline` 和 `value` 修饰符在此处等价。我们计划在后续 Kotlin 版本中弃用此处的 `inline` 修饰符。
 
-  From now on, Kotlin requires the `@JvmInline` annotation before a class declaration for the JVM backend:
+  从现在起，使用 JVM 后端时，Kotlin 要求在内联类声明前添加 `@JvmInline` 注解：
   
   ```kotlin
   inline class Name(private val s: String)
@@ -143,7 +127,7 @@ features and improvements to them:
   value class Name(private val s: String)
   ```
 
-* Inline classes can have `init` blocks. You can add code to be executed right after the class is instantiated:
+* 内联类可以包含 `init` 代码块。可以在其中添加实例化后立即执行的代码：
   
   ```kotlin
   @JvmInline
@@ -154,10 +138,7 @@ features and improvements to them:
   }
   ```
 
-* Calling functions with inline classes from Java code: before Kotlin 1.4.30, you couldn't call functions that accept
-  inline classes from Java because of mangling.
-  From now on, you can disable mangling manually. To call such functions from Java code, you should add the `@JvmName`
-  annotation before the function declaration:
+* 从 Java 代码调用接受内联类参数的函数。在 Kotlin 1.4.30 之前，由于函数名会被改编，Java 无法调用此类函数。现在可以手动禁用名称改编。要从 Java 调用此类函数，请在函数声明前添加 `@JvmName` 注解：
 
   ```kotlin
   inline class UInt(val x: Int)
@@ -168,36 +149,28 @@ features and improvements to them:
   fun compute(x: UInt) { }
   ```
 
-* In this release, we've changed the mangling scheme for functions to fix the incorrect behavior. These changes led to ABI
-  changes.
+* 为修复原有行为中的错误，此版本更改了函数名称改编方案，因此 ABI 也发生了变化。
 
-  Starting with 1.4.30, the Kotlin compiler uses a new mangling scheme by default. Use the `-Xuse-14-inline-classes-mangling-scheme`
-  compiler flag to force the compiler to use the old 1.4.0 mangling scheme and preserve binary compatibility.
+  从 1.4.30 开始，Kotlin 编译器默认使用新的名称改编方案。要强制编译器使用 1.4.0 的旧方案以保持二进制兼容性，请使用编译器标志 `-Xuse-14-inline-classes-mangling-scheme`。
 
-Kotlin 1.4.30 promotes inline classes to Beta and we are planning to make them Stable in future releases. We'd be very
-grateful if you would share your feedback with us using this [YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-42434).
+Kotlin 1.4.30 将内联类提升至 Beta 阶段，我们计划在后续版本中使其稳定。欢迎通过这条 [YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-42434)反馈。
 
-To try the preview version of inline classes, add the compiler option `-Xinline-classes` or `-language-version 1.5`.
+要试用内联类的预览版，请添加编译器选项 `-Xinline-classes` 或 `-language-version 1.5`。
 
-Learn more about the mangling algorithm in [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/inline-classes.md).
+有关名称改编算法的详情，请参阅 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/inline-classes.md)。
 
-[Learn more about inline classes](inline-classes.md).
+[详细了解内联类](inline-classes.md)。
 
 ## Kotlin/JVM
 
-### JVM IR compiler backend reaches Beta
+### JVM IR 编译器后端进入 Beta 阶段 {id=jvm-ir-compiler-backend-reaches-beta}
 
-The [IR-based compiler backend](whatsnew14.md#unified-backends-and-extensibility) for Kotlin/JVM, which was presented in
-1.4.0 in [Alpha](components-stability.md), has reached Beta. This is the last pre-stable level before the IR backend
-becomes the default for the Kotlin/JVM compiler.
+Kotlin/JVM [基于 IR 的编译器后端](whatsnew14.md#unified-backends-and-extensibility)在 1.4.0 中以 [Alpha 版](components-stability.md)亮相，现已进入 Beta 阶段。这是 IR 后端稳定并成为 Kotlin/JVM 编译器默认后端前的最后一个阶段。
 
-We're now dropping the restriction on consuming binaries produced by the IR compiler. Previously, you could use code
-compiled by the new JVM IR backend only if you had enabled the new backend. Starting from 1.4.30, there is no such limitation,
-so you can use the new backend to build components for third-party use, such as libraries. Try the Beta version of the
-new backend and share your feedback in our [issue tracker](https://kotl.in/issue).
+我们取消了对使用 IR 编译器生成的二进制文件的限制。此前，只有启用新后端才能使用新 JVM IR 后端编译的代码。从 1.4.30 开始，该限制已取消，因此可以使用新后端构建供第三方使用的组件，例如库。欢迎试用新后端的 Beta 版，并通过[问题跟踪系统](https://kotl.in/issue)反馈。
 
-To enable the new JVM IR backend, add the following lines to the project's configuration file:
-* In Gradle:
+要启用新的 JVM IR 后端，请在项目配置文件中添加以下内容：
+* 在 Gradle 中：
 
   <tabs group="build-script">
   <tab title="Kotlin" group-key="kotlin">
@@ -220,7 +193,7 @@ To enable the new JVM IR backend, add the following lines to the project's confi
   </tab>
   </tabs>
 
-* In Maven:
+* 在 Maven 中：
 
   ```xml
   <configuration>
@@ -230,70 +203,53 @@ To enable the new JVM IR backend, add the following lines to the project's confi
   </configuration>
   ```
 
-Learn more about the changes that the JVM IR backend brings in [this blog post](https://blog.jetbrains.com/kotlin/2021/01/the-jvm-backend-is-in-beta-let-s-make-it-stable-together).
+通过[这篇博客文章](https://blog.jetbrains.com/kotlin/2021/02/the-jvm-backend-is-in-beta-let-s-make-it-stable-together/)详细了解 JVM IR 后端带来的变化。
 
 ## Kotlin/Native
 
-### Performance improvements
+### 性能改进 {id=performance-improvements}
 
-Kotlin/Native has received a variety of performance improvements in 1.4.30, which has resulted in faster compilation times.
-For example, the time required to rebuild the framework in the [Networking and data storage with Kotlin Multiplatform Mobile](https://github.com/kotlin-hands-on/kmm-networking-and-data-storage/tree/final)
-sample has decreased from 9.5 seconds (in 1.4.10) to 4.5 seconds (in 1.4.30).
+1.4.30 对 Kotlin/Native 做了多项性能优化，缩短了编译时间。例如，在[使用 Kotlin Multiplatform Mobile 进行网络通信和数据存储](https://github.com/kotlin-hands-on/kmm-networking-and-data-storage/tree/final)的示例中，重新构建框架所需的时间从 9.5 秒（1.4.10）缩短至 4.5 秒（1.4.30）。
 
-### Apple watchOS 64-bit simulator target
+### Apple watchOS 64 位模拟器目标 {id=apple-watchos-64-bit-simulator-target}
 
-The x86 simulator target has been deprecated for watchOS since version 7.0. To keep up with the latest watchOS versions,
-Kotlin/Native has the new target `watchosX64` for running the simulator on 64-bit architecture.
+从 watchOS 7.0 开始，x86 模拟器目标已弃用。为支持新版 watchOS，Kotlin/Native 新增了 `watchosX64` 目标，用于在 64 位架构上运行模拟器。
 
-### Support for Xcode 12.2 libraries
+### 支持 Xcode 12.2 的库 {id=support-for-xcode-122-libraries}
 
-We have added support for the new libraries delivered with Xcode 12.2. You can now use them from Kotlin code.
+我们新增了对 Xcode 12.2 随附的新库的支持。现在可以从 Kotlin 代码中使用它们。
 
 ## Kotlin/JS
 
-### Lazy initialization of top-level properties
+### 顶层属性的惰性初始化 {id=lazy-initialization-of-top-level-properties}
 
-> Lazy initialization of top-level properties is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> Opt-in is required (see the details below), and you should use it only for evaluation purposes. We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-44320).
+> 顶层属性的惰性初始化是[实验性特性](components-stability.md)，随时可能更改或移除。此特性需显式启用（详见下文），请仅用于评估。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-44320) 反馈。
 >
 {style="warning"}
 
-The [IR backend](js-ir-compiler.md) for Kotlin/JS is receiving a prototype implementation of lazy initialization for
-top-level properties. This reduces the need to initialize all top-level properties when the application starts, and it
-should significantly improve application start-up times.
+Kotlin/JS 的 [IR 后端](js-ir-compiler.md)引入了顶层属性惰性初始化的原型实现。这样，应用启动时需要立即初始化的顶层属性会减少，预计能显著缩短启动时间。
 
-We'll keep working on the lazy initialization, and we ask you to try the current prototype and share your thoughts and
-results in this [YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-44320) or the [`#javascript`](https://kotlinlang.slack.com/archives/C0B8L3U69)
-channel in the official [Kotlin Slack](https://kotlinlang.slack.com) (get an invite [here](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up)).
+我们将继续完善惰性初始化。欢迎试用当前原型，并通过这条 [YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-44320)或 [`#javascript`](https://kotlinlang.slack.com/archives/C0B8L3U69) 频道分享想法和试用结果。该频道位于官方 [Kotlin Slack](https://kotlinlang.slack.com) 中（[获取邀请](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up)）。
 
-To use the lazy initialization, add the `-Xir-property-lazy-initialization` compiler option when compiling the code with
-the JS IR compiler.
+要使用惰性初始化，请在使用 JS IR 编译器编译代码时添加 `-Xir-property-lazy-initialization` 选项。
 
-## Gradle project improvements
+## Gradle 项目改进 {id=gradle-project-improvements}
 
-### Support the Gradle configuration cache
+### 支持 Gradle 配置缓存 {id=support-the-gradle-configuration-cache}
 
-Starting with 1.4.30, the Kotlin Gradle plugin supports the [configuration cache](https://docs.gradle.org/current/userguide/configuration_cache.html)
-feature. It speeds up the build process: once you run the command, Gradle executes the configuration phase and calculates
-the task graph. Gradle caches the result and reuses it for subsequent builds.
+从 1.4.30 开始，Kotlin Gradle 插件支持[配置缓存](https://docs.gradle.org/current/userguide/configuration_cache.html)，可以加快构建过程。运行命令时，Gradle 会执行配置阶段并计算任务图，然后缓存结果，供后续构建复用。
 
-To start using this feature, you can [use the Gradle command](https://docs.gradle.org/current/userguide/configuration_cache.html#config_cache:usage)
-or [set up the IntelliJ based IDE]( https://docs.gradle.org/current/userguide/configuration_cache.html#config_cache:ide:intellij).
+要开始使用此特性，可以[使用 Gradle 命令](https://docs.gradle.org/current/userguide/configuration_cache.html#config_cache:usage)，也可以[配置基于 IntelliJ 的 IDE]( https://docs.gradle.org/current/userguide/configuration_cache.html#config_cache:ide:intellij)。
 
-## Standard library
+## 标准库 {id=standard-library}
 
-### Locale-agnostic API for upper/lowercasing text
+### 与区域设置无关的文本大小写转换 API {id=locale-agnostic-api-for-upperlowercasing-text}
 
-> The locale-agnostic API feature is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> Use it only for evaluation purposes.
-> We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-42437).
+> 与区域设置无关的 API 处于[实验阶段](components-stability.md)，随时可能更改或移除。请仅用于评估，欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-42437) 反馈。
 >
 {style="warning"}
 
-This release introduces the experimental locale-agnostic API for changing the case of strings and characters.
-The current `toLowerCase()`, `toUpperCase()`, `capitalize()`, `decapitalize()` API functions are locale-sensitive.
-This means that different platform locale settings can affect code behavior. For example, in the Turkish locale, when
-the string "kotlin" is converted using `toUpperCase`, the result is "KOTLİN", not "KOTLIN".
+本次发布引入了不受区域设置影响的实验性 API，用于转换字符串和字符的大小写。现有的 `toLowerCase()`、`toUpperCase()`、`capitalize()` 和 `decapitalize()` 函数都受区域设置影响，因此代码在不同平台区域设置下的行为可能不同。例如，在土耳其语区域设置下，使用 `toUpperCase` 转换字符串“kotlin”时，结果中的大写 I 会带点，得到“KOTLİN”。
 
 ```kotlin
 // current API
@@ -303,42 +259,38 @@ println("Needs to be capitalized".toUpperCase()) // NEEDS TO BE CAPITALIZED
 println("Needs to be capitalized".uppercase()) // NEEDS TO BE CAPITALIZED
 ```
 
-Kotlin 1.4.30 provides the following alternatives:
+Kotlin 1.4.30 提供了以下替代方案：
 
-* For `String` functions:
+* 对于 `String` 函数：
 
-  |**Earlier versions**|**1.4.30 alternative**| 
+  |**早期版本**|**1.4.30 中的替代方案**|
   | --- | --- |
   |`String.toUpperCase()`|`String.uppercase()`|
   |`String.toLowerCase()`|`String.lowercase()`|
   |`String.capitalize()`|`String.replaceFirstChar { it.uppercase() }`|
   |`String.decapitalize()`|`String.replaceFirstChar { it.lowercase() }`|
 
-* For `Char` functions:
+* 对于 `Char` 函数：
 
-  |**Earlier versions**|**1.4.30 alternative**| 
+  |**早期版本**|**1.4.30 中的替代方案**|
   | --- | --- |
   |`Char.toUpperCase()`|`Char.uppercaseChar(): Char`<br/>`Char.uppercase(): String`|
   |`Char.toLowerCase()`|`Char.lowercaseChar(): Char`<br/>`Char.lowercase(): String`|
   |`Char.toTitleCase()`|`Char.titlecaseChar(): Char`<br/>`Char.titlecase(): String`|
 
-> For Kotlin/JVM, there are also overloaded `uppercase()`, `lowercase()`, and `titlecase()` functions with an explicit
-> `Locale` parameter.
+> Kotlin/JVM 还提供了显式接受 `Locale` 形参的 `uppercase()`、`lowercase()` 和 `titlecase()` 重载。
 >
 {style="note"}
 
-See the full list of changes to the text processing functions in [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/stdlib/locale-agnostic-string-conversions.md).
+文本处理函数的完整变更列表见 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/stdlib/locale-agnostic-string-conversions.md)。
 
-### Clear Char-to-code and Char-to-digit conversions
+### 明确区分 Char 的编码值与数字值转换 {id=clear-char-to-code-and-char-to-digit-conversions}
 
-> The unambiguous API for the `Char` conversion feature is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> Use it only for evaluation purposes.
-> We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-44333).
+> 消除 `Char` 转换歧义的新 API 处于[实验阶段](components-stability.md)，随时可能更改或移除。请仅用于评估，欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-44333) 反馈。
 >
 {style="warning"}
 
-The current `Char` to numbers conversion functions, which return UTF-16 codes expressed in different numeric types, are
-often confused with the similar String-to-Int conversion, which returns the numeric value of a string:
+现有的 `Char` 到数值的转换函数会以不同的数值类型返回字符的 UTF-16 编码值。这很容易与字符串到整数的转换混淆，后者返回的是字符串表示的数值：
 
 ```kotlin
 "4".toInt() // returns 4
@@ -346,9 +298,9 @@ often confused with the similar String-to-Int conversion, which returns the nume
 // and there was no common function that would return the numeric value 4 for Char '4'
 ```
 
-To avoid this confusion we've decided to separate `Char` conversions into two following sets of clearly named functions:
+为避免混淆，我们决定将 `Char` 转换分为编码值转换和数字值转换两类，并使用含义明确的函数名：
 
-* Functions to get the integer code of `Char` and to construct `Char` from the given code:
+* 获取 `Char` 的整数编码值，或根据给定编码值构造 `Char`：
  
   ```kotlin
   fun Char(code: Int): Char
@@ -356,49 +308,47 @@ To avoid this confusion we've decided to separate `Char` conversions into two fo
   val Char.code: Int
   ```
 
-* Functions to convert `Char` to the numeric value of the digit it represents:
+* 将 `Char` 转换为它所表示的数字的值：
 
   ```kotlin
   fun Char.digitToInt(radix: Int): Int
   fun Char.digitToIntOrNull(radix: Int): Int?
   ```
-* An extension function for `Int` to convert the non-negative single digit it represents to the corresponding `Char`
-  representation:
+* 使用 `Int` 的扩展函数，将非负的一位数转换为对应的 `Char`：
 
   ```kotlin
   fun Int.digitToChar(radix: Int): Char
   ```
 
-See more details in [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/stdlib/char-int-conversions.md).
+详情请参阅 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/stdlib/char-int-conversions.md)。
 
-## Serialization updates
+## 序列化更新 {id=serialization-updates}
 
-Along with Kotlin 1.4.30, we are releasing `kotlinx.serialization` [1.1.0-RC](https://github.com/Kotlin/kotlinx.serialization/releases/tag/v1.1.0-RC), which includes some new features:
+与 Kotlin 1.4.30 一同发布的还有 `kotlinx.serialization` [1.1.0-RC](https://github.com/Kotlin/kotlinx.serialization/releases/tag/v1.1.0-RC)，其中包含以下新特性：
 
-* Inline classes serialization support
-* Unsigned primitive type serialization support
+* 支持内联类序列化
+* 支持无符号基本类型序列化
 
-### Inline classes serialization support
+### 支持内联类序列化 {id=inline-classes-serialization-support}
 
-Starting with Kotlin 1.4.30, you can make inline classes [serializable](serialization.md):
+从 Kotlin 1.4.30 开始，可以让内联类[支持序列化](serialization.md)：
 
 ```kotlin
 @Serializable
 inline class Color(val rgb: Int)
 ```
 
-> The feature requires the new 1.4.30 IR compiler.
+> 此功能需要使用 1.4.30 的新 IR 编译器。
 >
 {style="note"}
 
-The serialization framework does not box serializable inline classes when they are used in other serializable classes.
+在其他可序列化的类中使用可序列化的内联类时，序列化框架不会对内联类进行装箱。
 
-Learn more in the `kotlinx.serialization` [docs](https://github.com/Kotlin/kotlinx.serialization/blob/master/docs/inline-classes.md#serializable-inline-classes).
+详情请参阅 `kotlinx.serialization` [文档](https://github.com/Kotlin/kotlinx.serialization/blob/master/docs/value-classes.md#serializable-value-classes)。
 
-### Unsigned primitive type serialization support
+### 支持无符号基本类型序列化 {id=unsigned-primitive-type-serialization-support}
 
-Starting from 1.4.30, you can use standard JSON serializers of [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization)
-for unsigned primitive types: `UInt`, `ULong`, `UByte`, and `UShort`:
+从 1.4.30 开始，可以使用 [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) 提供的标准 JSON 序列化器处理 `UInt`、`ULong`、`UByte` 和 `UShort` 等无符号基本类型：
 
 ```kotlin
 @Serializable
@@ -409,4 +359,4 @@ fun main() {
 }
 ```
 
-Learn more in the `kotlinx.serialization` [docs](https://github.com/Kotlin/kotlinx.serialization/blob/master/docs/inline-classes.md#unsigned-types-support-json-only).
+详情请参阅 `kotlinx.serialization` [文档](serialization-serialize-builtin-types.md#unsigned-numbers)。

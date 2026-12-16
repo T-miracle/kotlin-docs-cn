@@ -1,22 +1,16 @@
-[//]: # (title: Opt-in requirements)
+[//]: # (title: 选择加入要求)
 
-The Kotlin standard library provides a mechanism for requiring and giving explicit consent to use certain API elements.
-This mechanism allows library authors to inform users about specific conditions that require opt-in,
-such as when an API is in an experimental state and is likely to change in the future. 
+Kotlin 标准库提供了一套机制，让库作者可以要求用户在使用特定 API 元素前明确表示同意，用户则可以显式选择加入。例如，某个 API 仍处于实验阶段，以后很可能发生变化，库作者就可以借此告知用户相关条件。
 
-To protect users, the compiler warns about these conditions and requires them to opt in before the API can be used.
+为了提醒用户，编译器会根据设置的级别发出警告，或要求用户先选择加入才能使用该 API。
 
-## Opt in to API
+## 选择加入 API {id=opt-in-to-api}
 
-If a library author marks a declaration from their library's API as **[requiring opt-in](#require-opt-in-to-use-api)**,
-you must give explicit consent before you can use it in your code.
-There are several ways to opt in. We recommend choosing the approach that best suits your situation.
+如果库作者将某个 API 声明标记为**[要求选择加入](#require-opt-in-to-use-api)**，你就需要显式表明愿意接受相应的使用条件。选择加入有多种方式，可以根据具体场景决定采用哪一种。
 
-### Opt in locally
+### 在局部选择加入 {id=opt-in-locally}
 
-To opt in to a specific API element when you use it in your code, use the [`@OptIn`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-opt-in/)
-annotation with a reference to the experimental API marker. For example, suppose you want to use the `DateProvider` class,
-which requires an opt-in:
+要在使用某个 API 元素的地方选择加入，可以使用 [`@OptIn`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-opt-in/) 注解，并传入对实验性 API 标记注解类的引用。例如，假设你想使用以下要求选择加入的 `DateProvider` 类：
 
 ```kotlin
 // Library code
@@ -30,8 +24,7 @@ annotation class MyDateTime
 class DateProvider
 ```
 
-In your code, before declaring a function that uses the `DateProvider` class, add the `@OptIn` annotation with
-a reference to the `MyDateTime` annotation class:
+在使用 `DateProvider` 的函数声明前添加 `@OptIn` 注解，并传入对 `MyDateTime` 注解类的引用：
 
 ```kotlin
 // Client code
@@ -44,8 +37,7 @@ fun getDate(): Date {
 }
 ```
 
-It's important to note that with this approach, if the `getDate()` function is called elsewhere in your code or used by 
-another developer, no opt-in is required:
+采用这种方式后，无论是你在代码的其他地方调用 `getDate()`，还是其他开发者使用该函数，都无需再选择加入：
 
 ```kotlin
 // Client code
@@ -63,16 +55,13 @@ fun displayDate() {
 }
 ```
 
-The opt-in requirement is not propagated, which means others might unknowingly use experimental APIs. To avoid this, it
-is safer to propagate the opt-in requirements.
+这种方式不会传递选择加入要求，因此其他人可能在不知情的情况下使用实验性 API。要避免这种情况，更稳妥的做法是将要求传递下去。
 
-#### Propagate opt-in requirements
+#### 传递选择加入要求 {id=propagate-opt-in-requirements}
 
-When you use API in your code that's intended for third-party use, such as in a library, you can propagate its opt-in requirement
-to your API as well. To do this, mark your declaration with the same **[opt-in requirement annotation](#create-opt-in-requirement-annotations)**
-used by the library.
+如果在供第三方使用的代码（例如库）中调用了要求选择加入的 API，可以让自己的 API 也带上这一要求。为此，请使用与原库相同的**[选择加入要求注解](#create-opt-in-requirement-annotations)**标注你的声明。
 
-For example, before declaring a function that uses the `DateProvider` class, add the `@MyDateTime` annotation:
+例如，在使用 `DateProvider` 类的函数声明前添加 `@MyDateTime` 注解：
 
 ```kotlin
 // Client code
@@ -89,11 +78,9 @@ fun displayDate() {
 }
 ```
 
-As you can see in this example, the annotated function appears to be a part of the `@MyDateTime` API.
-The opt-in propagates the opt-in requirement to users of the `getDate()` function.
+这样，带注解的函数就成了 `@MyDateTime` 所标记的 API 的一部分，选择加入要求也会传递给 `getDate()` 的调用者。
 
-If the signature of an API element includes a type that requires opt-in, the signature itself must also require opt-in.
-Otherwise, if an API element doesn't require opt-in, but its signature includes a type that does, using it triggers an error.
+如果 API 元素的签名包含要求选择加入的类型，该签名本身也必须满足相应的选择加入要求。即使 API 元素本身未标记，使用签名中受此限制的类型也可能引发编译错误。
 
 ```kotlin
 // Client code
@@ -107,8 +94,7 @@ fun displayDate() {
 }
 ```
 
-Similarly, if you apply `@OptIn` to a declaration whose signature includes a type that requires opt-in, the opt-in requirement
-still propagates:
+同样，如果声明的签名中包含要求选择加入的类型，即使给该声明添加 `@OptIn`，签名中的选择加入要求仍会传递给调用者：
 
 ```kotlin
 // Client code
@@ -122,9 +108,7 @@ fun displayDate() {
 }
 ```
 
-When propagating opt-in requirements, it's important to understand that if an API element becomes stable and no longer
-has an opt-in requirement, any other API elements that still have the opt-in requirement remain experimental. For example,
-suppose a library author removes the opt-in requirement for the `getDate()` function because it's now stable:
+传递选择加入要求时需要注意，即使原 API 元素已进入稳定阶段，不再要求选择加入，仍带有该标记的其他 API 元素也会继续被视为实验性 API。例如，假设库作者认为 `getDate()` 已经稳定，因此移除了它的选择加入要求：
 
 ```kotlin
 // Library code
@@ -135,8 +119,7 @@ fun getDate(): Date {
 }
 ```
 
-If you use the `displayDate()` function without removing the opt-in annotation, it remains experimental even though the 
-opt-in is no longer needed:
+如果没有从 `displayDate()` 中移除相应的标记注解，即使调用 `getDate()` 已经无需选择加入，`displayDate()` 仍属于实验性 API：
 
 ```kotlin
 // Client code
@@ -149,43 +132,39 @@ fun displayDate() {
 }
 ```
 
-#### Opt in to multiple APIs
+#### 选择加入多个 API {id=opt-in-to-multiple-apis}
 
-To opt in to multiple APIs, mark the declaration with all their opt-in requirement annotations. For example:
+要同时传递多个 API 的选择加入要求，请用相应的所有标记注解标注声明。例如：
 
 ```kotlin
 @ExperimentalCoroutinesApi
 @FlowPreview
 ```
 
-Or alternatively with `@OptIn`:
+如果只想在本地选择加入这些 API，也可以使用 `@OptIn`：
 
 ```kotlin
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 ```
 
-### Opt in a file
+### 在文件级别选择加入 {id=opt-in-a-file}
 
-To use an API that requires opt-in for all functions and classes in a file, add the file-level annotation `@file:OptIn`
-to the top of the file before the package specification and imports.
+要让文件中的所有函数和类都能使用要求选择加入的 API，请在文件开头、包声明和导入语句之前添加文件级注解 `@file:OptIn`。
 
  ```kotlin
  // Client code
  @file:OptIn(MyDateTime::class)
  ```
 
-### Opt in a module
+### 在模块级别选择加入 {id=opt-in-a-module}
 
-> The `-opt-in` compiler option is available since Kotlin 1.6.0. For earlier Kotlin versions, use `-Xopt-in`.
+> 从 Kotlin 1.6.0 起可以使用 `-opt-in` 编译器选项。更早的 Kotlin 版本请使用 `-Xopt-in`。
 >
 {style="note"}
 
-If you don't want to annotate every usage of APIs that require opt-in, you can opt in to them for your whole module.
-To opt in to using an API in a module, compile it with the argument `-opt-in`,
-specifying the fully qualified name of the opt-in requirement annotation of the API you use: `-opt-in=org.mylibrary.OptInAnnotation`.
-Compiling with this argument has the same effect as if every declaration in the module has the annotation`@OptIn(OptInAnnotation::class)`.
+如果不想在每个使用相关 API 的位置都添加注解，可以为整个模块选择加入。编译模块时，使用 `-opt-in` 参数指定该 API 的选择加入要求注解的完全限定名，例如 `-opt-in=org.mylibrary.OptInAnnotation`。这相当于为模块中的每个声明添加 `@OptIn(OptInAnnotation::class)` 注解。
 
-If you build your module with Gradle, you can add arguments like this:
+如果使用 Gradle 构建模块，可以按以下方式添加参数：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -216,7 +195,7 @@ tasks.named('compileKotlin', KotlinCompilationTask) {
 </tab>
 </tabs>
 
-If your Gradle module is a multiplatform module, use the `optIn` method:
+如果 Gradle 模块是多平台模块，请使用 `optIn` 方法：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -243,7 +222,7 @@ kotlin {
 </tab>
 </tabs>
 
-For Maven, use the following:
+使用 Maven 时，配置如下：
 
 ```xml
 <build>
@@ -263,18 +242,13 @@ For Maven, use the following:
 </build>
 ```
 
-To opt in to multiple APIs on the module level, add one of the described arguments for each opt-in requirement marker used in your module.
+要在模块级别选择加入多个 API，请为模块中用到的每个选择加入标记分别添加一个上述参数。
 
-### Opt in to inherit from a class or interface
+### 选择加入以继承类或接口 {id=opt-in-to-inherit-from-a-class-or-interface}
 
-Sometimes, a library author provides an API but wants to require users to explicitly opt in before they can extend it. 
-For example, the library API may be stable for use but not for inheritance, as it might be extended in the future with 
-new abstract functions. Library authors can enforce this by marking [open](inheritance.md) or [abstract classes](classes.md#abstract-classes) and [non-functional interfaces](interfaces.md)
-with the [`@SubclassOptInRequired`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-subclass-opt-in-required/) annotation.
+有时，库作者只希望用户在扩展 API 前显式选择加入。例如，某个 API 已可稳定调用，但以后可能增加新的抽象函数，因此继承它仍有风险。库作者可以在[开放类](inheritance.md)、[抽象类](classes.md#abstract-classes)和[非函数式接口](interfaces.md)上添加 [`@SubclassOptInRequired`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-subclass-opt-in-required/) 注解来提出这一要求。
 
-To opt in to use such an API element and extend it in your code, use the `@SubclassOptInRequired` annotation
-with a reference to the annotation class. For example, suppose you want to use the `CoreLibraryApi` interface, which 
-requires an opt-in:
+如果希望扩展这样的 API 元素，并要求后续继承者也选择加入，请使用 `@SubclassOptInRequired` 注解并引用相应的标记注解类。假设有一个要求继承者选择加入的 `CoreLibraryApi` 接口：
 
 ```kotlin
 // Library code
@@ -289,8 +263,7 @@ annotation class UnstableApi()
 interface CoreLibraryApi 
 ```
 
-In your code, before creating a new interface that inherits from the `CoreLibraryApi` interface, add the `@SubclassOptInRequired`
-annotation with a reference to the `UnstableApi` annotation class:
+声明继承 `CoreLibraryApi` 的新接口时，在声明前添加 `@SubclassOptInRequired`，并引用 `UnstableApi` 注解类：
 
 ```kotlin
 // Client code
@@ -298,8 +271,7 @@ annotation with a reference to the `UnstableApi` annotation class:
 interface SomeImplementation : CoreLibraryApi
 ```
 
-Note that when you use the `@SubclassOptInRequired` annotation on a class, the opt-in requirement is not propagated to 
-any [inner or nested classes](nested-classes.md):
+注意，在类上添加 `@SubclassOptInRequired` 不会把选择加入要求传递给任何[内部类或嵌套类](nested-classes.md)：
 
 ```kotlin
 // Library code
@@ -321,8 +293,7 @@ class NetworkFileSystem : FileSystem()
 class TextFile : FileSystem.File()
 ```
 
-Alternatively, you can opt in by using the `@OptIn` annotation. You can also use an experimental marker annotation
-to propagate the requirement further to any uses of the class in your code:
+也可以直接使用 `@OptIn` 选择加入。如果想让代码中所有使用该类的地方都需要选择加入，则可以使用实验性 API 的标记注解：
 
 ```kotlin
 // Client code
@@ -336,15 +307,13 @@ interface SomeImplementation : CoreLibraryApi
 interface SomeImplementation : CoreLibraryApi
 ```
 
-## Require opt-in to use API
+## 要求用户在使用 API 前选择加入 {id=require-opt-in-to-use-api}
 
-You can require users of your library to opt in before they are able to use your API. Additionally, you can inform users
-about any special conditions for using your API until you decide to remove the opt-in requirement.
+作为库作者，你可以要求用户先选择加入才能使用你的 API。还可以告知用户使用 API 的特殊条件，直到你决定移除该要求。
 
-### Create opt-in requirement annotations
+### 创建选择加入要求注解 {id=create-opt-in-requirement-annotations}
 
-To require opt-in to use your module's API, create an annotation class to use as an **opt-in requirement annotation**.
-This class must be annotated with [`@RequiresOptIn`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-requires-opt-in/):
+要求用户在使用模块的 API 前选择加入，首先需要创建一个注解类，用作**选择加入要求注解**。必须用 [`@RequiresOptIn`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-requires-opt-in/) 标注这个类：
 
 ```kotlin
 @RequiresOptIn
@@ -353,21 +322,20 @@ This class must be annotated with [`@RequiresOptIn`](https://kotlinlang.org/api/
 annotation class MyDateTime
 ```
 
-Opt-in requirement annotations must meet several requirements. They must have:
+选择加入要求注解必须满足以下条件：
 
-* `BINARY` or `RUNTIME` [retention](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-retention/).
-* `EXPRESSION`, `FILE`, `TYPE`, or `TYPE_PARAMETER` as a [target](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-target/).
-* No parameters.
+* [保留策略](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-retention/)为 `BINARY` 或 `RUNTIME`。
+* [注解目标](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-target/)不能包含 `EXPRESSION`、`FILE`、`TYPE` 或 `TYPE_PARAMETER`。
+* 不接受任何参数。
 
-An opt-in requirement can have one of two severity [levels](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-requires-opt-in/-level/):
+选择加入要求有两个可选的[严重级别](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-requires-opt-in/-level/)：
 
-* `RequiresOptIn.Level.ERROR`. Opt-in is mandatory. Otherwise, the code that uses marked API won't compile. This is the default level.
-* `RequiresOptIn.Level.WARNING`. Opt-in is not mandatory, but advisable. Without it, the compiler raises a warning.
+* `RequiresOptIn.Level.ERROR`（默认）：必须选择加入，否则使用已标记 API 的代码无法通过编译。
+* `RequiresOptIn.Level.WARNING`：建议选择加入，但不强制要求。未选择加入时，编译器会发出警告。
 
-To set the desired level, specify the `level` parameter of the `@RequiresOptIn` annotation.
+通过 `@RequiresOptIn` 注解的 `level` 参数指定所需级别。
 
-Additionally, you can provide a `message` to API users. The compiler shows this message to users that try to use the API
-without opt-in:
+还可以通过 `message` 向 API 用户提供说明。如果用户没有选择加入就尝试使用 API，编译器会显示这条消息：
 
 ```kotlin
 @RequiresOptIn(level = RequiresOptIn.Level.WARNING, message = "This API is experimental. It can be incompatibly changed in the future.")
@@ -376,14 +344,11 @@ without opt-in:
 annotation class ExperimentalDateTime
 ```
 
-If you publish multiple independent features that require opt-in, declare an annotation for each.
-This makes using your API safer for your clients because they can use only the features that they explicitly accept.
-This also means that you can remove the opt-in requirements from features independently, which makes your API easier
-to maintain.
+如果发布的多个独立功能都需要用户选择加入，请为每个功能分别声明注解。这样，用户只需接受自己明确选择的功能，使用 API 时更安全。你也可以单独移除某个功能的选择加入要求，便于维护 API。
 
-### Mark API elements
+### 标记 API 元素 {id=mark-api-elements}
 
-To require an opt-in to use an API element, annotate its declaration with an opt-in requirement annotation:
+要求用户在使用某个 API 元素前选择加入，只需用选择加入要求注解标注该元素的声明：
 
 ```kotlin
 @MyDateTime
@@ -393,26 +358,22 @@ class DateProvider
 fun getTime(): Time {}
 ```
 
-Note that for some language elements, an opt-in requirement annotation is not applicable:
+有些语言元素不能使用选择加入要求注解：
 
-* You can't annotate a backing field or a getter of a property, just the property itself.
-* You can't annotate a local variable or a value parameter.
+* 对于属性，只能标注属性本身，不能标注其幕后字段或 getter。
+* 不能标注局部变量或值参数。
 
-## Require opt-in to extend API
+## 要求用户在扩展 API 前选择加入 {id=require-opt-in-to-extend-api}
 
-There may be times when you want more granular control over which specific parts of your API can be used and
-extended. For example, when you have some API that is stable to use but:
+有时你可能想更精细地控制 API 中哪些部分可以使用、哪些部分可以扩展。例如，某个 API 已可稳定调用，但扩展它时可能面临以下问题：
 
-* **Unstable to implement** due to ongoing evolution, such as when you have a family of interfaces where you expect to add new abstract functions without default implementations.
-* **Delicate or fragile to implement**, such as individual functions that need to behave in a coordinated manner.
-* **Has a contract that may be weakened in the future** in a backward-incompatible way for external implementations, such as changing an input parameter `T` to a nullable version `T?` where the code didn't previously consider `null` values.
+* **实现要求尚不稳定**。例如，一组接口仍在演进，你预计会添加没有默认实现的新抽象函数。
+* **实现时需要格外谨慎，稍有不慎就会出错**。例如，多个函数的行为必须相互协调。
+* **未来可能放宽契约**，导致外部实现无法保持向后兼容。例如，将输入参数类型从 `T` 改为可空的 `T?`，而已有实现此前没有考虑 `null` 值。
 
-In such cases, you can require users to opt in to your API before they can extend it further. Users can extend your API 
-by inheriting from the API or implementing abstract functions. By using the [`@SubclassOptInRequired`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-subclass-opt-in-required/) annotation,
-you can enforce this requirement to opt-in for [open](inheritance.md) or [abstract classes](classes.md#abstract-classes) and [non-functional interfaces](interfaces.md).
+在这些情况下，可以要求用户先选择加入，才能通过继承或实现抽象函数来扩展 API。使用 [`@SubclassOptInRequired`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-subclass-opt-in-required/) 注解，可以对[开放类](inheritance.md)、[抽象类](classes.md#abstract-classes)和[非函数式接口](interfaces.md)施加这一要求。
 
-To add the opt-in requirement to an API element, use the [`@SubclassOptInRequired`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-subclass-opt-in-required/)
-annotation with a reference to the annotation class:
+要为某个 API 元素添加选择加入要求，请使用 [`@SubclassOptInRequired`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-subclass-opt-in-required/) 注解，并引用相应的标记注解类：
 
 ```kotlin
 @RequiresOptIn(
@@ -426,23 +387,17 @@ annotation class UnstableApi()
 interface CoreLibraryApi 
 ```
 
-Note that when you use the `@SubclassOptInRequired` annotation to require opt-in, the requirement is not propagated to
-any [inner or nested classes](nested-classes.md).
+通过 `@SubclassOptInRequired` 提出的选择加入要求不会传递给任何[内部类或嵌套类](nested-classes.md)。
 
-For a real-world example of how to use the `@SubclassOptInRequired` annotation in your API, check out the [`SharedFlow`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/-shared-flow/)
-interface in the `kotlinx.coroutines` library.
+要了解 `@SubclassOptInRequired` 在实际 API 中的用法，请参阅 `kotlinx.coroutines` 库的 [`SharedFlow`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/-shared-flow/) 接口。
 
-## Opt-in requirements for pre-stable APIs
+## 尚未稳定的 API 的选择加入要求 {id=opt-in-requirements-for-pre-stable-apis}
 
-If you use opt-in requirements for features that are not stable yet, carefully handle the API graduation to avoid 
-breaking client code.
+如果对尚未稳定的功能设置了选择加入要求，在 API 转为稳定版时需要谨慎处理，以免破坏客户端代码的兼容性。
 
-Once your pre-stable API graduates and is released in a stable state, remove opt-in requirement annotations from 
-your declarations. The clients can then use them without restriction. However, you should leave the annotation classes 
-in modules so that the existing client code remains compatible.
+API 正式以稳定版发布后，请从相关声明上移除选择加入要求注解，让客户端可以不受限制地使用这些 API。不过，应在模块中保留注解类，以便继续兼容现有的客户端代码。
 
-To encourage API users to update their modules by removing any annotations from their code and recompiling, mark the annotations
-as [`@Deprecated`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-deprecated/) and provide an explanation in the deprecation message.
+为了提示 API 用户移除代码中不再需要的注解并重新编译模块，请用 [`@Deprecated`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-deprecated/) 标记这些注解类，并在弃用消息中说明原因。
 
 ```kotlin
 @Deprecated("This opt-in requirement is not used anymore. Remove its usages from your code.")

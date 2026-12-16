@@ -1,19 +1,14 @@
 [//]: # (title: 内联函数)
 
-使用[高阶函数](lambdas.md)会带来一定的运行时损耗：每个函数都是一个对象，并且它捕获一个闭包。
-闭包可以在函数体内访问外部变量的作用域。
-函数对象和类的内存分配以及虚拟调用都引入了运行时开销。
+使用[高阶函数](lambdas.md)会带来一定的运行时开销。作为实参传入的函数通常以对象的形式表示，还可能通过闭包捕获外部作用域的变量。为函数对象和闭包分配内存，以及通过虚调用执行函数，都会产生开销。
 
-但是，在许多情况下，这种开销可以通过内联 Lambda 表达式来消除。
-下面显示的函数就是这种情况的良好示例。
-`lock()` 函数可以很容易地在调用点内联。
-考虑以下情况：
+在很多情况下，内联 Lambda 表达式可以消除这些开销。以 `lock()` 为例，编译器很容易在调用处将它内联。假设有下面的调用。
 
 ```kotlin
 lock(l) { foo() }
 ```
 
-编译器可以直接生成以下代码，而不是为参数创建一个函数对象并生成调用：
+编译器可以省去创建和调用函数对象的步骤，直接生成下面的代码。
 
 ```kotlin
 l.lock()
@@ -24,30 +19,29 @@ try {
 }
 ```
 
-要使编译器这样做，请使用 `inline` 修饰符标记 `lock()` 函数：
+要让编译器进行这种优化，请用 `inline` 修饰符标记 `lock()` 函数。
 
 ```kotlin
 inline fun <T> lock(lock: Lock, body: () -> T): T { ... }
 ```
 
-`inline` 修饰符影响函数本身及传递给它的 Lambda：所有这些都会被内联到调用点。
+`inline` 修饰符既作用于函数本身，也作用于传给它的 Lambda 表达式。默认情况下，两者都会被内联到调用处。
 
-内联可能导致生成的代码增长。
-然而，如果以合理的方式进行（避免内联大函数），它会在性能上有所回报，特别是在循环内的“多态（megamorphic）”调用点。
+内联可能增大生成的代码量。只要合理使用，例如避免内联大型函数，通常就能提高性能。对于循环中可能调用许多不同实现的高度多态（megamorphic）调用点，效果尤其明显。
 
 ## `noinline` {id=noinline}
 
-如果你不希望传递给内联函数的所有 Lambda 都被内联，请使用 `noinline` 修饰符标记一些函数参数：
+如果希望某些 Lambda 表达式保留为函数对象，请用 `noinline` 修饰相应的函数类型参数。
 
 ```kotlin
 inline fun foo(inlined: () -> Unit, noinline notInlined: () -> Unit) { ... }
 ```
 
-可内联的 Lambda 只能在内联函数内部调用或作为可内联参数传递。`noinline` 的 Lambda 可以以任何方式操作，包括存储在字段中或传递。
+可内联的 Lambda 表达式只能在内联函数内部调用，或传给其他可内联的参数。标记为 `noinline` 的 Lambda 表达式则可以像普通函数值一样使用，例如存入字段或传给其他函数。
 
-> 如果一个内联函数没有可内联的函数参数，也没有[具化类型参数](#reified-type-parameters)，
-> 编译器会发出警告，因为内联这样的函数不太可能有益（如果你确定需要内联，
-> 可以使用 `@Suppress("NOTHING_TO_INLINE")` 注释来抑制警告）。
+> 如果内联函数既没有可内联的函数类型参数，也没有[具化类型参数](#reified-type-parameters)，
+> 编译器就会发出警告，因为内联这样的函数通常收益很小。
+> 如果确定需要内联，可以使用 `@Suppress("NOTHING_TO_INLINE")` 注解抑制警告。
 >
 {style="note"}
 
@@ -55,9 +49,7 @@ inline fun foo(inlined: () -> Unit, noinline notInlined: () -> Unit) { ... }
 
 ### 返回 {id=returns}
 
-在 Kotlin 中，你只能使用普通的、未限定的 `return` 来退出一个命名函数或匿名函数。
-要退出 lambda，请使用一个[标签](returns.md#return-to-labels)。
-在 lambda 内部禁止使用裸 `return`，因为 lambda 无法使包围它的函数 `return`：
+在 Kotlin 中，不带标签的 `return` 只能从具名函数或匿名函数返回。要从 Lambda 表达式本身返回，请使用[标签](returns.md#return-to-labels)。通常，Lambda 表达式不能让外层函数返回，因此不能在其中使用不带标签的 `return`。
 
 ```kotlin
 fun ordinaryFunction(block: () -> Unit) {
@@ -76,7 +68,7 @@ fun main() {
 ```
 {kotlin-runnable="true" validate="false"}
 
-但是，如果传递给 lambda 的函数是内联的，`return` 也可以被内联。因此，这是允许的：
+如果接收 Lambda 表达式的函数是内联函数，并且该表达式也会被内联，那么其中的 `return` 也可以一起内联。因此，下面的写法是允许的。
 
 ```kotlin
 inline fun inlined(block: () -> Unit) {
@@ -95,7 +87,7 @@ fun main() {
 ```
 {kotlin-runnable="true"}
 
-这种返回（位于 lambda 中，但退出包围它的函数）称为**非局部**返回。这种结构通常出现在内联函数常常包含的循环中：
+在 Lambda 表达式中使用 `return` 退出外层函数，称为**非局部返回**。这种写法常见于通过内联函数实现的循环。
 
 ```kotlin
 fun hasZeros(ints: List<Int>): Boolean {
@@ -106,9 +98,7 @@ fun hasZeros(ints: List<Int>): Boolean {
 }
 ```
 
-请注意，一些内联函数可能不是直接从函数体中调用传递给它们的 Lambda，而是从另一个执行上下文（例如本地对象或嵌套函数）中调用。
-在这种情况下，Lambda 中的非局部控制流也是不允许的。
-要表示内联函数的 Lambda 参数不能使用非局部返回，请使用 `crossinline` 修饰符标记 Lambda 参数：
+有些内联函数会在其他执行上下文中调用传入的 Lambda 表达式，例如在局部对象或嵌套函数中调用。此时，Lambda 表达式不能执行非局部跳转。要禁止某个 Lambda 表达式使用非局部返回，请用 `crossinline` 修饰相应的参数。
 
 ```kotlin
 inline fun f(crossinline body: () -> Unit) {
@@ -119,10 +109,9 @@ inline fun f(crossinline body: () -> Unit) {
 }
 ```
 
-### Break 和 Continue {id=break-and-continue}
+### `break` 和 `continue` {id=break-and-continue}
 
-Similar to non-local `return`, you can apply `break` and `continue` [jump expressions](returns.md) in lambdas passed
-as arguments to an inline function that encloses a loop:
+与非局部 `return` 类似，在循环内调用内联函数时，传给它的可内联 Lambda 表达式也可以使用 `break` 和 `continue` [跳转表达式](returns.md)来控制外层循环。
 
 ```kotlin
 fun processList(elements: List<Int>): Boolean {
@@ -139,7 +128,7 @@ fun processList(elements: List<Int>): Boolean {
 
 ## 具化类型参数 {id=reified-type-parameters}
 
-有时候你需要访问作为参数传递的类型：
+有时需要在函数体内访问调用方传入的具体类型。
 
 ```kotlin
 fun <T> TreeNode.findParentOfType(clazz: Class<T>): T? {
@@ -152,19 +141,19 @@ fun <T> TreeNode.findParentOfType(clazz: Class<T>): T? {
 }
 ```
 
-在这里，你遍历一棵树并使用反射来检查节点是否具有某种类型。这样是可以的，但调用点不是很优雅：
+这段代码遍历一棵树，并通过反射检查节点是否属于指定类型。这种方法可行，但调用时需要显式传入类对象。
 
 ```kotlin
 treeNode.findParentOfType(MyTreeNode::class.java)
 ```
 
-更好的解决方案是简单地将类型传递给此函数。你可以这样调用它：
+如果能直接传入类型实参，调用就会简洁得多。
 
 ```kotlin
 treeNode.findParentOfType<MyTreeNode>()
 ```
 
-为了实现这一点，内联函数支持**具化类型参数**，所以你可以这样写：
+内联函数支持**具化类型参数**，因此可以这样实现上面的调用。
 
 ```kotlin
 inline fun <reified T> TreeNode.findParentOfType(): T? {
@@ -176,11 +165,9 @@ inline fun <reified T> TreeNode.findParentOfType(): T? {
 }
 ```
 
-上面的代码使用 `reified` 修饰符限定类型参数，使其在函数内部可访问，几乎就像它是一个普通的类一样。
-由于函数是内联的，不需要反射，现在可以使用正常的操作符，如 `!is` 和 `as`。
-你也可以像上面所示那样调用该函数：`myTree.findParentOfType<MyTreeNodeType>()`。
+使用 `reified` 修饰类型参数后，就可以在函数体内像使用普通类一样使用该类型。由于函数会被内联，因此可以直接使用 `!is` 和 `as` 等运算符，无需借助反射。调用时只需写 `myTree.findParentOfType<MyTreeNodeType>()`。
 
-尽管在许多情况下可能不需要反射，但你仍然可以使用具化类型参数进行反射：
+如果确实需要反射，也可以对具化类型参数使用反射。
 
 ```kotlin
 inline fun <reified T> membersOf() = T::class.members
@@ -190,11 +177,11 @@ fun main(s: Array<String>) {
 }
 ```
 
-普通函数（未标记为内联的）不能具有具化参数。没有运行时表示的类型（例如，非具化类型参数或像 `Nothing` 这样的虚构类型）不能用作具化类型参数的实参。
+只有内联函数才能声明具化类型参数。没有运行时表示的类型（例如未具化的类型参数和 `Nothing`）不能用作具化类型参数的实参。
 
 ## 内联属性 {id=inline-properties}
 
-`inline` 修饰符可以用于没有[幕后字段](properties.md#幕后字段)的属性访问器。你可以注解单个属性访问器：
+如果属性没有[幕后字段](properties.md#backing-fields)，就可以用 `inline` 修饰它的访问器。你可以单独标记某个访问器。
 
 ```kotlin
 val foo: Foo
@@ -205,7 +192,7 @@ var bar: Bar
     inline set(v) { ... }
 ```
 
-你也可以注解整个属性，这会将它的两个访问器都标记为 `inline`：
+也可以用 `inline` 修饰整个属性，这相当于将它的两个访问器都标记为 `inline`。
 
 ```kotlin
 inline var bar: Bar
@@ -213,17 +200,14 @@ inline var bar: Bar
     set(v) { ... }
 ```
 
-在调用点，内联访问器会像普通的内联函数一样被内联。
+与其他内联函数一样，内联访问器会在调用处展开。
 
 ## 公共 API 内联函数的限制 {id=restrictions-for-public-api-inline-functions}
 
-当一个内联函数是 `public` 或 `protected`，但不是 `private` 或 `internal`
-声明的一部分时，它被视为一个[模块](visibility-modifiers.md#modules)的公共 API。
-它可以在其他模块中被调用，并且在这些调用点内联。
+如果内联函数的可见性是 `public` 或 `protected`，且不属于任何 `private` 或 `internal` 声明，它就是[模块](visibility-modifiers.md#modules)的公共 API。其他模块可以调用它，编译器也会在这些调用处将它内联。
 
-这带来了某些二进制不兼容的风险，当声明内联函数的模块发生变化而调用模块没有重新编译时，可能会引发不兼容问题。
+如果声明内联函数的模块发生变化，而调用它的模块没有重新编译，就可能出现二进制兼容性问题。
 
-为了消除这种风险，公共 API 内联函数不允许在其主体中使用非公共 API 声明，即 `private` 和 `internal` 声明及其部分。
+为了避免这种风险，公共 API 内联函数的函数体不能使用非公共 API 声明，包括 `private` 和 `internal` 声明及其成员。
 
-一个 `internal` 声明可以用 `@PublishedApi` 注解，这样就允许在公共 API 内联函数中使用它。当一个 `internal` 
-内联函数被标记为 `@PublishedApi` 时，它的主体也会被检查，就像它是 `public` 一样。
+可以用 `@PublishedApi` 注解标记 `internal` 声明，使公共 API 内联函数可以使用它。如果用 `@PublishedApi` 标记 `internal` 内联函数，编译器也会按 `public` 内联函数的规则检查其函数体。

@@ -1,10 +1,8 @@
-[//]: # (title: Kotlin books)
+[//]: # (title: Kotlin 书籍)
 
-More and more authors write books for learning Kotlin in different languages. We are very thankful to all of them and 
-appreciate all their efforts in helping us increase a number of professional Kotlin developers.
+越来越多的作者用不同语言编写 Kotlin 学习用书。感谢他们为培养更多专业 Kotlin 开发者付出的心血。
 
-Here are just a few books we've reviewed and recommend you for learning Kotlin. You can find more books on [our 
-community website](https://kotlin.link/).
+以下是我们读过并推荐的几本 Kotlin 学习用书。你还可以在[社区网站](https://kotlin.link/)上找到更多书籍。
 
 <table style="none">
 <tr>
@@ -13,10 +11,9 @@ community website](https://kotlin.link/).
 </td>
 <td>
 
-[Kotlin in Action](https://www.manning.com/books/kotlin-in-action-second-edition) teaches you to use the Kotlin language for production-quality applications.
-Written for developers familiar with Java or other object-oriented languages, this example-rich book goes further than most language books. The second edition is enriched with an extensive section on the Kotlin coroutines library.
+[《Kotlin in Action》](https://www.manning.com/books/kotlin-in-action-second-edition)介绍如何使用 Kotlin 开发达到生产环境要求的应用。本书面向熟悉 Java 或其他面向对象语言的开发者，示例丰富，讲解比一般的语言教材更深入。第二版还用大量篇幅介绍了 Kotlin 协程库。
 
-The book is written by Sebastian Aigner, Roman Elizarov, Svetlana Isakova, and Dmitry Jemerov, who are all either current or former members of the Kotlin team.
+本书的四位作者 Sebastian Aigner、Roman Elizarov、Svetlana Isakova 和 Dmitry Jemerov 都是 Kotlin 团队的现任或前任成员。
 
 </td>
 </tr>
@@ -27,13 +24,9 @@ The book is written by Sebastian Aigner, Roman Elizarov, Svetlana Isakova, and D
 </td>
 <td>
 
-[Atomic Kotlin](https://www.atomickotlin.com/atomickotlin/) is for both beginning and 
-experienced programmers!
+[《Atomic Kotlin》](https://www.atomickotlin.com/atomickotlin/)既适合编程初学者，也适合经验丰富的程序员。
 
-From Bruce Eckel, author of the multi-award-winning Thinking in C++ and Thinking in Java, 
-and Svetlana Isakova, Kotlin Developer Advocate at JetBrains, comes a book that breaks the language concepts into 
-small, easy-to-digest "atoms", along with a free course consisting of exercises supported by hints and solutions 
-directly inside IntelliJ IDEA!
+本书由 Bruce Eckel 和 JetBrains 的 Kotlin 开发者布道师 Svetlana Isakova 合著。Bruce Eckel 也是多次获奖的《Thinking in C++》和《Thinking in Java》的作者。两位作者将语言概念拆分成易于理解的小单元，称为“原子”。本书还配有免费课程，你可以直接在 IntelliJ IDEA 中完成练习、查看提示和解答。
 
 </td>
 </tr>
@@ -44,14 +37,11 @@ directly inside IntelliJ IDEA!
 </td>
 <td>
 
-[Head First Kotlin](https://www.oreilly.com/library/view/head-first-kotlin/9781491996683/) is a complete introduction to coding in Kotlin. 
-This hands-on book helps you learn the Kotlin language with a unique method that goes beyond syntax and how-to manuals 
-and teaches you how to think like a great Kotlin developer. 
+[《Head First Kotlin》](https://www.oreilly.com/library/view/head-first-kotlin/9781491996683/)全面介绍了 Kotlin 编程。这本实战入门书采用独特的教学方式，除了讲解语法和操作步骤，还教你像优秀的 Kotlin 开发者那样思考。
 
-You'll learn everything from language fundamentals to collections, generics, lambdas, and higher-order functions. 
-Along the way, you'll get to play with both object-oriented and functional programming. 
+从语言基础到集合、泛型、Lambda 表达式和高阶函数，你将逐步学习 Kotlin 的各项特性，并亲手尝试面向对象编程和函数式编程。
 
-If you want to really understand Kotlin, this is the book for you.
+如果你想深入理解 Kotlin，这本书很适合你。
 
 </td>
 </tr>
@@ -64,11 +54,9 @@ If you want to really understand Kotlin, this is the book for you.
 
 [Kotlin Programming: The Big Nerd Ranch Guide](https://www.amazon.com/Kotlin-Programming-Nerd-Ranch-Guide/dp/0135161630)
 
-In this book you will learn to work effectively with the Kotlin language through carefully considered examples designed 
-to teach you Kotlin's elegant style and features. 
+本书通过精心设计的示例，展示 Kotlin 的语言特性和简洁优雅的代码风格，帮助你高效地使用 Kotlin。
 
-Starting from first principles, you will work your way to advanced usage of Kotlin, empowering you to create programs 
-that are more reliable with less code.
+你将从基本原理入手，逐步掌握 Kotlin 的高级用法，学会用更少的代码编写更可靠的程序。
 
 </td>
 </tr>
@@ -79,16 +67,15 @@ that are more reliable with less code.
 </td>
 <td>
 
-[Programming Kotlin](https://pragprog.com/titles/vskotlin/programming-kotlin/) is written by Venkat Subramaniam. 
+[《Programming Kotlin》](https://pragprog.com/titles/vskotlin/programming-kotlin/)由 Venkat Subramaniam 撰写。
 
-Programmers don't just use Kotlin, they love it. Even Google has adopted it as a first-class language for Android development. 
+Kotlin 深受程序员喜爱，Google 也已将它列为 Android 开发的一等支持语言。
 
-With Kotlin, you can intermix imperative, functional, and object-oriented styles of programming and benefit from the approach 
-that's most suitable for the problem at hand. 
+Kotlin 允许你结合命令式、函数式和面向对象的编程风格，根据手头的问题选择最合适的方式。
 
-Learn to use the many features of this highly concise, fluent, elegant, and expressive statically typed language with easy-to-understand examples. 
+本书通过通俗易懂的示例，介绍这门简洁、流畅、优雅且富有表现力的静态类型语言的多种特性。
 
-Learn to write maintainable, high-performing JVM and Android applications, create DSLs, program asynchronously, and much more.
+你将学习如何编写易于维护的高性能 JVM 和 Android 应用、创建领域特定语言（DSL）、进行异步编程等。
 
 </td>
 </tr>
@@ -99,17 +86,13 @@ Learn to write maintainable, high-performing JVM and Android applications, creat
 </td>
 <td>
 
-[The Joy of Kotlin](https://www.manning.com/books/the-joy-of-kotlin) teaches you the right way to code in Kotlin. 
+[《The Joy of Kotlin》](https://www.manning.com/books/the-joy-of-kotlin)介绍如何用 Kotlin 写出好代码。
 
-In this insight-rich book, you'll master the Kotlin language while exploring coding techniques that will make you 
-a better developer no matter what language you use. Kotlin natively supports a functional style of programming, 
-so seasoned author Pierre-Yves Saumont begins by reviewing the FP principles of immutability, referential transparency, 
-and the separation between functions and effects. 
+本书在讲解 Kotlin 的同时，也介绍了能用于其他语言的编程技巧。Kotlin 原生支持函数式编程，因此经验丰富的作者 Pierre-Yves Saumont 先带你回顾几项函数式编程原则，包括不可变性、引用透明性，以及将函数与副作用分离。
 
-Then, you'll move deeper into using Kotlin in the real world, as you learn to handle errors and data properly, 
-encapsulate shared state mutations, and work with laziness. 
+随后，你将深入实际应用场景，学习如何妥善处理错误和数据、封装对共享状态的修改，以及运用惰性求值。
 
-This book will change the way you code — and give you back some of the joy you had when you first started.
+这本书会改变你的编程方式，也能让你找回初学编程时的乐趣。
 
 </td>
 </tr>

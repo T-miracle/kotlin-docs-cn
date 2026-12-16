@@ -1,36 +1,31 @@
-[//]: # (title: License files for the Kotlin/Native binaries)
+[//]: # (title: Kotlin/Native 二进制文件的许可证文件)
 
-Like many other open-source projects, Kotlin relies on third-party code, meaning that the Kotlin project includes some code
-not developed by JetBrains or the Kotlin programming language contributors.
-Sometimes it is derived work, such as code rewritten from C++ to Kotlin.
+与许多其他开源项目一样，Kotlin 依赖第三方代码。也就是说，Kotlin 项目中有一部分代码来自 JetBrains 和 Kotlin 编程语言贡献者之外的第三方。其中还可能包含衍生作品，例如从 C++ 改写为 Kotlin 的代码。
 
->  You can find licenses for the third-party work used in Kotlin in our GitHub repository:
+> 可以在我们的 GitHub 仓库中找到 Kotlin 所用第三方作品的许可证。
 >
-> * [Kotlin compiler](https://github.com/JetBrains/kotlin/tree/master/license/third_party)
+> * [Kotlin 编译器](https://github.com/JetBrains/kotlin/tree/master/license/third_party)
 > * [Kotlin/Native](https://github.com/JetBrains/kotlin/tree/master/kotlin-native/licenses/third_party)
 >
 {style="note"}
 
-In particular, the Kotlin/Native compiler produces binaries that can include third-party code, data, or derived work.
-This means that the Kotlin/Native-compiled binaries are subject to the terms and conditions of the third-party licenses.
+具体而言，Kotlin/Native 编译器生成的二进制文件可能包含第三方代码、数据或衍生作品。因此，这些二进制文件受相应第三方许可证条款和条件的约束。
 
-In practice, if you distribute a Kotlin/Native-compiled [final binary](https://kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html),
-you should always include necessary license files in your binary distribution. The files should be accessible
-to users of your distribution in a readable form.
+在分发由 Kotlin/Native 编译的[最终二进制文件](https://kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html)时，应始终在二进制发行包中附上必要的许可证文件，并确保用户能够访问和阅读这些文件。
 
-Always include the following license files for the corresponding projects:
+对于下列各项目，请务必附上相应的许可证文件。
 
 <table>
    <tr>
-      <th>Project</th>
-      <th>Files to be included</th>
+      <th>项目</th>
+      <th>需附上的文件</th>
    </tr>
    <tr>
         <td><a href="https://kotlinlang.org/">Kotlin</a></td>
         <td rowspan="4">
          <list>
-            <li><a href="https://github.com/JetBrains/kotlin/blob/master/license/LICENSE.txt">Apache license 2.0</a></li>
-            <li><a href="https://github.com/JetBrains/kotlin/blob/master/kotlin-native/licenses/third_party/harmony_NOTICE.txt">Apache Harmony copyright notice</a></li>
+            <li><a href="https://github.com/JetBrains/kotlin/blob/master/license/LICENSE.txt">Apache License 2.0</a></li>
+            <li><a href="https://github.com/JetBrains/kotlin/blob/master/kotlin-native/licenses/third_party/harmony_NOTICE.txt">Apache Harmony 版权声明</a></li>
          </list>
         </td>
    </tr>
@@ -45,31 +40,31 @@ Always include the following license files for the corresponding projects:
    </tr>
    <tr>
         <td><a href="https://github.com/ianlancetaylor/libbacktrace">libbacktrace</a></td>
-        <td><a href="https://github.com/JetBrains/kotlin/blob/master/kotlin-native/licenses/third_party/libbacktrace_LICENSE.txt">3-clause BSD license with copyright notice</a></td>
+        <td><a href="https://github.com/JetBrains/kotlin/blob/master/kotlin-native/licenses/third_party/libbacktrace_LICENSE.txt">附带版权声明的 BSD 三条款许可证</a></td>
    </tr>
    <tr>
         <td><a href="https://github.com/microsoft/mimalloc">mimalloc</a></td>
         <td>
-          <p><a href="https://github.com/JetBrains/kotlin/blob/master/kotlin-native/licenses/third_party/mimalloc_LICENSE.txt">MIT license</a></p>
-          <p>Include in case you use the mimalloc memory allocator instead of the default one (the <code>-Xallocator=mimalloc</code> compiler option is set).</p>
+          <p><a href="https://github.com/JetBrains/kotlin/blob/master/kotlin-native/licenses/third_party/mimalloc_LICENSE.txt">MIT 许可证</a></p>
+          <p>如果设置了 <code>-Xallocator=mimalloc</code> 编译器选项，使用 mimalloc 替换默认的内存分配器，请附上此许可证。</p>
         </td>
    </tr>
    <tr>
-        <td><a href="https://www.unicode.org/">Unicode character database</a></td>
-        <td><a href="https://github.com/JetBrains/kotlin/blob/master/kotlin-native/licenses/third_party/unicode_LICENSE.txt">Unicode license</a></td>
+        <td><a href="https://www.unicode.org/">Unicode 字符数据库</a></td>
+        <td><a href="https://github.com/JetBrains/kotlin/blob/master/kotlin-native/licenses/third_party/unicode_LICENSE.txt">Unicode 许可证</a></td>
    </tr>
    <tr>
-        <td>Multi-producer/multi-consumer bounded queue</td>
-        <td><a href="https://github.com/JetBrains/kotlin/blob/master/kotlin-native/licenses/third_party/mpmc_queue_LICENSE.txt">Copyright notice</a></td>
+        <td>多生产者、多消费者有界队列</td>
+        <td><a href="https://github.com/JetBrains/kotlin/blob/master/kotlin-native/licenses/third_party/mpmc_queue_LICENSE.txt">版权声明</a></td>
    </tr>
 </table>
 
-The `mingwX64` target requires additional license files:
+`mingwX64` 目标还需要附上以下许可证文件。
 
-| Project                                                               | Files to be included                                                                                                                                                                                                                                                                                                              | 
-|-----------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [MinGW-w64 headers and runtime libraries](https://www.mingw-w64.org/) | <list><li><a href="https://sourceforge.net/p/mingw-w64/mingw-w64/ci/master/tree/COPYING.MinGW-w64-runtime/COPYING.MinGW-w64-runtime.txt">MinGW-w64 runtime license</a></li><li><a href="https://sourceforge.net/p/mingw-w64/mingw-w64/ci/master/tree/mingw-w64-libraries/winpthreads/COPYING">Winpthreads license</a></li></list> |
+| 项目 | 需附上的文件 |
+|---|---|
+| [MinGW-w64 头文件和运行时库](https://www.mingw-w64.org/) | <list><li><a href="https://sourceforge.net/p/mingw-w64/mingw-w64/ci/master/tree/COPYING.MinGW-w64-runtime/COPYING.MinGW-w64-runtime.txt">MinGW-w64 运行时许可证</a></li><li><a href="https://sourceforge.net/p/mingw-w64/mingw-w64/ci/master/tree/mingw-w64-libraries/winpthreads/COPYING">Winpthreads 许可证</a></li></list> |
 
-> None of these libraries require the distributed Kotlin/Native binaries to be open-sourced.
+> 上述库均未要求将分发的 Kotlin/Native 二进制文件对应的源码开源。
 >
 {style="note"}

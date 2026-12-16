@@ -1,134 +1,97 @@
-[//]: # (title: Code of conduct and guidelines for Kotlin Slack)
+[//]: # (title: Kotlin Slack 行为准则与使用指南)
 
-Kotlin Slack aims to be an inclusive space committed to providing a friendly, safe and welcoming environment for all, 
-regardless of gender, sexual orientation, ability, ethnicity, socioeconomic status, and religion (or lack thereof).
+Kotlin Slack 致力于建设包容的社区。无论性别、性取向、身体或心智能力、族裔、社会经济地位、宗教信仰或是否信教，每个人都应在这里感到友善、安全和受欢迎。
 
-For this to be the case, it is vital that we all follow a basic set of guidelines and most importantly, 
-adhere to the code of conduct. 
-As such, please make sure you read this Code of Conduct and Basic Usage Guidelines in its entirety. 
-This isn't your regular License Agreement that you should scroll through and agree blindly.
-It's here for a reason and also contains practical information.
+这需要我们共同遵循基本的使用指南，最重要的是遵守行为准则。请完整阅读本文，不要像浏览许可协议那样直接滚到末尾点击同意。这些规则各有其用意，文中也包含实用的操作说明。
 
-* [How to behave](#how-to-behave)
-* [How not to behave](#how-not-to-behave)
-* [How to report issues](#how-to-report-issues)
-* [Moderators](#moderators)
-* [Basic usage guidelines](#basic-usage-guidelines)
-* [Moderators](#moderators)
-* [Copyright](#copyright)
+* [倡导的行为](#how-to-behave)
+* [禁止的行为](#how-not-to-behave)
+* [如何报告问题](#how-to-report-issues)
+* [基本使用指南](#basic-usage-guidelines)
+* [频道版主](#moderators)
+* [版主职责与管理流程](#responsibilities)
+* [版权](#copyright)
 
-## How to behave
+## 倡导的行为 {id=how-to-behave}
 
-* Participate in an authentic and active way. In doing so, you contribute to the health and longevity of this community.
-* Exercise consideration, respect and empathy in your speech and actions.
-  Remember, we have all been through different stages of learning when adopting technologies. 
-* Refrain from demeaning, discriminatory, or harassing behavior and speech.
-* Disagreements on things are fine, argumentative behavior or trolling are not. 
+* 真诚、积极地参与交流，帮助社区长期健康发展。
+* 言行体贴，尊重他人，懂得换位思考。请记住，学习新技术时，每个人都会经历不同的阶段。
+* 避免贬低、歧视或骚扰他人的言行。
+* 可以有不同意见，但请勿争吵或故意挑衅。
 
-## How not to behave
+## 禁止的行为 {id=how-not-to-behave}
 
-* Do *not* perform threats of violence or use violent language directed against another person.
-* Do *not* make jokes of sexist, racist, homophobic, transphobic, ableist or otherwise discriminatory nature,
-  or use language of this nature.
-* Do *not* post or display sexually explicit or violent material.
-* Do *not* post or threaten to post other people's personally identifying information ("doxing").
-* Do *not* make personal insults, particularly those related to gender, sexual orientation, race, religion, or disability.
-* Do *not* engage in sexual attention. This includes, sexualized comments or jokes and sexual advances.
-* Do *not* advocate for, or encourage, any of the above behavior.
+* 不得以暴力威胁他人或对他人使用暴力言辞。
+* 不得发表歧视性言论或开歧视性玩笑，包括性别歧视、种族歧视、仇视同性恋者或跨性别者、歧视残障人士等。
+* 不得发布或展示露骨的色情或暴力内容。
+* 不得公开或威胁公开可识别他人身份的个人信息（俗称“开盒”）。
+* 不得进行人身侮辱，尤其不得针对性别、性取向、种族、宗教或残障状况侮辱他人。
+* 不得对他人作出带有性意味的言行，包括性暗示评论、玩笑或性挑逗。
+* 不得提倡或鼓励上述任何行为。
 
-## How to report issues
+## 如何报告问题 {id=how-to-report-issues}
 
-If someone is acting inappropriately or violating this Code of Conduct in any shape or form,
-and they are not receptive to your feedback, or you prefer not to confront them, 
-please get in touch with one of the Administrators. 
-The main Administrators are Ilya Ryzhenkov (@orangy) and Hadi Hariri (@hhariri). 
+如果有人行为不当或违反本准则，且不接受你的反馈，或者你不想直接与对方交涉，请联系任意一位管理员。主要管理员为 Ilya Ryzhenkov（@orangy）和 Hadi Hariri（@hhariri）。
 
-## Basic usage guidelines
+## 基本使用指南 {id=basic-usage-guidelines}
 
-There are over 50 000 users on many different timezones using the Kotlin Slack, and the number is growing rapidly.
-The influx of messages per day and the numerous channels can lead to a lot of noise and little value in the long run.
-If we all follow a set of guidelines, it can help make things more useful and bearable for everyone. 
+Kotlin Slack 已有超过 5 万名用户，分布在多个时区，人数还在快速增长。频道众多，每天消息量很大，长期下来，有用的信息很容易被淹没。共同遵循以下指南，可以方便大家交流和查找信息。
 
-* Please remember this is a Slack team for Kotlin. 
-  If you have generic questions that are about a technology (which may or may not be used with Kotlin),
-  maybe it's better to use another forum, such as StackOverflow. 
-* This Slack is not an official support channel. It is a place where the community hangs out along with some members 
-  of the JetBrains and Kotlin team (suffix [JetBrains]).
-* This Slack is not the best place for reporting bugs. For this, please use [YouTrack](https://youtrack.jetbrains.com/issues/kt).  
-* Find the right channel to ask your question. There are channels for pretty much every topic. 
-* New channels should be focused around a well-known technology or area of interest. Create them sparingly. 
-  And before requesting for a new channel, make sure it doesn't exist in any other shape or form. 
-  Ask an administrator to create a new channel on the #meta channel. 
-  If you do end up creating a channel, make sure you set the topic. 
-* Please refrain from cross-posting the same message on multiple channels. It is considered spamming.
-* When you ask a question, please be patient. Don't repeat it. Or at least not immediately.
-* Please do not ping or mention someone directly to get your questions answered, especially project owners, 
-  whether the project is Kotlin or other, unless they specifically indicate that you can. 
-* Don't split messages into multiple ones. Ask it all in a single message.
-* Use code blocks. Don't paste code as plain text. Slack supports Kotlin markup. 
-  If the code you are pasting is longer than a few lines, use "Code or text snippet" available from `+` menu next to message input.
-  Only first few lines will be displayed to all users and people interested in the code can expand your code to look into details.
-* While it's polite to say "Hi" or "I have a question" before asking something, it doesn't scale and leads to noise.
-  You can say hello in the same message you ask the question if you like.
-* Using threads is not required, but do take into account that it does allow people to more easily follow conversations, 
-  especially those jumping in late.
-* Use reactions to show gratitude as opposed to a message. It reduces the noise and gets the message across.
-* Don't use reactions to tell people they're in the wrong place or asking the wrong question. 
-  If they're on the wrong channel, point them to the right one. If their question is badly worded, help them correct it.
-  Have empathy. 
-* Take into account cultural differences. As they say, what the British say isn't what the British mean. 
-  Remember this both as the receiver and producer of messages.  
-* Don't create integrations with Slack. Given this is running on the free tier, 
-  the number is limited, and thus it won't be approved.
-* @channel, @here and other forms of notifications are disabled, even if you own a channel 
-  (unfortunately, Slack doesn't allow fine-grained permissions).
-* Use the #meta channel if you're unsure about how to do something.  
+* 请记住，这个 Slack 工作区专门用于讨论 Kotlin。如果问题只涉及某种技术的一般用法，无论它能否与 Kotlin 配合使用，都可以考虑去 Stack Overflow 等更合适的论坛提问。
+* 这里是社区成员与部分 JetBrains 和 Kotlin 团队成员（名称后缀为 [JetBrains]）交流的地方，不提供官方技术支持。
+* 报告缺陷请使用 [YouTrack](https://youtrack.jetbrains.com/issues/kt)。
+* 选择适合问题的频道。几乎每个主题都有相应的频道。
+* 新频道应聚焦于大家熟悉的技术或感兴趣的领域。请谨慎创建频道，申请前先确认没有其他名称或形式的同类频道。需要新建频道时，请在 #meta 频道联系管理员。创建后记得设置频道主题。
+* 请勿在多个频道重复发布相同消息，这会被视为发送垃圾信息。
+* 提问后请耐心等待，尽量不要重复提问，至少不要马上重发。
+* 除非对方明确表示允许，否则不要为了得到答复而直接提醒或 @ 某个人，尤其是 Kotlin 或其他项目的负责人。
+* 在一条消息中完整地提出问题，避免拆成多条。
+* 请用代码块发送代码，避免直接粘贴纯文本。Slack 支持 Kotlin 语法高亮。如果代码超过几行，请在消息输入框旁的 `+` 菜单中选择 **Code or text snippet**。这样大家只会看到开头几行，感兴趣的人可以展开查看完整代码。
+* 提问前先说“你好”或“我有个问题”固然礼貌，但在大型社区里，单独发送这样的消息会产生大量干扰。可以把问候和问题放在同一条消息里。
+* 不强制使用消息串（thread），但在消息串中回复更方便大家跟进讨论，尤其是较晚加入的人。
+* 建议用表情回应表达感谢，既能传达谢意，又能减少消息干扰。
+* 不要用表情回应暗示对方来错了频道或问错了问题。如果频道不合适，请指引对方前往正确的频道。如果问题表述不清，请帮助对方改进。多替对方着想。
+* 注意文化差异。正如一句玩笑话所说，英国人说出口的话和实际想表达的意思未必相同。阅读和发送消息时都请记住这一点。
+* 请勿创建 Slack 集成。工作区使用免费方案，可用集成数量有限，因此不会批准此类申请。
+* 工作区已停用 @channel、@here 等通知方式，频道所有者也不例外，因为 Slack 不支持更细粒度的权限设置。
+* 如果不确定该怎么做，请在 #meta 频道询问。
 
-## Moderators
+## 频道版主 {id=moderators}
 
-A moderator is a member of the Kotlin Slack community
-who volunteers to keep the kotlinlang Slack a safe and welcoming place for other members.
-Moderators are approved by kotlinlang Slack administrators.
-Their responsibilities and the guidelines they follow are described below.
+版主是经 kotlinlang Slack 管理员批准的社区志愿者，负责维护安全、友好的交流环境。以下是版主的职责和工作准则。
 
-### Responsibilities
+### 职责 {id=responsibilities}
 
-* Monitor Slack channels to ensure compliance with the Code of Conduct.
-* Help community members follow the rules.
-* If a channel has additional rules, ensure these are visible and up to date.
-* Monitor the #reports and #meta channels.
-* Participate in the private #moderators channel.
+* 关注频道中的交流，确保成员遵守行为准则。
+* 帮助社区成员遵守规则。
+* 如果频道有额外规则，确保这些规则清晰可见并及时更新。
+* 关注 #reports 和 #meta 频道。
+* 参与私密频道 #moderators 中的讨论。
 
-### Guidelines
+### 工作准则 {id=guidelines}
 
-* Moderators communicate in a friendly manner and do their best to help other community members.
-* Any changes suggested by a moderator should be discussed by all moderators and administrators before coming into effect.
+* 版主应友善沟通，尽力帮助其他社区成员。
+* 版主提出的任何变更，都应在生效前交由全体版主和管理员讨论。
 
-### Process
+### 工作流程 {id=process}
 
-* Each moderator oversees at least one channel, or more if possible.
-* When moderators notice inappropriate behavior,
-  they explain the rules and guidelines to the members and help figure out how to correct the unwanted behavior.
-  If the unwanted behavior persists, moderators report the case to administrators for further actions.
-  In the case of obvious and/or particularly blatant violations, offending members can be reported immediately.
-* To set up or update a channel's rules, the moderator initiates a change proposal and discusses it with the appropriate community members.
-* Communication regarding moderation takes place in the private #moderators channel.
-* If community members notice that a moderator is ignoring their responsibilities (or engaging in any unwanted behavior),
-  they can alert administrators.
+* 每位版主至少负责一个频道，条件允许时可以负责多个频道。
+* 发现不当行为时，版主会向成员说明相关规则和指南，帮助他们找到改正的方法。如果不当行为持续，版主会将情况报告给管理员，以便进一步处理。如果违规行为明显或情节特别恶劣，可以立即上报。
+* 制定或更新频道规则时，版主先提出变更建议，再与相关社区成员讨论。
+* 版务相关交流在私密频道 #moderators 中进行。
+* 如果发现版主疏于履职或有其他不当行为，社区成员可以向管理员反映。
 
-### Moderator status acquisition and revocation process
+### 版主资格的取得与撤销 {id=moderator-status-acquisition-and-revocation-process}
 
-* Any member is welcome to apply to be a moderator once they have been in the Slack community for longer than 6 months.
-* Moderator status is provided based upon the decision of the administrators.
-* Moderator status can be revoked if (this list is not exhaustive and can be updated on a case-by-case basis):
-  * A moderator ignores their responsibilities, which leads to issues in a channel.
-  * A moderator violates these guidelines.   
+* 加入 Slack 社区超过 6 个月的成员均可申请成为版主。
+* 是否授予版主资格由管理员决定。
+* 出现以下情况时，管理员可以撤销版主资格。下列情形并未穷尽，具体可视个案调整：
+  * 版主疏于履职，导致频道出现问题。
+  * 版主违反本指南。
 
-### The list of moderators {initial-collapse-state="collapsed" collapsible="true"}
+### 版主名单 {id=the-list-of-moderators initial-collapse-state="collapsed" collapsible="true"}
 
-At the moment we have 17 confirmed moderators, and they will be responsible for observing a total of 64 channels.
-For all other channels, if any issues arise, members can ping any of the moderators or admins directly,
-or they can post a message in #meta.
+目前已确认的 17 位版主共负责 64 个频道。其他频道如有问题，成员可以直接联系任意版主或管理员，也可以在 #meta 频道留言。
 
 * Alexander Nozik	(@altavir) – #mathematics, #science, #datascience, #education
 * Anderson Lameck	(@andylamax) – #coroutines, #kotlin-native, #webassembly, #serialization, #random, #javascript, #react
@@ -137,7 +100,7 @@ or they can post a message in #meta.
 * Holger Steinhauer	(@Holger Steinhauer) – #fosdem, #berlin, #vkug, #german-lang, #server
 * Louis CAD	(@louiscad) – #coroutines, #android
 * Magda Miu (@Magda Miu) – #android, #100daysofkotlin
-* Maryam Alhuthayfi (@Maryam Alhuthayfi) – #compose, #books, #ksp, #eap, #dagger, and #kontributors.
+* Maryam Alhuthayfi (@Maryam Alhuthayfi) – #compose, #books, #ksp, #eap, #dagger, #kontributors
 * Nicola Corti	(@gammax) – #feed, #detekt, #appintro, #chucker, #fosdem, #london, #berlin, #hamburg, #sweden, #ktlint, 
   #kug-leads, #kotlinconf, #koin, #koin-dev, #spek, #vkug
 * Paulien van Alst (@Paulien van Alst) – #detekt, #koin, #mockk
@@ -149,7 +112,7 @@ or they can post a message in #meta.
 * Zach Klippenstein	(@Zach Klippenstein) – #coroutines, #compose, #compose-desktop, #compose-web, #squarelibraries, 
   #library-development
 
-## Copyright
+## 版权 {id=copyright}
 
-This Code of Conduct is distributed under a [Creative Commons Attribution-ShareAlike license](http://creativecommons.org/licenses/by-sa/3.0/). 
-Portions of a text derived from the [Citizen Code of Conduct](http://citizencodeofconduct.org/).  
+本行为准则依据[知识共享署名—相同方式共享许可协议](http://creativecommons.org/licenses/by-sa/3.0/)发布。
+部分文字改编自 [Citizen Code of Conduct](http://citizencodeofconduct.org/)。

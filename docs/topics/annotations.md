@@ -1,21 +1,27 @@
 [//]: # (title: 注解)
 
-Annotations are a means of attaching metadata to code. To declare an annotation, put the `annotation` modifier in front of a class:
+注解是附加在代码元素上的元数据标记。工具和框架可以在编译期或运行时读取这些元数据，并据此执行相应操作。
+
+使用注解可以简化常见任务并实现自动化，例如生成样板代码、检查编码规范或编写文档。
+
+> 如果想开发自己的注解处理器，可以使用 [Kotlin 符号处理（KSP）](ksp-overview.md) API。
+>
+{style="tip"}
+
+## 声明 {id=declaration}
+
+注解是一种特殊的类。要声明注解，请在 `class` 前加上 `annotation` 关键字。
 
 ```kotlin
 annotation class Fancy
 ```
 
-可以通过给注解类添加元注解来指定注解的附加属性：
+可以用元注解标记注解类，进一步规定注解的使用方式。
 
-* [`@Target`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-target/index.html)
-  指定哪些元素种类可以用该注解（例如类、函数、属性和表达式）；
-* [`@Retention`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-retention/index.html)
-  可以指定注解信息是否保存到已编译的类文件中，以及是否在运行时通过反射可见（默认情况下，这两个属性都是 true）；
-* [`@Repeatable`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-repeatable/index.html)
-  允许在单个元素上多次使用相同的注解；
-* [`@MustBeDocumented`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-must-be-documented/index.html)
-  指定注解是公共 API 的一部分，并应包含在生成的 API 文档中显示的类或方法签名中。
+* [`@Target`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-target/index.html) 指定可以用该注解标记哪些代码元素，例如类、函数、属性和表达式。
+* [`@Retention`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-retention/index.html) 指定是否将注解保存在编译后的类文件中，以及能否在运行时通过反射访问它。默认情况下，注解会保存在类文件中，并且在运行时可见。
+* [`@Repeatable`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-repeatable/index.html) 允许在同一个元素上多次使用同一种注解。
+* [`@MustBeDocumented`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-must-be-documented/index.html) 表明该注解是公开 API 的一部分，生成 API 文档时应在类或方法签名中显示它。
 
 ```kotlin
 @Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION,
@@ -36,7 +42,7 @@ annotation class Fancy
 }
 ```
 
-如果需要为一个类的主构造函数添加注解，需在构造函数声明中使用 `constructor` 关键字，并在其前面添加注解：
+要为类的主构造函数添加注解，必须显式写出 `constructor` 关键字，并把注解放在它之前。
 
 ```kotlin
 class Foo @Inject constructor(dependency: MyDependency) { ... }
@@ -53,7 +59,7 @@ class Foo {
 
 ## 构造函数 {id=constructors}
 
-注解可以有带参数的构造函数。
+注解类的构造函数可以有参数。
 
 ```kotlin
 annotation class Special(val why: String)
@@ -63,16 +69,16 @@ annotation class Special(val why: String)
 
 允许的参数类型有：
 
-* 对应于 Java 基本类型的类型（例如 Int, Long 等）
+* 与 Java 原始类型对应的 Kotlin 类型，例如 `Int` 和 `Long`
 * 字符串
-* 类（`Foo::class`）
-* 枚举
+* 类引用（如 `Foo::class`）
+* 枚举类型
 * 其他注解
 * 上述类型的数组
 
-注解参数不能有可空类型，因为 JVM 不支持将 `null` 存储为注解属性的值。
+注解参数不能使用可空类型，因为 JVM 不支持将 `null` 存储为注解属性值。
 
-如果一个注解用作另一个注解的参数，它的名字前不用加 `@` 字符：
+如果将一个注解作为另一个注解的实参，内层注解的名称前无需添加 `@`。
 
 ```kotlin
 annotation class ReplaceWith(val expression: String)
@@ -84,9 +90,7 @@ annotation class Deprecated(
 @Deprecated("This function is deprecated, use === instead", ReplaceWith("this === other"))
 ```
 
-如果需要将一个类指定为注解的参数，请使用 Kotlin 类
-([KClass](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-class/index.html))。
-Kotlin 编译器会自动将其转换为 Java 类，以便 Java 代码可以正常访问这些注解和参数。
+如果要将类作为注解实参，请将相应参数声明为 [`KClass`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-class/index.html) 类型。Kotlin 编译器会自动将其转换为 Java 的 `Class` 类型，让 Java 代码可以正常访问该注解及其参数。
 
 ```kotlin
 import kotlin.reflect.KClass
@@ -98,8 +102,7 @@ annotation class Ann(val arg1: KClass<*>, val arg2: KClass<out Any>)
 
 ## 实例化 {id=instantiation}
 
-在 Java 中，注解类型是一种接口形式，因此你可以实现它并使用一个实例。
-作为这种机制的替代，Kotlin 允许你在任意代码中调用注解类的构造函数，并类似地使用生成的实例。
+在 Java 中，注解类型是一种特殊的接口，可以通过实现该接口来创建实例。在 Kotlin 中，你可以直接在普通代码中调用注解类的构造函数，使用返回的实例。
 
 ```kotlin
 annotation class InfoMarker(val info: String)
@@ -114,13 +117,11 @@ fun main(args: Array<String>) {
 }
 ```
 
-在 [这个 KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/annotation-instantiation.md) 中了解更多关于注解类实例化的信息。
+有关注解类实例化的详细信息，请参阅[相应的 KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/annotation-instantiation.md)。
 
-## Lambdas {id=lambdas}
+## Lambda 表达式 {id=lambdas}
 
-注解也可以用于 lambdas。
-它们将被应用到 lambda 的 `invoke()` 方法中，lambda 的主体会被生成到这个方法中。
-这对于像 [Quasar](https://docs.paralleluniverse.co/quasar/) 这样的框架很有用，Quasar 使用注解进行并发控制。
+还可以为 lambda 表达式添加注解。编译器会将注解应用到承载 lambda 函数体的 `invoke()` 方法上。对于 [Quasar](https://docs.paralleluniverse.co/quasar/) 这类通过注解控制并发的框架，这种写法很有用。
 
 ```kotlin
 annotation class Suspendable
@@ -128,11 +129,9 @@ annotation class Suspendable
 val f = @Suspendable { Fiber.sleep(10) }
 ```
 
-## 注解使用位置目标 {id=annotation-use-site-targets}
+## 注解的使用处目标 {id=annotation-use-site-targets}
 
-When you're annotating a property or a primary constructor parameter, there are multiple Java elements that are
-generated from the corresponding Kotlin element, and therefore multiple possible locations for the annotation in
-the generated Java bytecode. To specify how exactly the annotation should be generated, use the following syntax:
+一个 Kotlin 属性或主构造函数参数在编译后可能对应多个 Java 元素。因此，添加注解时，生成的 Java 字节码中可能有多个位置可以放置这个注解。要精确指定注解的目标，可以使用以下语法。
 
 ```kotlin
 class Example(@field:Ann val foo,    // annotate only the Java field
@@ -140,8 +139,7 @@ class Example(@field:Ann val foo,    // annotate only the Java field
               @param:Ann val quux)   // annotate only the Java constructor parameter
 ```
 
-同样的语法也可以用于注解整个文件。
-为此，请在文件的顶层添加一个目标为 `file` 的注解，放在 `package` 声明之前，或者如果文件位于默认包中，则放在所有 `import` 声明之前：
+同样的语法也能为整个文件添加注解。将以 `file` 为目标的注解写在文件顶部、`package` 声明之前。如果文件位于默认包中，请将它放在所有 `import` 声明之前。
 
 ```kotlin
 @file:JvmName("Foo")
@@ -149,8 +147,7 @@ class Example(@field:Ann val foo,    // annotate only the Java field
 package org.jetbrains.demo
 ```
 
-If you have multiple annotations with the same target, you can avoid repeating the target by adding brackets after the
-target and putting all the annotations inside the brackets (except for the `all` meta-target):
+如果多个注解具有相同的目标，可以在目标后加上方括号，将注解一起写在括号内，避免重复指定目标。元目标 `all` 不支持这种分组写法。
 
 ```kotlin
 class Example {
@@ -159,63 +156,44 @@ class Example {
 }
 ```
 
-支持使用注解的位置目标的完整列表如下：
+支持的使用处目标如下。
 
-  * `file`
-  * `field`
-  * `property` (annotations with this target are not visible to Java)
-  * `get` (property getter)
-  * `set` (property setter)
-  * `all` (an experimental meta-target for properties, see [below](#all-meta-target) for its purpose and usage)
-  * `receiver` (receiver parameter of an extension function or property)
+ * `file` 表示整个文件。
+ * `field` 表示字段。
+ * `property` 表示属性本身。Java 看不到以它为目标的注解。
+ * `get` 表示属性的 getter。
+ * `set` 表示属性的 setter。
+ * `all` 是用于属性的元目标，详见 [`all` 元目标](#all-meta-target)。
+ * `receiver` 表示扩展函数或扩展属性的接收者参数。
 
-    To annotate the receiver parameter of an extension function, use the following syntax:
+   例如，可以用以下语法为扩展函数的接收者参数添加注解。
 
     ```kotlin
     fun @receiver:Fancy String.myExtension() { ... }
     ```
 
-  * `param` (constructor parameter)
-  * `setparam` (property setter parameter)
-  * `delegate` (the field storing the delegate instance for a delegated property)
+ * `param` 表示构造函数参数。
+ * `setparam` 表示属性 setter 的参数。
+ * `delegate` 表示保存委托属性的委托实例的字段。
 
-### Defaults when no use-site targets are specified
+### 未指定使用处目标时的默认行为 {id=defaults-when-no-use-site-targets-are-specified}
 
-如果未指定使用位置目标，系统会根据这个注解的 `@Target` 注解自动选择目标。
-如果有多个适用目标，将优先选择以下列表中的第一个作为适用目标：
+如果没有显式指定使用处目标，编译器会根据注解声明上的 `@Target` 判断哪些目标适用，再按照以下顺序选择一个或多个目标。
 
-* `param`
-* `property`
-* `field`
+* 构造函数参数（`param`）。
+* 属性（`property`）。
+* 字段（`field`），前提是字段适用而属性（`property`）不适用。
 
-Let's use the [`@Email` annotation from Jakarta Bean Validation](https://jakarta.ee/specifications/bean-validation/3.0/apidocs/jakarta/validation/constraints/email):
+如果 `param`、`property` 和 `field` 都不适用，这种写法就无效。此时需要显式指定使用处目标。
+
+以 [Jakarta Bean Validation 的 `@Email` 注解](https://jakarta.ee/specifications/bean-validation/3.0/apidocs/jakarta/validation/constraints/email)为例。
 
 ```java
 @Target(value={METHOD,FIELD,ANNOTATION_TYPE,CONSTRUCTOR,PARAMETER,TYPE_USE})
 public @interface Email { }
 ```
 
-With this annotation, consider the following example:
-
-```kotlin
-data class User(val username: String,
-                // @Email is equivalent to @param:Email
-                @Email val email: String) {
-    // @Email is equivalent to @field:Email
-    @Email val secondaryEmail: String? = null
-}
-```
-
-Kotlin 2.2.0 introduced an experimental defaulting rule which should
-make propagating annotations to parameters, fields, and properties more predictable.
-
-With the new rule, if there are multiple applicable targets, one or more is chosen as follows:
-
-* If the constructor parameter target (`param`) is applicable, it is used.
-* If the property target (`property`) is applicable, it is used.
-* If the field target (`field`) is applicable while `property` isn't, `field` is used.
-
-Using the same example:
+下面的示例使用了这个注解。
 
 ```kotlin
 data class User(val username: String,
@@ -226,57 +204,37 @@ data class User(val username: String,
 }
 ```
 
-If there are multiple targets, and none of `param`, `property`, or `field` are applicable, the annotation is invalid.
+对于 `email` 属性，`@Email` 同时应用到构造函数参数和字段上，原因如下。
 
-To enable the new defaulting rule, use the following line in your Gradle configuration:
+* 该属性声明在主构造函数中。
+* 它使用默认的访问器，因此编译器会为它生成幕后字段。
 
-```kotlin
-// build.gradle.kts
-kotlin {
-    compilerOptions {
-        freeCompilerArgs.add("-Xannotation-default-target=param-property")
-    }
-}
-```
+对于 `secondaryEmail` 属性，`@Email` 只应用到字段上，原因如下。
 
-Whenever you'd like to use the old behavior, you can:
+* 该属性没有声明在主构造函数中。
+* 它使用默认的访问器，因此编译器会为它生成幕后字段。
 
-* In a specific case, specify the necessary target explicitly, for example, using `@param:Annotation` instead of `@Annotation`.
-* For a whole project, use this flag in your Gradle build file:
+### `all` 元目标 {id=all-meta-target}
 
-    ```kotlin
-    // build.gradle.kts
-    kotlin {
-        compilerOptions {
-            freeCompilerArgs.add("-Xannotation-default-target=first-only")
-        }
-    }
-    ```
+使用 `all` 可以一次将同一个注解应用到多个位置，包括构造函数参数、属性、字段以及相关的 getter 和 setter 参数。
 
-### `all` meta-target
+具体来说，标记为 `all` 的注解会传播到下列目标中适用的各项。
 
-<primary-label ref="experimental-opt-in"/>
+* 构造函数参数（`param`），前提是属性定义在主构造函数中。
+* 属性本身（`property`）。
+* 幕后字段（`field`），前提是属性有幕后字段。
+* getter（`get`）。
+* setter 的参数（`setparam`），前提是属性声明为 `var`。
+* Java 特有的 `RECORD_COMPONENT` 目标，前提是类带有 `@JvmRecord` 注解。
 
-The `all` target makes it easier to apply the same annotation not only to the parameter and the property or field, but also to the corresponding getter and setter.
-
-Specifically, the annotation marked with `all` is propagated, if applicable:
-
-* To the constructor parameter (`param`) if the property is defined in the primary constructor.
-* To the property itself (`property`).
-* To the backing field (`field`) if the property has one.
-* To the getter (`get`).
-* To the setter parameter (`setparam`) if the property is defined as `var`.
-* To the Java-only target `RECORD_COMPONENT` if the class has the `@JvmRecord` annotation.
-
-Let's use the [`@Email` annotation from Jakarta Bean Validation](https://jakarta.ee/specifications/bean-validation/3.0/apidocs/jakarta/validation/constraints/email),
-which is defined as follows:
+仍以 [Jakarta Bean Validation 的 `@Email` 注解](https://jakarta.ee/specifications/bean-validation/3.0/apidocs/jakarta/validation/constraints/email)为例，其定义如下。
 
 ```java
 @Target(value={METHOD,FIELD,ANNOTATION_TYPE,CONSTRUCTOR,PARAMETER,TYPE_USE})
 public @interface Email { }
 ```
 
-In the example below, this `@Email` annotation is applied to all relevant targets:
+在下面的示例中，`@Email` 会应用到所有适用的目标上。
 
 ```kotlin
 data class User(
@@ -291,42 +249,23 @@ data class User(
 }
 ```
 
-You can use the `all` meta-target with any property, both inside and outside the primary constructor.
+无论属性声明在主构造函数之内还是之外，都可以使用 `all` 元目标，但需要注意下列限制。
 
-#### Limitations
+#### 限制 {id=limitations}
 
-The `all` target comes with some limitations:
+`all` 目标有以下限制。
 
-* It does not propagate an annotation to types, potential extension receivers, or context receivers or parameters.
-* It cannot be used with multiple annotations:
+* 注解不会传播到类型、可能存在的扩展接收者、上下文接收者或上下文参数。
+* 不能在一对方括号内给多个注解共同指定 `all` 目标。
     ```kotlin
     @all:[A B] // forbidden, use @all:A @all:B
     val x: Int = 5
     ```
-* It cannot be used with [delegated properties](delegated-properties.md).
-
-#### How to enable
-
-To enable the `all` meta-target in your project, use the following compiler option in the command line:
-
-```Bash
--Xannotation-target-all
-```
-
-Or add it to the `compilerOptions {}` block of your Gradle build file:
-
-```kotlin
-// build.gradle.kts
-kotlin {
-    compilerOptions {
-        freeCompilerArgs.add("-Xannotation-target-all")
-    }
-}
-```
+* 不能用于[委托属性](delegated-properties.md)。
 
 ## Java 注解 {id=java-annotations}
 
-Java 注解与 Kotlin 100% 兼容：
+可以在 Kotlin 中直接使用 Java 注解。
 
 ```kotlin
 import org.junit.Test
@@ -345,8 +284,7 @@ class Tests {
 }
 ```
 
-由于用 Java 编写的注解的参数顺序未定义，因此你不能使用常规函数调用语法来传递参数。
-相反，你需要使用具名参数语法：
+由于 Java 编写的注解没有定义参数顺序，通常需要使用具名实参，不能像调用普通函数那样按位置传参。
 
 ```java
 // Java
@@ -361,7 +299,7 @@ public @interface Ann {
 @Ann(intValue = 1, stringValue = "abc") class C
 ```
 
-就像在 Java 中一样，特殊情况是 `value` 参数；其值可以在没有显式名称的情况下指定：
+与 Java 一样，名为 `value` 的参数是个例外，传入实参时可以省略参数名。
 
 ```java
 // Java
@@ -377,7 +315,7 @@ public @interface AnnWithValue {
 
 ### 数组作为注解参数 {id=arrays-as-annotation-parameters}
 
-如果 Java 中 `value` 参数是数组类型，那么它在 Kotlin 中变成了 `vararg` 参数：
+如果 Java 注解的 `value` 参数是数组类型，它在 Kotlin 中会成为 `vararg` 参数。
 
 ``` java
 // Java
@@ -391,7 +329,7 @@ public @interface AnnWithArrayValue {
 @AnnWithArrayValue("abc", "foo", "bar") class C
 ```
 
-对于其他数组类型的参数，你需要使用 数组字面量语法 或 `arrayOf(...)`：
+为其他数组类型的参数传值时，可以使用数组字面量语法或 `arrayOf(...)`。
 
 ``` java
 // Java
@@ -407,7 +345,7 @@ class C
 
 ### 访问注解实例的属性 {id=accessing-properties-of-an-annotation-instance}
 
-注解实例的值在 Kotlin 代码中作为属性暴露：
+在 Kotlin 代码中，可以通过属性读取注解实例中的值。
 
 ```java
 // Java
@@ -423,25 +361,17 @@ fun foo(ann: Ann) {
 }
 ```
 
-### 禁止生成 JVM 1.8+ 注解目标的能力 {id=ability-to-not-generate-jvm-18-annotation-targets}
+### 禁用 JVM 1.8 引入的注解目标 {id=ability-to-not-generate-jvm-18-annotation-targets}
 
-如果一个 Kotlin 注解在其 Kotlin 目标中包含 `TYPE`，则该注解在其 Java
-注解目标列表中映射到 `java.lang.annotation.ElementType.TYPE_USE`。
-这就像 Kotlin 目标 `TYPE_PARAMETER`映射到 Java 目标 `java.lang.annotation.ElementType.TYPE_PARAMETER` 一样。
-这对于 API 级别低于 26 的 Android 客户端来说是一个问题，因为这些目标在 API 中不存在。
+编译到 JVM 时，Kotlin 注解目标 `TYPE` 映射到 `java.lang.annotation.ElementType.TYPE_USE`，`TYPE_PARAMETER` 映射到 `java.lang.annotation.ElementType.TYPE_PARAMETER`。Android API 级别低于 26 时不存在这两个目标，因此会出现兼容性问题。
 
-为了避免生成 `TYPE_USE` 和 `TYPE_PARAMETER` 注解目标，请使用新的编译器参数 `-Xno-new-java-annotation-targets`。
+要避免生成 `TYPE_USE` 和 `TYPE_PARAMETER` 注解目标，请使用编译器选项 `-Xno-new-java-annotation-targets`。
 
 ## 可重复注解 {id=repeatable-annotations}
 
-就像 [在 Java 中](https://docs.oracle.com/javase/tutorial/java/annotations/repeating.html)
-一样，Kotlin 也支持可重复注解，可以多次应用于单个代码元素。
-要使你的注解可重复，请使用
-[`@kotlin.annotation.Repeatable`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-repeatable/)
-元注解标记其声明。这将使其在 Kotlin 和 Java 中都可重复。Java 可重复注解在 Kotlin 端也得到了支持。
+和 [Java](https://docs.oracle.com/javase/tutorial/java/annotations/repeating.html) 一样，Kotlin 允许在同一个代码元素上多次使用可重复注解。用 [`@kotlin.annotation.Repeatable`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-repeatable/) 元注解标记注解声明后，Kotlin 和 Java 代码就都能重复使用这个注解。Kotlin 也支持 Java 定义的可重复注解。
 
-与 Java 使用的方案的主要区别是没有 _容器注解（containing annotation）_，Kotlin 编译器会自动生成一个预定义名称的容器注解。
-对于下面的示例中的注解，编译器会生成容器注解 `@Tag.Container`：
+在 Kotlin 中，无需手动声明容器注解。编译器会按预定义的命名规则自动生成一个。例如，下面的 `@Tag` 会得到容器注解 `@Tag.Container`。
 
 ```kotlin
 @Repeatable
@@ -450,8 +380,7 @@ annotation class Tag(val name: String)
 // 编译器生成 @Tag.Container 包含注解
 ```
 
-你可以通过应用 [`@kotlin.jvm.JvmRepeatable`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-repeatable/)
-元注解，并将显式声明的容器注解类作为参数传递，用来自定义容器注解的名称：
+如果要自定义容器注解的名称，可以显式声明容器注解类，再将它传给 [`@kotlin.jvm.JvmRepeatable`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-repeatable/) 元注解。
 
 ```kotlin
 @JvmRepeatable(Tags::class)
@@ -460,9 +389,6 @@ annotation class Tag(val name: String)
 annotation class Tags(val value: Array<Tag>)
 ```
 
-要通过反射提取 Kotlin 或 Java 可重复注解，请使用
-[`KAnnotatedElement.findAnnotations()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect.full/find-annotations.html)
-函数。
+要通过反射获取 Kotlin 或 Java 的可重复注解，请使用 [`KAnnotatedElement.findAnnotations()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect.full/find-annotations.html) 函数。
 
-在 [这个 KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/repeatable-annotations.md)
-中了解更多关于 Kotlin 可重复注解的信息。
+更多信息请参阅[关于可重复注解的 KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/repeatable-annotations.md)。

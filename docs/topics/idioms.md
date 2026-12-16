@@ -1,16 +1,16 @@
-[//]: # (title: 惯用语法)
+[//]: # (title: Kotlin 惯用写法)
 
-这是一个包含 Kotlin 中随机和常用语法习惯的集合。如果你有自己喜欢的语法习惯和风格，请通过发送 pull request 贡献给我们~
+本文汇集了一些常用的 Kotlin 写法。欢迎提交拉取请求，分享你喜欢的写法。
 
-## 创建 DTOs (POJOs/POCOs)
+## 创建数据传输对象（DTO、POJO、POCO） {id=dtos-pojospocos}
 
 ```kotlin
 data class Customer(val name: String, val email: String)
 ```
 
-提供一个具有以下功能的 `Customer` 类：
+编译器为 `Customer` 类生成以下成员：
 
-* 所有属性的 getters（对于 `var`，还包括 setters）
+* 所有属性的 getter，以及 `var` 属性的 setter
 * `equals()`
 * `hashCode()`
 * `toString()`
@@ -29,13 +29,13 @@ fun foo(a: Int = 0, b: String = "") { ... }
 val positives = list.filter { x -> x > 0 }
 ```
 
-或者，甚至更短：
+还可以简写为：
 
 ```kotlin
 val positives = list.filter { it > 0 }
 ```
 
-了解 [Java 和 Kotlin 过滤](java-to-kotlin-collections-guide.md#filter-elements) 之间的区别。
+了解 [Java 和 Kotlin 在过滤列表方面的区别](java-to-kotlin-collections-guide.md#filter-elements)。
 
 ## 检查集合中元素是否存在
 
@@ -51,7 +51,7 @@ if ("jane@example.com" !in emailsList) { ... }
 println("Name $name")
 ```
 
-了解 [Java 和 Kotlin 字符串连接](java-to-kotlin-idioms-strings.md#concatenate-strings) 之间的区别。
+了解 [Java 和 Kotlin 在拼接字符串方面的区别](java-to-kotlin-idioms-strings.md#concatenate-strings)。
 
 ## 安全地读取标准输入 {id=read-standard-input-safely}
 
@@ -97,7 +97,7 @@ println(map["key"])
 map["key"] = value
 ```
 
-## 遍历映射或键值对列表。
+## 遍历映射或键值对列表 {id=遍历映射或键值对列表}
 
 ```kotlin
 for ((k, v) in map) {
@@ -110,8 +110,8 @@ for ((k, v) in map) {
 ## 迭代一个区间
 
 ```kotlin
-for (i in 1..100) { ... }  // 封闭区间：包括 100
-for (i in 1..<100) { ... } // 开放区间：不包括 100
+for (i in 1..100) { ... }  // includes 100
+for (i in 1..<100) { ... } // excludes 100
 for (x in 2..10 step 2) { ... }
 for (x in 10 downTo 1) { ... }
 (1..10).forEach { ... }
@@ -125,7 +125,7 @@ val p: String by lazy { // 该值仅在第一次访问时计算
 }
 ```
 
-## 扩展功能
+## 扩展函数 {id=扩展功能}
 
 ```kotlin
 fun String.spaceToCamelCase() { ... }
@@ -178,7 +178,7 @@ fun main() {
 }
 ```
 
-## If-not-null （非空）简写 {id=if-not-null简写}
+## 值非空时的简写 {id=if-not-null简写}
 
 ```kotlin
 val files = File("Test").listFiles()
@@ -186,7 +186,7 @@ val files = File("Test").listFiles()
 println(files?.size) // 如果文件不为空，则打印大小
 ```
 
-## If-not-null-else （非空否则）简写
+## 值为空时提供默认值 {id=if-not-null-else}
 
 ```kotlin
 val files = File("Test").listFiles()
@@ -202,7 +202,7 @@ val filesSize = files?.size ?: run {
 println(filesSize)
 ```
 
-## Execute an expression if null
+## 值为空时执行表达式 {id=execute-an-expression-if-null}
 
 ```kotlin
 val values = ...
@@ -216,9 +216,9 @@ val emails = ... // 可能是空的集合
 val mainEmail = emails.firstOrNull() ?: ""
 ```
 
-了解 [Java 和 Kotlin 第一个元素获取](java-to-kotlin-collections-guide.md#获取可能为空的集合中的第一项和最后一项) 之间的区别。
+了解 [Java 和 Kotlin 在获取首个元素方面的区别](java-to-kotlin-collections-guide.md#get-the-first-and-the-last-items-of-a-possibly-empty-collection)。
 
-## If-not-null（非空）执行语句 {id=非空执行语句}
+## 值非空时执行语句 {id=非空执行语句}
 
 ```kotlin
 val value = ...
@@ -228,7 +228,7 @@ value?.let {
 }
 ```
 
-## 映射可空值 If-not-null（非空）转换 {id=映射可空值If-not-null转换}
+## 仅转换非空值 {id=映射可空值If-not-null转换}
 
 ```kotlin
 val value = ...
@@ -298,7 +298,7 @@ fun theAnswer(): Int {
 }
 ```
 
-它可以与其它惯用语法有效地结合，从而使代码更简短。例如，使用 `when` 表达式：
+将单表达式函数与其他惯用写法结合起来，可以进一步简化代码。例如，配合 `when` 表达式使用：
 
 ```kotlin
 fun transform(color: String): Int = when (color) {
@@ -340,7 +340,7 @@ val myRectangle = Rectangle().apply {
 }
 ```
 
-这用于配置 在对象构造函数中不存在的属性 非常有用。
+如果对象的构造函数没有提供某些属性对应的参数，就可以用这种方式设置这些属性。
 
 ## Java 7 的 try-with-resources
 
@@ -372,19 +372,19 @@ a = b.also { b = a }
 
 ## 将代码标记为不完整 (TODO)
 
-Kotlin 的标准库有一个 `TODO()` 函数，它总是抛出一个 `NotImplementedError`。
-其返回类型是 `Nothing`，因此可以在期望类型不明确的情况下使用。
-还有一个接受原因参数的重载：
+Kotlin 标准库中的 `TODO()` 函数总是抛出 `NotImplementedError`。
+它的返回类型是 `Nothing`，因此即使还不清楚此处需要什么类型，也可以使用它。
+另一个重载可以接受一个说明原因的参数：
 
 ```kotlin
 fun calcTaxes(): BigDecimal = TODO("Waiting for feedback from accounting")
 ```
 
-IntelliJ IDEA 的 Kotlin 插件理解 `TODO()` 的语义，并自动在 TODO 工具窗口中添加代码指示。
+IntelliJ IDEA 的 Kotlin 插件能识别 `TODO()`，并在 TODO 工具窗口中自动列出相应的代码位置。
 
-## 下一步是什么？
+## 下一步 {id=下一步是什么}
 
-* 用符合惯用 Kotlin 风格的方式解决 [Advent of Code 谜题](advent-of-code.md)。
-* 学习如何[在 Java 和 Kotlin 中执行字符串的典型任务](java-to-kotlin-idioms-strings.md)。
-* 学习如何[在 Java 和 Kotlin 中执行集合的典型任务](java-to-kotlin-collections-guide.md)。
+* 用 Kotlin 惯用写法解答 [Advent of Code 谜题](advent-of-code.md)。
+* 了解如何[在 Java 和 Kotlin 中执行常见的字符串操作](java-to-kotlin-idioms-strings.md)。
+* 了解如何[在 Java 和 Kotlin 中执行常见的集合操作](java-to-kotlin-collections-guide.md)。
 * 学习如何[在 Java 和 Kotlin 中处理可空性](java-to-kotlin-nullability-guide.md)。

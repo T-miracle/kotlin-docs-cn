@@ -1,236 +1,123 @@
-[//]: # (title: Compilation and caches in the Kotlin Gradle plugin)
+[//]: # (title: Kotlin Gradle 插件中的编译与缓存)
 
-On this page, you can learn about the following topics:
-* [Incremental compilation](#incremental-compilation)
-* [Gradle build cache support](#gradle-build-cache-support)
-* [Gradle configuration cache support](#gradle-configuration-cache-support)
-* [The Kotlin daemon and how to use it with Gradle](#the-kotlin-daemon-and-how-to-use-it-with-gradle)
-* [Rolling back to the previous compiler](#rolling-back-to-the-previous-compiler)
-* [Defining Kotlin compiler execution strategy](#defining-kotlin-compiler-execution-strategy)
-* [Kotlin compiler fallback strategy](#kotlin-compiler-fallback-strategy)
-* [Trying the latest language version](#trying-the-latest-language-version)
-* [Build reports](#build-reports)
+本页介绍以下主题：
+* [增量编译](#incremental-compilation)
+* [Gradle 构建缓存支持](#gradle-build-cache-support)
+* [Gradle 配置缓存支持](#gradle-configuration-cache-support)
+* [在 Gradle 中使用 Kotlin 守护进程](#the-kotlin-daemon-and-how-to-use-it-with-gradle)
+* [回退到旧版编译器](#rolling-back-to-the-previous-compiler)
+* [设置 Kotlin 编译器执行策略](compiler-execution-strategy.md)
+* [Kotlin 编译器回退策略](compiler-execution-strategy.md#fallback-strategy)
+* [试用最新语言版本](#trying-the-latest-language-version)
+* [构建报告](#build-reports)
 
-## Incremental compilation
+## 增量编译 {id=incremental-compilation}
 
-The Kotlin Gradle plugin supports incremental compilation, which is enabled by default for Kotlin/JVM and Kotlin/JS projects.
-Incremental compilation tracks changes to files in the classpath between builds so that only the files affected
-by these changes are compiled.
-This approach works with [Gradle's build cache](#gradle-build-cache-support) and supports [compilation avoidance](https://docs.gradle.org/current/userguide/java_plugin.html#sec:java_compile_avoidance).
+Kotlin Gradle 插件支持增量编译，并在 Kotlin/JVM 和 Kotlin/JS 项目中默认启用该功能。增量编译会跟踪两次构建之间类路径中文件的变化，只编译受这些变化影响的文件。它可以与 [Gradle 构建缓存](#gradle-build-cache-support)配合使用，并支持[编译规避](https://docs.gradle.org/current/userguide/java_plugin.html#sec:java_compile_avoidance)。
 
-For Kotlin/JVM, incremental compilation relies on classpath snapshots,
-which capture the API structure of modules to determine when recompilation is necessary.
-To optimize the overall pipeline, the Kotlin compiler uses two types of classpath snapshots:
+对于 Kotlin/JVM，增量编译依赖类路径快照。快照记录模块的 API 结构，用于判断何时需要重新编译。为了优化整个编译流程，Kotlin 编译器使用两种类路径快照：
 
-* **Fine-grained snapshots:** include detailed information about class members, such as properties or functions.
-When member-level changes are detected, the Kotlin compiler recompiles only the classes that depend on the modified members.
-To maintain performance, the Kotlin Gradle plugin creates coarse-grained snapshots for `.jar` files in the Gradle cache.
-* **Coarse-grained snapshots:** only contain the class [ABI](https://en.wikipedia.org/wiki/Application_binary_interface) hash.
-When a part of ABI changes, the Kotlin compiler recompiles all classes that depend on the changed class.
-This is useful for classes that change infrequently, such as external libraries.
+* **细粒度快照**包含属性、函数等类成员的详细信息。检测到成员级别的变更时，Kotlin 编译器只重新编译依赖已修改成员的类。为了保证性能，Kotlin Gradle 插件会为 Gradle 缓存中的 `.jar` 文件创建粗粒度快照。
+* **粗粒度快照**只包含类的 [ABI](https://en.wikipedia.org/wiki/Application_binary_interface) 哈希值。如果某个类的 ABI 发生变化，Kotlin 编译器会重新编译依赖该类的所有类。这种方式适合不常变化的类，例如外部库中的类。
 
-> Kotlin/JS projects use a different incremental compilation approach based on history files. 
+> Kotlin/JS 项目采用另一种基于历史文件的增量编译方式。
 >
 {style="note"}
 
-There are several ways to disable incremental compilation:
+有几种方式可以禁用增量编译：
 
-* Set `kotlin.incremental=false` for Kotlin/JVM.
-* Set `kotlin.incremental.js=false` for Kotlin/JS projects.
-* Use `-Pkotlin.incremental=false` or `-Pkotlin.incremental.js=false` as a command line parameter.
+* 对于 Kotlin/JVM 项目，设置 `kotlin.incremental=false`。
+* 对于 Kotlin/JS 项目，设置 `kotlin.incremental.js=false`。
+* 在命令行中传入 `-Pkotlin.incremental=false` 或 `-Pkotlin.incremental.js=false`。
 
-  The parameter should be added to each subsequent build.
+  如果后续构建也要禁用增量编译，每次都需要传入该参数。
 
-When you disable incremental compilation, incremental caches become invalid after the build. The first build is never incremental.
+禁用增量编译后，增量缓存会在构建结束时失效。首次构建始终是全量构建。
 
-> Sometimes problems with incremental compilation become visible several rounds after the failure occurs. Use [build reports](#build-reports)
-> to track the history of changes and compilations. This can help you to provide reproducible bug reports.
+> 增量编译中的问题有时要经过几轮构建才会显现。可以通过[构建报告](#build-reports)跟踪变更和编译历史，以便在报告问题时提供可复现的步骤。
 >
 {style="tip"}
 
-To learn more about how our current incremental compilation approach works and compares to the previous one,
-see our [blog post](https://blog.jetbrains.com/kotlin/2022/07/a-new-approach-to-incremental-compilation-in-kotlin/).
+要了解当前增量编译方式的工作原理及其与旧方式的区别，请参阅[这篇博文](https://blog.jetbrains.com/kotlin/2022/07/a-new-approach-to-incremental-compilation-in-kotlin/)。
 
-### Precise backup of compilation tasks' outputs
+## Gradle 构建缓存支持 {id=gradle-build-cache-support}
 
-> Precise backup of compilation tasks' outputs is [Experimental](components-stability.md#stability-levels-explained).
-> We would appreciate your feedback on it in [YouTrack](https://kotl.in/issue/experimental-ic-optimizations).
->
-{style="warning"}
+Kotlin 插件使用 [Gradle 构建缓存](https://docs.gradle.org/current/userguide/build_cache.html)保存构建输出，供后续构建复用。
 
-Starting with Kotlin 1.8.20, you can enable precise backup, whereby only those classes that Kotlin recompiles in 
-the incremental compilation are backed up. Both full and precise backups help to run builds incrementally again 
-after compilation errors. A precise backup takes less build time compared to a full backup. 
-A full backup may take **noticeably** more build time in large projects or if many tasks are creating backups, 
-especially if a project is located on a slow HDD.
+要为所有 Kotlin 任务禁用缓存，请将系统属性 `kotlin.caching.enabled` 设为 `false`，即在运行构建时传入参数 `-Dkotlin.caching.enabled=false`。
 
-Enable this optimization by adding the `kotlin.compiler.preciseCompilationResultsBackup` Gradle property to 
-the `gradle.properties` file:
+## Gradle 配置缓存支持 {id=gradle-configuration-cache-support}
 
-```none
-kotlin.compiler.preciseCompilationResultsBackup=true
-```
+Kotlin 插件使用 [Gradle 配置缓存](https://docs.gradle.org/current/userguide/configuration_cache.html)，通过在后续构建中复用配置阶段的结果来加快构建速度。
 
-#### Example of using precise backup at JetBrains {collapsible="true" collapsible="true"}
+启用配置缓存的方法请参阅 [Gradle 文档](https://docs.gradle.org/current/userguide/configuration_cache.html#config_cache:usage)。启用后，Kotlin Gradle 插件会自动使用该功能。
 
-In the following charts, you can see examples of using precise backup compared to full backup:
+## 在 Gradle 中使用 Kotlin 守护进程 {id=the-kotlin-daemon-and-how-to-use-it-with-gradle}
 
-<img src="comparison-of-full-and-precise-backups.png" alt="Comparison of full and precise backups" width="700"/>
+[Kotlin 守护进程](kotlin-daemon.md)的运行方式取决于所用的构建系统：
+* 使用 Gradle 构建时，它与 Gradle 守护进程配合编译项目。
+* 使用 IntelliJ IDEA 内置构建系统编译项目时，它独立于 Gradle 守护进程运行。
 
-The first and second charts show how using precise backup in a Kotlin project affects building the Kotlin Gradle plugin:
+在 Gradle 的[执行阶段](https://docs.gradle.org/current/userguide/build_lifecycle.html#sec:build_phases)，当某个 Kotlin 编译任务开始编译源代码时，Kotlin 守护进程就会启动。它会随 Gradle 守护进程一同停止，或在连续两小时没有执行 Kotlin 编译任务后自行停止。
 
-1. After making a small [ABI](https://en.wikipedia.org/wiki/Application_binary_interface) change: adding a new public method to a module that lots of modules depend on.
-2. After making a small non-ABI change: adding a private function to a module that no other modules depend on.
-   
-The third chart shows how precise backup in the [Space](https://www.jetbrains.com/space/) project affects building a web 
-frontend after a small non-ABI change: adding a private function to a Kotlin/JS module that lots of modules depend on.
+Kotlin 守护进程与 Gradle 守护进程使用相同的 JDK。
 
-These measurements were performed on a computer with an Apple M1 Max CPU; different computers will yield slightly 
-different results. The factors affecting performance include but are not limited to:
+### 设置 Kotlin 守护进程的 JVM 参数 {id=setting-kotlin-daemon-s-jvm-arguments}
 
-* How warm the [Kotlin daemon](#the-kotlin-daemon-and-how-to-use-it-with-gradle) 
-  and the [Gradle daemon](https://docs.gradle.org/current/userguide/gradle_daemon.html) are.
-* How fast or slow the disk is.
-* The CPU model and how busy it is.
-* Which modules are affected by the changes and how big these modules are.
-* Whether the changes are ABI or non-ABI.
+可以通过以下方式设置参数。列表中靠后的设置会覆盖靠前的设置：
+* [继承 Gradle 守护进程的参数](#gradle-daemon-arguments-inheritance)
+* [`kotlin.daemon.jvm.options` 系统属性](#kotlin-daemon-jvm-options-system-property)
+* [`kotlin.daemon.jvmargs` 属性](#kotlin-daemon-jvmargs-property)
+* [`kotlin` 扩展](#kotlin-extension)
+* [特定任务的定义](#specific-task-definition)
 
-#### Evaluating optimizations with build reports {collapsible="true" collapsible="true"}
+#### 继承 Gradle 守护进程的参数 {id=gradle-daemon-arguments-inheritance}
 
-To estimate the impact of the optimization on your computer for your project and your scenarios, you can use 
-[Kotlin build reports](#build-reports). Enable reports in text file format by adding the following property 
-to your `gradle.properties` file:
-
-```
-kotlin.build.report.output=file
-```
-
-Here is an example of a relevant part of the report **before** enabling precise backup:
-
-```
-Task ':kotlin-gradle-plugin:compileCommonKotlin' finished in 0.59 s
-<...>
-Time metrics:
- Total Gradle task time: 0.59 s
- Task action before worker execution: 0.24 s
-  Backup output: 0.22 s // Pay attention to this number 
-<...>
-```
-
-And here is an example of a relevant part of the report **after** enabling precise backup:
-
-```
-Task ':kotlin-gradle-plugin:compileCommonKotlin' finished in 0.46 s
-<...>
-Time metrics:
- Total Gradle task time: 0.46 s
- Task action before worker execution: 0.07 s
-  Backup output: 0.05 s // The time has reduced
- Run compilation in Gradle worker: 0.32 s
-  Clear jar cache: 0.00 s
-  Precise backup output: 0.00 s // Related to precise backup
-  Cleaning up the backup stash: 0.00 s // Related to precise backup
-<...>
-```
-
-## Gradle build cache support
-
-The Kotlin plugin uses the [Gradle build cache](https://docs.gradle.org/current/userguide/build_cache.html), which stores
-the build outputs for reuse in future builds.
-
-To disable caching for all Kotlin tasks, set the system property `kotlin.caching.enabled` to `false`
-(run the build with the argument `-Dkotlin.caching.enabled=false`).
-
-## Gradle configuration cache support
-
-The Kotlin plugin uses the [Gradle configuration cache](https://docs.gradle.org/current/userguide/configuration_cache.html),
-which speeds up the build process by reusing the results of the configuration phase for subsequent builds.
-
-See the [Gradle documentation](https://docs.gradle.org/current/userguide/configuration_cache.html#config_cache:usage)
-to learn how to enable the configuration cache. After you enable this feature, the Kotlin Gradle plugin automatically
-starts using it.
-
-## The Kotlin daemon and how to use it with Gradle
-
-The [Kotlin daemon](kotlin-daemon.md):
-* Runs with the Gradle daemon to compile the project.
-* Runs separately from the Gradle daemon when you compile the project with an IntelliJ IDEA built-in build system.
-
-The Kotlin daemon starts at the Gradle [execution stage](https://docs.gradle.org/current/userguide/build_lifecycle.html#sec:build_phases)
-when one of the Kotlin compile tasks starts to compile sources.
-The Kotlin daemon stops either with the Gradle daemon or after two idle hours with no Kotlin compilation.
-
-The Kotlin daemon uses the same JDK that the Gradle daemon does.
-
-### Setting Kotlin daemon's JVM arguments
-
-Each of the following ways to set arguments overrides the ones that came before it:
-* [Gradle daemon arguments inheritance](#gradle-daemon-arguments-inheritance)
-* [`kotlin.daemon.jvm.options` system property](#kotlin-daemon-jvm-options-system-property)
-* [`kotlin.daemon.jvmargs` property](#kotlin-daemon-jvmargs-property)
-* [`kotlin` extension](#kotlin-extension)
-* [Specific task definition](#specific-task-definition)
-
-#### Gradle daemon arguments inheritance
-
-By default, the Kotlin daemon inherits a specific set of arguments from the Gradle daemon but overwrites them with any 
-JVM arguments specified directly for the Kotlin daemon. For example, if you add the following JVM arguments in the `gradle.properties` file:
+默认情况下，Kotlin 守护进程会从 Gradle 守护进程继承一组特定参数。直接为 Kotlin 守护进程指定的 JVM 参数会覆盖继承来的相应参数。例如，在 `gradle.properties` 文件中添加以下 JVM 参数：
 
 ```none
 org.gradle.jvmargs=-Xmx1500m -Xms500m -XX:MaxMetaspaceSize=1g
 ```
 
-These arguments are then added to the Kotlin daemon's JVM arguments:
+Kotlin 守护进程的 JVM 参数中就会添加以下内容：
 
 ```none
 -Xmx1500m -XX:ReservedCodeCacheSize=320m -XX:MaxMetaspaceSize=1g -XX:UseParallelGC -ea -XX:+UseCodeCacheFlushing -XX:+HeapDumpOnOutOfMemoryError -Djava.awt.headless=true -Djava.rmi.server.hostname=127.0.0.1 --add-exports=java.base/sun.nio.ch=ALL-UNNAMED
 ```
 
-> To learn more about the Kotlin daemon's default behavior with JVM arguments, see [Kotlin daemon's behavior with JVM arguments](#kotlin-daemon-s-behavior-with-jvm-arguments).
+> 有关 Kotlin 守护进程处理 JVM 参数的默认行为，请参阅 [Kotlin 守护进程如何处理 JVM 参数](#kotlin-daemon-s-behavior-with-jvm-arguments)。
 >
 {style="note"}
 
-#### kotlin.daemon.jvm.options system property
-{id=kotlin-daemon-jvm-options-system-property}
+#### `kotlin.daemon.jvm.options` 系统属性 {id=kotlin-daemon-jvm-options-system-property}
 
-If the Gradle daemon's JVM arguments have the `kotlin.daemon.jvm.options` system property – use it in the `gradle.properties` file:
+要通过 Gradle 守护进程的 JVM 参数传入 `kotlin.daemon.jvm.options` 系统属性，请在 `gradle.properties` 文件中进行如下设置：
 
 ```none
 org.gradle.jvmargs=-Dkotlin.daemon.jvm.options=-Xmx1500m,Xms500m
 ```
 
-When passing arguments, follow these rules:
-* Use the minus sign `-` **only** before the arguments `Xmx`, `XX:MaxMetaspaceSize`, and `XX:ReservedCodeCacheSize`.
-* Separate arguments with commas (`,`) _without_ spaces. Arguments that come after a space will be used for the Gradle daemon, not for the Kotlin daemon.
+传入参数时，请遵循以下规则：
+* **只在** `Xmx`、`XX:MaxMetaspaceSize` 和 `XX:ReservedCodeCacheSize` 参数前加上减号 `-`。
+* 用逗号（`,`）分隔参数，_不要_ 加空格。空格后的参数会传给 Gradle 守护进程，Kotlin 守护进程不会收到它们。
 
-> Gradle ignores these properties if all the following conditions are satisfied:
-> * Gradle is using JDK 1.9 or higher.
-> * The version of Gradle is between 7.0 and 7.1.1 inclusively.
-> * Gradle is compiling Kotlin DSL scripts.
-> * The Kotlin daemon isn't running.
->
-> To overcome this, upgrade Gradle to the version 7.2 (or higher) or use the `kotlin.daemon.jvmargs` property – see the following section.
->
-{style="warning"}
+#### `kotlin.daemon.jvmargs` 属性 {id=kotlin-daemon-jvmargs-property}
 
-#### kotlin.daemon.jvmargs property
-{id=kotlin-daemon-jvmargs-property}
-
-You can add the `kotlin.daemon.jvmargs` property in the `gradle.properties` file:
+你可以在 `gradle.properties` 文件中添加 `kotlin.daemon.jvmargs` 属性：
 
 ```none
 kotlin.daemon.jvmargs=-Xmx1500m -Xms500m
 ```
 
-Note that if you don't specify the `ReservedCodeCacheSize` argument here or in Gradle's JVM arguments, the Kotlin Gradle plugin applies a default value of `320m`:
+如果这里和 Gradle 的 JVM 参数中都未指定 `ReservedCodeCacheSize`，Kotlin Gradle 插件会使用默认值 `320m`：
 
 ```none
 -Xmx1500m -XX:ReservedCodeCacheSize=320m -Xms500m
 ```
 
-#### kotlin extension
+#### `kotlin` 扩展 {id=kotlin-extension}
 
-You can specify arguments in the `kotlin` extension:
+可以在 `kotlin` 扩展中指定参数：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -253,9 +140,9 @@ kotlin {
 </tab>
 </tabs>
 
-#### Specific task definition
+#### 特定任务的定义 {id=specific-task-definition}
 
-You can specify arguments for a specific task:
+可以单独为某个任务指定参数：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -278,227 +165,99 @@ tasks.withType(CompileUsingKotlinDaemon).configureEach { task ->
 </tab>
 </tabs>
 
-> In this case a new Kotlin daemon instance can start on task execution. Learn more about [Kotlin daemon's behavior with JVM arguments](#kotlin-daemon-s-behavior-with-jvm-arguments).
+> 在这种情况下，执行任务时可能会启动一个新的 Kotlin 守护进程实例。详见 [Kotlin 守护进程如何处理 JVM 参数](#kotlin-daemon-s-behavior-with-jvm-arguments)。
 >
 {style="note"}
 
-### Kotlin daemon's behavior with JVM arguments
+### Kotlin 守护进程如何处理 JVM 参数 {id=kotlin-daemon-s-behavior-with-jvm-arguments}
 
-When configuring the Kotlin daemon's JVM arguments, note that:
+配置 Kotlin 守护进程的 JVM 参数时，请注意以下几点：
 
-* It is expected to have multiple instances of the Kotlin daemon running at the same time when different subprojects or tasks have different sets of JVM arguments.
-* A new Kotlin daemon instance starts only when Gradle runs a related compilation task and existing Kotlin daemons do not have the same set of JVM arguments.
-  Imagine that your project has a lot of subprojects. Most of them require some heap memory for a Kotlin daemon, but one module requires a lot (though it is rarely compiled).
-  In this case, you should provide a different set of JVM arguments for such a module, so a Kotlin daemon with a larger heap size would start only for developers who touch this specific module.
-  > If you are already running a Kotlin daemon that has enough heap size to handle the compilation request,
-  > even if other requested JVM arguments are different, this daemon will be reused instead of starting a new one.
+* 如果不同子项目或任务使用不同的 JVM 参数组合，同时运行多个 Kotlin 守护进程实例是正常现象。
+* 只有当 Gradle 运行相应的编译任务，而现有 Kotlin 守护进程中没有使用相同 JVM 参数组合的实例时，才可能启动新实例。
+  假设项目有许多子项目，其中大多数对 Kotlin 守护进程的堆内存要求不高，只有一个很少编译的模块需要大量堆内存。这时应为该模块单独指定一组 JVM 参数。这样，只有需要编译该模块的开发者才会启动堆内存更大的 Kotlin 守护进程。
+  > 如果已有 Kotlin 守护进程的堆内存足以完成当前编译请求，即使其他 JVM 参数与请求的参数不同，也会复用该进程，无需启动新实例。
   >
   {style="note"}
 
-If the following arguments aren't specified, the Kotlin daemon inherits them from the Gradle daemon:
+如果未显式指定以下参数，Kotlin 守护进程会从 Gradle 守护进程继承它们：
 
 * `-Xmx`
 * `-XX:MaxMetaspaceSize`
-* `-XX:ReservedCodeCacheSize`. If not specified or inherited, the default value is `320m`.
+* `-XX:ReservedCodeCacheSize`。如果既未显式指定，也未继承，默认值为 `320m`。
 
-The Kotlin daemon has the following default JVM arguments:
-* `-XX:UseParallelGC`. This argument is only applied if no other garbage collector is specified.
+Kotlin 守护进程默认使用以下 JVM 参数：
+* `-XX:UseParallelGC`。仅在未指定其他垃圾收集器时使用此参数。
 * `-ea`
 * `-XX:+UseCodeCacheFlushing`
 * `-Djava.awt.headless=true`
 * `-D{java.servername.property}={localhostip}`
-* `--add-exports=java.base/sun.nio.ch=ALL-UNNAMED`. This argument is only applied for JDK versions 16 or higher.
+* `--add-exports=java.base/sun.nio.ch=ALL-UNNAMED`
 
-> The list of default JVM arguments for the Kotlin daemon may vary between versions. You can use a tool like [VisualVM](https://visualvm.github.io/) to check the actual settings of a running JVM process, like the Kotlin daemon.
+> Kotlin 守护进程的默认 JVM 参数列表可能随版本变化。可以使用 [VisualVM](https://visualvm.github.io/) 等工具查看正在运行的 JVM 进程（如 Kotlin 守护进程）的实际配置。
 >
 {style="note"}
 
-## Rolling back to the previous compiler
+## 回退到旧版编译器 {id=rolling-back-to-the-previous-compiler}
 
-From Kotlin 2.0.0, the K2 compiler is used by default.
+从 Kotlin 2.0.0 开始，默认使用 K2 编译器。
 
-To use the previous compiler from Kotlin 2.0.0 onwards, either:
+在 Kotlin 2.0.0 至 2.3.21 中，可以通过以下任一方式使用旧版编译器：
 
-* In your `build.gradle.kts` file, [set your language version](gradle-compiler-options.md#example-of-setting-languageversion) to `1.9`.
+* 在 `build.gradle.kts` 文件中，将[语言版本](gradle-compiler-options.md#example-of-setting-languageversion)设为 `1.9`。
 
-  OR
-* Use the following compiler option: `-language-version 1.9`.
+  或者
+* 使用编译器选项 `-language-version 1.9`。
 
-To learn more about the benefits of the K2 compiler, see the [K2 compiler migration guide](k2-compiler-migration-guide.md).
+从 Kotlin 2.4.0 开始，无法再回退到旧版编译器。
 
-## Defining Kotlin compiler execution strategy
+要了解 K2 编译器的优势，请参阅 [K2 编译器迁移指南](k2-compiler-migration-guide.md)。
 
-_Kotlin compiler execution strategy_ defines where the Kotlin compiler is executed and if incremental compilation is supported in each case.
+## 试用最新语言版本 {id=trying-the-latest-language-version}
 
-There are three compiler execution strategies:
+从 Kotlin 2.0.0 开始，可以在 `gradle.properties` 文件中设置 `kotlin.experimental.tryNext` 属性，试用最新语言版本。启用此属性后，Kotlin Gradle 插件会将语言版本设为当前 Kotlin 版本所用默认语言版本的下一个版本。例如，Kotlin 2.0.0 的默认语言版本为 2.0，启用该属性后使用的语言版本为 2.1。
 
-| Strategy       | Where Kotlin compiler is executed          | Incremental compilation | Other characteristics and notes                                                                                                                                                                                                                                                |
-|----------------|--------------------------------------------|-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Kotlin daemon  | Inside its own daemon process              | Yes                     | _The default and fastest strategy_. Can be shared between different Gradle daemons and multiple parallel compilations.                                                                                                                                                         |
-| In process     | Inside the Gradle daemon process           | No                      | May share the heap with the Gradle daemon. The "In process" execution strategy is _slower_ than the "Daemon" execution strategy. Each [worker](https://docs.gradle.org/current/userguide/worker_api.html) creates a separate Kotlin compiler classloader for each compilation. |
-| Out of process | In a separate process for each compilation | No                      | The slowest execution strategy. Similar to the "In process", but additionally creates a separate Java process within a Gradle worker for each compilation.                                                                                                                     |
-
-To define a Kotlin compiler execution strategy, you can use one of the following properties:
-* The `kotlin.compiler.execution.strategy` Gradle property.
-* The `compilerExecutionStrategy` compile task property.
-
-The task property `compilerExecutionStrategy` takes priority over the Gradle property `kotlin.compiler.execution.strategy`.
-
-The available values for the `kotlin.compiler.execution.strategy` property are:
-1. `daemon` (default)
-2. `in-process`
-3. `out-of-process`
-
-Use the Gradle property `kotlin.compiler.execution.strategy` in `gradle.properties`:
-
-```none
-kotlin.compiler.execution.strategy=out-of-process
-```
-
-The available values for the `compilerExecutionStrategy` task property are:
-1. `org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy.DAEMON` (default)
-2. `org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy.IN_PROCESS`
-3. `org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy.OUT_OF_PROCESS`
-
-Use the task property `compilerExecutionStrategy` in your build scripts:
-
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
-
-```kotlin
-import org.jetbrains.kotlin.gradle.tasks.CompileUsingKotlinDaemon
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy
-
-// ...
-
-tasks.withType<CompileUsingKotlinDaemon>().configureEach {
-    compilerExecutionStrategy.set(KotlinCompilerExecutionStrategy.IN_PROCESS)
-} 
-```
-
-</tab>
-<tab title="Groovy" group-key="groovy">
-
-```groovy
-import org.jetbrains.kotlin.gradle.tasks.CompileUsingKotlinDaemon
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy
-
-// ...
-
-tasks.withType(CompileUsingKotlinDaemon)
-    .configureEach {
-        compilerExecutionStrategy = KotlinCompilerExecutionStrategy.IN_PROCESS
-    }
-```
-
-</tab>
-</tabs>
-
-## Kotlin compiler fallback strategy
-
-The Kotlin compiler's fallback strategy is to run a compilation outside a Kotlin daemon if the daemon somehow fails. 
-If the Gradle daemon is on, the compiler uses the ["In process" strategy](#defining-kotlin-compiler-execution-strategy). 
-If the Gradle daemon is off, the compiler uses the "Out of process" strategy.
-
-When this fallback happens, you have the following warning lines in your Gradle's build output:
-
-```none
-Failed to compile with Kotlin daemon: java.lang.RuntimeException: Could not connect to Kotlin compile daemon
-[exception stacktrace]
-Using fallback strategy: Compile without Kotlin daemon
-Try ./gradlew --stop if this issue persists.
-```
-
-However, a silent fallback to another strategy can consume a lot of system resources or lead to non-deterministic builds. 
-Read more about this in this [YouTrack issue](https://youtrack.jetbrains.com/issue/KT-48843/Add-ability-to-disable-Kotlin-daemon-fallback-strategy).
-To avoid this, there is a Gradle property `kotlin.daemon.useFallbackStrategy`, whose default value is `true`. 
-When the value is `false`, builds fail on problems with the daemon's startup or communication. Declare this property in
-`gradle.properties`:
-
-```none
-kotlin.daemon.useFallbackStrategy=false
-```
-
-There is also a `useDaemonFallbackStrategy` property in Kotlin compile tasks, which takes priority over the Gradle property if you use both. 
-
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
-
-```kotlin
-tasks {
-    compileKotlin {
-        useDaemonFallbackStrategy.set(false)
-    }   
-}
-```
-
-</tab>
-<tab title="Groovy" group-key="groovy">
-
-```groovy
-tasks.named("compileKotlin").configure {
-    useDaemonFallbackStrategy = false
-}
-```
-</tab>
-</tabs>
-
-If there is insufficient memory to run the compilation, you can see a message about it in the logs.
-
-## Trying the latest language version
-
-Starting with Kotlin 2.0.0, to try the latest language version, set the `kotlin.experimental.tryNext` property in your `gradle.properties`
-file. When you use this property, the Kotlin Gradle plugin increments the language version to one above the default value
-for your Kotlin version. For example, in Kotlin 2.0.0, the default language version is 2.0, so the property configures 
-language version 2.1.
-
-Alternatively, you can run the following command:
+也可以运行以下命令：
 
 ```shell
 ./gradlew assemble -Pkotlin.experimental.tryNext=true
 ``` 
 
-In [build reports](#build-reports), you can find the language version used to compile each task.
+在[构建报告](#build-reports)中，可以查看每个编译任务使用的语言版本。
 
-## Build reports
+## 构建报告 {id=build-reports}
 
-Build reports contain the durations of different compilation phases and any reasons why compilation couldn't be incremental.
-Use build reports to investigate performance issues when the compilation time is too long or when it differs for the same
-project.
+构建报告记录了各编译阶段的耗时，以及无法进行增量编译的原因。如果编译耗时过长，或者同一项目多次编译的耗时相差很大，可以通过构建报告排查性能问题。
 
-Kotlin build reports help you to investigate problems with build performance more efficiently than with [Gradle build scans](https://scans.gradle.com/)
-that have a single Gradle task as the unit of granularity.
+[Gradle 构建扫描](https://scans.gradle.com/)以单个 Gradle 任务为最小分析单位。Kotlin 构建报告提供了更详细的信息，有助于更快地定位构建性能问题。
 
-There are two common cases that analyzing build reports for long-running compilations can help you resolve:
-* The build wasn't incremental. Analyze the reasons and fix underlying problems.
-* The build was incremental but took too much time. Try reorganizing source files — split big files,
-  save separate classes in different files, refactor large classes, declare top-level functions in different files, and so on.
+分析耗时较长的编译任务的构建报告，通常能帮助解决两类问题：
+* 构建没有使用增量编译。分析报告中记录的原因，解决根本问题。
+* 构建使用了增量编译，但耗时仍然过长。尝试重新组织源文件，例如拆分大文件，将不同的类保存在不同的文件中，重构大型类，或将顶层函数分散到多个文件中。
 
-Build reports also show the Kotlin version used in the project. In addition, starting with Kotlin 1.9.0,
-you can see which compiler was used to compile the code in your [Gradle build scans](https://scans.gradle.com/).
+构建报告还会显示项目使用的 Kotlin 版本。此外，从 Kotlin 1.9.0 开始，你还可以在 [Gradle 构建扫描](https://scans.gradle.com/)中查看编译代码所用的编译器。
 
-Learn [how to read build reports](https://blog.jetbrains.com/kotlin/2022/06/introducing-kotlin-build-reports/#how_to_read_build_reports) 
-and about [how JetBrains uses build reports](https://blog.jetbrains.com/kotlin/2022/06/introducing-kotlin-build-reports/#how_we_use_build_reports_in_jetbrains).
+了解[如何阅读构建报告](https://blog.jetbrains.com/kotlin/2022/06/introducing-kotlin-build-reports/#how_to_read_build_reports)以及 [JetBrains 如何使用构建报告](https://blog.jetbrains.com/kotlin/2022/06/introducing-kotlin-build-reports/#how_we_use_build_reports_in_jetbrains)。
 
-### Enabling build reports
+### 启用构建报告 {id=enabling-build-reports}
 
-To enable build reports, declare where to save the build report output in `gradle.properties`:
+要启用构建报告，请在 `gradle.properties` 中声明报告的输出位置：
 
 ```none
 kotlin.build.report.output=file
 ```
 
-The following values and their combinations are available for the output:
+可以单独或组合使用以下输出选项：
 
-| Option | Description |
-|---|---|
-| `file` | Saves build reports in a human-readable format to a local file. By default, it's `${project_folder}/build/reports/kotlin-build/${project_name}-timestamp.txt` |
-| `single_file` | Saves build reports in a format of an object to a specified local file. |
-| `build_scan` | Saves build reports in the `custom values` section of the [build scan](https://scans.gradle.com/). Note that the Gradle Enterprise plugin limits the number of custom values and their length. In big projects, some values could be lost. |
-| `http` | Posts build reports using HTTP(S). The POST method sends metrics in JSON format. You can see the current version of the sent data in the [Kotlin repository](https://github.com/JetBrains/kotlin/blob/master/libraries/tools/kotlin-gradle-plugin/src/common/kotlin/org/jetbrains/kotlin/gradle/report/data/GradleCompileStatisticsData.kt). You can find samples of HTTP endpoints in [this blog post](https://blog.jetbrains.com/kotlin/2022/06/introducing-kotlin-build-reports/#enable_build_reports) |
-| `json` | Saves build reports in JSON format to a local file. Set the location for your build reports in `kotlin.build.report.json.directory` (see below). By default, it's name is `${project_name}-build-<date-time>-<index>.json`. |
+| 选项 | 说明 |
+|---------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `file` | 将构建报告以便于阅读的格式保存到本地文件。默认路径为 `${project_folder}/build/reports/kotlin-build/${project_name}-timestamp.txt`。 |
+| `single_file` | 将构建报告以对象形式保存到指定的本地文件。 |
+| `build_scan` | 将构建报告保存到[构建扫描](https://scans.gradle.com/)的 `custom values` 部分。Gradle Enterprise 插件会限制自定义值的数量和长度，大型项目中可能会丢失部分值。 |
+| `http` | 通过 HTTP(S) 提交构建报告。使用 POST 方法发送 JSON 格式的指标。可以在 [Kotlin 仓库](https://github.com/JetBrains/kotlin/blob/master/libraries/tools/kotlin-gradle-plugin/src/common/kotlin/org/jetbrains/kotlin/gradle/report/data/GradleCompileStatisticsData.kt)中查看当前版本发送的数据结构，在[这篇博文](https://blog.jetbrains.com/kotlin/2022/06/introducing-kotlin-build-reports/#enable_build_reports)中查看 HTTP 端点示例。 |
+| `json` | 将构建报告以 JSON 格式保存到本地文件。默认路径为 `${project_folder}/build/reports/kotlin-build/${project_name}-build-<date-time>-<index>.json`。 |
 
-Here's a list of available options for `kotlin.build.report`:
+`kotlin.build.report` 支持以下选项：
 
 ```none
 # Required outputs. Any combination is allowed
@@ -506,19 +265,16 @@ kotlin.build.report.output=file,single_file,http,build_scan,json
 
 # Mandatory if single_file output is used. Where to put reports 
 # Use instead of the deprecated `kotlin.internal.single.build.metrics.file` property
-kotlin.build.report.single_file=some_filename
+kotlin.build.report.single_file=my/directory/path/some_filename
 
-# Mandatory if json output is used. Where to put reports 
-kotlin.build.report.json.directory=my/directory/path
-
-# Optional. Output directory for file-based reports. Default: build/reports/kotlin-build/
+# Optional. Output directory for file-based or JSON reports. Default: build/reports/kotlin-build/
 kotlin.build.report.file.output_dir=kotlin-reports
 
 # Optional. Label for marking your build report (for example, debug parameters)
 kotlin.build.report.label=some_label
 ```
 
-Options, applicable only to HTTP:
+以下选项仅适用于 HTTP：
 
 ```none
 # Mandatory. Where to post HTTP(S)-based reports
@@ -536,40 +292,35 @@ kotlin.build.report.http.include_git_branch.name=true|false
 kotlin.build.report.include_compiler_arguments=true|false
 ```
 
-### Limit of custom values
+### 自定义值的数量限制 {id=limit-of-custom-values}
 
-To collect build scans' statistics, Kotlin build reports use [Gradle's custom values](https://docs.gradle.com/enterprise/tutorials/extending-build-scans/). 
-Both you and different Gradle plugins can write data to custom values. The number of custom values has a limit.
-See the current maximum custom value count in the [Build scan plugin docs](https://docs.gradle.com/enterprise/gradle-plugin/#adding_custom_values).
+Kotlin 构建报告通过 [Gradle 自定义值](https://docs.gradle.com/enterprise/tutorials/extending-build-scans/)收集构建扫描统计信息。你和各种 Gradle 插件都可以写入自定义值。自定义值的数量有上限，当前上限请参阅[构建扫描插件文档](https://docs.gradle.com/enterprise/gradle-plugin/#adding_custom_values)。
 
-If you have a big project, a number of such custom values may be quite big. If this number exceeds the limit, 
-you can see the following message in the logs:
+在大型项目中，自定义值可能非常多。如果数量超过上限，日志中就会出现以下消息：
 
 ```text
 Maximum number of custom values (1,000) exceeded
 ```
 
-To reduce the number of custom values the Kotlin plugin produces, you can use the following property in `gradle.properties`:
+要减少 Kotlin 插件生成的自定义值数量，可以在 `gradle.properties` 中设置以下属性：
 
 ```none
 kotlin.build.report.build_scan.custom_values_limit=500
 ```
 
-### Switching off collecting project and system properties
+### 停止收集项目属性和系统属性 {id=switching-off-collecting-project-and-system-properties}
 
-HTTP build statistic logs can contain some project and system properties. These properties can change builds' behavior, 
-so it's useful to log them in build statistics. 
-These properties can store sensitive data, for example, passwords or a project's full path.
+通过 HTTP 发送的构建统计日志可能包含部分项目属性和系统属性。这些属性会影响构建行为，因此记录它们有助于分析构建。不过，这些属性也可能包含敏感数据，例如密码或项目的完整路径。
 
-You can disable collection of these statistics by adding the `kotlin.build.report.http.verbose_environment` property to
-your `gradle.properties`.
+要停止收集这些统计信息，请在 `gradle.properties` 中添加 `kotlin.build.report.http.verbose_environment` 属性。
 
-> JetBrains doesn't collect these statistics. You choose a place [where to store your reports](#enabling-build-reports).
+> JetBrains 不会收集这些统计信息。[报告的保存位置](#enabling-build-reports)由你自行选择。
 > 
 {style="note"}
 
-## What's next?
+## 下一步 {id=what-s-next}
 
-Learn more about:
-* [Gradle basics and specifics](https://docs.gradle.org/current/userguide/userguide.html).
-* [Support for Gradle plugin variants](gradle-plugin-variants.md).
+继续了解以下主题：
+* [Gradle 基础知识和具体用法](https://docs.gradle.org/current/userguide/userguide.html)。
+* [Gradle 插件变体支持](gradle-plugin-variants.md)。
+* [编译器执行策略](compiler-execution-strategy.md)

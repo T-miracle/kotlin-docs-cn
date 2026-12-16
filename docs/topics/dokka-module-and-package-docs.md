@@ -1,30 +1,28 @@
-[//]: # (title: Module documentation)
+[//]: # (title: 模块和包的文档)
 
-Documentation for a module as a whole, as well as packages in that module, can be provided as separate Markdown files.
+你可以用单独的 Markdown 文件为整个子项目及其包含的包编写文档。
 
-## File format
+## 文件格式 {id=file-format}
 
-Inside the Markdown file, the documentation for the module as a whole and for individual packages is introduced by the corresponding
-first-level headings. The text of the heading **must** be **Module `<module name>`** for a module, and **Package `<package qualified name>`**
-for a package. 
+在 Markdown 文件中，子项目的整体说明和各个包的说明都以相应的一级标题开头。标题**必须**采用规定的格式。子项目用 `Module <module name>`，包用 `Package <package qualified name>`。尖括号中的占位符分别代表模块名和包的完全限定名。
 
-The file doesn't have to contain both module and package documentation. You can have files that contain only package or 
-module documentation. You can even have a Markdown file per module or package.
+一个文件中可以只写子项目文档或只写包文档，也可以两者都写。你甚至可以为每个子项目或每个包单独创建一个 Markdown 文件。
 
-Using [Markdown syntax](https://www.markdownguide.org/basic-syntax/), you can add:
-* Headings up to level 6
-* Emphasis with bold or italic formatting
-* Links
-* Inline code
-* Code blocks
-* Blockquotes
+通过 [Markdown 语法](https://www.markdownguide.org/basic-syntax/)，你可以使用以下格式。
 
-Here's an example file containing both module and package documentation:
+* 一级至六级标题
+* 粗体或斜体强调
+* 链接
+* 行内代码
+* 代码块
+* 块引用
+
+下面的文件同时包含子项目文档和包文档。
 
 ```text
 # Module kotlin-demo
 
-This content appears under your module name.
+This content appears under your subproject name.
 
 # Package org.jetbrains.kotlin.demo
 
@@ -45,32 +43,30 @@ It also appears under the first-level heading on your package's page.
 Content after this heading is also part of documentation for `org.jetbrains.kotlin.demo2`
 ```
 
-To explore an example project with Gradle, see [Dokka gradle example](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/examples/gradle/dokka-gradle-example).
+要查看使用 Gradle 的完整项目，请参阅 [Dokka Gradle 示例](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/examples/gradle/dokka-gradle-example)。
 
-## Pass files to Dokka
+## 将文件传给 Dokka {id=pass-files-to-dokka}
 
-To pass these files to Dokka, you need to use the relevant **includes** option for Gradle, Maven, or CLI:
+根据运行 Dokka 的方式，在 Gradle、Maven 或命令行界面（CLI）中设置相应的 `includes` 选项。
 
 <tabs group="build-script">
 <tab title="Gradle" group-key="gradle">
 
-Use the [includes](dokka-gradle.md#includes) option in [Source set configuration](dokka-gradle.md#source-set-configuration).
+使用[常规配置](dokka-gradle-configuration-options.md)中的 `includes` 选项。
 
 </tab>
 
 <tab title="Maven" group-key="mvn">
 
-Use the [includes](dokka-maven.md#includes) option in [General configuration](dokka-maven.md#general-configuration).
+使用[常规配置](dokka-maven.md#general-configuration)中的 `includes` 选项。
 
 </tab>
 
 <tab title="CLI" group-key="cli">
 
-If you are using command line configuration, use the [includes](dokka-cli.md#includes-cli) option in 
-[Source set options](dokka-cli.md#source-set-options).
+通过命令行参数配置时，使用[源码集选项](dokka-cli.md#source-set-options)中的 `includes`。
 
-If you are using JSON configuration, use the [includes](dokka-cli.md#includes-json) option in 
-[General configuration](dokka-cli.md#general-configuration).
+通过 JSON 文件配置时，使用[常规配置](dokka-cli.md#general-configuration)中的 `includes`。
 
 </tab>
 </tabs>

@@ -1,390 +1,67 @@
-[//]: # (title: Interoperability with Swift using Swift export)
+[//]: # (title: 通过 Swift 导出与 Swift 互操作)
 
-<primary-label ref="experimental-general"/>
+<primary-label ref="beta"/>
 
-Kotlin provides experimental support for Swift export. It allows you to export Kotlin sources
-directly and call Kotlin code from Swift idiomatically, eliminating the need for Objective-C headers.
+Kotlin 可以通过目前处于 Beta 阶段的 Swift 导出功能与 Swift 互操作。该功能支持直接导出 Kotlin 源码，让你可以按照 Swift 的惯用写法调用 Kotlin 代码，无需 Objective-C 头文件。
 
-Swift export makes multiplatform development for Apple targets more streamlined. For example, if you have a Kotlin module
-with top-level functions, Swift export enables clean, module-specific imports, removing the confusing Objective-C
-underscores and mangled names.
-
-Current Swift export features are:
+Swift 导出简化了面向 Apple 平台的多平台开发。例如，如果 Gradle 项目使用了顶层函数、密封类型层次结构或 `kotlinx.coroutines` 的流，Swift 导出会生成符合 Swift 惯例的 API。各项目的导入语句清晰简洁，避免了 Objective-C 中容易引起混淆的下划线和修饰后的名称。
 
-* **Multi-module support**. Each Kotlin module is exported as a separate Swift module, simplifying function calls.
-* **Package support**. Kotlin packages are explicitly preserved during export, avoiding naming conflicts in the
-  generated Swift code.
-* **Type aliases**. Kotlin type aliases are exported and preserved in Swift, improving readability.
-* **Enhanced nullability for primitives**. Unlike Objective-C interop, which required boxing types like `Int?` into
-  wrapper classes like `KotlinInt` to preserve nullability, Swift export converts nullability information directly.
-* **Overloads**. You can call Kotlin's overloaded functions in Swift without ambiguity.
-* **Flattened package structure**. You can translate Kotlin packages into Swift enums, removing the package prefix from
-  generated Swift code.
-* **Module name customization**. You can customize the resulting Swift module names in the Gradle configuration of your
-  Kotlin project.
-
-## Enable Swift export
-
-The feature is currently [Experimental](components-stability.md#stability-levels-explained) and not ready for production.
-To try it out, [configure the build file](#configure-kotlin-project) in your Kotlin project and [set up Xcode](#configure-xcode-project)
-to integrate Swift export.
-
-### Configure Kotlin project
+Swift 导出的主要功能如下。
 
-You can use the following build file in your project as a starting point for setting up Swift export:
-
-```kotlin
-// build.gradle.kts
-kotlin {
-
-    iosArm64()
-    iosSimulatorArm64()
-
-    swiftExport {
-        // Set the root module name
-        moduleName = "Shared"
-
-        // Set the collapse rule
-        // Removes package prefix from generated Swift code
-        flattenPackage = "com.example.sandbox"
-
-        // Configure external modules export
-        export(project(":subproject")) {
-            // Set the name for the exported module 
-            moduleName = "Subproject"
-            // Set the collapse rule for the exported dependency 
-            flattenPackage = "com.subproject.library"
-        }
-
-        // Provide compiler arguments to link tasks
-        configure {
-            freeCompilerArgs.add("-Xexpect-actual-classes")
-        }
-    }
-}
-```
-
-The Kotlin compiler automatically generates all the necessary files (including `swiftmodule` files,
-static `.a` library, a header file, and a `modulemap` file) and copies them into the app's build directory, which you can
-access from Xcode.
-
-> You can also clone our [public sample](https://github.com/Kotlin/swift-export-sample) with Swift export already set
-> up.
->
-{style="tip"}
-
-### Configure Xcode project
-
-To configure Xcode to integrate Swift export into your project:
-
-1. In Xcode, open the project settings.
-2. On the **Build Phases** tab, locate the **Run Script** phase with the `embedAndSignAppleFrameworkForXcode` task.
-3. Replace the script with the `embedSwiftExportForXcode` task in the run script phase:
-
-   ```bash
-   ./gradlew :<Shared module name>:embedSwiftExportForXcode
-   ```
-
-   ![Add the Swift export script](xcode-swift-export-run-script-phase.png){width=700}
-
-4. Build the project. The build generates Swift modules in the output directory.
-
-## Current limitations
-
-Swift export currently works only in projects that use
-[direct integration](https://kotlinlang.org/docs/multiplatform/multiplatform-direct-integration.html) to
-connect the iOS framework to the Xcode project.
-This is a standard configuration for Kotlin Multiplatform projects created with the Kotlin Multiplatform plugin in IntelliJ
-IDEA or through the [web wizard](https://kmp.jetbrains.com/).
-
-Other known issues:
-
-* Swift export breaks when modules have the same name in Gradle coordinates, for example SQLDelight's Runtime module and Compose Runtime module ([KT-80185](https://youtrack.jetbrains.com/issue/KT-80185)).
-* Types that inherit from `List`, `Set`, or `Map` are ignored during the export ([KT-80416](https://youtrack.jetbrains.com/issue/KT-80416)).
-* Inheritors of `List`, `Set`, or `Map` cannot be instantiated on the Swift side ([KT-80417](https://youtrack.jetbrains.com/issue/KT-80417)).
-* When exported to Swift, Kotlin generic type parameters are type-erased to their upper bounds.
-* Swift closures can be passed into Kotlin, but Kotlin cannot export functional types to Swift.
-* Cross-language inheritance is not supported, so Swift classes cannot directly subclass from Kotlin-exported classes or
-  interfaces.
-* No IDE migration tips or automation are available.
-* When using declarations that require opt-in, you must add an explicit `optIn` compiler option at the _module
-  level_ to your Gradle build file. For example, for the `kotlinx.datetime` library:
-
-  ```kotlin
-  swiftExport {
-      moduleName = "Shared"
-
-      export("org.jetbrains.kotlinx:kotlinx-datetime:%dateTimeVersion%") {
-          moduleName = "KotlinDateTime"
-          flattenPackage = "kotlinx.datetime"
-      }
-  }
-
-  // Add a separate opt-in block at the module level
-  compilerOptions {
-      optIn.add("kotlin.time.ExperimentalTime")
-  }
-  ```
-
-## Mappings
-
-The table below shows how Kotlin concepts are mapped to Swift.
-
-| Kotlin                 | Swift                          | Notes                   |
-|------------------------|--------------------------------|-------------------------|
-| `class`                | `class`                        | [note](#classes)        |
-| `object`               | `class` with `shared` property | [note](#objects)        |
-| `typealias`            | `typealias`                    | [note](#type-aliases)   |
-| Function               | Function                       | [note](#functions)      |
-| Property               | Property                       | [note](#properties)     |
-| Constructor            | Initializer                    | [note](#constructors)   |
-| Package                | Nested enum                    | [note](#packages)       |
-| `Boolean`              | `Bool`                         |                         |
-| `Char`                 | `Unicode.UTF16.CodeUnit`       |                         |
-| `Byte`                 | `Int8`                         |                         |
-| `Short`                | `Int16`                        |                         |
-| `Int`                  | `Int32`                        |                         |
-| `Long`                 | `Int64`                        |                         |
-| `UByte`                | `UInt8`                        |                         |
-| `UShort`               | `UInt16`                       |                         |
-| `UInt`                 | `UInt32`                       |                         |
-| `ULong`                | `UInt64`                       |                         |
-| `Float`                | `Float`                        |                         |
-| `Double`               | `Double`                       |                         |
-| `Any`                  | `KotlinBase` class             |                         |
-| `Unit`                 | `Void`                         |                         |
-| `Nothing`              | `Never`                        | [note](#kotlin-nothing) |
-
-### Declarations
-
-#### Classes
-
-Swift export supports only final classes that directly inherit from `Any`, like `class Foo()`.
-They are translated to Swift classes that inherit from a special `KotlinBase` class:
-
-```kotlin
-// Kotlin
-class MyClass {
-    val property: Int = 0
-
-    fun method() {}
-}
-```
-
-```swift
-// Swift
-public class MyClass : KotlinRuntime.KotlinBase {
-    public var property: Swift.Int32 {
-        get {
-            // ...
-        }
-    }
-    public override init() {
-        // ...
-    }
-    public func method() -> Swift.Void {
-        // ...
-    }
-}
-```
-
-#### Objects
-
-Objects are translated to Swift classes with a private `init` and static `shared` accessor:
-
-```kotlin
-// Kotlin
-object O
-```
-
-```swift
-// Swift
-public class O : KotlinRuntime.KotlinBase {
-    public static var shared: O {
-        get {
-            // ...
-        }
-    }
-    private override init() {
-        // ...
-    }
-}
-```
-
-#### Type aliases
-
-Kotlin type aliases are exported as is:
-
-```kotlin
-// Kotlin
-typealias MyInt = Int
-```
-
-```swift
-// Swift
-public typealias MyInt = Swift.Int32
-```
-
-#### Functions
-
-Swift export supports simple top-level functions and methods:
-
-```kotlin
-// Kotlin
-fun foo(a: Short, b: Bar) {}
-
-fun baz(): Long = 0
-```
-
-```swift
-// Swift
-public func foo(a: Swift.Int16, b: Bar) -> Swift.Void {
-    // ...
-}
-
-public func baz() -> Swift.Int64 {
-    // ...
-}
-```
-
-Extension functions are also supported. The receiver parameter of the extension function is moved into ordinary parameters
-in the first position:
-
-```kotlin
-// Kotlin
-fun Int.foo(): Unit = TODO()
-```
-
-```swift
-// Swift
-func foo(_ receiver: Int32) {}
-```
-
-Functions with `suspend`, `inline`, and `operator` keywords are not supported.
-
-#### Properties
-
-Kotlin properties are translated to Swift properties:
-
-```kotlin
-// Kotlin
-val a: Int = 0
-
-var b: Short = 15
-
-const val c: Int = 0
-```
-
-```swift
-// Swift
-public var a: Swift.Int32 {
-    get {
-        // ...
-    }
-}
-public var b: Swift.Int16 {
-    get {
-        // ...
-    }
-    set {
-        // ...
-    }
-}
-public var c: Swift.Int32 {
-    get {
-        // ...
-    }
-}
-```
-
-#### Constructors
-
-Constructors are translated to Swift initializers:
-
-```kotlin
-// Kotlin
-class Foo(val prop: Int)
-```
-
-```swift
-// Swift
-public class Foo : KotlinRuntime.KotlinBase {
-    public init(
-        prop: Swift.Int32
-    ) {
-        // ...
-    }
-}
-```
-
-### Types
-
-#### kotlin.Nothing
-
-The Kotlin `Nothing` type is translated to the `Never` type:
-
-```kotlin
-// Kotlin
-fun foo(): Nothing = TODO()
-
-fun baz(input: Nothing) {}
-```
-
-```swift
-// Swift
-public func foo() -> Swift.Never {
-    // ...
-}
-
-public func baz(input: Swift.Never) -> Void {
-    // ...
-}
-```
-
-#### Classifier types
-
-Swift export currently supports only final classes that directly inherit from `Any`.
-
-### Packages
-
-Kotlin packages are translated to nested Swift enums to avoid name collisions:
-
-```kotlin
-// Kotlin
-// bar.kt file in foo.bar package
-fun callMeMaybe() {}
-```
-
-```kotlin
-// Kotlin
-// baz.kt file in foo.baz package
-fun callMeMaybe() {}
-```
-
-```swift
-// Swift
-public extension foo.bar {
-    public func callMeMaybe() {}
-}
-
-public extension foo.baz {
-    public func callMeMaybe() {}
-}
-
-public enum foo {
-    public enum bar {}
-
-    public enum baz {}
-}
-```
-
-## Evolution of Swift export
-
-We're planning to expand and gradually stabilize Swift export in future Kotlin releases, improving interoperability
-between Kotlin and Swift, particularly around coroutines and flows.
-
-You can leave your feedback:
-
-* In Kotlin Slack – [get an invite](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up?_gl=1*ju6cbn*_ga*MTA3MTk5NDkzMC4xNjQ2MDY3MDU4*_ga_9J976DJZ68*MTY1ODMzNzA3OS4xMDAuMS4xNjU4MzQwODEwLjYw)
-  and join the [#swift-export](https://kotlinlang.slack.com/archives/C073GUW6WN9) channel.
-* Report issues in [YouTrack](https://kotl.in/issue).
+* **多模块支持**。每个 Gradle 项目都会导出为独立的 Swift 模块，简化函数调用。
+* **密封类型层次结构**。Swift 导出会为每个密封类型生成一个 `sealedType()` 函数，让你在 Swift 中可以使用穷尽所有分支的 `switch` 语句。
+* **包支持**。导出时显式保留 Kotlin 包，避免生成的 Swift 代码出现命名冲突。
+* **SwiftPM 支持**。可以生成供 iOS 项目使用的 Swift 包。
+* **类型别名**。Kotlin 类型别名在导出到 Swift 后得以保留，提高代码可读性。
+* **改进基本类型的可空性支持**。通过 Objective-C 互操作时，为保留可空性，需要将 `Int?` 等类型装箱为 `KotlinInt` 等包装类。Swift 导出可以直接转换可空性信息。
+* **重载**。可以在 Swift 中无歧义地调用 Kotlin 的重载函数。
+* **包名折叠规则**。可以使用 `rootPackage` 属性移除所生成 Swift 代码中的公共包名前缀。
+* **自定义模块名称**。可以在 Kotlin 项目的 Gradle 配置中自定义生成的 Swift 模块名称。
+* **并发支持**。可以在 Swift 中直接调用 Kotlin 挂起代码，并将 `kotlinx.coroutines` 的流导出为 Swift 的 `AsyncSequence`。
+* **[跨语言继承](native-swift-export-mappings.md#cross-language-inheritance)**。可以在 Swift 中实现 Kotlin 接口并继承 Kotlin 类，从而支持[反向导入](native-lib-import-stability.md#swift-library-import)模式。
+
+## 在 Swift 导出与 Objective-C 互操作之间做选择 {id="choose-between-swift-export-and-objective-c-interop"}
+
+Swift 导出会编译 Kotlin 代码，为导出的模块生成 Swift API。它会解析导出模块的依赖图，为模块及其依赖项生成 Swift 声明，并生成供 Xcode 使用的 Swift 包或静态库。每个导出的 Gradle 模块都对应一个 Swift 模块。与通过 Objective-C 框架公开 Kotlin 代码的互操作方式不同，Swift 导出将 Kotlin 声明直接映射到 Swift，无需经过 Objective-C 头文件。
+
+在以下情况下，适合选择 Swift 导出。
+
+* 希望每个导出的 Gradle 模块都对应一个独立的 Swift 模块。
+* 希望获得原生 Swift API，无需引入 Objective-C 框架。
+* 需要直接支持现代 Swift 并发机制、`AsyncSequence` 和跨语言继承。
+* 能够满足最低版本要求，包括 Kotlin 2.5.0、Xcode 16，以及 Apple 部署目标版本 iOS 18.0、tvOS 18.0、macOS 15.0 或 watchOS 11.0。
+
+在以下情况下，适合继续使用 Objective-C 互操作。
+
+* 项目仍依赖 CocoaPods 或现有的 Objective-C 框架。
+* 应用必须支持早于 iOS 18.0、macOS 15.0、tvOS 18.0 或 watchOS 11.0 的 Apple 系统版本。
+* 需要从 Objective-C 代码调用 Kotlin/Native。通过 Objective-C 互操作生成的头文件可供 Objective-C 和 Swift 使用，而 Swift 导出生成的 API 只能从 Swift 调用。
+* 尚未准备好改写迁移涉及的所有 Swift 调用点。
+
+Swift 导出和 Objective-C 互操作可以在同一个 Gradle 模块中共存，但请勿将两者的产物链接到同一个 Xcode 目标，否则会嵌入两份 Kotlin 运行时。如果项目面向多个 Apple 目标，请逐个迁移。
+
+<deflist>
+    <def title="配置" id="native-swift-export-cards">
+        <p>在多平台项目中配置 Swift 导出。</p>
+        <p><a href="native-swift-export-setup.md">配置</a></p>
+    </def>
+    <def title="迁移">
+        <p>从 Objective-C 互操作迁移到 Swift 导出。</p>
+        <p><a href="native-swift-export-migration-guide.md">迁移</a></p>
+    </def>
+</deflist>
+
+有关 Kotlin 概念如何映射到 Swift 的详细信息，请参阅[Kotlin 与 Swift 之间的映射](native-swift-export-mappings.md)。还可以运行 [`swift-export-sample`](https://github.com/Kotlin/swift-export-sample) 示例项目，了解 Swift 导出配置以及从 Kotlin 到 Swift 的映射。
+
+## 提供反馈 {id="leave-feedback"}
+
+我们计划在后续 Kotlin 版本中扩展 Swift 导出功能并使其逐步稳定，以改善 Kotlin 与 Swift 之间的互操作性。欢迎通过以下渠道提供反馈。
+
+* [获取邀请](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up?_gl=1*ju6cbn*_ga*MTA3MTk5NDkzMC4xNjQ2MDY3MDU4*_ga_9J976DJZ68*MTY1ODMzNzA3OS4xMDAuMS4xNjU4MzQwODEwLjYw)并加入 Kotlin Slack 的 [#swift-export](https://kotlinlang.slack.com/archives/C073GUW6WN9) 频道。
+* 在 [YouTrack](https://kotl.in/issue) 中报告问题。
+
+## 后续步骤 {id="what-s-next"}
+
+* [为项目配置 Swift 导出](native-swift-export-setup.md)
+* [了解 Kotlin 声明如何映射到 Swift](native-swift-export-mappings.md)
+* [从 Objective-C 互操作迁移到 Swift 导出](native-swift-export-migration-guide.md)

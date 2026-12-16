@@ -1,29 +1,22 @@
-[//]: # (title: 对象声明和表达式)
+[//]: # (title: 对象声明与对象表达式)
 
-[//]: # (TODO 待校对)
+Kotlin 的 `object` 关键字可以在定义类的同时创建其实例。如果需要一个可反复使用的单例，请使用**对象声明**。如果只需要在某处临时创建一个匿名对象，请使用**对象表达式**。
 
-在 Kotlin 中，`object` 允许你在一步中定义一个类并创建它的实例。
-这在你需要一个可重用的单例实例或一次性的对象时非常有用。
-为了处理这些场景，Kotlin 提供了两种关键方法：_对象声明_ 用于创建单例和 _对象表达式_ 用于创建匿名的一次性对象。
-
-> 单例确保一个类只有一个实例，并提供一个全局访问点。
+> 单例模式让一个类只有一个实例，并为这个实例提供统一的访问点。
 
 {style="tip"}
 
-对象声明和对象表达式最适用于以下场景：
+以下场景适合使用对象声明或对象表达式。
 
-* **使用单例来管理共享资源：** 你需要确保类在整个应用中只有一个实例。例如，管理数据库连接池。
-* **创建工厂方法：** 你需要一种方便的方式来高效创建实例。  
-  [伴生对象](#companion-objects) 允许你定义与类相关的类级函数和属性，简化这些实例的创建和管理。
-* **临时修改现有类的行为：** 你希望修改现有类的行为，而无需创建新的子类。例如，为特定操作向对象添加临时功能。
-* **需要类型安全设计：** 你需要通过对象表达式实现接口或 [抽象类](classes.md#abstract-classes) 的一次性实现。
-* 这在像按钮点击处理器这样的场景中非常有用。
+* **管理共享资源**。例如，用一个单例管理整个应用的数据库连接池。
+* **提供工厂方法**。通过[伴生对象](#companion-objects)定义与类相关的函数和属性，方便调用方创建和管理实例。
+* **临时定制行为**。如果只在某个场景下需要调整现有类的行为，可以通过对象表达式创建匿名子类的实例，无需为子类单独命名。
+* **在使用处提供类型安全的实现**。例如，用对象表达式实现某个接口或继承[抽象类](classes.md#abstract-classes)，为按钮提供点击事件处理器。
 
 ## 对象声明
 {id="object-declarations-overview"}
 
-你可以通过对象声明在 Kotlin 中创建单一实例，声明总是跟随 `object` 关键字并有一个名称。
-这使得你能够在一步中定义一个类并创建它的实例，这在实现单例时非常有用：
+在 `object` 关键字后写出对象名，就能声明一个单例。这个声明同时定义了类，并提供了该类的唯一实例。
 
 ```kotlin
 //sampleStart
@@ -69,16 +62,16 @@ fun main() {
 
 {kotlin-runnable="true" id="object-declaration-register-provider"}
 
-> 对象声明的初始化是线程安全的，并且在首次访问时进行初始化。  
+> 对象声明在首次访问时初始化。初始化过程是线程安全的。
 {style="tip"}
 
-要引用 `object`，可以直接使用它的名称：
+引用这个对象时，直接使用它的名称即可。
 
 ```kotlin
 DataProviderManager.registerDataProvider(exampleProvider)
 ```
 
-对象声明也可以有父类，类似于 [匿名对象可以继承现有类或实现接口](#inherit-anonymous-objects-from-supertypes)：
+与[匿名对象](#inherit-anonymous-objects-from-supertypes)一样，通过对象声明定义的对象也可以继承已有类或实现接口。
 
 ```kotlin
 object DefaultListener : MouseAdapter() {
@@ -88,7 +81,7 @@ object DefaultListener : MouseAdapter() {
 }
 ```
 
-与变量声明类似，对象声明不是表达式，因此不能用于赋值语句的右侧：
+与变量声明一样，对象声明本身不能用作表达式，因此不能写在赋值号右侧。
 
 ```kotlin
 // 语法错误：对象表达式不能绑定名称。
@@ -97,12 +90,56 @@ val myObject = object MySingleton {
 }
 ```
 
-对象声明不能是局部的，这意味着它们不能直接嵌套在函数内部。  
-然而，它们可以嵌套在其他对象声明或非内部类中。
+对象声明可以嵌套在其他对象声明或非内部类中，但不能直接写在函数体内，因为它不能是局部声明。嵌套的对象声明依然表示一个单例，可以通过外层对象名或类名访问它。
+
+如果要在函数中创建对象，可以改用[对象表达式](#object-expressions)。这样创建的对象是匿名的。你可以将它赋给局部变量，但不能在 `object` 关键字后给它命名。
+
+```kotlin
+// Declares an object nested inside another object declaration
+object Outer {
+    val name = "Outer"
+
+    object Nested {
+        val name = "Nested in Outer"
+    }
+}
+
+// Declares an object nested inside a class
+class Server {
+    object Config {
+        const val port = 8080
+    }
+}
+
+fun main() {
+    // To access a nested object, refer to it
+    // using the name of its enclosing object
+    println(Outer.Nested.name)
+    // Nested in Outer
+
+    println(Server.Config.port)
+    // 8080
+
+    // An object expression can be nested inside a function
+    val local = object {
+        val name = "Nested in main()"
+    }
+    println(local.name)
+    // Nested in main()
+
+    // An object declaration can't be nested inside a function
+    // object Local {
+    //     val name = "Nested in main()"
+    // }
+}
+```
+{kotlin-runnable="true" id="object-declaration-nested"}
+
+
 
 ### 数据对象 {id="data-objects"}
 
-在 Kotlin 中，打印一个普通对象声明时，其字符串表示包含对象的名称和 `object` 的哈希值：
+如果没有重写 `toString()`，在 JVM 上打印普通对象声明的实例时，默认的字符串表示通常包含类名和十六进制的哈希码。
 
 ```kotlin
 object MyObject
@@ -114,8 +151,7 @@ fun main() {
 ```
 {kotlin-runnable="true" id="object-declaration-plain"}
 
-然而，通过使用 `data` 修饰符标记对象声明，你可以指示编译器在调用 `toString()`
-时返回对象的实际名称，这与 [数据类](data-classes.md) 的行为相同：
+在对象声明前加上 `data` 修饰符后，编译器会像处理[数据类](data-classes.md)一样为它生成易读的 `toString()` 实现。对数据对象而言，返回值就是对象名。
 
 ```kotlin
 data object MyDataObject {
@@ -129,22 +165,18 @@ fun main() {
 ```
 {kotlin-runnable="true" id="object-declaration-dataobject"}
 
-此外，编译器会为你的 `data object` 生成几个函数：
+编译器会为 `data object` 生成以下函数。
 
-* `toString()` 返回数据对象的名称
-* `equals()`/`hashCode()` 支持平等性检查和基于哈希的集合
+* `toString()` 返回数据对象的名称。
+* `equals()` 和 `hashCode()` 用于相等性比较，并支持在基于哈希的集合中使用该对象。
 
-  > 你不能为 `data object` 提供自定义的 `equals` 或 `hashCode` 实现。
+    > 不能为 `data object` 自定义 `equals()` 或 `hashCode()`。
   >
   {style="note"}
 
-`data object` 的 `equals()` 函数确保所有类型为 `data object` 的对象都被视为相等。  
-在大多数情况下，你的 `data object` 在运行时只有一个实例，因为 `data object` 声明了一个单例。
-然而，在某些极端情况下，如果在运行时生成了另一个相同类型的对象（例如，通过使用平台反射 `java.lang.reflect` 或一个在底层使用该
-API 的 JVM 序列化库），`equals()` 函数确保这些对象被视为相等。
+自动生成的 `equals()` 把**同一个数据对象类型**的所有实例视为相等。由于 `data object` 声明的是单例，运行时通常只有一个实例。即使在特殊情况下，例如通过 `java.lang.reflect` 或在内部使用该 API 的 JVM 序列化库创建了同一类型的另一个实例，两个实例也仍然相等。
 
-> 确保你只对 `data objects` 进行结构性比较（使用 `==` 运算符），而不要通过引用进行比较（使用 `===` 运算符）。  
-> 这可以帮助你避免在运行时存在多个 `data object` 实例时的陷阱。
+> 比较数据对象时，请使用 `==` 判断结构相等，避免用 `===` 判断引用相等。如果运行时出现同一数据对象类型的多个实例，它们虽然相等，但引用不同。
 >
 {style="warning"}
 
@@ -180,23 +212,20 @@ fun createInstanceViaReflection(): MySingleton {
 }
 ```
 
-生成的 `hashCode()` 函数与 `equals()` 函数的行为一致，因此所有运行时的 `data object` 实例具有相同的哈希值。
+生成的 `hashCode()` 与 `equals()` 遵循一致的规则，同一个数据对象类型的所有实例都具有相同的哈希码。
 
 #### 数据对象与数据类的区别 {id="differences-between-data-objects-and-data-classes"}
 
-虽然 `data object` 和 `data class` 声明常常一起使用，并且有一些相似之处，但 `data object` 并不会生成一些特定的函数：
+`data object` 和 `data class` 经常一起使用，但编译器不会为数据对象生成以下两类函数。
 
-* 没有 `copy()` 函数。由于 `data object` 声明旨在用作单例，因此不会生成 `copy()` 函数。
-  单例限制了类的实例化为唯一一个实例，允许创建实例的副本会违反这一限制。
-* 没有 `componentN()` 函数。与 `data class` 不同，`data object` 没有任何数据属性。
-  由于试图在没有数据属性的情况下对这样的对象进行解构是没有意义的，因此不会生成 `componentN()` 函数。
+* `copy()`。数据对象代表单例，创建副本会违背这一设计。
+* `componentN()`。数据对象没有主构造函数中的属性参数，因此不存在可供按位置解构的分量。
 
-#### 在密封层级中使用数据对象 {id="use-data-objects-with-sealed-hierarchies"}
+#### 在密封继承层次结构中使用数据对象 {id="use-data-objects-with-sealed-hierarchies"}
 
-数据对象声明对于密封层级（如 [密封类或密封接口](sealed-classes.md)）特别有用。  
-它们允许你与可能与对象一起定义的任何数据类保持对称性。
+使用[密封类或密封接口](sealed-classes.md)表示多种情况时，可以用数据类表示需要携带数据的情况，用数据对象表示无需携带数据的情况。这样各个分支的写法和输出形式更一致。
 
-在这个例子中，将 `EndOfFile` 声明为 `data object` 而不是普通的 `object`，意味着它将自动获得 `toString()` 函数，而不需要手动重写：
+下面的 `EndOfFile` 声明为 `data object` 后，就能自动获得可读的 `toString()` 实现，无需手动重写。
 
 ```kotlin
 sealed interface ReadResult
@@ -215,10 +244,9 @@ fun main() {
 
 ### 伴生对象 {id="companion-objects"}
 
-_伴生对象_ 允许你定义类级别的函数和属性。  
-这使得创建工厂方法、保存常量以及访问共享工具变得容易。
+**伴生对象**可以为类提供工厂方法、常量和共享的实用函数等，让调用方直接通过类名访问它们。
 
-类内部的对象声明可以使用 `companion` 关键字标记：
+在类内部声明对象时，可以加上 `companion` 关键字。
 
 ```kotlin
 class MyClass {
@@ -228,7 +256,7 @@ class MyClass {
 }
 ```
 
-`companion object` 的成员可以通过类名作为限定符直接调用：
+只需用类名作为限定符，就能直接访问伴生对象的成员。
 
 ```kotlin
 class User(val name: String) {
@@ -247,7 +275,7 @@ fun main(){
 ```
 {kotlin-runnable="true" id="object-expression-companion-object"}
 
-`companion object` 的名称可以省略，在这种情况下，默认使用名称 `Companion`：
+如果省略伴生对象的名称，默认名称就是 `Companion`。
 
 ```kotlin
 class User(val name: String) {
@@ -259,7 +287,7 @@ class User(val name: String) {
 val companionUser = User.Companion
 ```
 
-类成员可以访问其对应 `companion object` 中的 `private` 成员：
+类的成员可以访问该类伴生对象中的 `private` 成员。
 
 ```kotlin
 class User(val name: String) {
@@ -275,7 +303,7 @@ User("Nick").sayHi()
 // Hello
 ```
 
-当类名单独使用时，它会作为该类伴生对象的引用，不管伴生对象是否有名称：
+如果类有伴生对象，那么在需要值的表达式中单独使用类名，就会引用该伴生对象，无论你是否为它显式命名。
 
 ```kotlin
 //sampleStart
@@ -312,8 +340,7 @@ fun main() {
 ```
 {kotlin-runnable="true" id="object-expression-companion-object-names"}
 
-尽管 Kotlin 中伴生对象的成员看起来像其他语言中的静态成员，但它们实际上是伴生对象的实例成员，意味着它们属于该对象本身。
-这允许伴生对象实现接口：
+尽管调用方式类似于其他语言的静态成员，伴生对象的成员实际上属于伴生对象这个实例。因此，伴生对象也可以实现接口。
 
 ```kotlin
 interface Factory<T> {
@@ -337,21 +364,18 @@ fun main() {
 ```
 {kotlin-runnable="true" id="object-expression-factory"}
 
-然而，在 JVM 上，如果你使用 `@JvmStatic` 注解，伴生对象的成员可以作为真正的静态方法和字段生成。
-详情请参见 [Java 互操作性](java-to-kotlin-interop.md#static-fields) 部分。
+在 JVM 上，可以使用 `@JvmStatic` 为伴生对象的函数或属性访问器额外生成静态方法。若要将符合条件的属性直接暴露为静态字段，可以使用 `@JvmField`。详见 [Java 互操作](java-to-kotlin-interop.md#static-fields)。
 
 
 ## 对象表达式 {id="object-expressions"}
 
-对象表达式声明一个类并创建该类的实例，但不为它们命名。
-这些类适用于一次性使用。它们可以从头开始创建，继承现有类，或者实现接口。
-这些类的实例也被称为 _匿名对象_，因为它们是通过表达式定义的，而不是通过名称定义的。
+对象表达式定义一个没有名称的类，并立即创建它的实例。这样的实例称为**匿名对象**，适合只用一次的场景。匿名对象可以直接定义自己的成员，也可以继承已有类或实现接口。
 
 ### 从头创建匿名对象 {id="create-anonymous-objects-from-scratch"}
 
 对象表达式以 `object` 关键字开始。
 
-如果对象没有继承任何类或实现接口，可以直接在 `object` 关键字后面的花括号内定义对象的成员：
+如果无需显式指定超类型，可以直接在 `object` 后的花括号中定义成员。
 
 ```kotlin
 fun main() {
@@ -371,10 +395,9 @@ fun main() {
 ```
 {kotlin-runnable="true" id="object-expression-object"}
 
-### 从超类继承匿名对象 {id="inherit-anonymous-objects-from-supertypes"}
+### 创建继承已有类型的匿名对象 {id="inherit-anonymous-objects-from-supertypes"}
 
-要创建一个继承自某个类型（或多个类型）的匿名对象，在 `object` 和冒号 `:` 后面指定该类型。
-然后像从该类 [继承](inheritance.md) 一样实现或重写该类的成员：
+要指定匿名对象的超类型，请在 `object` 后加上冒号 `:`，再写出超类型，然后按通常的[继承规则](inheritance.md)实现或重写成员。
 
 ```kotlin
 window.addMouseListener(object : MouseAdapter() {
@@ -384,7 +407,7 @@ window.addMouseListener(object : MouseAdapter() {
 })
 ```
 
-如果超类有构造函数，则需要传递适当的构造函数参数。多个超类可以在冒号后面通过逗号分隔指定：
+如果继承某个类，需要调用它的构造函数并传入所需实参。匿名对象最多只能继承一个类，但可以实现多个接口。多个超类型之间用逗号分隔。
 
 ```kotlin
 //sampleStart
@@ -425,10 +448,9 @@ fun main() {
 ```
 {kotlin-runnable="true" id="object-expression-anonymous-object"}
 
-### 将匿名对象用作返回值和类型 {id="use-anonymous-objects-as-return-and-value-types"}
+### 匿名对象的返回类型和值类型 {id="use-anonymous-objects-as-return-and-value-types"}
 
-当你从一个局部或 [`private`](visibility-modifiers.md#packages) 函数或属性返回一个匿名对象时，
-匿名对象的所有成员都可以通过该函数或属性访问：
+如果局部或 [`private`](visibility-modifiers.md#packages) 函数或属性返回匿名对象，并让编译器推断类型，就可以通过返回值访问匿名对象的所有成员。
 
 ```kotlin
 //sampleStart
@@ -453,15 +475,15 @@ fun main() {
 ```
 {kotlin-runnable="true" id="object-expression-object-return"}
 
-这使得你可以返回一个具有特定属性的匿名对象，为你提供了一种简单的方式来封装数据或行为，而无需创建单独的类。
+这样可以把相关数据和行为封装到一个对象中，无需单独声明具名类。
 
-如果一个返回匿名对象的函数或属性具有 `public`、`protected` 或 `internal` 可见性，则其实际类型是：
+如果函数或属性的可见性为 `public`、`protected` 或 `internal`，匿名对象对外暴露的类型遵循以下规则。
 
-* 如果匿名对象没有声明的超类，则类型为 `Any`。
-* 如果匿名对象有且仅有一个声明的超类，则类型为该超类。
-* 如果匿名对象有多个声明的超类，则类型为显式声明的类型。
+* 没有显式声明超类型时，推断出的类型为 `Any`。
+* 只声明了一个超类型时，推断出的类型为该超类型。
+* 声明了多个超类型时，需要显式指定函数的返回类型或属性类型。
 
-在所有这些情况下，匿名对象中添加的成员是不可访问的。如果重写的成员在函数或属性的实际类型中声明，则是可以访问的。例如：
+在这些情况下，调用方无法访问只在匿名对象内部新增的成员。如果对外暴露的类型声明了某个成员，调用方就可以访问匿名对象重写的实现。例如：
 
 ```kotlin
 //sampleStart
@@ -520,9 +542,9 @@ fun main() {
 ```
 {kotlin-runnable="true" id="object-expression-object-override"}
 
-### 访问匿名对象中的变量 {id="access-variables-from-anonymous-objects"}
+### 在匿名对象中访问外层变量 {id="access-variables-from-anonymous-objects"}
 
-对象表达式中的代码可以访问封闭作用域中的变量：
+对象表达式中的代码可以访问外层作用域中的变量。
 
 ```kotlin
 import java.awt.event.MouseAdapter
@@ -551,8 +573,8 @@ fun countClicks(window: JComponent) {
 
 ## 对象声明与对象表达式的行为差异 {id="behavior-difference-between-object-declarations-and-expressions"}
 
-对象声明和对象表达式在初始化行为上存在差异：
+对象声明和对象表达式的初始化时机不同。
 
-* **对象表达式**会在使用它们的地方立即执行（并初始化）。
-* **对象声明**会在首次访问时懒加载（即懒初始化）。
-* **伴生对象**会在对应的类被加载（解析）时初始化，这与 Java 中的静态初始化器的语义相匹配。
+* **对象表达式**每次求值时都会立即创建并初始化对象。
+* **对象声明**在首次访问时延迟初始化。
+* **伴生对象**随其所属类的初始化而初始化。在 JVM 上，这与 Java 的静态初始化语义一致。

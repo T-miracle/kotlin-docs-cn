@@ -1,0 +1,40 @@
+/* 仅在中文切换器挂载成功后隐藏官网固定指向 /docs/ 的版本。 */
+:has(> .doc-sections) > [data-e2e="toc-subnav"] {
+  display: none;
+}
+
+.doc-sections {
+  display: inline-flex;
+  margin: 8px 0 8px clamp(16px, 2vw, 32px);
+  vertical-align: top;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.doc-sections > a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 40px;
+  padding-inline: 16px;
+  font-size: 16px;
+  line-height: 24px;
+  color: inherit;
+  border-radius: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.doc-sections > a[aria-current] {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.doc-sections > a:hover {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  text-decoration: none;
+}
+
+.doc-sections > a:focus-visible {
+  outline: 2px solid var(--wh-color-link, #7f52ff);
+  outline-offset: 2px;
+}

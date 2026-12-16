@@ -1,56 +1,46 @@
-[//]: # (title: Compiler options in the Kotlin Gradle plugin)
+[//]: # (title: Kotlin Gradle 插件中的编译器选项)
 
-Each release of Kotlin includes compilers for the supported targets:
-JVM, JavaScript, and native binaries for [supported platforms](native-overview.md#目标平台).
+每个 Kotlin 发行版都包含面向受支持目标的编译器，可以生成 JVM 字节码、JavaScript 代码以及[受支持平台](native-overview.md#target-platforms)的原生二进制文件。
 
-These compilers are used by:
-* The IDE, when you click the __Compile__ or __Run__ button for your Kotlin project.
-* Gradle, when you call `gradle build` in a console or in the IDE.
-* Maven, when you call `mvn compile` or `mvn test-compile` in a console or in the IDE.
+以下工具会调用这些编译器：
+* IDE，在你点击 Kotlin 项目的 __Compile__ 或 __Run__ 按钮时。
+* Gradle，在你通过控制台或 IDE 运行 `gradle build` 时。
+* Maven，在你通过控制台或 IDE 运行 `mvn compile` 或 `mvn test-compile` 时。
 
-You can also run Kotlin compilers manually from the command line as described
-in the [Working with command-line compiler](command-line.md) tutorial.
+你也可以按照[使用命令行编译器](command-line.md)教程中的说明，在命令行手动运行 Kotlin 编译器。
 
-## How to define options
+## 如何定义选项 {id=how-to-define-options}
 
-Kotlin compilers have a number of options for tailoring the compiling process. 
+Kotlin 编译器提供了许多选项，用于调整编译过程。
 
-The Gradle DSL allows comprehensive 
-configuration of compiler options. It is available for [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html#compiler-options) and [JVM/Android](#target-the-jvm) projects.
+使用 Gradle DSL 可以全面配置编译器选项。这种方式适用于 [Kotlin 多平台](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html#compiler-options)项目和 [JVM/Android](#target-the-jvm) 项目。
 
-With the Gradle DSL, you can configure compiler options within the build script at three levels: 
-* **[Extension level](#extension-level)**, in the `kotlin {}` block for all targets and shared source sets.
-* **[Target level](#target-level)**, in the block for a specific target.
-* **[Compilation unit level](#compilation-unit-level)**, usually in a specific compilation task.
+使用 Gradle DSL 时，可以在构建脚本的三个层级配置编译器选项：
+* **[扩展层级](#extension-level)**，在 `kotlin {}` 块中为所有目标和共享源码集配置选项。
+* **[目标层级](#target-level)**，在特定目标的配置块中设置选项。
+* **[编译单元层级](#compilation-unit-level)**，通常在具体的编译任务中配置选项。
 
-![Kotlin compiler options levels](compiler-options-levels.svg){width=700}
+![Kotlin 编译器选项的层级](compiler-options-levels.svg){width=700}
 
-The settings at a higher level are used as a convention (default) for a lower level:
+较高层级的设置用作较低层级的约定值（默认值）：
 
-* Compiler options set at the extension level are the default for target-level options, including shared source sets 
-  like `commonMain`, `nativeMain`, and `commonTest`.
-* Compiler options set at the target level are the default for options at the compilation unit (task) level, 
-  like `compileKotlinJvm` and `compileTestKotlinJvm` tasks.
+* 扩展层级的编译器选项为目标层级提供默认值，也适用于 `commonMain`、`nativeMain` 和 `commonTest` 等共享源码集。
+* 目标层级的编译器选项为编译单元（任务）层级提供默认值，例如 `compileKotlinJvm` 和 `compileTestKotlinJvm` 任务的选项。
 
-In turn, configurations made at a lower level override related settings at a higher level:
+反过来，较低层级的配置会覆盖较高层级的相应设置：
 
-* Task-level compiler options override related configurations at the target or the extension level.
-* Target-level compiler options override related configurations at the extension level.
+* 任务层级的编译器选项覆盖目标层级或扩展层级的相应配置。
+* 目标层级的编译器选项覆盖扩展层级的相应配置。
 
-To find out which level of compiler arguments is applied to the compilation, use the `DEBUG` level of Gradle [logging](https://docs.gradle.org/current/userguide/logging.html).
-For JVM and JS/WASM tasks, search for the `"Kotlin compiler args:"` string within the logs; for Native tasks,
-search for the `"Arguments ="` string.
+要确认编译时实际采用了哪个层级的参数，请将 Gradle 的[日志级别](https://docs.gradle.org/current/userguide/logging.html)设为 `DEBUG`。对于 JVM 和 JS/Wasm 任务，在日志中搜索 `"Kotlin compiler args:"`。对于 Native 任务，搜索 `"Arguments ="`。
 
-> If you're a third-party plugin author, it's best to apply your configuration on the project level to avoid
-> overriding issues. You can use the new [Kotlin plugin DSL extension types](whatsnew21.md#new-api-for-kotlin-gradle-plugin-extensions) for this. It's recommended that you document this
-> configuration on your side explicitly.
+> 如果你是第三方插件作者，建议在项目层级应用配置，以免出现设置相互覆盖的问题。为此，可以使用新的 [Kotlin 插件 DSL 扩展类型](whatsnew21.md#new-api-for-kotlin-gradle-plugin-extensions)。建议在插件文档中明确说明相关配置。
 >
 {style="tip"}
 
-### Extension level
+### 扩展层级 {id=extension-level}
 
-You can configure common compiler options for all the targets and shared source sets
-in the `compilerOptions {}` block at the top level:
+可以在顶层的 `compilerOptions {}` 块中为所有目标和共享源码集配置通用的编译器选项：
 
 ```kotlin
 kotlin {
@@ -60,10 +50,9 @@ kotlin {
 }
 ```
 
-### Target level
+### 目标层级 {id=target-level}
 
-You can configure compiler options for the JVM/Android target
-in the `compilerOptions {}` block inside the `target {}` block:
+可以在 `target {}` 块内的 `compilerOptions {}` 块中为 JVM/Android 目标配置编译器选项：
 
 ```kotlin
 kotlin {
@@ -75,23 +64,21 @@ kotlin {
 }
 ```
 
-In Kotlin Multiplatform projects, you can configure compiler options inside the
-specific target. For example, `jvm { compilerOptions {}}`. For more information, see [Multiplatform Gradle DSL reference](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html).
+在 Kotlin 多平台项目中，可以在特定目标的配置块内设置编译器选项，例如 `jvm { compilerOptions {}}`。详情请参阅[多平台 Gradle DSL 参考](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html)。
 
-### Compilation unit level
+### 编译单元层级 {id=compilation-unit-level}
 
-You can configure compiler options for a specific compilation unit or task in a `compilerOptions {}` 
-block inside the task configuration:
+在任务配置内添加 `compilerOptions {}` 块，可以为特定编译单元或任务配置编译器选项：
 
 ```kotlin
-tasks.named<KotlinJvmCompile>("compileKotlin"){
+tasks.named<KotlinJvmCompile>("compileKotlin") {
     compilerOptions {
         optIn.add("kotlin.RequiresOptIn")
     }
 }
 ```
 
-You can also access and configure compiler options at a compilation unit level via `KotlinCompilation`:
+你还可以通过 `KotlinCompilation` 在编译单元层级访问和配置编译器选项：
 
 ```kotlin
 kotlin {
@@ -107,9 +94,7 @@ kotlin {
 }
 ```
 
-If you want to configure a plugin of a target different from JVM/Android and [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html),
-use the `compilerOptions {}` property of the corresponding Kotlin compilation task. The following examples
-show how to set this configuration up in both Kotlin and Groovy DSLs:
+如果要配置 JVM/Android 和 [Kotlin 多平台](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html)以外的其他目标插件，请使用相应 Kotlin 编译任务的 `compilerOptions {}`。以下示例分别展示了使用 Kotlin DSL 和 Groovy DSL 的配置方式：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -136,22 +121,19 @@ tasks.named('compileKotlin', org.jetbrains.kotlin.gradle.tasks.KotlinCompilation
 </tab>
 </tabs>
 
-### Migrate from `kotlinOptions {}` to `compilerOptions {}` {initial-collapse-state="collapsed" collapsible="true"}
+### 从 `kotlinOptions {}` 迁移到 `compilerOptions {}` {id=migrate-from-kotlinoptions-to-compileroptions initial-collapse-state="collapsed" collapsible="true"}
 
-Before Kotlin 2.2.0, you could configure compiler options using the `kotlinOptions {}` block. Since the `kotlinOptions {}`
-block is deprecated from Kotlin 2.0.0, this section provides guidance and recommendations for migrating your build
-scripts to use the `compilerOptions {}` block instead:
+在 Kotlin 2.2.0 之前，你可以使用 `kotlinOptions {}` 块配置编译器选项。由于 `kotlinOptions {}` 块从 Kotlin 2.0.0 起已弃用，本节将介绍如何迁移构建脚本，改用 `compilerOptions {}` 块：
 
-* [Centralize compiler options and use types](#centralize-compiler-options-and-use-types)
-* [Migrate away from `android.kotlinOptions`](#migrate-away-from-android-kotlinoptions)
-* [Migrate `freeCompilerArgs`](#migrate-freecompilerargs)
+* [集中配置编译器选项并使用明确的类型](#centralize-compiler-options-and-use-types)
+* [替换 `android.kotlinOptions`](#migrate-away-from-android-kotlinoptions)
+* [迁移 `freeCompilerArgs`](#migrate-freecompilerargs)
 
-#### Centralize compiler options and use types
+#### 集中配置编译器选项并使用明确的类型 {id=centralize-compiler-options-and-use-types}
 
-Whenever possible, configure compiler options at the [extension level](#extension-level), and override them for specific tasks
-at the [compilation unit level](#compilation-unit-level).
+尽量在[扩展层级](#extension-level)统一配置编译器选项，再在[编译单元层级](#compilation-unit-level)为特定任务覆盖相应的选项。
 
-You can't use raw strings in the `compilerOptions {}` block, so convert them to typed values. For example, if you have:
+在 `compilerOptions {}` 块中，不能直接用字符串表示需要特定类型的选项，必须先将它们转换为相应类型的值。例如，假设原有配置如下：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -190,7 +172,7 @@ tasks.withType(KotlinCompile).configureEach {
 </tab>
 </tabs>
 
-After migration, it should be:
+迁移后的配置如下：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -213,7 +195,7 @@ kotlin {
 }
 
 // Example of overriding at compilation unit level
-tasks.named<KotlinJvmCompile>("compileKotlin"){
+tasks.named<KotlinJvmCompile>("compileKotlin") {
     compilerOptions {
         apiVersion = KotlinVersion.fromVersion("%apiVersion%")
     }
@@ -232,7 +214,7 @@ plugins {
 }
 
 kotlin {
-  // Extension level
+    // Extension level
     compilerOptions {
         jvmTarget = JvmTarget.fromTarget("%jvmLTSVersionSupportedByKotlin%")
         languageVersion = KotlinVersion.fromVersion("%languageVersion%")
@@ -251,12 +233,11 @@ tasks.named("compileKotlin", KotlinJvmCompile).configure {
 </tab>
 </tabs>
 
-#### Migrate away from `android.kotlinOptions`
+#### 替换 `android.kotlinOptions` {id=migrate-away-from-android-kotlinoptions}
 
-If your build script previously used `android.kotlinOptions`, migrate to `kotlin.compilerOptions` instead. Either at
-the extension level or the target level.
+如果构建脚本此前使用了 `android.kotlinOptions`，请在扩展层级或目标层级改用 `kotlin.compilerOptions`。
 
-For example, if you have an Android project:
+例如，假设 Android 项目的原有配置如下：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -292,7 +273,7 @@ android {
 </tab>
 </tabs>
 
-Update it to:
+将其更新为：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -329,7 +310,7 @@ kotlin {
 </tab>
 </tabs>
 
-And for example, if you have a Kotlin Multiplatform project with an Android target:
+再以包含 Android 目标的 Kotlin 多平台项目为例，假设原有配置如下：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -372,7 +353,7 @@ kotlin {
 </tab>
 </tabs>
 
-Update it to:
+将其更新为：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -413,20 +394,20 @@ kotlin {
 </tab>
 </tabs>
 
-#### Migrate `freeCompilerArgs`
+#### 迁移 `freeCompilerArgs` {id=migrate-freecompilerargs}
 
-* Replace all `+=` operations with `add()` or `addAll()` functions.
-* If you use the `-opt-in` compiler option, check whether a specialized DSL already is available in the [KGP API reference](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/) and use that instead.
-* Migrate any use of the `-progressive` compiler option to use the dedicated DSL: `progressiveMode.set(true)`.
-* Migrate any use of the `-Xjvm-default` compiler option to [use the dedicated DSL](gradle-compiler-options.md#attributes-specific-to-jvm): `jvmDefault.set()`. Use the following mapping for the options:
+* 将所有 `+=` 操作替换为 `add()` 或 `addAll()` 函数调用。
+* 如果使用了 `-opt-in` 编译器选项，请查阅 [KGP API 参考](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/)。如果已有专用 DSL，请改用对应的 DSL。
+* 将所有使用 `-progressive` 编译器选项的地方改为使用专用 DSL `progressiveMode.set(true)`。
+* 将所有使用 `-Xjvm-default` 编译器选项的地方改为[使用专用 DSL](gradle-compiler-options.md#attributes-specific-to-jvm) `jvmDefault.set()`。选项的对应关系如下：
 
-  | Before                            | After                                             |
+  | 迁移前 | 迁移后 |
   |-----------------------------------|---------------------------------------------------|
   | `-Xjvm-default=all-compatibility` | `jvmDefault.set(JvmDefaultMode.ENABLE)`           |
   | `-Xjvm-default=all`               | `jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)` | 
   | `-Xjvm-default=disable`           | `jvmDefault.set(JvmDefaultMode.DISABLE)`          |
 
-For example, if you have:
+例如，假设原有配置如下：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -434,7 +415,7 @@ For example, if you have:
 ```kotlin
 kotlinOptions {
     freeCompilerArgs += "-opt-in=kotlin.RequiresOptIn"
-    freeCompilerArgs += listOf("-Xcontext-receivers", "-Xinline-classes", "-progressive", "-Xjvm-default=all")
+    freeCompilerArgs += listOf("-Xcontext-parameters", "-Xinline-classes", "-progressive", "-Xjvm-default=all")
 }
 ```
 
@@ -444,14 +425,14 @@ kotlinOptions {
 ```kotlin
 kotlinOptions {
     freeCompilerArgs += "-opt-in=kotlin.RequiresOptIn"
-    freeCompilerArgs += ["-Xcontext-receivers", "-Xinline-classes", "-progressive", "-Xjvm-default=all"]
+    freeCompilerArgs += ["-Xcontext-parameters", "-Xinline-classes", "-progressive", "-Xjvm-default=all"]
 }
 ```
 
 </tab>
 </tabs>
 
-Migrate to:
+迁移为：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -460,7 +441,7 @@ Migrate to:
 kotlin {
     compilerOptions {
         optIn.add("kotlin.RequiresOptIn")
-        freeCompilerArgs.addAll(listOf("-Xcontext-receivers", "-Xinline-classes"))
+        freeCompilerArgs.addAll(listOf("-Xcontext-parameters", "-Xinline-classes"))
         progressiveMode.set(true)
         jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)
     }
@@ -474,7 +455,7 @@ kotlin {
 kotlin {
     compilerOptions {
         optIn.add("kotlin.RequiresOptIn")
-        freeCompilerArgs.addAll(["-Xcontext-receivers", "-Xinline-classes"])
+        freeCompilerArgs.addAll(["-Xcontext-parameters", "-Xinline-classes"])
         progressiveMode.set(true)
         jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)
     }
@@ -484,27 +465,24 @@ kotlin {
 </tab>
 </tabs>
 
-## Target the JVM
+## 面向 JVM 编译 {id=target-the-jvm}
 
-[As explained before](#how-to-define-options), you can define compiler options for your JVM/Android projects at the extension, target, and compilation unit levels (tasks).
+[如前所述](#how-to-define-options)，你可以在扩展、目标和编译单元（任务）三个层级为 JVM/Android 项目设置编译器选项。
 
-Default JVM compilation tasks are called `compileKotlin` for production code and `compileTestKotlin`
-for test code. The tasks for custom source sets are named according to their `compile<Name>Kotlin` patterns.
+默认的 JVM 编译任务中，`compileKotlin` 用于生产代码，`compileTestKotlin` 用于测试代码。自定义源码集的编译任务按 `compile<Name>Kotlin` 模式命名。
 
-You can see the list of Android compilation tasks by running the `gradlew tasks --all` command in the terminal
-and searching for `compile*Kotlin` task names in the `Other tasks` group.
+要查看 Android 编译任务列表，请在终端中运行 `gradlew tasks --all` 命令，然后在 `Other tasks` 组中查找名称符合 `compile*Kotlin` 模式的任务。
 
-Some important details to be aware of:
+有两点需要注意：
 
-* `kotlin.compilerOptions` configures every Kotlin compilation task in the project.
-* You can override the configuration applied by `kotlin.compilerOptions` DSL using the `tasks.named<KotlinJvmCompile>("compileKotlin") { }`
-  (or `tasks.withType<KotlinJvmCompile>().configureEach { }`) approach.
+* `kotlin.compilerOptions` 会配置项目中的每一个 Kotlin 编译任务。
+* 可以使用 `tasks.named<KotlinJvmCompile>("compileKotlin") { }` 或 `tasks.withType<KotlinJvmCompile>().configureEach { }` 覆盖 `kotlin.compilerOptions` DSL 应用的配置。
 
-## Target JavaScript
+## 面向 JavaScript 编译 {id=target-javascript}
 
-JavaScript compilation tasks are called `compileKotlinJs` for production code, `compileTestKotlinJs` for test code, and `compile<Name>KotlinJs` for custom source sets.
+JavaScript 编译任务中，`compileKotlinJs` 用于生产代码，`compileTestKotlinJs` 用于测试代码，自定义源码集的任务按 `compile<Name>KotlinJs` 模式命名。
 
-To configure a single task, use its name:
+要配置单个任务，请使用它的名称：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -535,16 +513,15 @@ tasks.named('compileKotlin', KotlinCompilationTask) {
 </tab>
 </tabs>
 
-Note that with the Gradle Kotlin DSL, you should get the task from the project's `tasks` first.
+请注意，使用 Gradle Kotlin DSL 时，应先从项目的 `tasks` 中获取任务。
 
-Use the `Kotlin2JsCompile` and `KotlinCompileCommon` types for JS and common targets, respectively.
+对于 JS 目标和通用目标，请分别使用 `Kotlin2JsCompile` 和 `KotlinCompileCommon` 类型。
 
-You can see the list of JavaScript compilation tasks by running the `gradlew tasks --all` command in the terminal
-and searching for `compile*KotlinJS` task names in the `Other tasks` group.
+要查看 JavaScript 编译任务列表，请在终端中运行 `gradlew tasks --all` 命令，然后在 `Other tasks` 组中查找名称符合 `compile*KotlinJs` 模式的任务。
 
-## All Kotlin compilation tasks
+## 所有 Kotlin 编译任务 {id=all-kotlin-compilation-tasks}
 
-It is also possible to configure all the Kotlin compilation tasks in the project:
+也可以统一配置项目中的所有 Kotlin 编译任务：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -573,48 +550,31 @@ tasks.named('compileKotlin', KotlinCompilationTask) {
 </tab>
 </tabs>
 
-## All compiler options
+## 所有编译器选项 {id=all-compiler-options}
 
-Here is a complete list of options for the Gradle compiler:
+以下是 Kotlin Gradle 插件提供的 Kotlin 编译器选项完整列表：
 
-### Common attributes
+### 通用属性 {id=common-attributes}
 
-| Name              | Description                                                                                                                              | Possible values           | Default value |
-|-------------------|------------------------------------------------------------------------------------------------------------------------------------------|---------------------------|---------------|
-| `optIn`           | A property for configuring a list of [opt-in compiler arguments](opt-in-requirements.md)                                                 | `listOf( /* opt-ins */ )` | `emptyList()` |
-| `progressiveMode` | Enables the [progressive compiler mode](whatsnew13.md#progressive-mode)                                                                  | `true`, `false`           | `false`       |
-| `extraWarnings`   | Enables [additional declaration, expression, and type compiler checks](whatsnew21.md#extra-compiler-checks) that emit warnings if true | `true`, `false`           | `false`       |
+| 名称 | 说明 | 可选值 | 默认值 |
+|-----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------|---------------|
+| `allWarningsAsErrors` | 将所有警告视为错误。 |  | false |
+| `apiVersion` | 控制代码可以使用哪些 Kotlin API。详见 [`-api-version`](compiler-reference.md#api-version-version)。 | "2.2", "2.3", "2.4", "2.5", "2.6" （实验性） |  |
+| `extraWarnings` | 设为 `true` 时，启用针对[声明、表达式和类型的额外编译器检查](whatsnew21.md#extra-compiler-checks)，并通过警告报告问题。 | `true`, `false` | `false` |
+| `freeCompilerArgs` | 额外的编译器参数列表，也可以包含实验性 `-X` 参数。参阅[示例](#example-of-additional-arguments-usage-via-freecompilerargs)。 |  | [] |
+| `languageVersion` | 控制编译时可以使用哪些 Kotlin 语言特性和语法。详见 [`-language-version`](compiler-reference.md#language-version-version)。 | "2.2", "2.3", "2.4", "2.5", "2.6" （实验性） |  |
+| `optIn` | 配置[选择启用 API 的编译器参数](opt-in-requirements.md)列表。 | `listOf( /* opt-ins */ )` | `emptyList()` |
+| `progressiveMode` | 启用[渐进式编译器模式](whatsnew13.md#progressive-mode)。 | `true`, `false` | `false` |
+| `suppressWarnings` | 不生成警告。 |  | false |
+| `verbose` | 启用详细日志输出。仅在 [Gradle 启用了调试日志级别](https://docs.gradle.org/current/userguide/logging.html)时生效。 |  | false |
 
-### Attributes specific to JVM
-
-| Name                      | Description                                                                                                                                                                                                                                  | Possible values                                                                                         | Default value               |
-|---------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|-----------------------------|
-| `javaParameters`          | Generate metadata for Java 1.8 reflection on method parameters                                                                                                                                                                               |                                                                                                         | false                       |
-| `jvmTarget`               | Target version of the generated JVM bytecode                                                                                                                                                                                                 | "1.8", "9", "10", ...,  "23", "24". Also, see [Types for compiler options](#types-for-compiler-options) | "%defaultJvmTargetVersion%" |
-| `noJdk`                   | Don't automatically include the Java runtime into the classpath                                                                                                                                                                              |                                                                                                         | false                       |
-| `jvmTargetValidationMode` | <list><li>Validation of the [JVM target compatibility](gradle-configure-project.md#check-for-jvm-target-compatibility-of-related-compile-tasks) between Kotlin and Java</li><li>A property for tasks of the `KotlinCompile` type.</li></list> | `WARNING`, `ERROR`, `IGNORE`                                                                            | `ERROR`                     |
-| `jvmDefault`              | Control how functions declared in interfaces are compiled to default methods on the JVM                                                                                                                                                      | `ENABLE`, `NO_COMPATIBILITY`, `DISABLE`                                                                 | `ENABLE`                    |
-
-### Attributes common to JVM and JavaScript
-
-| Name | Description | Possible values                                                |Default value |
-|------|-------------|----------------------------------------------------------------|--------------|
-| `allWarningsAsErrors` | Report an error if there are any warnings |                                                                | false |
-| `suppressWarnings` | Don't generate warnings |                                                                | false |
-| `verbose` | Enable verbose logging output. Works only when the [Gradle debug log level enabled](https://docs.gradle.org/current/userguide/logging.html) |                                                                | false |
-| `freeCompilerArgs` | A list of additional compiler arguments. You can use experimental `-X` arguments here too. See an [example](#example-of-additional-arguments-usage-via-freecompilerargs) |                                                                | [] |
-| `apiVersion`      | Restrict the use of declarations to those from the specified version of bundled libraries | "1.8", "1.9", "2.0", "2.1", "2.2" (EXPERIMENTAL) |               |
-| `languageVersion` | Provide source compatibility with the specified version of Kotlin                         | "1.8", "1.9", "2.0", "2.1", "2.2" (EXPERIMENTAL)  |               |
-
-> We are going to deprecate the attribute `freeCompilerArgs` in future releases. If you miss some option in the Kotlin Gradle DSL,
-> please, [file an issue](https://youtrack.jetbrains.com/newissue?project=kt).
+> 我们计划在后续版本中弃用 `freeCompilerArgs` 属性。如果 Kotlin Gradle DSL 缺少你需要的选项，请[提交问题](https://youtrack.jetbrains.com/newissue?project=kt)。
 >
 {style="warning"}
 
-#### Example of additional arguments usage via freeCompilerArgs {collapsible="true" collapsible="true"}
+#### 使用 `freeCompilerArgs` 传递额外参数的示例 {id=example-of-additional-arguments-usage-via-freecompilerargs collapsible="true"}
 
-Use the `freeCompilerArgs` attribute to supply additional (including experimental) compiler arguments.
-You can add a single argument to this attribute or a list of arguments:
+可以使用 `freeCompilerArgs` 属性传入额外的编译器参数，包括实验性参数。可以添加单个参数，也可以添加参数列表：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -634,6 +594,9 @@ kotlin {
 
         // Single additional argument
         freeCompilerArgs.add("-Xno-param-assertions")
+
+        // Resolves an additional root module on the module path
+        freeCompilerArgs.add("-Xadd-modules=jdk.incubator.vector")
 
         // List of arguments
         freeCompilerArgs.addAll(
@@ -665,6 +628,9 @@ tasks.named('compileKotlin', KotlinCompilationTask) {
         // Single additional argument, can be a key-value pair
         freeCompilerArgs.add("-Xno-param-assertions")
         
+        // Resolves an additional root module on the module path
+        freeCompilerArgs.add("-Xadd-modules=jdk.incubator.vector")
+
         // List of arguments
         freeCompilerArgs.addAll(["-Xno-receiver-assertions", "-Xno-call-assertions"])
     }
@@ -674,13 +640,13 @@ tasks.named('compileKotlin', KotlinCompilationTask) {
 </tab>
 </tabs>
 
-> The `freeCompilerArgs` attribute is available at the [extension](#extension-level), [target](#target-level), and [compilation unit (task)](#compilation-unit-level) levels.
+> `freeCompilerArgs` 属性在[扩展](#extension-level)、[目标](#target-level)和[编译单元（任务）](#compilation-unit-level)三个层级均可使用。
 >
-{style="tip"} 
+{style="tip"}
 
-#### Example of setting languageVersion {initial-collapse-state="collapsed" collapsible="true"}
+#### 设置 `languageVersion` 的示例 {id=example-of-setting-languageversion initial-collapse-state="collapsed" collapsible="true"}
 
-To set a language version, use the following syntax:
+使用以下语法设置语言版本：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -708,39 +674,50 @@ tasks
 </tab>
 </tabs>
 
-Also, see [Types for compiler options](#types-for-compiler-options).
+有些属性使用自定义类型。详情请参阅[编译器选项的类型](#types-for-compiler-options)。
 
-### Attributes specific to JavaScript
+### JVM 专属属性 {id=attributes-specific-to-jvm}
 
-| Name | Description                                                                                                                                                                                                                              | Possible values                                                                                                                                                            | Default value                      |
-|---|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------|
-| `friendModulesDisabled` | Disable internal declaration export                                                                                                                                                                                                      |                                                                                                                                                                            | `false`                              |
-| `main` | Specify whether the `main` function should be called upon execution                                                                                                                                                                       | `JsMainFunctionExecutionMode.CALL`, `JsMainFunctionExecutionMode.NO_CALL`                                                                                                  | `JsMainFunctionExecutionMode.CALL` |
-| `moduleKind` | The kind of JS module generated by the compiler                                                                                                                                                                                          | `JsModuleKind.MODULE_AMD`, `JsModuleKind.MODULE_PLAIN`, `JsModuleKind.MODULE_ES`, `JsModuleKind.MODULE_COMMONJS`, `JsModuleKind.MODULE_UMD`                                | `null`                               |
-| `sourceMap` | Generate source map                                                                                                                                                                                                                      |                                                                                                                                                                            | `false`                              |
-| `sourceMapEmbedSources` | Embed source files into the source map                                                                                                                                                                                                   | `JsSourceMapEmbedMode.SOURCE_MAP_SOURCE_CONTENT_INLINING`, `JsSourceMapEmbedMode.SOURCE_MAP_SOURCE_CONTENT_NEVER`, `JsSourceMapEmbedMode.SOURCE_MAP_SOURCE_CONTENT_ALWAYS` | `null`                               |
-| `sourceMapNamesPolicy` | Add variable and function names that you declared in Kotlin code into the source map. For more information on the behavior, see our [compiler reference](compiler-reference.md#source-map-names-policy-simple-names-fully-qualified-names-no) | `JsSourceMapNamesPolicy.SOURCE_MAP_NAMES_POLICY_FQ_NAMES`, `JsSourceMapNamesPolicy.SOURCE_MAP_NAMES_POLICY_SIMPLE_NAMES`, `JsSourceMapNamesPolicy.SOURCE_MAP_NAMES_POLICY_NO` | `null`                               |
-| `sourceMapPrefix` | Add the specified prefix to paths in the source map                                                                                                                                                                                      |                                                                                                                                                                            | `null`                               |
-| `target` | Generate JS files for specific ECMA version                                                                                                                                                                                              | `"es5"`, `"es2015"`                                                                                                                                                            | `"es5"`                              |
-| `useEsClasses` | Let generated JavaScript code use ES2015 classes. Enabled by default in case of ES2015 target usage                                                                                                                                                                                              |                                                                                                                                                                            | `null`                               |
+| 名称 | 说明 | 可选值 | 默认值 |
+|---------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------|
+| `javaParameters` | 为 Java 1.8 反射生成方法参数的元数据。 |  | false |
+| `jvmTarget` | 生成的 JVM 字节码的目标版本。 | "1.8"、"9"、"10"、…、"25"、"26"。另见[编译器选项的类型](#types-for-compiler-options)。 | "%defaultJvmTargetVersion%" |
+| `jvmTargetValidationMode` | <list><li>验证 Kotlin 和 Java 之间的 [JVM 目标兼容性](gradle-configure-project.md#check-for-jvm-target-compatibility-of-related-compile-tasks)。</li><li>该属性用于 `KotlinCompile` 类型的任务。</li></list> | `WARNING`, `ERROR`, `IGNORE` | `ERROR` |
+| `jvmDefault` | 控制如何将接口中声明的函数编译为 JVM 上的默认方法。 | `ENABLE`, `NO_COMPATIBILITY`, `DISABLE` | `ENABLE` |
+| `noJdk` | 不自动将 Java 运行时添加到类路径。 |  | false |
+| `-Xadd-modules` | （实验性）除初始模块外，还解析指定的根模块。设为 `ALL-MODULE-PATH` 时会解析模块路径上的所有模块。 | 通过 [`freeCompilerArgs`](#example-of-additional-arguments-usage-via-freecompilerargs) 传入用逗号分隔的模块名或 `ALL-MODULE-PATH`。 | |
 
-### Types for compiler options
+### JavaScript 专属属性 {id=attributes-specific-to-javascript}
 
-Some of the `compilerOptions` use the new types instead of the `String` type:
+| 名称 | 说明 | 可选值 | 默认值 |
+|-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------|
+| `friendModulesDisabled` | 禁用内部声明的导出。 |  | `false` |
+| `main` | 指定程序执行时是否调用 `main` 函数。 | `JsMainFunctionExecutionMode.CALL`, `JsMainFunctionExecutionMode.NO_CALL` | `JsMainFunctionExecutionMode.CALL` |
+| `moduleKind` | 编译器生成的 JavaScript 模块的类型。 | `JsModuleKind.MODULE_AMD`, `JsModuleKind.MODULE_PLAIN`, `JsModuleKind.MODULE_ES`, `JsModuleKind.MODULE_COMMONJS`, `JsModuleKind.MODULE_UMD` | `null` |
+| `sourceMap` | 生成源映射文件（source map）。 |  | `false` |
+| `sourceMapEmbedSources` | 将源文件嵌入源映射文件。 | `JsSourceMapEmbedMode.SOURCE_MAP_SOURCE_CONTENT_INLINING`, `JsSourceMapEmbedMode.SOURCE_MAP_SOURCE_CONTENT_NEVER`, `JsSourceMapEmbedMode.SOURCE_MAP_SOURCE_CONTENT_ALWAYS` | `null` |
+| `sourceMapNamesPolicy` | 将 Kotlin 代码中声明的变量名和函数名添加到源映射文件。具体行为请参阅[编译器参考](compiler-reference.md#source-map-names-policy-simple-names-fully-qualified-names-no)。 | `JsSourceMapNamesPolicy.SOURCE_MAP_NAMES_POLICY_FQ_NAMES`, `JsSourceMapNamesPolicy.SOURCE_MAP_NAMES_POLICY_SIMPLE_NAMES`, `JsSourceMapNamesPolicy.SOURCE_MAP_NAMES_POLICY_NO` | `null` |
+| `sourceMapPrefix` | 为源映射文件中的路径添加指定前缀。 |  | `null` |
+| `target` | 为指定的 ECMAScript 版本生成 JavaScript 文件。 | `"es5"`, `"es2015"`, `"es2020"` | `"es5"` |
+| `useEsClasses` | 允许生成的 JavaScript 代码使用 ES2015 类。目标版本为 ES2015 和 ES2020 时默认启用。 |  | `null` |
 
-| Option                             | Type                                                                                                                                                                                                              | Example                                                                                              |
+### 编译器选项的类型 {id=types-for-compiler-options}
+
+部分 `compilerOptions` 选项使用自定义类型来代替 `String`：
+
+| 选项 | 类型 | 示例 |
 |------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
+| `apiVersion` 和 `languageVersion` | [`KotlinVersion`](https://github.com/JetBrains/kotlin/blob/master/libraries/tools/kotlin-gradle-compiler-types/src/generated/kotlin/org/jetbrains/kotlin/gradle/dsl/KotlinVersion.kt)                             | `compilerOptions.languageVersion.set(KotlinVersion.%gradleLanguageVersion%)`                         |
 | `jvmTarget`                        | [`JvmTarget`](https://github.com/JetBrains/kotlin/blob/master/libraries/tools/kotlin-gradle-compiler-types/src/generated/kotlin/org/jetbrains/kotlin/gradle/dsl/JvmTarget.kt)                                     | `compilerOptions.jvmTarget.set(JvmTarget.JVM_11)`                                                    |
-| `apiVersion` and `languageVersion` | [`KotlinVersion`](https://github.com/JetBrains/kotlin/blob/master/libraries/tools/kotlin-gradle-compiler-types/src/generated/kotlin/org/jetbrains/kotlin/gradle/dsl/KotlinVersion.kt)                             | `compilerOptions.languageVersion.set(KotlinVersion.%gradleLanguageVersion%)`                         |
 | `main`                             | [`JsMainFunctionExecutionMode`](https://github.com/JetBrains/kotlin/blob/master/libraries/tools/kotlin-gradle-compiler-types/src/generated/kotlin/org/jetbrains/kotlin/gradle/dsl/JsMainFunctionExecutionMode.kt) | `compilerOptions.main.set(JsMainFunctionExecutionMode.NO_CALL)`                                      |
 | `moduleKind`                       | [`JsModuleKind`](https://github.com/JetBrains/kotlin/blob/master/libraries/tools/kotlin-gradle-compiler-types/src/generated/kotlin/org/jetbrains/kotlin/gradle/dsl/JsModuleKind.kt)                               | `compilerOptions.moduleKind.set(JsModuleKind.MODULE_ES)`                                             |
 | `sourceMapEmbedSources`            | [`JsSourceMapEmbedMode`](https://github.com/JetBrains/kotlin/blob/master/libraries/tools/kotlin-gradle-compiler-types/src/generated/kotlin/org/jetbrains/kotlin/gradle/dsl/JsSourceMapEmbedMode.kt)               | `compilerOptions.sourceMapEmbedSources.set(JsSourceMapEmbedMode.SOURCE_MAP_SOURCE_CONTENT_INLINING)` |
 | `sourceMapNamesPolicy`             | [`JsSourceMapNamesPolicy`](https://github.com/JetBrains/kotlin/blob/master/libraries/tools/kotlin-gradle-compiler-types/src/generated/kotlin/org/jetbrains/kotlin/gradle/dsl/JsSourceMapNamesPolicy.kt)           | `compilerOptions.sourceMapNamesPolicy.set(JsSourceMapNamesPolicy.SOURCE_MAP_NAMES_POLICY_FQ_NAMES)`  |
 
-## What's next?
+## 下一步 {id=what-s-next}
 
-Learn more about:
-* [Kotlin Multiplatform DSL reference](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html). 
-* [Incremental compilation, caches support, build reports, and the Kotlin daemon](gradle-compilation-and-caches.md).
-* [Gradle basics and specifics](https://docs.gradle.org/current/userguide/userguide.html).
-* [Support for Gradle plugin variants](gradle-plugin-variants.md).
+继续了解以下主题：
+* [Kotlin 多平台 DSL 参考](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html)。
+* [增量编译、缓存支持、构建报告和 Kotlin 守护进程](gradle-compilation-and-caches.md)。
+* [Gradle 基础知识和具体用法](https://docs.gradle.org/current/userguide/userguide.html)。
+* [Gradle 插件变体支持](gradle-plugin-variants.md)。

@@ -1,26 +1,24 @@
-[//]: # (title: JS plain objects compiler plugin)
+[//]: # (title: JS 普通对象编译器插件)
 
 <primary-label ref="experimental-general"/>
 
-The JavaScript (JS) plain objects compiler plugin (`js-plain-objects`) lets you create and copy plain JS objects in a type-safe way.
+JavaScript（JS）普通对象编译器插件（`js-plain-objects`）让你能以类型安全的方式创建和复制普通 JS 对象。
 
-Here you can find information about plain JS objects and how to use the `js-plain-objects` compiler plugin for your Kotlin/JS projects.
+本页介绍什么是普通 JS 对象，以及如何在 Kotlin/JS 项目中使用 `js-plain-objects` 编译器插件。
 
-> The `js-plain-objects` plugin only works with the new K2 Kotlin compiler.
+> `js-plain-objects` 插件仅支持新版 Kotlin K2 编译器。
 >
 {style="warning"}
 
-## Plain JS objects
+## 普通 JS 对象 {id="plain-js-objects"}
 
-A plain object is a simple JS object created via an object literal (`{}`) that contains data properties.
-Many JS APIs accept/return Plain JS objects for configuration or data exchange.
+普通对象是通过对象字面量（`{}`）创建的简单 JS 对象，其中包含数据属性。许多 JS API 接收或返回普通对象，用于传递配置或交换数据。
 
-With the `js-plain-objects` plugin, you declare a Kotlin external interface to describe the object shape and annotate it with `@JsPlainObject`.
-The compiler then generates convenient functions to build and copy such objects while preserving Kotlin type safety.
+使用 `js-plain-objects` 插件时，先声明一个 Kotlin 外部接口来描述对象结构，并为其添加 `@JsPlainObject` 注解。编译器随后会生成便于构建和复制此类对象的函数，同时保留 Kotlin 的类型安全性。
 
-## Enable the plugin
+## 启用插件 {id="enable-the-plugin"}
 
-Add the `js-plain-objects` plugin to your project's Gradle configuration file, as the following Kotlin DSL shows:
+在项目的 Gradle 配置文件中添加 `js-plain-objects` 插件，配置方法如下。
 
 <tabs group="js-plain-objects">
 <tab title="Kotlin" group-key="kotlin">
@@ -59,10 +57,9 @@ kotlin {
 </tab>
 </tabs>
 
-## Declare a plain object type
+## 声明普通对象类型 {id="declare-a-plain-object-type"}
 
-Once you have enabled the `js-plain-objects` plugin, you can declare a plain object type. 
-Annotate an external interface with `@JsPlainObject`. For example:
+启用 `js-plain-objects` 插件后，为外部接口添加 `@JsPlainObject` 注解即可声明普通对象类型。
 
 ```kotlin
 @JsPlainObject
@@ -74,7 +71,7 @@ external interface User {
 }
 ```
 
-When the plugin processes such an interface, it generates a companion object with two helper functions for creating and copying objects:
+处理这样的接口时，插件会生成一个伴生对象，其中包含两个分别用于创建和复制对象的辅助函数。
 
 ```kotlin
 @JsPlainObject
@@ -95,17 +92,17 @@ external interface User {
 }
 ```
 
-From the previous example:
+从上面的示例可以看出以下几点。
 
-* `name` and `age` are declared without a nullability mark, so they are required.
-* `email` is declared as nullable, so it's optional and can be skipped during creation.
-* The operator `invoke` builds a new plain JS object with the provided properties.
-* The `copy` function creates a new object by shallow-copying `source` and overriding any specified properties.
-* The companion is marked with `@JsExport.Ignore` to avoid leaking these helpers into JS exports.
+* `name` 和 `age` 声明时没有可空标记，因此是必填属性。
+* `email` 声明为可空类型，因此创建对象时可以省略。
+* `invoke` 运算符使用给定的属性构建新的普通 JS 对象。
+* `copy` 函数浅复制 `source` 来创建新对象，并用指定的属性值覆盖原值。
+* 伴生对象标有 `@JsExport.Ignore`，避免将这些辅助函数导出到 JS。
 
-## Use plain objects
+## 使用普通对象 {id="use-plain-objects"}
 
-Create and copy objects using the generated helpers:
+使用生成的辅助函数创建和复制对象。
 
 ```kotlin
 fun main() {
@@ -119,7 +116,7 @@ fun main() {
 }
 ```
 
-The Kotlin code compiles to JavaScript:
+这些 Kotlin 代码会编译为以下 JavaScript 代码。
 
 ```javascript
 function main () {
@@ -133,10 +130,8 @@ function main () {
 }
 ```
 
-Any JavaScript objects created with this approach are safe. When you use a wrong
-property name or value type, you encounter compile-time errors. This approach is also zero-cost 
-since the generated code is inlined as a simple object literal and `Object.assign` calls.
+以这种方式创建 JavaScript 对象可以获得类型安全保证。写错属性名或使用错误的值类型时，编译器会报错。这种封装不会引入额外的运行时开销，因为生成的代码会直接内联为简单的对象字面量和 `Object.assign` 调用。
 
-## What's next
+## 下一步 {id="what-s-next"}
 
-Learn more about interoperability with JavaScript in the [Use JavaScript code from Kotlin](js-interop.md) and [dynamic type](dynamic-type.md) documentation.
+要进一步了解与 JavaScript 的互操作，请参阅[在 Kotlin 中使用 JavaScript 代码](js-interop.md)和[动态类型](dynamic-type.md)。

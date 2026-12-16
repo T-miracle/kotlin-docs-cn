@@ -1,24 +1,18 @@
-[//]: # (title: Binary compatibility validation in the Kotlin Gradle plugin)
+[//]: # (title: Kotlin Gradle 插件中的二进制兼容性验证)
 
 <primary-label ref="experimental-general"/>
 
-Binary compatibility validation helps library authors ensure that users don't break their code when upgrading to newer 
-versions. It's important not only for delivering a smooth upgrade experience, but also for building long-term trust with
-users and encouraging continued adoption of the library.
+二进制兼容性验证能帮助库作者避免用户升级库版本后已有代码无法正常运行。顺畅的升级体验有助于建立长期信任，让用户愿意持续使用这个库。
 
-> Binary compatibility means that the compiled bytecode of two versions of a library can run interchangeably without 
-> needing recompilation.
+> 二进制兼容性意味着用新版本的库替换旧版本后，原先针对旧版本编译的代码无需重新编译即可运行。
 > 
 {style="tip"}
 
-Starting with version 2.2.0, the Kotlin Gradle plugin supports binary compatibility validation. When enabled, it generates
-Application Binary Interface (ABI) dumps from the current code and compares them with previous dumps to highlight differences.
-You can review these changes to find any potentially binary-incompatible modifications and take action to address them.
+Kotlin Gradle 插件支持二进制兼容性验证。插件会根据当前代码生成应用程序二进制接口（ABI）转储文件，并与之前的转储文件比较，列出差异。你可以审查这些差异，找出并处理可能破坏二进制兼容性的改动。
 
-## How to enable
+## 启用二进制兼容性验证 {id=how-to-enable}
 
-To enable binary compatibility validation, add the following to the `kotlin{}` block in your `build.gradle.kts` file:
-
+要启用二进制兼容性验证，请在 `build.gradle.kts` 文件中添加 `abiValidation {}` 块。如果无需自定义配置，也可以直接使用 `abiValidation()` 函数：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -26,10 +20,7 @@ To enable binary compatibility validation, add the following to the `kotlin{}` b
 ```kotlin
 kotlin {
     @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
-    abiValidation {
-        // Use the set() function to ensure compatibility with older Gradle versions
-        enabled.set(true)
-    }
+    abiValidation()
 }
 ```
 
@@ -38,63 +29,56 @@ kotlin {
 
 ```groovy
 kotlin {
-    abiValidation {
-        enabled = true
-    }
+    abiValidation()
 }
 ```
 
 </tab>
 </tabs>
 
+Kotlin Gradle 插件（KGP）会创建所需的 Gradle 任务。如果项目中有多个模块需要检查二进制兼容性，请分别配置每个模块。
 
+## 检查二进制兼容性问题 {id=check-for-binary-compatibility-issues}
 
-If your project has multiple modules where you want to check for binary compatibility, configure each module separately.
-
-## Check for binary compatibility issues
-
-To check for potentially binary incompatible issues after making changes to your code, run the `checkLegacyAbi` Gradle task
-in IntelliJ IDEA or use the following command in your project directory:
+修改代码后，要检查是否存在潜在的二进制兼容性问题，可以在 IntelliJ IDEA 中运行 Gradle 的 `checkKotlinAbi` 任务，或在项目目录中执行以下命令：
 
 ```bash
-./gradlew checkLegacyAbi
+./gradlew checkKotlinAbi
 ```
 
-The task compares ABI dumps and prints any detected differences as errors. Check the output carefully to see if you need to
-make changes to your code to preserve binary compatibility.
+该任务会比较 ABI 转储文件，并将检测到的差异作为错误输出。请仔细检查输出，判断是否需要修改代码来保持二进制兼容性。
 
-## Update reference ABI dump
+默认情况下，在项目中[启用二进制兼容性验证](#how-to-enable)后，运行 `check` 任务时 Gradle 也会运行 `checkKotlinAbi` 任务。
 
-To update the reference ABI dump that Gradle uses to check your latest changes, run the `updateLegacyAbi` task in IntelliJ 
-IDEA or use the following command in your project directory:
+## 更新 ABI 转储基准文件 {id=update-reference-abi-dump}
+
+Gradle 会根据 ABI 转储基准文件检查最新的改动。要更新该文件，请在 IntelliJ IDEA 中运行 `updateKotlinAbi` 任务，或在项目目录中执行以下命令：
 
 ```bash
-./gradlew updateLegacyAbi
+./gradlew updateKotlinAbi
 ```
 
-Only update the reference dump when you're confident your changes maintain binary compatibility with the previous version.
+只有在确认改动与上一版本保持二进制兼容后，才应更新基准文件。
 
-## Configure filters
+## 配置筛选条件 {id=configure-filters}
 
-You can define filters to control which classes, properties, and functions the ABI dump includes. Use the `filters {}`
-block to add exclusion and inclusion rules with `excluded {}` and `included {}` blocks respectively.
+你可以通过筛选条件控制 ABI 转储文件包含哪些类、属性和函数。在 `filters {}` 块中，分别使用 `excluded {}` 和 `included {}` 块添加排除规则和包含规则。
 
-Gradle includes a declaration in the ABI dump only if it doesn't match any exclusion rule. When inclusion rules are defined,
-the declaration must either match one of them or have at least one member that does.
+只有不匹配任何排除规则的声明，才有可能被 Gradle 纳入 ABI 转储文件。如果定义了包含规则，该声明本身或其至少一个成员还必须匹配至少一条包含规则。
 
-A rule can be based on:
+可以根据以下信息定义规则：
 
-* The fully qualified name of a class, property, or function (`byNames`).
-* The name of an annotation that has BINARY or RUNTIME [retention](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.annotation/-retention/) (`annotatedWith`).
+* 类、属性或函数的全限定名（`byNames`）。
+* [保留策略](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.annotation/-retention/)为 `BINARY` 或 `RUNTIME` 的注解的名称（`annotatedWith`）。
 
-> You can use wildcards `**`, `*`, and `?` in your rules for names:
-> * `**` matches zero or more characters, including periods.
-> * `*` matches zero or more characters excluding periods. Use this to specify a single class name.
-> * `?` matches exactly one character.
+> 名称匹配规则支持通配符 `**`、`*` 和 `?`：
+> * `**` 匹配零个或多个字符，包括点号。
+> * `*` 匹配零个或多个字符，不包括点号。可以用它指定单个类名。
+> * `?` 恰好匹配一个字符。
 > 
 {style = "tip"}
 
-For example:
+例如：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -142,23 +126,22 @@ kotlin {
 </tab>
 </tabs>
 
-This example:
+在这个例子中：
 
-* Excludes:
-  * The `InternalUtils` class.
-  * Declarations annotated with `@InternalApi`.
-* Includes:
-  * Everything in the `com.example.api` package.
-  * Declarations annotated with `@PublicApi`.
+* 排除以下声明：
+  * `InternalUtils` 类。
+  * 带有 `@InternalApi` 注解的声明。
+* 包含以下声明：
+  * `com.example.api` 包中的所有声明。
+  * 带有 `@PublicApi` 注解的声明。
 
-To learn more about filtering, see the [Kotlin Gradle plugin API reference](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.dsl.abi/-abi-filters-spec/).
+有关筛选条件的更多信息，请参阅 [Kotlin Gradle 插件 API 参考](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.dsl.abi/-abi-filters-spec/)。
 
-## Prevent inferred changes for unsupported targets
+## 禁止推断不受支持目标的 ABI 变更 {id=prevent-inferred-changes-for-unsupported-targets}
 
-In multiplatform projects, if your host system can't compile all targets, the Kotlin Gradle plugin tries to infer ABI changes
-from the available targets. This helps avoid false failures when you later switch to a host that supports more targets.
+在多平台项目中，如果宿主系统无法编译所有目标，Kotlin Gradle 插件会尝试根据可编译的目标推断其他目标的 ABI 变更。这样，以后切换到支持更多目标的宿主系统时，可以减少误报。
 
-To disable this behavior, add the following to your `build.gradle.kts` file:
+要禁用这一行为，请在 `build.gradle.kts` 文件中添加以下配置：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -167,9 +150,7 @@ To disable this behavior, add the following to your `build.gradle.kts` file:
 kotlin {
     @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
     abiValidation {
-        klib {
-            keepUnsupportedTargets.set(false)
-        }
+        keepLocallyUnsupportedTargets.set(false)
     }
 }
 ```
@@ -180,9 +161,7 @@ kotlin {
 ```groovy
 kotlin {
     abiValidation {
-        klib {
-            keepUnsupportedTargets = false
-        }
+        keepLocallyUnsupportedTargets = false
     }
 }
 ```
@@ -190,5 +169,40 @@ kotlin {
 </tab>
 </tabs>
 
-If a target is unsupported and inference is disabled, the `checkLegacyAbi` task fails because it can't generate a complete
-ABI dump. This behavior may be useful if you'd prefer the task to fail rather than risk missing a binary-incompatible change.
+禁用推断后，如果宿主系统不支持某个目标，`checkKotlinAbi` 任务就无法生成完整的 ABI 转储文件，因此会失败。如果担心漏掉破坏二进制兼容性的改动，希望检查不完整时直接让任务失败，就可以采用这种配置。
+
+## 包含 `maven-publish` 插件的发布内容 {id=include-publications-from-the-maven-publish-plugin}
+
+默认情况下，二进制兼容性验证使用 Kotlin 编译输出生成 ABI 转储文件，因此转储文件可能无法反映最终发布的构件。例如，使用 [`maven-publish` 插件](https://docs.gradle.org/current/userguide/publishing_maven.html)时，重定位等后处理步骤可能会在编译后修改构件。
+
+要让 ABI 转储文件准确反映 `maven-publish` 插件发布的构件，请在 `build.gradle.kts` 文件中添加以下配置：
+
+<tabs group="build-script">
+<tab title="Kotlin" group-key="kotlin">
+
+```kotlin
+kotlin {
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    abiValidation {
+        binariesSource.set(MAVEN_PUBLICATIONS)
+    }
+}
+```
+
+</tab>
+<tab title="Groovy" group-key="groovy">
+
+```groovy
+kotlin {
+    abiValidation {
+        binariesSource = MAVEN_PUBLICATIONS
+    }
+}
+```
+
+</tab>
+</tabs>
+
+> Kotlin/Android 项目和包含 Android 目标的多平台项目不发布 JAR 文件，因此这项功能不适用于这些项目。
+>
+{style="warning"}

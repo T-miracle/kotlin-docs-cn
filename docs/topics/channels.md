@@ -1,16 +1,17 @@
 <!--- TEST_NAME ChannelsGuideTest -->
 <contribute-url>https://github.com/Kotlin/kotlinx.coroutines/edit/master/docs/topics/</contribute-url>
 
-[//]: # (title: Channels)
+[//]: # (title: 通道)
 
-Deferred values provide a convenient way to transfer a single value between coroutines.
-Channels provide a way to transfer a stream of values.
+通过 `Deferred` 可以方便地在协程之间传递单个值。如果需要传递一连串值，可以使用通道。
 
-## Channel basics
+## 通道基础 {id="channel-basics"}
 
-A [Channel] is conceptually very similar to `BlockingQueue`. One key difference is that
-instead of a blocking `put` operation it has a suspending [send][SendChannel.send], and instead of 
-a blocking `take` operation it has a suspending [receive][ReceiveChannel.receive].
+[通道](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.channels/-channel/)是一种在协程之间传递数据的通信原语。一个协程可以向通道 _发送_ 数据，另一个协程可以从通道 _接收_ 这些数据。
+
+![使用通道](using-channel.png)
+
+下面是一个示例。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -32,11 +33,11 @@ fun main() = runBlocking {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-channel-01.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-01.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-01.kt).
 >
 {style="note"}
 
-The output of this code is:
+代码输出如下。
 
 ```text
 1
@@ -49,15 +50,76 @@ Done!
 
 <!--- TEST -->
 
-## Closing and iteration over channels 
+发送（生产）数据的协程通常称为生产者，接收（消费）数据的协程称为消费者。一个通道可以有一个或多个生产者，也可以有一个或多个消费者。
 
-Unlike a queue, a channel can be closed to indicate that no more elements are coming. 
-On the receiver side it is convenient to use a regular `for` loop to receive elements 
-from the channel. 
+![多个协程共用通道](using-channel-many-coroutines.png)
+
+当多个协程从同一通道接收数据时，每个元素只会交给一个消费者处理一次。元素被接收后，会立即从通道中移除。
+
+通道在概念上与 `BlockingQueue` 很相似。关键区别在于，通道使用可挂起的 [send][SendChannel.send] 和 [receive][ReceiveChannel.receive]，分别替代阻塞式的 `put` 和 `take`。
+
+### 通道接口 {id="channel-interfaces"}
+
+通道有三个相关接口，即 `SendChannel`、`ReceiveChannel` 和 `Channel`，其中 `Channel` 继承前两个接口。通常，创建通道后，会将其作为 `SendChannel` 实例传给生产者，让生产者只能发送数据。向消费者传递的则是 `ReceiveChannel` 实例，让消费者只能接收数据。`send` 和 `receive` 都声明为挂起函数。
+
+```kotlin
+interface SendChannel<in E> {
+    suspend fun send(element: E)
+    fun close(): Boolean
+}
+
+interface ReceiveChannel<out E> {
+    suspend fun receive(): E
+}
+
+interface Channel<E> : SendChannel<E>, ReceiveChannel<E>
+```
+
+生产者可以关闭通道，表示不会再发送新元素。
+
+## 通道类型 {id="channel-types"}
+
+库中定义了多种通道，它们的区别在于内部可以存储多少个元素，以及调用 `send()` 时是否可能挂起。对于各种仍处于打开状态的通道，`receive()` 的行为相似。有可用元素时接收一个元素，否则挂起等待。
+
+<deflist collapsible="true">
+   <def title="无限容量通道" id="unlimited-channel">
+       <p>无限容量通道最接近普通队列。生产者可以不断发送元素，通道容量不设上限，调用 <code>send()</code> 不会挂起。如果程序耗尽内存，就会出现内存不足错误。消费者尝试从空通道接收元素时，会挂起等待，直到有新元素发送过来。</p>
+       <img src="unlimited-channel.png" alt="无限容量通道" width="500"/>
+   </def>
+   <def title="缓冲通道" id="buffered-channel">
+       <p>缓冲通道的容量由指定的数值限制。生产者可以不断发送元素，通道会在内部保存这些元素，直到占满缓冲区。缓冲区满后，下一次调用 <code>send()</code> 会挂起，直到有空间可用。</p>
+       <img src="buffered-channel.png" alt="缓冲通道" width="500"/>
+   </def>
+   <def title="会合通道" id="rendezvous-channel">
+       <p>会合通道没有缓冲区，相当于容量为零的缓冲通道。先调用的函数（<code>send()</code> 或 <code>receive()</code>）会挂起，等待另一方调用对应的函数。</p>
+       <p>调用 <code>send()</code> 时，如果没有已挂起的 <code>receive()</code> 在等待接收元素，<code>send()</code> 就会挂起。同样，调用 <code>receive()</code> 时，如果没有已挂起的 <code>send()</code> 在等待发送元素，<code>receive()</code> 也会挂起。</p>
+       <p>这种通道称为“会合”（rendezvous）通道，正是因为 <code>send()</code> 和 <code>receive()</code> 需要相互等待，直到双方都准备就绪。</p>
+       <img src="rendezvous-channel.png" alt="会合通道" width="500"/>
+   </def>
+   <def title="合并通道" id="conflated-channel">
+       <p>发送到合并通道的新元素会覆盖之前尚未接收的元素，因此接收者总是只能获取最新的元素。调用 <code>send()</code> 不会挂起。</p>
+       <img src="conflated-channel.gif" alt="合并通道" width="500"/>
+   </def>
+</deflist>
+
+创建通道时，可以指定通道类型。如果需要缓冲通道，也可以指定缓冲区大小。
+
+```kotlin
+val rendezvousChannel = Channel<String>()
+val bufferedChannel = Channel<String>(10)
+val conflatedChannel = Channel<String>(CONFLATED)
+val unlimitedChannel = Channel<String>(UNLIMITED)
+```
+
+`Channel()` 函数默认创建会合通道。下文大部分示例都使用这种类型。有关使用缓冲区的示例，请参阅[缓冲通道](#buffered-channels)。
+
+<!--- CLEAR -->
+
+## 关闭和遍历通道 {id="closing-and-iteration-over-channels"}
+
+与普通队列不同，通道可以关闭，表示不会再有新元素到来。接收方可以方便地使用普通的 `for` 循环从通道接收元素。
  
-Conceptually, a [close][SendChannel.close] is like sending a special close token to the channel. 
-The iteration stops as soon as this close token is received, so there is a guarantee 
-that all previously sent elements before the close are received:
+从概念上说，调用 [close][SendChannel.close] 就像向通道发送一个特殊的关闭标记。接收方收到这个标记后，迭代就会停止。这样可以保证在正常关闭前发送的所有元素都会被接收。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -78,7 +140,7 @@ fun main() = runBlocking {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-channel-02.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-02.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-02.kt).
 >
 {style="note"}
 
@@ -91,15 +153,11 @@ fun main() = runBlocking {
 Done!
 -->
 
-## Building channel producers
+## 构建通道生产者 {id="building-channel-producers"}
 
-The pattern where a coroutine is producing a sequence of elements is quite common. 
-This is a part of _producer-consumer_ pattern that is often found in concurrent code. 
-You could abstract such a producer into a function that takes channel as its parameter, but this goes contrary
-to common sense that results must be returned from functions. 
+在并发代码中，经常需要让一个协程产生一系列元素。这是 _生产者与消费者_ 模式的一部分。可以把这样的生产者封装为一个以通道为参数的函数，但这与通过函数返回值传递结果的惯用写法不太一致。
 
-There is a convenient coroutine builder named [produce] that makes it easy to do it right on producer side,
-and an extension function [consumeEach], that replaces a `for` loop on the consumer side:
+使用协程构建器 [produce] 可以方便地让生产者返回通道。消费端则可以用扩展函数 [consumeEach] 代替 `for` 循环。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -119,7 +177,7 @@ fun main() = runBlocking {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-channel-03.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-03.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-03.kt).
 >
 {style="note"}
 
@@ -132,9 +190,9 @@ fun main() = runBlocking {
 Done!
 -->
 
-## Pipelines
+## 流水线 {id="pipelines"}
 
-A pipeline is a pattern where one coroutine is producing, possibly infinite, stream of values:
+流水线是一种分阶段处理数据的模式。首先，一个协程产生一连串值，这个过程可以无限持续。
 
 ```kotlin
 fun CoroutineScope.produceNumbers() = produce<Int> {
@@ -143,8 +201,7 @@ fun CoroutineScope.produceNumbers() = produce<Int> {
 }
 ```
 
-And another coroutine or coroutines are consuming that stream, doing some processing, and producing some other results.
-In the example below, the numbers are just squared:
+然后，另一个或多个协程接收这些值，处理后输出新的结果。下面的例子只计算每个数的平方。
 
 ```kotlin
 fun CoroutineScope.square(numbers: ReceiveChannel<Int>): ReceiveChannel<Int> = produce {
@@ -152,7 +209,7 @@ fun CoroutineScope.square(numbers: ReceiveChannel<Int>): ReceiveChannel<Int> = p
 }
 ```
 
-The main code starts and connects the whole pipeline:
+主程序负责启动并连接整条流水线。
 
 <!--- CLEAR -->
 
@@ -183,7 +240,7 @@ fun CoroutineScope.square(numbers: ReceiveChannel<Int>): ReceiveChannel<Int> = p
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-channel-04.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-04.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-04.kt).
 >
 {style="note"}
 
@@ -196,16 +253,13 @@ fun CoroutineScope.square(numbers: ReceiveChannel<Int>): ReceiveChannel<Int> = p
 Done!
 -->
 
-> All functions that create coroutines are defined as extensions on [CoroutineScope],
-> so that we can rely on [structured concurrency](composing-suspending-functions.md#structured-concurrency-with-async) to make
-> sure that we don't have lingering global coroutines in our application.
+> 所有创建协程的函数都定义为 [CoroutineScope] 的扩展函数，因此可以借助[结构化并发](composing-suspending-functions.md#structured-concurrency-with-async)避免应用中残留仍在运行的全局协程。
 >
 {style="note"}
 
-## Prime numbers with pipeline
+## 用流水线生成素数 {id="prime-numbers-with-pipeline"}
 
-Let's take pipelines to the extreme with an example that generates prime numbers using a pipeline 
-of coroutines. We start with an infinite sequence of numbers.
+下面用生成素数的例子进一步演示协程流水线的用法。先生成一个无限数列。
 
 ```kotlin
 fun CoroutineScope.numbersFrom(start: Int) = produce<Int> {
@@ -214,8 +268,7 @@ fun CoroutineScope.numbersFrom(start: Int) = produce<Int> {
 }
 ```
 
-The following pipeline stage filters an incoming stream of numbers, removing all the numbers 
-that are divisible by the given prime number:
+下面这个流水线阶段负责筛选输入的数字，移除所有能被给定素数整除的数。
 
 ```kotlin
 fun CoroutineScope.filter(numbers: ReceiveChannel<Int>, prime: Int) = produce<Int> {
@@ -223,20 +276,13 @@ fun CoroutineScope.filter(numbers: ReceiveChannel<Int>, prime: Int) = produce<In
 }
 ```
 
-Now we build our pipeline by starting a stream of numbers from 2, taking a prime number from the current channel, 
-and launching new pipeline stage for each prime number found:
+现在可以构建流水线了。从 2 开始生成数字，从当前通道取出一个素数，每找到一个素数就启动一个新的流水线阶段。
  
 ```
 numbersFrom(2) -> filter(2) -> filter(3) -> filter(5) -> filter(7) ... 
 ```
  
-The following example prints the first ten prime numbers, 
-running the whole pipeline in the context of the main thread. Since all the coroutines are launched in
-the scope of the main [runBlocking] coroutine 
-we don't have to keep an explicit list of all the coroutines we have started. 
-We use [cancelChildren][kotlin.coroutines.CoroutineContext.cancelChildren] 
-extension function to cancel all the children coroutines after we have printed
-the first ten prime numbers.
+下面的示例在主线程的上下文中运行整条流水线，打印前十个素数。所有协程都启动在主协程 [runBlocking] 的作用域内，因此无需显式维护已启动协程的列表。打印前十个素数后，调用扩展函数 [cancelChildren][kotlin.coroutines.CoroutineContext.cancelChildren] 即可取消所有子协程。
 
 <!--- CLEAR -->
 
@@ -267,11 +313,11 @@ fun CoroutineScope.filter(numbers: ReceiveChannel<Int>, prime: Int) = produce<In
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-channel-05.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-05.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-05.kt).
 >
 {style="note"}
 
-The output of this code is:
+代码输出如下。
 
 ```text
 2
@@ -288,24 +334,13 @@ The output of this code is:
 
 <!--- TEST -->
 
-Note that you can build the same pipeline using 
-[`iterator`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.sequences/iterator.html) 
-coroutine builder from the standard library. 
-Replace `produce` with `iterator`, `send` with `yield`, `receive` with `next`, 
-`ReceiveChannel` with `Iterator`, and get rid of the coroutine scope. You will not need `runBlocking` either.
-However, the benefit of a pipeline that uses channels as shown above is that it can actually use 
-multiple CPU cores if you run it in [Dispatchers.Default] context.
+也可以用标准库的 [`iterator`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.sequences/iterator.html) 协程构建器构建相同的流水线。将 `produce` 换成 `iterator`，`send` 换成 `yield`，`receive` 换成 `next`，`ReceiveChannel` 换成 `Iterator`，再移除协程作用域即可。此时也不再需要 `runBlocking`。不过，上例中使用通道的流水线有一个优势，在 [Dispatchers.Default] 上下文中运行时，它可以真正利用多个 CPU 核心。
 
-Anyway, this is an extremely impractical way to find prime numbers. In practice, pipelines do involve some
-other suspending invocations (like asynchronous calls to remote services) and these pipelines cannot be
-built using `sequence`/`iterator`, because they do not allow arbitrary suspension, unlike
-`produce`, which is fully asynchronous.
+实际上，用这种方式查找素数效率很低。真实的流水线往往需要调用其他挂起函数，例如异步访问远程服务。`sequence` 和 `iterator` 不允许任意挂起，因此无法用来构建这类流水线。完全异步的 `produce` 则没有这种限制。
  
-## Fan-out
+## 扇出 {id="fan-out"}
 
-Multiple coroutines may receive from the same channel, distributing work between themselves.
-Let us start with a producer coroutine that is periodically producing integers 
-(ten numbers per second):
+多个协程可以从同一个通道接收元素，分担工作。先创建一个定期产生整数的生产者协程，每秒产生十个数。
 
 ```kotlin
 fun CoroutineScope.produceNumbers() = produce<Int> {
@@ -317,8 +352,7 @@ fun CoroutineScope.produceNumbers() = produce<Int> {
 }
 ```
 
-Then we can have several processor coroutines. In this example, they just print their id and
-received number:
+接下来可以创建多个处理协程。这里每个协程只打印自己的 ID 和接收到的数字。
 
 ```kotlin
 fun CoroutineScope.launchProcessor(id: Int, channel: ReceiveChannel<Int>) = launch {
@@ -328,7 +362,7 @@ fun CoroutineScope.launchProcessor(id: Int, channel: ReceiveChannel<Int>) = laun
 }
 ```
 
-Now let us launch five processors and let them work for almost a second. See what happens:
+现在启动五个处理协程，让它们运行将近一秒，观察结果。
 
 <!--- CLEAR -->
 
@@ -361,12 +395,11 @@ fun CoroutineScope.launchProcessor(id: Int, channel: ReceiveChannel<Int>) = laun
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-channel-06.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-06.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-06.kt).
 >
 {style="note"}
 
-The output will be similar to the following one, albeit the processor ids that receive
-each specific integer may be different:
+输出类似如下。每个整数具体由哪个处理协程接收，可能因运行而异。
 
 ```text
 Processor #2 received 1
@@ -383,19 +416,13 @@ Processor #3 received 10
 
 <!--- TEST lines.size == 10 && lines.withIndex().all { (i, line) -> line.startsWith("Processor #") && line.endsWith(" received ${i + 1}") } -->
 
-Note that cancelling a producer coroutine closes its channel, thus eventually terminating iteration
-over the channel that processor coroutines are doing.
+取消生产者协程会关闭它的通道，因此处理协程最终也会结束对通道的遍历。
 
-Also, pay attention to how we explicitly iterate over channel with `for` loop to perform fan-out in `launchProcessor` code. 
-Unlike `consumeEach`, this `for` loop pattern is perfectly safe to use from multiple coroutines. If one of the processor 
-coroutines fails, then others would still be processing the channel, while a processor that is written via `consumeEach` 
-always consumes (cancels) the underlying channel on its normal or abnormal completion.     
+注意，`launchProcessor` 中显式使用 `for` 循环遍历通道来实现扇出。这种写法适合多个协程共同消费一个通道。某个处理协程失败时，循环本身不会取消通道，其他仍在运行的协程可以继续接收元素。如果改用 `consumeEach`，该处理协程无论正常结束还是异常退出，都会取消底层通道。
 
-## Fan-in
+## 扇入 {id="fan-in"}
 
-Multiple coroutines may send to the same channel.
-For example, let us have a channel of strings, and a suspending function that 
-repeatedly sends a specified string to this channel with a specified delay:
+多个协程也可以向同一个通道发送元素。例如，可以创建一个传递字符串的通道，再定义一个挂起函数，按指定的时间间隔向通道反复发送指定字符串。
 
 ```kotlin
 suspend fun sendString(channel: SendChannel<String>, s: String, time: Long) {
@@ -406,8 +433,7 @@ suspend fun sendString(channel: SendChannel<String>, s: String, time: Long) {
 }
 ```
 
-Now, let us see what happens if we launch a couple of coroutines sending strings 
-(in this example we launch them in the context of the main thread as main coroutine's children):
+下面启动两个发送字符串的协程，观察执行结果。它们都是主协程的子协程，在主线程上下文中运行。
 
 <!--- CLEAR -->
 
@@ -436,11 +462,11 @@ suspend fun sendString(channel: SendChannel<String>, s: String, time: Long) {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-channel-07.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-07.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-07.kt).
 >
 {style="note"}
 
-The output is:
+输出如下。
 
 ```text
 foo
@@ -453,17 +479,13 @@ BAR!
 
 <!--- TEST -->
 
-## Buffered channels
+## 缓冲通道 {id="buffered-channels"}
 
-The channels shown so far had no buffer. Unbuffered channels transfer elements when sender and receiver 
-meet each other (aka rendezvous). If send is invoked first, then it is suspended until receive is invoked, 
-if receive is invoked first, it is suspended until send is invoked.
+此前的示例使用的是没有缓冲区的会合通道。
 
-Both [Channel()] factory function and [produce] builder take an optional `capacity` parameter to
-specify _buffer size_. Buffer allows senders to send multiple elements before suspending, 
-similar to the `BlockingQueue` with a specified capacity, which blocks when buffer is full.
+[Channel()] 工厂函数和 [produce] 构建器都接收可选参数 `capacity`，用于指定 _缓冲区大小_。缓冲区允许发送方连续发送多个元素后再挂起。这类似于指定容量的 `BlockingQueue`，不过队列满时阻塞的是线程。
 
-Take a look at the behavior of the following code:
+观察以下代码的行为。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -486,11 +508,11 @@ fun main() = runBlocking<Unit> {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-channel-08.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-08.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-08.kt).
 >
 {style="note"}
 
-It prints "sending" _five_ times using a buffered channel with capacity of _four_:
+虽然缓冲通道的容量为 _4_，但程序会打印 _5_ 次 “sending”。
 
 ```text
 Sending 0
@@ -502,14 +524,11 @@ Sending 4
 
 <!--- TEST -->
 
-The first four elements are added to the buffer and the sender suspends when trying to send the fifth one.
+前四个元素会进入缓冲区，发送方尝试发送第五个元素时才会挂起。
 
-## Channels are fair
+## 通道的公平性 {id="channels-are-fair"}
 
-Send and receive operations to channels are _fair_ with respect to the order of their invocation from 
-multiple coroutines. They are served in first-in first-out order, e.g. the first coroutine to invoke `receive` 
-gets the element. In the following example two coroutines "ping" and "pong" are 
-receiving the "ball" object from the shared "table" channel. 
+多个协程对通道发起的发送和接收操作会按调用顺序得到 _公平_ 处理。通道遵循先进先出规则，例如最先调用 `receive` 的协程会最先收到元素。在下面的示例中，两个协程 “ping” 和 “pong” 从共享的 “table” 通道接收 “ball” 对象。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -539,13 +558,11 @@ suspend fun player(name: String, table: Channel<Ball>) {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-channel-09.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-09.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-09.kt).
 >
 {style="note"}
 
-The "ping" coroutine is started first, so it is the first one to receive the ball. Even though "ping"
-coroutine immediately starts receiving the ball again after sending it back to the table, the ball gets
-received by the "pong" coroutine, because it was already waiting for it:
+“ping” 协程先启动，因此它先接到球。尽管它把球发回球桌后立即再次开始接球，但 “pong” 协程已经在等待接球，所以这次会由 “pong” 接到球。
 
 ```text
 ping Ball(hits=1)
@@ -556,20 +573,15 @@ pong Ball(hits=4)
 
 <!--- TEST -->
 
-Note that sometimes channels may produce executions that look unfair due to the nature of the executor
-that is being used. See [this issue](https://github.com/Kotlin/kotlinx.coroutines/issues/111) for details.
+有时，执行器的调度方式可能让通道看起来不公平。详情请参阅[相关问题](https://github.com/Kotlin/kotlinx.coroutines/issues/111)。
 
-## Ticker channels
+## 定时通道 {id="ticker-channels"}
 
-Ticker channel is a special rendezvous channel that produces `Unit` every time given delay passes since last consumption from this channel.
-Though it may seem to be useless standalone, it is a useful building block to create complex time-based [produce] 
-pipelines and operators that do windowing and other time-dependent processing.
-Ticker channel can be used in [select] to perform "on tick" action.
+定时通道是一种特殊的会合通道，按照指定的时间间隔产生 `Unit`。它单独使用时作用有限，但可以用来构建基于时间的复杂 [produce] 流水线，以及执行窗口处理等依赖时间的操作的运算符。也可以在 [select] 中使用定时通道，在每次计时触发时执行操作。
 
-To create such channel use a factory method [ticker]. 
-To indicate that no further elements are needed use [ReceiveChannel.cancel] method on it.
+使用工厂函数 [ticker] 可以创建定时通道。不再需要新元素时，请对该通道调用 [ReceiveChannel.cancel]。
 
-Now let's see how it works in practice:
+下面通过示例观察它的工作方式。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -603,11 +615,11 @@ fun main() = runBlocking<Unit> {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-channel-10.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-10.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-channel-10.kt).
 >
 {style="note"}
 
-It prints following lines:
+程序会打印以下几行。
 
 ```text
 Initial element is available immediately: kotlin.Unit
@@ -620,11 +632,9 @@ Next element is ready in 100ms after consumer pause in 300ms: kotlin.Unit
 
 <!--- TEST -->
 
-Note that [ticker] is aware of possible consumer pauses and, by default, adjusts next produced element 
-delay if a pause occurs, trying to maintain a fixed rate of produced elements.
+[ticker] 会考虑消费者可能出现的停顿。默认情况下，发生停顿后，它会调整产生下一个元素前的延迟，尽量保持固定的生成频率。
  
-Optionally, a `mode` parameter equal to [TickerMode.FIXED_DELAY] can be specified to maintain a fixed
-delay between elements.
+如果希望在元素之间保持固定延迟，可以将 `mode` 参数设为 [TickerMode.FIXED_DELAY]。
 
 <!--- MODULE kotlinx-coroutines-core -->
 <!--- INDEX kotlinx.coroutines -->
@@ -636,7 +646,6 @@ delay between elements.
 
 <!--- INDEX kotlinx.coroutines.channels -->
 
-[Channel]: https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.channels/-channel/index.html
 [SendChannel.send]: https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.channels/-send-channel/send.html
 [ReceiveChannel.receive]: https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.channels/-receive-channel/receive.html
 [SendChannel.close]: https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.channels/-send-channel/close.html

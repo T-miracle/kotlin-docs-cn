@@ -1,15 +1,11 @@
 [//]: # (title: 定义文件)
 
-[//]: # (TODO 待校对)
 
-Kotlin/Native 允许你使用 C 和 Objective-C 库，从而在 Kotlin 中调用它们的功能。  
-一个名为 cinterop 的特殊工具会处理 C 或 Objective-C 库，并生成相应的 Kotlin 绑定，  
-这样你就可以像平常一样在 Kotlin 代码中调用该库的方法。
+Kotlin/Native 允许你在 Kotlin 代码中调用 C 和 Objective-C 库的功能。专用工具 cinterop 会处理这些库并生成相应的 Kotlin 绑定，让你可以像调用普通 Kotlin 方法一样调用库中的方法。
 
-为了生成这些绑定，每个库都需要一个定义文件，通常与库同名。  
-这是一个属性文件，用于精确描述库的使用方式。查看完整的 [可用属性列表](#properties)。
+要生成这些绑定，每个库都需要一个定义文件，文件名通常与库名相同。这个属性文件详细说明了如何使用该库。查看完整的[可用属性列表](#properties)。
 
-以下是项目开发时的一般工作流程：
+开发项目时的一般流程如下。
 
 1. 创建一个 `.def` 文件，描述要在绑定中包含的内容。
 2. 在你的 Kotlin 代码中使用生成的绑定。
@@ -17,13 +13,12 @@ Kotlin/Native 允许你使用 C 和 Objective-C 库，从而在 Kotlin 中调用
 
 ## 创建并配置定义文件 {id=create-and-configure-a-definition-file}
 
-让我们创建一个定义文件并为 C 库生成绑定：
+下面以 C 库为例，创建定义文件并生成绑定。
 
 1. 在你的 IDE 中，选中 `src` 文件夹并通过 **File | New | Directory** 创建一个新目录。
 2. 将新目录命名为 `nativeInterop/cinterop`。
    
-   这是 `.def` 文件存放的默认约定路径，但如果你使用不同位置，  
-   可以在 `build.gradle.kts` 文件中覆盖该设置。
+   这是 `.def` 文件的默认存放位置。要使用其他位置，可以在 `build.gradle.kts` 文件中覆盖此设置。
 3. 选中新建的子文件夹，并通过 **File | New | File** 创建一个 `png.def` 文件。
 4. 添加必要的属性：
 
@@ -37,24 +32,18 @@ Kotlin/Native 允许你使用 C 和 Objective-C 库，从而在 Kotlin 中调用
    linkerOpts.linux = -L/usr/lib/x86_64-linux-gnu -lpng
    ```
 
-   * `headers` 是要为其生成 Kotlin 存根的头文件列表。你可以在此条目中添加多个文件，  
-     用空格分隔。本例中仅包含 `png.h`。引用的文件必须位于指定路径（本例为 `/usr/include/png`）。
-   * `headerFilter` 指定实际包含的内容。在 C 中，当一个文件通过 `#include` 指令引用另一个文件时，  
-     所有头文件也会被包含。有时这并非必要，你可以[使用 glob 模式](https://en.wikipedia.org/wiki/Glob_(programming))  
-     添加此参数进行调整。
+   * `headers` 列出需要为其生成 Kotlin 存根的头文件。可以指定多个文件，用空格分隔。本例中只有 `png.h`。请确保在指定路径（本例为 `/usr/include/png`）下可以找到引用的文件。
+   * `headerFilter` 指定实际要包含的头文件。在 C 中，使用 `#include` 指令引用其他文件时，也会一并引入被引用文件所包含的头文件。如果不需要全部引入，可以设置此参数，[使用 glob 模式](https://en.wikipedia.org/wiki/Glob_(programming)进行筛选。
 
-     如果不希望将外部依赖（如系统 `stdint.h` 头文件）引入交互库，可使用 `headerFilter`。  
-     它也有助于优化库大小，并修复系统与提供的 Kotlin/Native 编译环境之间的潜在冲突。
+     如果不想将外部依赖项（例如系统头文件 `stdint.h`）引入互操作库，可以使用 `headerFilter`。它还可以帮助减小库的体积，并解决系统与 Kotlin/Native 提供的编译环境之间可能存在的冲突。
 
-   * 如需针对特定平台修改行为，可使用 `compilerOpts.osx` 或 `compilerOpts.linux` 等格式  
-     提供平台特定的选项值。本例中针对 macOS（`.osx` 后缀）和 Linux（`.linux` 后缀）。  
-     无后缀的参数（如 `linkerOpts=`）适用于所有平台。
+   * 要针对特定平台调整行为，可以使用 `compilerOpts.osx` 或 `compilerOpts.linux` 等形式为选项指定平台专用值。本例使用后缀 `.osx` 和 `.linux` 分别指定 macOS 和 Linux 的设置。也可以省略后缀（如 `linkerOpts=`），使配置适用于所有平台。
 
-5. 要生成绑定，点击通知中的 **立即同步** 以同步 Gradle 文件。
+5. 要生成绑定，请单击通知中的 **Sync Now**（立即同步），同步 Gradle 文件。
 
    ![同步 Gradle 文件](gradle-sync.png)
 
-绑定生成后，IDE 可将其作为原生库的代理视图使用。
+绑定生成后，可以在 IDE 中通过这些绑定查看原生库的 API。
 
 > 你也可以使用命令行中的 [cinterop 工具](#generate-bindings-using-command-line) 来配置绑定生成。
 >
@@ -62,29 +51,28 @@ Kotlin/Native 允许你使用 C 和 Objective-C 库，从而在 Kotlin 中调用
 
 ## 属性 {id=properties}
 
-以下是可在定义文件中使用的完整属性列表，用于调整生成的二进制文件内容。  
-更多信息请参阅下方对应章节。
+下表列出了定义文件中可用的全部属性。它们可以控制生成的二进制文件包含哪些内容。详情请参阅下方对应章节。
 
-| **Property**                                                                        | **Description**                                                                                                                                                                                                          |
-|-------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`headers`](#import-headers)                                                        | The list of headers from a library to be included in the bindings.                                                                                                                                                       |
-| [`modules`](#import-modules)                                                        | The list of Clang modules from an Objective-C library to be included in the bindings.                                                                                                                                    |
-| `language`                                                                          | Specifies the language. C is used by default; change to `Objective-C` if necessary.                                                                                                                                      |
-| [`compilerOpts`](#pass-compiler-and-linker-options)                                 | Compiler options that the cinterop tool passes to the C compiler.                                                                                                                                                        |
-| [`linkerOpts`](#pass-compiler-and-linker-options)                                   | Linker options that the cinterop tool passes to the linker.                                                                                                                                                              |
-| [`excludedFunctions`](#ignore-specific-functions)                                   | A space-separated list of function names that should be ignored.                                                                                                                                                         |                                              
-| [`staticLibraries`](#include-a-static-library)                                      | [Experimental](components-stability.md#stability-levels-explained). Includes a static library into `.klib`.                                                                                                              |
-| [`libraryPaths`](#include-a-static-library)                                         | [Experimental](components-stability.md#stability-levels-explained). A space-separated list of directories where the cinterop tool searches for the library to be included in `.klib`.                                    |
-| `packageName`                                                                       | Package prefix for the generated Kotlin API.                                                                                                                                                                             |
-| [`headerFilter`](#filter-headers-by-globs)                                          | Filters headers by globs and includes only them when importing a library.                                                                                                                                                |
-| [`excludeFilter`](#exclude-headers)                                                 | Excludes specific headers when importing a library and takes priority over `headerFilter`.                                                                                                                               |
-| [`strictEnums`](#configure-enums-generation)                                        | A space-separated list of enums that should be generated as [Kotlin enums](enum-classes.md).                                                                                                                             |
-| [`nonStrictEnums`](#configure-enums-generation)                                     | A space-separated list of enums that should be generated as integral values.                                                                                                                                             |
-| [`noStringConversion`](#set-up-string-conversion)                                   | A space-separated list of functions whose `const char*` parameters should not be auto-converted to Kotlin `String`s.                                                                                                     |
-| `allowedOverloadsForCFunctions`                                                     | By default, it's assumed that C functions have unique names. If several functions have the same name, only one is picked. However, you can change this by specifying these functions in `allowedOverloadsForCFunctions`. |
-| [`disableDesignatedInitializerChecks`](#allow-calling-a-non-designated-initializer) | Disables the compiler check that doesn't allow calling a non-designated Objective-C initializer as a `super()` constructor.                                                                                              |
-| [`foreignExceptionMode`](#handle-objective-c-exceptions)                            | Wraps exceptions from Objective-C code into Kotlin exceptions with the `ForeignException` type.                                                                                                                          |
-| [`userSetupHint`](#help-resolve-linker-errors)                                      | Adds a custom message, for example, to help users resolve linker errors.                                                                                                                                                 |
+| **属性** | **说明** |
+|---|---|
+| [`headers`](#import-headers) | 需要包含在绑定中的库头文件列表。 |
+| [`modules`](#import-modules) | 需要包含在绑定中的 Objective-C 库的 Clang 模块列表。 |
+| `language` | 指定语言。默认为 C，必要时可改为 `Objective-C`。 |
+| [`compilerOpts`](#pass-compiler-and-linker-options) | cinterop 工具传给 C 编译器的编译选项。 |
+| [`linkerOpts`](#pass-compiler-and-linker-options) | cinterop 工具传给链接器的链接选项。 |
+| [`excludedFunctions`](#ignore-specific-functions) | 应忽略的函数名列表，名称之间以空格分隔。 |
+| [`staticLibraries`](#include-a-static-library) | [实验性功能](components-stability.md#stability-levels-explained)。将静态库包含在 `.klib` 中。 |
+| [`libraryPaths`](#include-a-static-library) | [实验性功能](components-stability.md#stability-levels-explained)。用空格分隔的目录列表。cinterop 工具在这些目录中查找要包含在 `.klib` 中的库。 |
+| [`package`](#set-the-package-name) | 生成的 Kotlin API 的包名前缀。 |
+| [`headerFilter`](#filter-headers-by-globs) | 使用 glob 模式筛选头文件，导入库时只包含匹配的头文件。 |
+| [`excludeFilter`](#exclude-headers) | 导入库时排除指定的头文件，优先级高于 `headerFilter`。 |
+| [`strictEnums`](#configure-enums-generation) | 应生成为[Kotlin 枚举](enum-classes.md)的枚举列表，各项以空格分隔。 |
+| [`nonStrictEnums`](#configure-enums-generation) | 应生成为整数值的枚举列表，各项以空格分隔。 |
+| [`noStringConversion`](#set-up-string-conversion) | 用空格分隔的函数列表。这些函数的 `const char*` 形参不会自动转换为 Kotlin 的 `String` 类型。 |
+| `allowedOverloadsForCFunctions` | 默认假定 C 函数名唯一。如果存在多个同名函数，只会选择其中一个。可以在 `allowedOverloadsForCFunctions` 中指定允许重载的函数，改变这一行为。 |
+| [`disableDesignatedInitializerChecks`](#allow-calling-a-non-designated-initializer) | 停用编译器检查，允许通过 `super()` 调用 Objective-C 的非指定初始化器。 |
+| [`foreignExceptionMode`](#handle-objective-c-exceptions) | 将 Objective-C 代码抛出的异常包装为 Kotlin 的 `ForeignException` 异常。 |
+| [`userSetupHint`](#help-resolve-linker-errors) | 添加自定义消息，例如帮助用户解决链接器错误。 |
 
 <!-- | `excludedMacros`                                                                    |                                                                                                                                                                                                                          |
 | `objcClassesIncludingCategories`                                                    |                                                                                                                                                                                                                          | -->
@@ -101,24 +89,19 @@ headers = curl/curl.h
 
 #### 使用 glob 模式过滤头文件 {id=filter-headers-by-globs}
 
-你可以通过 `.def` 文件中的过滤属性使用 glob 模式来过滤头文件。要包含头文件中的声明，请使用 `headerFilter` 属性。
-如果头文件匹配任何 glob 模式，则其声明将被包含在绑定中。
+可以在 `.def` 文件中通过 `headerFilter` 属性指定 glob 模式，筛选头文件。只要头文件匹配其中任意一个模式，它的声明就会包含在绑定中。
 
-这些 glob 模式会应用于相对于适当包含路径元素的头文件路径，例如 `time.h` 或 `curl/curl.h`。
-因此，如果库通常通过 `#include <SomeLibrary/Header.h>` 包含，你可以使用以下过滤器来过滤头文件：
+这些 glob 模式匹配的是头文件相对于相应包含目录的路径，例如 `time.h` 或 `curl/curl.h`。因此，如果通常通过 `#include <SomeLibrary/Header.h>` 引入库，可以使用以下过滤器筛选头文件。
 
 ```none
 headerFilter = SomeLibrary/**
 ```
 
-如果未提供 `headerFilter`，则会包含所有头文件。
-但我们建议你使用 `headerFilter` 并尽可能精确地指定 glob 模式。
-在这种情况下，生成的库仅包含必要的声明。这有助于避免在升级 Kotlin 或开发环境中的工具时出现各种问题。
+如果未设置 `headerFilter`，则会包含所有头文件。建议设置 `headerFilter`，并尽可能精确地指定 glob 模式，让生成的库只包含必要的声明。这有助于避免升级 Kotlin 或开发工具时出现问题。
 
 #### 排除头文件 {id=exclude-headers}
 
-要排除特定头文件，可使用 `excludeFilter` 属性。
-该属性有助于移除冗余或问题头文件并优化编译，因为指定头文件的声明不会包含在绑定中：
+要排除特定头文件，可以使用 `excludeFilter` 属性。指定头文件中的声明不会包含在绑定中，因此可以排除冗余或存在问题的头文件，提高编译效率。
 
 ```none
 excludeFilter = SomeLibrary/time.h
@@ -136,10 +119,23 @@ excludeFilter = SomeLibrary/time.h
 modules = UIKit
 ```
 
+### 设置包名 {id="set-the-package-name"}
+
+使用 `package` 属性为生成的 Kotlin API 指定包名前缀。
+
+```none
+package = png
+```
+
+如果未指定此属性，编译器会在根包中生成声明。
+
+> `kotlin` 和 `kotlinx.cinterop` 是保留名称，不能用作包名前缀。
+>
+{style="note"}
+
 ### 传递编译器和链接器选项 {id=pass-compiler-and-linker-options}
 
-使用 `compilerOpts` 属性向 C 编译器传递选项，该编译器在底层用于分析头文件。  
-要向链接器传递选项（用于链接最终可执行文件），请使用 `linkerOpts`。例如：
+使用 `compilerOpts` 属性向负责分析头文件的底层 C 编译器传递选项。使用 `linkerOpts` 属性向负责链接最终可执行文件的链接器传递选项。例如：
 
 ```none
 compilerOpts = -DFOO=bar
@@ -159,16 +155,13 @@ compilerOpts.macos_x64 = -DFOO=foo2
 
 ### 忽略特定函数 {id=ignore-specific-functions}
 
-使用 `excludedFunctions` 属性指定应忽略的函数名称列表。  
-如果头文件中声明的函数无法保证可调用，且难以或无法自动确定时，这会很有用。  
-你也可以使用该属性来解决互操作本身的 bug。
+使用 `excludedFunctions` 属性指定要忽略的函数名。如果头文件中声明的某些函数不一定可调用，而工具很难或无法自动判断它们是否可用，这个属性就很有用。也可以用它绕过互操作机制本身的缺陷。
 
 ### 包含静态库 {id=include-a-static-library}
 
 <primary-label ref="experimental-general"/>
 
-有时将静态库与产品一起分发比假设它在用户环境中可用更为方便。
-要在`.klib`中包含静态库，请使用`staticLibrary`和`libraryPaths`属性：
+有时，直接随产品分发静态库更方便，这样就不必假定用户环境中已安装该库。要在 `.klib` 中包含静态库，请使用 `staticLibraries` 和 `libraryPaths` 属性。
 
 ```none
 headers = foo.h
@@ -176,19 +169,17 @@ staticLibraries = libfoo.a
 libraryPaths = /opt/local/lib /usr/local/opt/curl/lib
 ```
 
-当给定上述代码片段时，cinterop工具会在`/opt/local/lib`和`/usr/local/opt/curl/lib`中搜索`libfoo.a`，
-如果找到，则将该库二进制文件包含在`klib`中。
+在上述配置下，cinterop 工具会在 `/opt/local/lib` 和 `/usr/local/opt/curl/lib` 中查找 `libfoo.a`。如果找到，就将该库的二进制文件包含在 `.klib` 中。
 
-当在程序中使用这样的`klib`时，库会自动链接。
+程序使用这样的 `.klib` 时，静态库会自动链接。
 
 ### 配置枚举生成方式 {id=configure-enums-generation}
 
-使用 `strictEnums` 属性将枚举生成 Kotlin 枚举类型，或使用 `nonStrictEnums` 将其生成为整数值。  
-若枚举未包含在这些列表中，则基于启发式方法生成。
+使用 `strictEnums` 属性可将指定的枚举生成为 Kotlin 枚举类型，使用 `nonStrictEnums` 则会将其生成为整数值。对于未列入这两份列表的枚举，工具会根据启发式规则决定生成方式。
 
 ### 设置字符串转换 {id=set-up-string-conversion}
 
-使用 `noStringConversion` 属性禁用将 `const char*` 函数参数自动转换为 Kotlin `String` 的功能。
+使用 `noStringConversion` 属性可以为指定函数停用从 `const char*` 形参到 Kotlin `String` 的自动转换。
 
 ### 允许调用非指定初始化器 {id=allow-calling-a-non-designated-initializer}
 
@@ -203,18 +194,17 @@ libraryPaths = /opt/local/lib /usr/local/opt/curl/lib
 要将 Objective-C 异常传播到 Kotlin 代码，请启用 `foreignExceptionMode = objc-wrap` 属性进行包装处理。
 在此模式下，Objective-C 异常会被转换为 Kotlin 异常，其类型为 `ForeignException`。
 
-### Help resolve linker errors
+### 帮助解决链接器错误 {id="help-resolve-linker-errors"}
 
 当 Kotlin 库依赖 C 或 Objective-C 库（例如使用 [CocoaPods 集成](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html)）时，可能会出现链接器错误。
-如果依赖库未在本地机器上安装或在项目构建脚本中显式配置，则会出现 "Framework not found" 错误。
+如果依赖库未在本机安装，或未在项目构建脚本中显式配置，就可能出现“Framework not found”错误。
 
-如果您是库作者，可以通过自定义消息帮助用户解决链接器错误。
+如果你是库作者，可以通过自定义消息帮助用户解决链接器错误。
 为此，请在 `.def` 文件中添加 `userSetupHint=message` 属性，或向 `cinterop` 传递 `-Xuser-setup-hint` 编译器选项。
 
 ### 添加自定义声明 {id=add-custom-declarations}
 
-有时需要在生成绑定前向库中添加自定义 C 声明（例如用于[宏](native-c-interop.md#macros)）。  
-无需创建额外的头文件，您可以直接在 `.def` 文件末尾添加这些声明，只需用分隔符序列 `---` 作为分界线：
+有时需要在生成绑定前向库中添加自定义 C 声明（例如用于[宏](native-c-interop.md#macros)）。无需创建额外的头文件，只需在 `.def` 文件末尾添加分隔符 `---`，然后写入这些声明。
 
 ```none
 headers = errno.h
@@ -225,12 +215,11 @@ static inline int getErrno() {
 }
 ```
 
-请注意，`.def` 文件的这部分内容会被视为头文件的一部分，因此带函数体的函数应声明为 `static`。  
-这些声明会在包含 `headers` 列表中的文件后被解析。
+`.def` 文件的这部分内容会被视为头文件的一部分，因此带有函数体的函数应声明为 `static`。工具会先包含 `headers` 列表中的文件，再解析这些声明。
 
 ## 通过命令行生成绑定 {id=generate-bindings-using-command-line}
 
-除了定义文件外，您还可以通过在 `cinterop` 调用中传递相应属性作为选项来指定绑定包含的内容。
+除了使用定义文件，还可以在调用 `cinterop` 时将相应属性作为选项传入，指定绑定中包含的内容。
 
 以下是生成 `png.klib` 编译库的命令示例：
 
@@ -238,11 +227,11 @@ static inline int getErrno() {
 cinterop -def png.def -compiler-option -I/usr/local/include -o png
 ```
 
-请注意生成的绑定通常是平台特定的，因此如果为多目标开发，需要重新生成绑定。
+生成的绑定通常只适用于特定平台。如果面向多个目标平台开发，需要为每个平台分别生成绑定。
 
-* 对于未包含在 sysroot 搜索路径中的宿主库，可能需要头文件
-* 对于带配置脚本的标准 UNIX 库，`compilerOpts` 可能需要包含配置脚本 `--cflags` 选项的输出（可能不含精确路径）
-* 配置脚本 `--libs` 的输出可以传递给 `linkerOpts` 属性
+* 对于不在 sysroot 搜索路径中的主机库，可能需要额外提供头文件。
+* 对于提供配置脚本的标准 UNIX 库，可能需要将配置脚本使用 `--cflags` 选项时的输出添加到 `compilerOpts` 中（输出可能不包含精确路径）。
+* 配置脚本使用 `--libs` 选项时的输出可以传给 `linkerOpts` 属性。
 
 ## 后续步骤 {id=whats-next}
 

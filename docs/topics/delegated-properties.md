@@ -1,13 +1,12 @@
 [//]: # (title: 委托属性)
 
-当我们频繁使用一些常见类型的属性时，虽然我们可以每次需要时手动实现它们，但更方便的做法是将它们实现一次，添加到库中，以后可以重复使用。
-例如：
+有些属性的访问逻辑会在不同的类中反复出现。把这些逻辑实现一次，放进库中，就能在需要时直接复用。以下是几个常见的例子。
 
-* **延迟初始化**属性：值仅在首次访问时计算。
-* **可观察**属性：监听器会被通知该属性的更改。
-* 将属性存储在 **映射** 中，而不是为每个属性单独的字段。
+* **延迟初始化属性**只在首次访问时计算值。
+* **可观察属性**在赋值后通知监听器。
+* 将属性值集中存储在**映射**中，省去为每个属性单独维护字段的工作。
 
-为了涵盖这些（和其他）情况，Kotlin 支持 **委托属性**：
+Kotlin 提供了**委托属性**来支持这些用法。
 
 ```kotlin
 class Example {
@@ -15,9 +14,7 @@ class Example {
 }
 ```
 
-语法是：`val/var <property name>: <Type> by <expression>`。
-`by` 后面的表达式是一个 **委托**，因为与属性对应的 `get()`（和 `set()`）将被委托给它的 `getValue()` 和 `setValue()` 方法。
-属性委托不需要实现接口，但必须提供 `getValue()` 函数（对于 `var`，还需要 `setValue()`）。
+委托属性的语法是 `val/var <property name>: <Type> by <expression>`。在这个例子中，`by` 后的表达式提供一个**委托对象**。读取属性时，getter 会调用委托对象的 `getValue()`。写入可变属性时，setter 会调用 `setValue()`。委托对象无需实现特定接口，只要提供符合约定的 `getValue()` 即可。对于 `var`，还需要提供 `setValue()`。
 
 例如：
 
@@ -35,8 +32,7 @@ class Delegate {
 }
 ```
 
-当你读取委托给 `Delegate` 实例的 `p` 时，会调用 `Delegate` 的 `getValue()` 函数。
-它的第一个参数是你读取 `p` 的对象，第二个参数包含 `p` 本身的描述（例如，你可以获取它的名称）。
+读取 `p` 时，Kotlin 会调用 `Delegate` 实例的 `getValue()`。第一个实参是你从中读取 `p` 的对象，第二个实参描述属性 `p` 本身，例如可以通过它获取属性名。
 
 ```kotlin
 val e = Example()
@@ -49,8 +45,7 @@ println(e.p)
 Example@33a17727, thank you for delegating 'p' to me!
 ```
 
-类似地，当你给 `p` 赋值时，会调用 `setValue()` 函数。
-前两个参数是相同的，第三个参数是被赋的值：
+给 `p` 赋值时，Kotlin 会调用 `setValue()`。前两个实参与读取时相同，第三个实参是要写入的新值。
 
 ```kotlin
 e.p = "NEW"
@@ -62,21 +57,17 @@ e.p = "NEW"
 NEW has been assigned to 'p' in Example@33a17727.
 ```
 
-关于委托对象的要求规范可以在[下方](#property-delegate-requirements)找到。
+有关委托对象必须提供哪些函数，请参阅[属性委托要求](#property-delegate-requirements)。
 
-你可以在函数或代码块中声明一个委托属性；它不必是类的成员。
-你可以在[此处](#local-delegated-properties)找到一个示例。
+除了类成员，函数或代码块中的局部变量也可以使用委托。详见[局部委托属性](#local-delegated-properties)。
 
 ## 标准委托
 
-Kotlin 标准库提供了几个有用的委托的工厂方法。
+Kotlin 标准库提供了多个用于创建常用委托的工厂函数。
 
-### 延迟初始化属性
+### 延迟初始化属性 {id=lazy-properties}
 
-[`lazy()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/lazy.html)
-是一个函数，它接受一个 lambda 并返回一个 `Lazy<T>` 实例，可以作为实现延迟初始化属性的委托。
-第一次调用 `get()` 会执行传递给 `lazy()` 的 lambda 并记住结果。
-随后的 `get()` 调用只会返回记住的结果。
+[`lazy()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/lazy.html) 接收一个 lambda 表达式，返回一个可以用作属性委托的 `Lazy<T>` 实例。首次读取属性时，委托会执行传入的 lambda 表达式并缓存结果。之后再读取属性时，直接返回缓存的结果。
 
 ```kotlin
 val lazyValue: String by lazy {
@@ -91,16 +82,15 @@ fun main() {
 ```
 {kotlin-runnable="true"}
 
-默认情况下，延迟属性的计算是 **同步** 的：值只会在一个线程中计算，但所有线程都会看到相同的值。
-如果不需要对初始化委托进行同步以允许多个线程同时执行它，可以将 `LazyThreadSafetyMode.PUBLICATION` 作为参数传递给 `lazy()`。
+默认情况下，延迟初始化采用同步机制。初始化成功时，只有一个线程执行计算，所有线程都能看到同一个结果。如果允许多个线程同时执行初始化逻辑，可以将 `LazyThreadSafetyMode.PUBLICATION` 传给 `lazy()`。这种模式可能计算多次，但只会选取其中一个结果供所有线程使用。
 
-如果你确定初始化总是在使用属性的同一线程中发生，可以使用 `LazyThreadSafetyMode.NONE`。它不提供任何线程安全保证和相关开销。
+如果能确定初始化和后续访问都发生在同一线程，可以使用 `LazyThreadSafetyMode.NONE`。该模式不提供线程安全保证，也没有相应的同步开销。
 
-### 可观察属性
+### 可观察属性 {id=observable-properties}
 
-[`Delegates.observable()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.properties/-delegates/observable.html) 接受两个参数：初始值和修改处理程序。
+[`Delegates.observable()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.properties/-delegates/observable.html) 接收两个参数，分别是初始值和处理变更的回调函数。
 
-每次对属性进行赋值（*在*赋值执行之后）时，都会调用处理程序。它有三个参数：被赋值的属性、旧值和新值：
+每次赋值**完成后**都会调用回调函数，并依次传入属性本身、旧值和新值。
 
 ```kotlin
 import kotlin.properties.Delegates
@@ -120,17 +110,16 @@ fun main() {
 ```
 {kotlin-runnable="true"}
 
-如果你想拦截赋值并进行 *否决*，请使用 [`vetoable()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.properties/-delegates/vetoable.html) 而不是 `observable()`。
-传递给 `vetoable` 的处理程序将在对新属性值进行赋值之前被调用。
+如果希望在赋值之前检查新值，并在必要时拒绝这次赋值，请改用 [`vetoable()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.properties/-delegates/vetoable.html)。它会在写入新值之前调用回调函数。如果回调返回 `false`，属性就保留原值。
 
 ## 委托给另一个属性
 
-属性可以将其 getter 和 setter 委托给另一个属性。此类委托适用于顶层属性和类属性（成员属性和扩展属性）。委托属性可以是：
+可以将一个属性的 getter 和 setter 委托给另一个属性。顶层属性、成员属性和扩展属性都可以使用这种写法。作为委托的属性可以是以下几种。
 * 顶层属性
 * 同一类的成员或扩展属性
 * 另一个类的成员或扩展属性
 
-要将属性委托给另一个属性，请在委托名称中使用 `::` 限定符，例如 `this::delegate` 或 `MyClass::delegate`。
+使用 `::` 创建指向目标属性的引用，例如 `this::delegate` 或 `MyClass::delegate`。
 
 ```kotlin
 var topLevelInt: Int = 0
@@ -145,7 +134,7 @@ class MyClass(var memberInt: Int, val anotherClassInstance: ClassWithDelegate) {
 var MyClass.extDelegated: Int by ::topLevelInt
 ```
 
-这在某些情况下可能很有用，例如当你想以向后兼容的方式重命名属性时：引入一个新属性，用 `@Deprecated` 注解旧属性，并委托其实现。
+这种方式尤其适合在保持向后兼容的同时重命名属性。先引入新属性，再用 `@Deprecated` 标注旧属性，并将旧属性委托给新属性。
 
 ```kotlin
 class MyClass {
@@ -165,9 +154,7 @@ fun main() {
 
 ## 将属性存储在映射中
 
-一个常见的用例是将属性值存储在映射中。
-这在应用程序中经常出现，比如解析 JSON 或执行其他动态任务时。
-在这种情况下，你可以使用映射实例本身作为委托属性的委托者。
+解析 JSON 或处理动态数据时，常常需要将属性值保存在映射中。这时可以直接用映射实例作为委托对象。
 
 ```kotlin
 class User(val map: Map<String, Any?>) {
@@ -176,7 +163,7 @@ class User(val map: Map<String, Any?>) {
 }
 ```
 
-在这个例子中，构造函数接受一个映射：
+这里的构造函数接收一个映射。
 
 ```kotlin
 val user = User(mapOf(
@@ -185,7 +172,7 @@ val user = User(mapOf(
 ))
 ```
 
-委托属性通过字符串键从该映射获取值，这些键与属性的名称关联：
+访问委托属性时，会用属性名作为字符串键在映射中查找对应的值。
 
 ```kotlin
 class User(val map: Map<String, Any?>) {
@@ -206,7 +193,7 @@ fun main() {
 ```
 {kotlin-runnable="true"}
 
-如果你使用可变的 `MutableMap` 而不是只读的 `Map`，这对于 `var` 属性也是适用的：
+如果将只读的 `Map` 换成 `MutableMap`，还可以把 `var` 属性委托给它。
 
 ```kotlin
 class MutableUser(val map: MutableMap<String, Any?>) {
@@ -217,8 +204,7 @@ class MutableUser(val map: MutableMap<String, Any?>) {
 
 ## 局部委托属性 {id=local-delegated-properties}
 
-你可以将局部变量声明为委托属性。
-例如，你可以将局部变量声明为延迟初始化：
+局部变量也可以使用委托。例如，可以让局部变量延迟初始化。
 
 ```kotlin
 fun example(computeFoo: () -> Foo) {
@@ -230,17 +216,16 @@ fun example(computeFoo: () -> Foo) {
 }
 ```
 
-`memoizedFoo` 变量只会在首次访问时计算。
-如果 `someCondition` 失败，则根本不会计算该变量。
+`memoizedFoo` 只在首次访问时求值。如果 `someCondition` 为 `false`，就不会计算它的值。
 
 ## 属性委托要求 {id=property-delegate-requirements}
 
-对于*只读*属性（`val`），委托应该提供一个带有以下参数的操作符函数 `getValue()`：
+对于**只读**属性（`val`），委托必须提供运算符函数 `getValue()`，参数要求如下。
 
-* `thisRef` 必须与*属性所有者*相同类型或是其超类型（对于扩展属性，它应该是被扩展的类型）。
+* `thisRef` 的类型必须是属性所属对象的类型或其超类型。对于扩展属性，以扩展接收者的类型为准。
 * `property` 必须是 `KProperty<*>` 类型或其超类型。
 
-`getValue()` 必须返回与属性相同的类型（或其子类型）。
+`getValue()` 的返回类型必须是属性类型或其子类型。
 
 ```kotlin
 class Resource
@@ -256,11 +241,11 @@ class ResourceDelegate {
 }
 ```
 
-对于*可变*属性（`var`），委托还必须提供一个带有以下参数的操作符函数 `setValue()`：
+对于**可变**属性（`var`），委托还必须提供运算符函数 `setValue()`，参数要求如下。
 
-* `thisRef` 必须与*属性所有者*相同类型或是其超类型（对于扩展属性，它应该是被扩展的类型）。
+* `thisRef` 的类型必须是属性所属对象的类型或其超类型。对于扩展属性，以扩展接收者的类型为准。
 * `property` 必须是 `KProperty<*>` 类型或其超类型。
-* `value` 必须与属性相同的类型（或其超类型）。
+* `value` 的类型必须是属性类型或其超类型。
 
 ```kotlin
 class Resource
@@ -281,13 +266,9 @@ class ResourceDelegate(private var resource: Resource = Resource()) {
 }
 ```
 
-`getValue()` 和/或 `setValue()` 函数可以作为委托类的成员函数或扩展函数提供。
-当你需要将属性委托给原始不提供这些函数的对象时，后者很方便。
-这两个函数都需要用 `operator` 关键字标记。
+`getValue()` 和 `setValue()` 既可以是委托类的成员函数，也可以是扩展函数。如果现有的类没有提供这些函数，可以通过扩展函数补充。两者都需要用 `operator` 关键字标记。
 
-你可以通过使用 Kotlin 标准库中的 `ReadOnlyProperty` 和 `ReadWriteProperty` 接口，将委托创建为匿名对象，而无需创建新类。
-它们提供了所需的方法：`ReadOnlyProperty` 中声明了 `getValue()`；`ReadWriteProperty` 扩展了它并添加了 `setValue()`。
-这意味着可以在期望 `ReadOnlyProperty` 的地方传递 `ReadWriteProperty`。
+可以通过实现标准库的 `ReadOnlyProperty` 或 `ReadWriteProperty` 接口，用匿名对象创建委托，省去单独声明类的工作。`ReadOnlyProperty` 声明了 `getValue()`。`ReadWriteProperty` 继承这个接口，并增加了 `setValue()`。因此，需要 `ReadOnlyProperty` 的地方也可以传入 `ReadWriteProperty`。
 
 ```kotlin
 fun resourceDelegate(resource: Resource = Resource()): ReadWriteProperty<Any?, Resource> =
@@ -303,16 +284,16 @@ val readOnlyResource: Resource by resourceDelegate()  // ReadWriteProperty as va
 var readWriteResource: Resource by resourceDelegate()
 ```
 
-## 委托属性的翻译规则 {id=translation-rules-for-delegated-properties}
+## 委托属性的编译规则 {id=translation-rules-for-delegated-properties}
 
-在底层，Kotlin编译器为某些类型的委托属性生成辅助属性，然后委托给它们。
+对于某些委托属性，Kotlin 编译器会生成一个辅助属性来保存委托对象。
 
-> 为了优化，编译器[在几种情况下**不会**生成辅助属性](#optimized-cases-for-delegated-properties)。
-> 通过 [委托给另一个属性](#translation-rules-when-delegating-to-another-property)的示例了解更多优化信息。
+> 作为一项优化，编译器[在某些情况下会省略辅助属性](#optimized-cases-for-delegated-properties)。
+> 具体示例见[委托给另一个属性时的编译规则](#translation-rules-when-delegating-to-another-property)。
 >
 {style="note"}
 
-例如，对于属性`prop`，它会生成隐藏属性`prop$delegate`，并且访问器的代码简单地委托给这个额外的属性：
+例如，编译器会为 `prop` 生成隐藏的辅助属性 `prop$delegate`。`prop` 的访问器将读写操作转发给其中保存的委托对象。
 
 ```kotlin
 class C {
@@ -328,13 +309,13 @@ class C {
 }
 ```
 
-Kotlin编译器在参数中提供了关于`prop`的所有必要信息：第一个参数`this`是指外部类`C`的实例，而`this::prop`是描述`prop`本身的`KProperty`类型的反射对象。
+编译器通过实参传入与 `prop` 有关的信息。第一个实参 `this` 指向类 `C` 的当前实例，第二个实参 `this::prop` 是描述 `prop` 本身的 `KProperty` 反射对象。
 
-### 委托属性的优化情况 {id=optimized-cases-for-delegated-properties}
+### 编译器可以优化的情形 {id=optimized-cases-for-delegated-properties}
 
-如果委托是以下情况之一，`$delegate`字段将被省略：
+当委托属于以下几种情况时，编译器可以省略 `$delegate` 字段。
 
-* 引用属性：
+* 属性引用：
 
   ```kotlin
   class C<Type> {
@@ -343,7 +324,7 @@ Kotlin编译器在参数中提供了关于`prop`的所有必要信息：第一�
   }
   ```
 
-* 命名对象：
+* 具名对象：
 
   ```kotlin
   object NamedObject {
@@ -353,7 +334,7 @@ Kotlin编译器在参数中提供了关于`prop`的所有必要信息：第一�
   val s: String by NamedObject
   ```
 
-* 具有相同模块中的备份字段和默认getter的最终`val`属性：
+* 同一模块中具有幕后字段、使用默认 getter 且不可重写的 `val` 属性：
 
   ```kotlin
   val impl: ReadOnlyProperty<Any?, String> = ...
@@ -363,7 +344,7 @@ Kotlin编译器在参数中提供了关于`prop`的所有必要信息：第一�
   }
   ```
 
-* 常量表达式、枚举项、`this`、`null`。`this`的示例：
+* 常量表达式、枚举常量、`this` 或 `null`。下面以 `this` 为例：
 
   ```kotlin
   class A {
@@ -373,10 +354,9 @@ Kotlin编译器在参数中提供了关于`prop`的所有必要信息：第一�
   }
   ```
 
-### 委托给另一个属性时的翻译规则 {id=translation-rules-when-delegating-to-another-property}
+### 委托给另一个属性时的编译规则 {id=translation-rules-when-delegating-to-another-property}
 
-当委托给另一个属性时，Kotlin编译器会立即访问所引用的属性。
-这意味着编译器不会生成字段`prop$delegate`。这种优化有助于节省内存。
+将一个属性委托给另一个属性时，Kotlin 编译器会直接访问引用的目标属性，省去 `prop$delegate` 字段，从而节约内存。
 
 例如，考虑以下代码：
 
@@ -387,9 +367,9 @@ class C<Type> {
 }
 ```
 
-`prop`变量的属性访问器直接调用`impl`变量，跳过了委托属性的`getValue`和`setValue`操作符，因此不需要`KProperty`引用对象。
+`prop` 的访问器直接读写 `impl`，跳过了 `getValue()` 和 `setValue()` 运算符函数，因此无需为这些调用创建 `KProperty` 引用对象。
 
-对于上述代码，编译器生成以下代码：
+对于上面的声明，编译器生成的代码相当于：
 
 ```kotlin
 class C<Type> {
@@ -407,12 +387,11 @@ class C<Type> {
 
 ## 提供委托
 
-通过定义`provideDelegate`操作符，你可以扩展创建属性实现委托的逻辑。
-如果右侧使用的对象定义了`provideDelegate`作为成员或扩展函数，那么该函数将被调用来创建属性委托实例。
+通过定义 `provideDelegate` 运算符，可以自定义创建属性委托的过程。如果 `by` 右侧的对象提供了 `provideDelegate` 成员函数或扩展函数，Kotlin 就会调用它来创建实际的委托对象。
 
-`provideDelegate`的一个可能的用例是在属性初始化时检查其一致性。
+`provideDelegate` 的一个典型用途是在属性初始化时检查声明是否符合要求。
 
-例如，要在绑定之前检查属性名称，你可以这样写：
+例如，可以在绑定委托之前检查属性名称。
 
 ```kotlin
 class ResourceDelegate<T> : ReadOnlyProperty<MyUI, T> {
@@ -440,14 +419,14 @@ class MyUI {
 }
 ```
 
-`provideDelegate`的参数与`getValue`相同：
+`provideDelegate` 的参数与 `getValue()` 相同。
 
-* `thisRef`必须与属性的所有者类型相同或是其超类型（对于扩展属性，它应该是被扩展的类型）；
-* `property`必须是`KProperty<*>`类型或其超类型。
+* `thisRef` 接收要绑定委托的对象。对于顶层属性或扩展属性，绑定时传入的是 `null`，因此相应的参数类型必须允许接收 `null`。
+* `property` 必须是 `KProperty<*>` 类型或其超类型。
 
-在创建`MyUI`实例期间，`provideDelegate`方法将为每个属性调用，并立即执行必要的验证。
+创建 `MyUI` 实例时，每个使用这种委托的属性都会调用一次 `provideDelegate`，立即完成必要的校验。
 
-如果没有拦截属性和其委托之间绑定的能力，要实现相同的功能，你将不得不显式传递属性名称，这不是很方便：
+如果无法在属性绑定委托时进行检查，就得在每处调用时显式传入属性名。
 
 ```kotlin
 // 没有"provideDelegate"功能时检查属性名称
@@ -465,8 +444,7 @@ fun <T> MyUI.bindResource(
 }
 ```
 
-在生成的代码中，将调用`provideDelegate`方法来初始化辅助的`prop$delegate`属性。
-比较属性声明`val prop: Type by MyDelegate()`的生成代码和上面（当`provideDelegate`方法不存在时）生成的代码：
+编译器会生成调用 `provideDelegate` 的代码来初始化辅助属性 `prop$delegate`。对比下面为 `val prop: Type by MyDelegate()` 生成的代码与之前未定义 `provideDelegate` 时生成的代码。
 
 ```kotlin
 class C {
@@ -484,9 +462,9 @@ class C {
 }
 ```
 
-请注意，`provideDelegate`方法仅影响辅助属性的创建，不影响生成的getter或setter的代码。
+`provideDelegate` 只影响辅助属性的创建，不会改变生成的 getter 或 setter 的逻辑。
 
-使用标准库中的`PropertyDelegateProvider`接口，你可以创建委托提供者而不创建新类。
+可以使用标准库中的 `PropertyDelegateProvider` 接口创建委托提供者，无需单独声明新类。
 
 ```kotlin
 val provider = PropertyDelegateProvider { thisRef: Any?, property ->
@@ -494,4 +472,3 @@ val provider = PropertyDelegateProvider { thisRef: Any?, property ->
 }
 val delegate: Int by provider
 ```
-

@@ -1,32 +1,35 @@
-[//]: # (title: What's new in Kotlin 1.6.0)
+[//]: # (title: Kotlin 1.6.0 新特性)
 
-_[Released: 16 November 2021](releases.md#release-details)_
+<web-summary>阅读 Kotlin 1.6.0 发行说明，了解新的语言特性、Kotlin Multiplatform、JVM、Native 和 JS 的更新，以及对 Gradle 和 Maven 构建工具的支持。</web-summary>
 
-Kotlin 1.6.0 introduces new language features, optimizations and improvements to existing features, and a lot of improvements to the Kotlin standard library.
+_[发布日期：2021 年 11 月 16 日](releases.md#release-history)_
 
-You can also find an overview of the changes in the [release blog post](https://blog.jetbrains.com/kotlin/2021/11/kotlin-1-6-0-is-released/).
+Kotlin 1.6.0 引入了新的语言特性，优化并改进了现有功能，还对 Kotlin 标准库做了大量改进。
 
-## Language
+也可以阅读[发布公告](https://blog.jetbrains.com/kotlin/2021/11/kotlin-1-6-0-is-released/)了解主要变更。
 
-Kotlin 1.6.0 brings stabilization to several language features introduced for preview in the previous 1.5.30 release:
-* [Stable exhaustive when statements for enum, sealed and Boolean subjects](#stable-exhaustive-when-statements-for-enum-sealed-and-boolean-subjects)
-* [Stable suspending functions as supertypes](#stable-suspending-functions-as-supertypes)
-* [Stable suspend conversions](#stable-suspend-conversions)
-* [Stable instantiation of annotation classes](#stable-instantiation-of-annotation-classes)
+> 有关 Kotlin 发布周期的信息，请参阅 [Kotlin 发布流程](releases.md)。
+>
+{style="tip"}
 
-It also includes various type inference improvements and support for annotations on class type parameters:
-* [Improved type inference for recursive generic types](#improved-type-inference-for-recursive-generic-types)
-* [Changes to builder inference](#changes-to-builder-inference)
-* [Support for annotations on class type parameters](#support-for-annotations-on-class-type-parameters)
+## 语言 {id=language}
 
-### Stable exhaustive when statements for enum, sealed, and Boolean subjects
+在 Kotlin 1.6.0 中，上一版本 1.5.30 提供预览的多项语言特性已进入稳定阶段：
+* [对枚举、密封类型和布尔类型的 when 语句进行穷尽性检查](#stable-exhaustive-when-statements-for-enum-sealed-and-boolean-subjects)
+* [将挂起函数类型用作超类型](#stable-suspending-functions-as-supertypes)
+* [挂起转换](#stable-suspend-conversions)
+* [实例化注解类](#stable-instantiation-of-annotation-classes)
 
-An _exhaustive_ [`when`](control-flow.md#when-expressions-and-statements) statement contains branches for all possible types or values of 
-its subject, or for some types plus an `else` branch. It covers all possible cases, making your code safer.
+此外，还改进了类型推断，并支持在类的类型形参上使用注解：
+* [改进递归泛型类型的类型推断](#improved-type-inference-for-recursive-generic-types)
+* [构建器推断变更](#changes-to-builder-inference)
+* [支持在类的类型形参上使用注解](#support-for-annotations-on-class-type-parameters)
 
-We will soon prohibit non-exhaustive `when` statements to make the behavior consistent with `when` expressions. 
-To ensure smooth migration, Kotlin 1.6.0 reports warnings about non-exhaustive `when` statements with an enum, sealed, or Boolean subject. 
-These warnings will become errors in future releases.
+### 枚举、密封类型和布尔类型的 when 语句穷尽性检查进入稳定阶段 {id=stable-exhaustive-when-statements-for-enum-sealed-and-boolean-subjects}
+
+_穷尽式_ [`when`](control-flow.md#when-expressions-and-statements) 语句的分支覆盖主体表达式所有可能的类型或值，也可以只列出部分类型，再用 `else` 分支覆盖其余情况。这样就能处理所有可能的情况，提高代码的安全性。
+
+我们即将禁止不穷尽的 `when` 语句，使其行为与 `when` 表达式一致。为了平稳迁移，Kotlin 1.6.0 会在以枚举、密封类型或布尔值为判断对象的 `when` 语句未覆盖所有情况时发出警告。这些警告将在后续版本中提升为错误。
 
 ```kotlin
 sealed class Contact {
@@ -55,15 +58,13 @@ fun sendMessage(contact: Contact, message: String) {
 }
 ```
 
-See [this YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-47709) for a more detailed explanation of the change and its effects.
+有关此项变更及其影响的详细说明，请参阅[这条 YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-47709)。
 
-### Stable suspending functions as supertypes
+### 将挂起函数类型用作超类型的功能进入稳定阶段 {id=stable-suspending-functions-as-supertypes}
 
-Implementation of suspending functional types has become [Stable](components-stability.md) in Kotlin 1.6.0. 
-A preview was available [in 1.5.30](whatsnew1530.md#suspending-functions-as-supertypes).
+实现挂起函数类型的功能在 Kotlin 1.6.0 中已[稳定](components-stability.md)。此前，[1.5.30](whatsnew1530.md#suspending-functions-as-supertypes) 提供了此功能的预览版。
 
-The feature can be useful when designing APIs that use Kotlin coroutines and accept suspending functional types. 
-You can now streamline your code by enclosing the desired behavior in a separate class that implements a suspending functional type.
+设计使用 Kotlin 协程且接受挂起函数类型的 API 时，此功能非常有用。现在可以将所需行为封装在实现挂起函数类型的独立类中，简化代码。
 
 ```kotlin
 class MyClickAction : suspend () -> Unit {
@@ -73,18 +74,15 @@ class MyClickAction : suspend () -> Unit {
 fun launchOnClick(action: suspend () -> Unit) {}
 ```
 
-You can use an instance of this class where only lambdas and suspending function references were allowed previously: `launchOnClick(MyClickAction())`.
+在以前只能使用 lambda 表达式和挂起函数引用的位置，现在也可以使用此类的实例，例如 `launchOnClick(MyClickAction())`。
 
-There are currently two limitations coming from implementation details:
-* You can't mix ordinary functional types and suspending ones in the list of supertypes.
-* You can't use multiple suspending functional supertypes.
+受实现方式限制，目前有两点需要注意：
+* 超类型列表中不能混用普通函数类型和挂起函数类型。
+* 不能同时使用多个挂起函数类型作为超类型。
 
-### Stable suspend conversions
+### 挂起转换进入稳定阶段 {id=stable-suspend-conversions}
 
-Kotlin 1.6.0 introduces [Stable](components-stability.md) conversions from regular to suspending functional types. 
-Starting from 1.4.0, the feature supported functional literals and callable references.
-With 1.6.0, it works with any form of expression. As a call argument, you can now pass any expression of a suitable regular functional type where suspending is expected. 
-The compiler will perform an implicit conversion automatically.
+从普通函数类型转换为挂起函数类型的功能已在 Kotlin 1.6.0 中[稳定](components-stability.md)。从 1.4.0 开始，此功能已支持函数字面量和可调用引用。在 1.6.0 中，所有形式的表达式都支持这种转换。调用函数时，如果形参要求挂起函数类型，现在可以传入任何具有合适普通函数类型的表达式，编译器会自动执行隐式转换。
 
 ```kotlin
 fun getSuspending(suspending: suspend () -> Unit) {}
@@ -98,17 +96,15 @@ fun test(regular: () -> Unit) {
 }
 ```
 
-### Stable instantiation of annotation classes
+### 注解类实例化进入稳定阶段 {id=stable-instantiation-of-annotation-classes}
 
-Kotlin 1.5.30 [introduced](whatsnew1530.md#instantiation-of-annotation-classes) experimental support for instantiation of annotation classes on the JVM platform.
-With 1.6.0, the feature is available by default both for Kotlin/JVM and Kotlin/JS.
+Kotlin 1.5.30 在 JVM 平台上[引入了](whatsnew1530.md#instantiation-of-annotation-classes)实例化注解类的实验性支持。从 1.6.0 开始，Kotlin/JVM 和 Kotlin/JS 都默认启用此特性。
 
-Learn more about instantiation of annotation classes in [this KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/annotation-instantiation.md).
+在[这份 KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/annotation-instantiation.md)中详细了解注解类的实例化。
 
-### Improved type inference for recursive generic types
+### 改进递归泛型类型的类型推断 {id=improved-type-inference-for-recursive-generic-types}
 
-Kotlin 1.5.30 introduced an improvement to type inference for recursive generic types, which allowed their type arguments to be inferred based only on the upper bounds of the corresponding type parameters.
-The improvement was available with the compiler option. In version 1.6.0 and later, it is enabled by default.
+Kotlin 1.5.30 改进了递归泛型类型的类型推断，允许仅根据相应类型形参的上界推断出类型实参。此前需要通过编译器选项启用此项改进。从 1.6.0 开始，默认启用。
 
 ```kotlin
 // Before 1.5.30
@@ -127,25 +123,25 @@ val containerB = PostgreSQLContainer(DockerImageName.parse("postgres:13-alpine")
   .withInitScript("sql/schema.sql")
 ```
 
-### Changes to builder inference
+### 构建器推断变更 {id=changes-to-builder-inference}
 
-Builder inference is a type inference flavor which is useful when calling generic builder functions. It can infer the type arguments of a call with the help of type information from calls inside its lambda argument.
+构建器推断是一种适用于泛型构建器函数调用的类型推断方式。它能根据 lambda 实参内部调用提供的类型信息，推断外层调用的类型实参。
 
-We're making multiple changes that are bringing us closer to fully stable builder inference. Starting with 1.6.0:
-* You can make calls returning an instance of a not yet inferred type inside a builder lambda without specifying the `-Xunrestricted-builder-inference` compiler option [introduced in 1.5.30](whatsnew1530.md#eliminating-builder-inference-restrictions).
-* With `-Xenable-builder-inference`, you can write your own builders without applying the [`@BuilderInference`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-builder-inference/) annotation.
+我们做了多项调整，使构建器推断更接近全面稳定。从 1.6.0 开始：
+* 在构建器 lambda 表达式中，可以调用返回尚未推断出的类型实例的函数，无需再指定 [1.5.30 引入的](whatsnew1530.md#eliminating-builder-inference-restrictions) `-Xunrestricted-builder-inference` 编译器选项。
+* 启用 `-Xenable-builder-inference` 后，编写自定义构建器时可以省略 [`@BuilderInference`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-builder-inference/) 注解。
 
-    > Note that clients of these builders will need to specify the same `-Xenable-builder-inference` compiler option.
+    > 请注意，这些构建器的使用方也必须指定同一个编译器选项 `-Xenable-builder-inference`。
     >
     {style="warning"}
 
-* With the `-Xenable-builder-inference`, builder inference automatically activates if a regular type inference cannot get enough information about a type.
+* 启用 `-Xenable-builder-inference` 后，如果常规类型推断无法获取足够的类型信息，就会自动启用构建器推断。
 
-[Learn how to write custom generic builders](using-builders-with-builder-inference.md).
+[了解如何编写自定义泛型构建器](using-builders-with-builder-inference.md)。
 
-### Support for annotations on class type parameters
+### 支持在类的类型形参上使用注解 {id=support-for-annotations-on-class-type-parameters}
 
-Support for annotations on class type parameters looks like this:
+现在可以在类的类型形参上使用注解，例如：
 
 ```kotlin
 @Target(AnnotationTarget.TYPE_PARAMETER)
@@ -154,34 +150,30 @@ annotation class BoxContent
 class Box<@BoxContent T> {}
 ```
 
-Annotations on all type parameters are emitted into JVM bytecode so annotation processors are able to use them.
+所有类型形参上的注解都会写入 JVM 字节码，以便注解处理器使用。
 
-For the motivating use case, read this [YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-43714).
+有关促成此项变更的使用场景，请参阅这条 [YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-43714)。
 
-Learn more about [annotations](annotations.md).
+详细了解[注解](annotations.md)。
 
-## Supporting previous API versions for a longer period
+## 延长对旧版 API 的支持周期 {id=supporting-previous-api-versions-for-a-longer-period}
 
-Starting with Kotlin 1.6.0, we will support development for three previous API versions instead of two, along with the current stable one. Currently, we support versions 1.3, 1.4, 1.5, and 1.6.
+从 Kotlin 1.6.0 开始，除了当前稳定版 API，我们支持的旧版 API 数量也从两个增加到三个。目前支持的版本为 1.3、1.4、1.5 和 1.6。
 
 ## Kotlin/JVM
 
-For Kotlin/JVM, starting with 1.6.0, the compiler can generate classes with a bytecode version corresponding to JVM 17. The new language version also includes optimized delegated properties and repeatable annotations, which we had on the roadmap:
-* [Repeatable annotations with runtime retention for 1.8 JVM target](#repeatable-annotations-with-runtime-retention-for-1-8-jvm-target)
-* [Optimize delegated properties which call get/set on the given KProperty instance](#optimize-delegated-properties-which-call-get-set-on-the-given-kproperty-instance)
+从 1.6.0 开始，Kotlin/JVM 编译器可以生成字节码版本对应 JVM 17 的类。新版语言还实现了路线图中规划的可重复注解支持和委托属性优化：
+* [JVM 1.8 目标支持保留至运行时的可重复注解](#repeatable-annotations-with-runtime-retention-for-1-8-jvm-target)
+* [优化在指定 KProperty 实例上调用 get/set 的委托属性](#optimize-delegated-properties-which-call-get-set-on-the-given-kproperty-instance)
 
-### Repeatable annotations with runtime retention for 1.8 JVM target
+### JVM 1.8 目标支持保留至运行时的可重复注解 {id=repeatable-annotations-with-runtime-retention-for-1-8-jvm-target}
 
-Java 8 introduced [repeatable annotations](https://docs.oracle.com/javase/tutorial/java/annotations/repeating.html), which can be applied multiple times to a single code element.
-The feature requires two declarations to be present in the Java code: the repeatable annotation itself marked with [`@java.lang.annotation.Repeatable`](https://docs.oracle.com/javase/8/docs/api/java/lang/annotation/Repeatable.html) and the containing annotation to hold its values.
+Java 8 引入的[可重复注解](https://docs.oracle.com/javase/tutorial/java/annotations/repeating.html)可以在同一个代码元素上应用多次。在 Java 代码中，需要声明两种注解：带有 [`@java.lang.annotation.Repeatable`](https://docs.oracle.com/javase/8/docs/api/java/lang/annotation/Repeatable.html) 标记的可重复注解本身，以及用于保存其多个值的容器注解。
 
-Kotlin also has repeatable annotations, but requires only [`@kotlin.annotation.Repeatable`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-repeatable/) to be present on an annotation declaration to make it repeatable.
-Before 1.6.0, the feature supported only `SOURCE` retention and was incompatible with Java's repeatable annotations.
-Kotlin 1.6.0 removes these limitations. `@kotlin.annotation.Repeatable` now accepts any retention and makes the annotation repeatable both in Kotlin and Java.
-Java's repeatable annotations are now also supported from the Kotlin side.
+Kotlin 也支持可重复注解，只需在注解声明上添加 [`@kotlin.annotation.Repeatable`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.annotation/-repeatable/)。在 1.6.0 之前，此功能仅支持 `SOURCE` 保留策略，也不兼容 Java 的可重复注解。Kotlin 1.6.0 取消了这些限制。现在，`@kotlin.annotation.Repeatable` 支持任意保留策略，并使注解在 Kotlin 和 Java 中均可重复使用。Kotlin 现在也支持 Java 的可重复注解。
 
-While you can declare a containing annotation, it's not necessary. For example:
-* If an annotation `@Tag` is marked with `@kotlin.annotation.Repeatable`, the Kotlin compiler automatically generates a containing annotation class under the name of `@Tag.Container`:
+可以自行声明容器注解，也可以由编译器自动生成。例如：
+* 如果注解 `@Tag` 带有 `@kotlin.annotation.Repeatable` 标记，Kotlin 编译器会自动生成名为 `@Tag.Container` 的容器注解类：
 
     ```kotlin
     @Repeatable 
@@ -190,7 +182,7 @@ While you can declare a containing annotation, it's not necessary. For example:
     // The compiler generates @Tag.Container containing annotation
     ```
 
-* To set a custom name for a containing annotation, apply the [`@kotlin.jvm.JvmRepeatable`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvmrepeatable/) meta-annotation and pass the explicitly declared containing annotation class as an argument:
+* 要为容器注解指定自定义名称，请使用 [`@kotlin.jvm.JvmRepeatable`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvmrepeatable/) 元注解，并将显式声明的容器注解类作为实参传入：
 
     ```kotlin
     @JvmRepeatable(Tags::class)
@@ -199,16 +191,15 @@ While you can declare a containing annotation, it's not necessary. For example:
     annotation class Tags(val value: Array<Tag>)
     ```
 
-Kotlin reflection now supports both Kotlin's and Java's repeatable annotations via a new function, [`KAnnotatedElement.findAnnotations()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect.full/find-annotations.html).
+Kotlin 反射现在通过新函数 [`KAnnotatedElement.findAnnotations()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect.full/find-annotations.html) 同时支持 Kotlin 和 Java 的可重复注解。
 
-Learn more about Kotlin repeatable annotations in [this KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/repeatable-annotations.md).
+在[这份 KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/repeatable-annotations.md)中详细了解 Kotlin 的可重复注解。
 
-### Optimize delegated properties which call get/set on the given KProperty instance
-{id=optimize-delegated-properties-which-call-get-set-on-the-given-kproperty-instance}
+### 优化在指定 KProperty 实例上调用 get/set 的委托属性 {id=optimize-delegated-properties-which-call-get-set-on-the-given-kproperty-instance}
 
-We optimized the generated JVM bytecode by omitting the `$delegate` field and generating immediate access to the referenced property.
+我们优化了生成的 JVM 字节码，省去了 `$delegate` 字段，改为直接访问被引用的属性。
 
-For example, in the following code
+例如，请看以下代码：
 
 ```kotlin
 class Box<T> {
@@ -218,103 +209,85 @@ class Box<T> {
 }
 ```
 
-Kotlin no longer generates the field `content$delegate`.
-Property accessors of the `content` variable invoke the `impl` variable directly, skipping the delegated property's `getValue`/`setValue` operators and thus avoiding the need for the property reference object of the [`KProperty`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-property/index.html) type.
+Kotlin 不再生成 `content$delegate` 字段。`content` 的属性访问器会直接访问 `impl`，跳过委托属性的 `getValue` 和 `setValue` 运算符，因此无需创建 [`KProperty`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-property/index.html) 类型的属性引用对象。
 
-Thanks to our Google colleagues for the implementation!
+感谢 Google 的同事实现了这项优化！
 
-Learn more about [delegated properties](delegated-properties.md).
+详细了解[委托属性](delegated-properties.md)。
 
 ## Kotlin/Native
 
-Kotlin/Native is receiving multiple improvements and component updates, some of them in the preview state:
-* [Preview of the new memory manager](#preview-of-the-new-memory-manager)
-* [Support for Xcode 13](#support-for-xcode-13)
-* [Compilation of Windows targets on any host](#compilation-of-windows-targets-on-any-host)
-* [LLVM and linker updates](#llvm-and-linker-updates)
-* [Performance improvements](#performance-improvements)
-* [Unified compiler plugin ABI with JVM and JS IR backends](#unified-compiler-plugin-abi-with-jvm-and-js-ir-backends)
-* [Detailed error messages for klib linkage failures](#detailed-error-messages-for-klib-linkage-failures)
-* [Reworked unhandled exception handling API](#reworked-unhandled-exception-handling-api)
+Kotlin/Native 获得了多项改进和组件更新，其中一些仍处于预览阶段：
+* [新内存管理器预览](#preview-of-the-new-memory-manager)
+* [支持 Xcode 13](#support-for-xcode-13)
+* [在任意受支持的主机上编译 Windows 目标](#compilation-of-windows-targets-on-any-host)
+* [LLVM 与链接器更新](#llvm-and-linker-updates)
+* [性能改进](#performance-improvements)
+* [与 JVM 和 JS IR 后端统一编译器插件 ABI](#unified-compiler-plugin-abi-with-jvm-and-js-ir-backends)
+* [为 klib 链接失败提供详细错误消息](#detailed-error-messages-for-klib-linkage-failures)
+* [重新设计未捕获异常的处理 API](#reworked-unhandled-exception-handling-api)
 
-### Preview of the new memory manager
+### 新内存管理器预览 {id=preview-of-the-new-memory-manager}
 
-> The new Kotlin/Native memory manager is [Experimental](components-stability.md).
-> It may be dropped or changed at any time. Opt-in is required (see details below), and you should use it only for evaluation purposes.
-> We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-48525).
+> 新的 Kotlin/Native 内存管理器处于[实验阶段](components-stability.md)，随时可能更改或移除。此功能需显式启用（详见下文），请仅用于评估。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-48525) 反馈。
 >
 {style="warning"}
 
-With Kotlin 1.6.0, you can try the development preview of the new Kotlin/Native memory manager.
-It moves us closer to eliminating the differences between the JVM and Native platforms to provide a consistent developer experience in multiplatform projects.
+在 Kotlin 1.6.0 中，可以试用新版 Kotlin/Native 内存管理器的开发者预览版。它进一步缩小了 JVM 和 Native 平台之间的差异，让多平台项目的开发体验更加一致。
 
-One of the notable changes is the lazy initialization of top-level properties, like in Kotlin/JVM. A top-level property gets initialized when a top-level property or function from the same file is accessed for the first time.
-This mode also includes global interprocedural optimization (enabled only for release binaries), which removes redundant initialization checks.
+其中一项显著变化是，顶层属性与 Kotlin/JVM 一样采用惰性初始化。首次访问同一文件中的某个顶层属性或函数时，才会初始化该文件中的顶层属性。此模式还包含全局过程间优化（仅对发行版二进制文件启用），用于移除多余的初始化检查。
 
-We've recently published a [blog post](https://blog.jetbrains.com/kotlin/2021/08/try-the-new-kotlin-native-memory-manager-development-preview/) about the new memory manager.
-Read it to learn about the current state of the new memory manager and find some demo projects, or jump right to the [migration instructions](https://github.com/JetBrains/kotlin/blob/master/kotlin-native/NEW_MM.md) to try it yourself.
-Please check how the new memory manager works on your projects and share feedback in our issue tracker, [YouTrack](https://youtrack.jetbrains.com/issue/KT-48525).
+我们最近发布了一篇介绍新内存管理器的[博客文章](https://blog.jetbrains.com/kotlin/2021/08/try-the-new-kotlin-native-memory-manager-development-preview/)，其中介绍了当前进展，并提供了几个演示项目。也可以直接按照[迁移说明](https://github.com/JetBrains/kotlin/blob/master/kotlin-native/NEW_MM.md)试用。请在自己的项目中测试新内存管理器，并通过问题跟踪系统 [YouTrack](https://youtrack.jetbrains.com/issue/KT-48525) 反馈。
 
-### Support for Xcode 13
+### 支持 Xcode 13 {id=support-for-xcode-13}
 
-Kotlin/Native 1.6.0 supports Xcode 13 – the latest version of Xcode. Feel free to update your Xcode and continue working on your Kotlin projects for Apple operating systems.
+Kotlin/Native 1.6.0 支持当时最新的 Xcode 13。你可以升级 Xcode，继续开发面向 Apple 操作系统的 Kotlin 项目。
 
-> New libraries added in Xcode 13 aren't available for use in Kotlin 1.6.0, but we're going to add support for them in upcoming versions.
+> Kotlin 1.6.0 尚不支持 Xcode 13 新增的库。我们计划在后续版本中增加支持。
 >
 {style="note"}
 
-### Compilation of Windows targets on any host
+### 在任意受支持的主机上编译 Windows 目标 {id=compilation-of-windows-targets-on-any-host}
 
-Starting from 1.6.0, you don't need a Windows host to compile the Windows targets `mingwX64` and `mingwX86`. They can be compiled on any host that supports Kotlin/Native.
+从 1.6.0 开始，编译 Windows 目标 `mingwX64` 和 `mingwX86` 无需使用 Windows 主机。任何支持 Kotlin/Native 的主机都可以编译它们。
 
-### LLVM and linker updates
+### LLVM 与链接器更新 {id=llvm-and-linker-updates}
 
-We've reworked the LLVM dependency that Kotlin/Native uses under the hood. This brings various benefits, including:
-* Updated LLVM version to 11.1.0.
-* Decreased dependency size. For example, on macOS it's now about 300 MB instead of 1200 MB in the previous version.
-* [Excluded dependency on the `ncurses5` library](https://youtrack.jetbrains.com/issue/KT-42693) that isn't available in modern Linux distributions.
+我们调整了 Kotlin/Native 底层使用的 LLVM 依赖项，带来了以下改进：
+* 将 LLVM 更新至 11.1.0。
+* 减小了依赖项体积。例如，在 macOS 上，体积从上一版本的约 1200 MB 减小至约 300 MB。
+* [移除了对 `ncurses5` 库的依赖](https://youtrack.jetbrains.com/issue/KT-42693)，因为现代 Linux 发行版中已不再提供该库。
 
-In addition to the LLVM update, Kotlin/Native now uses the [LLD](https://lld.llvm.org/) linker (a linker from the LLVM project) for MingGW targets.
-It provides various benefits over the previously used ld.bfd linker, and will allow us to improve runtime performance of produced binaries and support compiler caches for MinGW targets.
-Note that LLD [requires import libraries for DLL linkage](whatsnew1530.md#deprecation-of-linkage-against-dlls-without-import-libraries-for-mingw-targets).
-Learn more in [this Stack Overflow thread](https://stackoverflow.com/questions/3573475/how-does-the-import-library-work-details/3573527/#3573527).
+除了更新 LLVM，Kotlin/Native 现在还为 MinGW 目标使用 LLVM 项目中的 [LLD](https://lld.llvm.org/) 链接器。与之前的 ld.bfd 相比，LLD 具有多项优势，有助于我们提高生成的二进制文件的运行时性能，并为 MinGW 目标提供编译器缓存支持。请注意，LLD [在链接 DLL 时需要导入库](whatsnew1530.md#deprecation-of-linkage-against-dlls-without-import-libraries-for-mingw-targets)。详情请参阅[这条 Stack Overflow 讨论](https://stackoverflow.com/questions/3573475/how-does-the-import-library-work-details/3573527/#3573527)。
 
-### Performance improvements
+### 性能改进 {id=performance-improvements}
 
-Kotlin/Native 1.6.0 delivers the following performance improvements:
+Kotlin/Native 1.6.0 带来了以下性能改进：
 
-* Compilation time: compiler caches are enabled by default for `linuxX64` and `iosArm64` targets.
-This speeds up most compilations in debug mode (except the first one). Measurements showed about a 200% speed increase on our test projects.
-The compiler caches have been available for these targets since Kotlin 1.5.0 with [additional Gradle properties](whatsnew15.md#performance-improvements); you can remove them now. 
-* Runtime: iterating over arrays with `for` loops is now up to 12% faster thanks to optimizations in the produced LLVM code.
+* 编译时间：默认对 `linuxX64` 和 `iosArm64` 目标启用编译器缓存，加快调试模式下除首次编译外的大部分编译。测试项目的测量结果显示速度提升了约 200%。从 Kotlin 1.5.0 开始，这些目标就可以通过[额外的 Gradle 属性](whatsnew15.md#performance-improvements)启用编译器缓存。现在可以移除这些属性。
+* 运行时：得益于生成的 LLVM 代码的优化，使用 `for` 循环遍历数组的速度最高提升了 12%。
 
-### Unified compiler plugin ABI with JVM and JS IR backends
+### 与 JVM 和 JS IR 后端统一编译器插件 ABI {id=unified-compiler-plugin-abi-with-jvm-and-js-ir-backends}
 
-> The option to use the common IR compiler plugin ABI for Kotlin/Native is [Experimental](components-stability.md).
-> It may be dropped or changed at any time. Opt-in is required (see details below), and you should use it only for evaluation purposes.
-> We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-48595).
+> Kotlin/Native 使用通用 IR 编译器插件 ABI 的选项处于[实验阶段](components-stability.md)，随时可能更改或移除。此选项需显式启用（详见下文），请仅用于评估。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-48595) 反馈。
 >
 {style="warning"}
 
-In previous versions, authors of compiler plugins had to provide separate artifacts for Kotlin/Native because of the differences in the ABI.
+在早期版本中，由于 ABI 不同，编译器插件作者必须为 Kotlin/Native 单独提供构件。
 
-Starting from 1.6.0, the Kotlin Multiplatform Gradle plugin is able to use the embeddable compiler jar – the one used for the JVM and JS IR backends – for Kotlin/Native.
-This is a step toward unification of the compiler plugin development experience, as you can now use the same compiler plugin artifacts for Native and other supported platforms.
+从 1.6.0 开始，Kotlin Multiplatform Gradle 插件可以为 Kotlin/Native 使用与 JVM 和 JS IR 后端相同的可嵌入式编译器 JAR 文件。现在，Native 和其他受支持的平台可以共用同一编译器插件构件，编译器插件的开发体验也因此更加统一。
 
-This is a preview version of such support, and it requires an opt-in.
-To start using generic compiler plugin artifacts for Kotlin/Native, add the following line to `gradle.properties`: `kotlin.native.useEmbeddableCompilerJar=true`.
+此功能仍处于预览阶段，需要显式启用。要为 Kotlin/Native 使用通用编译器插件构件，请在 `gradle.properties` 中添加 `kotlin.native.useEmbeddableCompilerJar=true`。
 
-We're planning to use the embeddable compiler jar for Kotlin/Native by default in the future, so it's vital for us to hear how the preview works for you.
+我们计划让 Kotlin/Native 默认使用可嵌入式编译器 JAR 文件，因此很希望了解预览版的实际使用效果。
 
-If you are an author of a compiler plugin, please try this mode and check if it works for your plugin.
-Note that depending on your plugin's structure, migration steps may be required. See [this YouTrack issue](https://youtrack.jetbrains.com/issue/KT-48595) for migration instructions and leave your feedback in the comments.
+如果你是编译器插件作者，请试用此模式并检查插件是否正常工作。根据插件的结构，可能需要执行一些迁移步骤。请参阅[这条 YouTrack 问题记录](https://youtrack.jetbrains.com/issue/KT-48595)中的迁移说明，并在评论中反馈意见。
 
-### Detailed error messages for klib linkage failures
+### 为 klib 链接失败提供详细错误消息 {id=detailed-error-messages-for-klib-linkage-failures}
 
-The Kotlin/Native compiler now provides detailed error messages for klib linkage errors.
-The messages now have clear error descriptions, and they also include information about possible causes and ways to fix them.
+Kotlin/Native 编译器现在会为 klib 链接错误提供详细的错误消息，清楚地描述问题，并说明可能的原因和解决方法。
 
-For example:
+例如：
 * 1.5.30:
 
     ```text
@@ -338,27 +311,21 @@ For example:
     <dependencies tree>
     ```
 
-### Reworked unhandled exception handling API
+### 重新设计未捕获异常的处理 API {id=reworked-unhandled-exception-handling-api}
 
-We've unified the processing of unhandled exceptions throughout the Kotlin/Native runtime and exposed the default processing as the function `processUnhandledException(throwable: Throwable)` for use by custom execution environments, like `kotlinx.coroutines`.
-This processing is also applied to exceptions that escape operation in `Worker.executeAfter()`, but only for the new [memory manager](#preview-of-the-new-memory-manager).
+我们统一了 Kotlin/Native 运行时对未捕获异常的处理方式，并通过 `processUnhandledException(throwable: Throwable)` 函数公开默认处理逻辑，供 `kotlinx.coroutines` 等自定义执行环境使用。使用新的[内存管理器](#preview-of-the-new-memory-manager)时，`Worker.executeAfter()` 的操作中未被捕获的异常也会按此方式处理。
 
-API improvements also affected the hooks that have been set by `setUnhandledExceptionHook()`. Previously such hooks were reset after the Kotlin/Native runtime called the hook with an unhandled exception, and the program would always terminate right after.
-Now these hooks may be used more than once, and if you want the program to always terminate on an unhandled exception, either do not set an unhandled exception hook (`setUnhandledExceptionHook()`), or make sure to call `terminateWithUnhandledException()` at the end of your hook.
-This will help you send exceptions to a third-party crash reporting service (like Firebase Crashlytics) and then terminate the program.
-Exceptions that escape `main()` and exceptions that cross the interop boundary will always terminate the program, even if the hook did not call `terminateWithUnhandledException()`.
+API 改进还涉及通过 `setUnhandledExceptionHook()` 设置的钩子。以前，Kotlin/Native 运行时将未捕获异常传给钩子并调用后，钩子就会重置，程序也会立即终止。现在，钩子可以多次调用。如果希望程序每次遇到未捕获异常时都终止，可以不调用 `setUnhandledExceptionHook()` 设置钩子，或者确保在钩子末尾调用 `terminateWithUnhandledException()`。这样就能先将异常发送到第三方崩溃报告服务（如 Firebase Crashlytics），再终止程序。不过，对于从 `main()` 传播出来或跨越互操作边界的异常，即使钩子没有调用 `terminateWithUnhandledException()`，程序也一定会终止。
 
 ## Kotlin/JS
 
-We're continuing to work on stabilizing the IR backend for the Kotlin/JS compiler.
-Kotlin/JS now has an [option to disable downloading of Node.js and Yarn](#option-to-use-pre-installed-node-js-and-yarn).
+我们继续完善 Kotlin/JS 编译器的 IR 后端，推动其进入稳定阶段。Kotlin/JS 现已提供[禁用 Node.js 和 Yarn 下载的选项](#option-to-use-pre-installed-node-js-and-yarn)。
 
-### Option to use pre-installed Node.js and Yarn
+### 可选择使用预装的 Node.js 和 Yarn {id=option-to-use-pre-installed-node-js-and-yarn}
 
-You can now disable downloading Node.js and Yarn when building Kotlin/JS projects and use the instances already installed on the host.
-This is useful for building on servers without internet connectivity, such as CI servers.
+构建 Kotlin/JS 项目时，现在可以禁用 Node.js 和 Yarn 的下载，直接使用主机上已安装的版本。在无法联网的服务器（例如 CI 服务器）上构建项目时，此功能尤其有用。
 
-To disable downloading external components, add the following lines to your `build.gradle(.kts)`:
+要禁用外部组件下载，请在 `build.gradle(.kts)` 中添加以下内容：
 
 * Yarn:
 
@@ -407,45 +374,42 @@ To disable downloading external components, add the following lines to your `bui
     </tab>
     </tabs>
 
-## Kotlin Gradle plugin
+## Kotlin Gradle 插件 {id=kotlin-gradle-plugin}
 
-In Kotlin 1.6.0, we changed the deprecation level of the `KotlinGradleSubplugin` class to 'ERROR'.
-This class was used for writing compiler plugins. In the following releases, we'll remove this class. Use the class `KotlinCompilerPluginSupportPlugin` instead.
+在 Kotlin 1.6.0 中，用于编写编译器插件的 `KotlinGradleSubplugin` 类的弃用级别已提升为 `ERROR`。我们将在后续版本中移除此类。请改用 `KotlinCompilerPluginSupportPlugin` 类。
 
-We removed the `kotlin.useFallbackCompilerSearch` build option and the `noReflect` and `includeRuntime` compiler options.
-The `useIR` compiler option has been hidden and will be removed in upcoming releases.
+我们移除了 `kotlin.useFallbackCompilerSearch` 构建选项以及 `noReflect` 和 `includeRuntime` 编译器选项。`useIR` 编译器选项已隐藏，将在后续版本中移除。
 
-Learn more about the [currently supported compiler options](gradle-compiler-options.md) in the Kotlin Gradle plugin.
+详细了解 Kotlin Gradle 插件[目前支持的编译器选项](gradle-compiler-options.md)。
 
-## Standard library
+## 标准库 {id=standard-library}
 
-The new 1.6.0 version of the standard library stabilizes experimental features, introduces new ones, and unifies its behavior across the platforms:
+1.6.0 版标准库将部分实验性特性提升至稳定阶段，引入了新功能，并统一了跨平台行为：
 
-* [New readline functions](#new-readline-functions)
-* [Stable typeOf()](#stable-typeof)
-* [Stable collection builders](#stable-collection-builders)
-* [Stable Duration API](#stable-duration-api)
-* [Splitting Regex into a sequence](#splitting-regex-into-a-sequence)
-* [Bit rotation operations on integers](#bit-rotation-operations-on-integers)
-* [Changes for replace() and replaceFirst() in JS](#changes-for-replace-and-replacefirst-in-js)
-* [Improvements to the existing API](#improvements-to-the-existing-api)
-* [Deprecations](#deprecations)
+* [新增按行读取输入的函数](#new-readline-functions)
+* [typeOf() 进入稳定阶段](#stable-typeof)
+* [集合构建器进入稳定阶段](#stable-collection-builders)
+* [Duration API 进入稳定阶段](#stable-duration-api)
+* [使用正则表达式将字符串拆分为序列](#splitting-regex-into-a-sequence)
+* [整数的循环移位操作](#bit-rotation-operations-on-integers)
+* [JS 中 replace() 和 replaceFirst() 的变更](#changes-for-replace-and-replacefirst-in-js)
+* [现有 API 改进](#improvements-to-the-existing-api)
+* [弃用项](#deprecations)
 
-### New readline functions
+### 新增按行读取输入的函数 {id=new-readline-functions}
 
-Kotlin 1.6.0 offers new functions for handling standard input: [`readln()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.io/readln.html) and [`readlnOrNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.io/readln-or-null.html).
+Kotlin 1.6.0 提供了处理标准输入的新函数 [`readln()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.io/readln.html) 和 [`readlnOrNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.io/readln-or-null.html)。
 
-> For now, new functions are available for the JVM and Native target platforms only.
+> 目前，这些新函数仅适用于 JVM 和 Native 目标平台。
 >
 {style="note"}
 
-|**Earlier versions**|**1.6.0 alternative**|**Usage**|
+|**早期版本**|**1.6.0 中的替代方案**|**用法**|
 | --- | --- | --- |
-|`readLine()!!`|`readln()`| Reads a line from stdin and returns it, or throws a `RuntimeException` if EOF has been reached. |
-|`readLine()`|`readlnOrNull()`| Reads a line from stdin and returns it, or returns `null` if EOF has been reached. |
+|`readLine()!!`|`readln()`|从标准输入读取并返回一行。如果已到达文件末尾（EOF），则抛出 `RuntimeException`。|
+|`readLine()`|`readlnOrNull()`|从标准输入读取并返回一行。如果已到达文件末尾（EOF），则返回 `null`。|
 
-We believe that eliminating the need to use `!!` when reading a line will improve the experience for newcomers and simplify teaching Kotlin.
-To make the read-line operation name consistent with its `println()` counterpart, we've decided to shorten the names of new functions to 'ln'.
+读取一行输入时无需使用 `!!`，有助于降低新手的学习门槛，也让 Kotlin 教学更简单。为了与对应的输出函数 `println()` 保持一致，新函数名将表示“行”的部分缩写为 `ln`。
 
 ```kotlin
 println("What is your nickname?")
@@ -469,17 +433,15 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.6"}
 
-The existing `readLine()` function will get a lower priority than `readln()` and `readlnOrNull()` in your IDE code completion.
-IDE inspections will also recommend using new functions instead of the legacy `readLine()`.
+在 IDE 代码补全中，原有的 `readLine()` 函数的优先级会低于 `readln()` 和 `readlnOrNull()`。IDE 代码检查也会建议使用新函数来替代旧的 `readLine()`。
 
-We're planning to gradually deprecate the `readLine()` function in future releases.
+我们计划在后续版本中逐步弃用 `readLine()` 函数。
 
-### Stable typeOf()
+### typeOf() 进入稳定阶段 {id=stable-typeof}
 
-Version 1.6.0 brings a [Stable](components-stability.md) [`typeOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/type-of.html) function, closing one of the [major roadmap items](https://youtrack.jetbrains.com/issue/KT-45396).
+1.6.0 发布了[稳定版](components-stability.md)的 [`typeOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/type-of.html) 函数，完成了[路线图上的一项重要任务](https://youtrack.jetbrains.com/issue/KT-45396)。
 
-[Since 1.3.40](https://blog.jetbrains.com/kotlin/2019/06/kotlin-1-3-40-released/), `typeOf()` was available on the JVM platform as an experimental API.
-Now you can use it in any Kotlin platform and get [`KType`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-type/#kotlin.reflect.KType) representation of any Kotlin type that the compiler can infer:
+[从 1.3.40 开始](https://blog.jetbrains.com/kotlin/2019/06/kotlin-1-3-40-released/)，JVM 平台就以实验性 API 的形式提供了 `typeOf()`。现在可以在任何 Kotlin 平台上使用它，获取编译器能够推断出的任意 Kotlin 类型的 [`KType`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-type/#kotlin.reflect.KType) 表示：
 
 ```kotlin
 inline fun <reified T> renderType(): String {
@@ -493,13 +455,11 @@ fun main() {
 }
 ```
 
-### Stable collection builders
+### 集合构建器进入稳定阶段 {id=stable-collection-builders}
 
-In Kotlin 1.6.0, collection builder functions have been promoted to [Stable](components-stability.md). Collections returned by collection builders are now serializable in their read-only state.
+在 Kotlin 1.6.0 中，集合构建器函数已进入[稳定阶段](components-stability.md)。集合构建器返回的集合现在可以在只读状态下序列化。
 
-You can now use [`buildMap()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/build-map.html),
-[`buildList()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/build-list.html), and [`buildSet()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/build-set.html)
-without the opt-in annotation:
+现在无需添加选择加入注解，即可使用 [`buildMap()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/build-map.html)、[`buildList()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/build-list.html) 和 [`buildSet()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/build-set.html)：
 
 ```kotlin
 fun main() {
@@ -516,19 +476,15 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5" validate="false"}
 
-### Stable Duration API
+### Duration API 进入稳定阶段 {id=stable-duration-api}
 
-The [Duration](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/) class for representing
-duration amounts in different time units has been promoted to [Stable](components-stability.md). In 1.6.0, the Duration API has received the following changes:
+用于以不同时间单位表示时长的 [Duration](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/) 类已进入[稳定阶段](components-stability.md)。1.6.0 中的 Duration API 有以下变化：
 
-* The first component of the [`toComponents()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-components.html) function that decomposes the duration into days, hours, minutes, seconds, and nanoseconds now has the `Long` type instead of `Int`.
-  Before, if the value didn't fit into the `Int` range, it was coerced into that range. With the `Long` type, you can decompose any value in the duration range without cutting off the values that don't fit into `Int`.
+* [`toComponents()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/to-components.html) 函数将时长分解为天、小时、分钟、秒和纳秒。现在，第一个分量的类型从 `Int` 改为 `Long`。以前，超出 `Int` 范围的值会被限制在该范围内。使用 `Long` 后，可以分解整个时长取值范围内的任意值，超出 `Int` 范围的值也不会被截断。
 
-* The `DurationUnit` enum is now standalone and not a type alias of `java.util.concurrent.TimeUnit` on the JVM.
-  We haven't found any convincing cases in which having `typealias DurationUnit = TimeUnit` could be useful. Also, exposing the `TimeUnit` API through a type alias might confuse `DurationUnit` users.
+* `DurationUnit` 现在是独立的枚举类，在 JVM 上不再是 `java.util.concurrent.TimeUnit` 的类型别名。我们没有找到 `typealias DurationUnit = TimeUnit` 明显有用的场景，而且通过类型别名暴露 `TimeUnit` API 可能会让 `DurationUnit` 用户感到困惑。
 
-* In response to community feedback, we're bringing back extension properties like `Int.seconds`. But we'd like to limit their applicability, so we put them into the companion of the `Duration` class.
-  While the IDE can still propose extensions in completion and automatically insert an import from the companion, in the future we plan to limit this behavior to cases when the `Duration` type is expected.
+* 根据社区反馈，我们恢复了 `Int.seconds` 等扩展属性。为了限制其适用范围，我们将它们放在 `Duration` 类的伴生对象中。IDE 仍然可以在代码补全中推荐这些扩展，并自动从伴生对象导入。今后我们计划仅在预期类型为 `Duration` 时提供这种补全。
 
   ```kotlin
   import kotlin.time.Duration.Companion.seconds
@@ -543,19 +499,16 @@ duration amounts in different time units has been promoted to [Stable](component
   ```
   {kotlin-runnable="true" kotlin-min-compiler-version="1.5" validate="false"}
   
-  We suggest replacing previously introduced companion functions, such as `Duration.seconds(Int)`, and deprecated top-level extensions
-  like `Int.seconds` with new extensions in `Duration.Companion`.
+  对于以前引入的 `Duration.seconds(Int)` 等伴生对象函数，以及已弃用的 `Int.seconds` 等顶层扩展，建议改用 `Duration.Companion` 中的新扩展。
 
-  > Such a replacement may cause ambiguity between old top-level extensions and new companion extensions.
-  > Be sure to use the wildcard import of the kotlin.time package – `import kotlin.time.*` – before doing automated migration.
+  > 替换时，旧的顶层扩展与新的伴生对象扩展之间可能产生歧义。执行自动迁移前，请确保使用通配符导入 kotlin.time 包，即 `import kotlin.time.*`。
   >
   {style="note"}
 
 
-### Splitting Regex into a sequence
+### 使用正则表达式将字符串拆分为序列 {id=splitting-regex-into-a-sequence}
 
-The `Regex.splitToSequence(CharSequence)` and `CharSequence.splitToSequence(Regex)` functions are promoted to [Stable](components-stability.md).
-They split the string around matches of the given regex, but return the result as a [Sequence](sequences.md) so that all operations on this result are executed lazily:
+`Regex.splitToSequence(CharSequence)` 和 `CharSequence.splitToSequence(Regex)` 函数已进入[稳定阶段](components-stability.md)。它们以给定正则表达式的匹配项为分隔符拆分字符串，以[序列（Sequence）](sequences.md)的形式返回结果，因此后续操作可以惰性执行：
 
 ```kotlin
 fun main() {
@@ -573,10 +526,9 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5" validate="false"}
 
-### Bit rotation operations on integers
+### 整数的循环移位操作 {id=bit-rotation-operations-on-integers}
 
-In Kotlin 1.6.0, the `rotateLeft()` and `rotateRight()` functions for bit manipulations became [Stable](components-stability.md).
-The functions rotate the binary representation of the number left or right by a specified number of bits:
+Kotlin 1.6.0 中，位运算函数 `rotateLeft()` 和 `rotateRight()` 已进入[稳定阶段](components-stability.md)。这两个函数分别将数字的二进制表示向左或向右循环移动指定位数：
 
 ```kotlin
 fun main() {
@@ -593,22 +545,19 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.6"}
 
-### Changes for replace() and replaceFirst() in JS
+### JS 中 replace() 和 replaceFirst() 的变更 {id=changes-for-replace-and-replacefirst-in-js}
 
-Before Kotlin 1.6.0, the [`replace()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-regex/replace.html)
-and [`replaceFirst()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-regex/replace-first.html) Regex functions behaved differently in Java and JS when the replacement string contained a group reference.
-To make the behavior consistent across all target platforms, we've changed their implementation in JS.
+在 Kotlin 1.6.0 之前，当替换字符串包含捕获组引用时，正则表达式函数 [`replace()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-regex/replace.html) 和 [`replaceFirst()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-regex/replace-first.html) 在 Java 和 JS 中的行为不同。为了统一各个目标平台上的行为，我们修改了这两个函数在 JS 中的实现。
 
-Occurrences of `${name}` or `$index` in the replacement string are substituted with the subsequences corresponding to the captured groups with the specified index or a name:
-* `$index` – the first digit after '$' is always treated as a part of the group reference. Subsequent digits are incorporated into the `index` only if they form a valid group reference.Only digits '0'–'9' are considered potential components of the group reference. Note that indexes of captured groups start from '1'.
-  The group with index '0' stands for the whole match.
-* `${name}` – the `name` can consist of Latin letters 'a'–'z', 'A'–'Z', or digits '0'–'9'. The first character must be a letter.
+替换字符串中出现的 `${name}` 或 `$index` 会被替换为具有指定名称或索引的捕获组匹配到的子序列：
+* `$index`：`$` 后的第一个数字始终视为组引用的一部分。后续数字只有在加入后仍能构成有效的组引用时，才会计入 `index`。只有字符 `0` 至 `9` 可以作为组引用中的数字。捕获组的索引从 1 开始，索引 0 表示整个匹配结果。
+* `${name}`：`name` 可以包含拉丁字母 `a` 至 `z`、`A` 至 `Z` 或数字 `0` 至 `9`，首字符必须为字母。
 
-    > Named groups in replacement patterns are currently supported only on the JVM.
+    > 目前只有 JVM 支持在替换模式中使用命名捕获组。
     >
     {style="note"}
 
-* To include the succeeding character as a literal in the replacement string, use the backslash character `\`:
+* 要将替换字符串中的下一个字符按字面值处理，请使用反斜杠 `\`：
 
     ```kotlin
     fun main() {
@@ -620,11 +569,11 @@ Occurrences of `${name}` or `$index` in the replacement string are substituted w
     ```
     {kotlin-runnable="true" kotlin-min-compiler-version="1.6"}
 
-    You can use [`Regex.escapeReplacement()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-regex/escape-replacement.html) if the replacement string has to be treated as a literal string.
+    如果整个替换字符串都需要按字面值处理，可以使用 [`Regex.escapeReplacement()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-regex/escape-replacement.html)。
 
-### Improvements to the existing API
+### 现有 API 改进 {id=improvements-to-the-existing-api}
 
-* Version 1.6.0 added the infix extension function for `Comparable.compareTo()`. You can now use the infix form for comparing two objects for order:
+* 1.6.0 为 `Comparable.compareTo()` 添加了中缀扩展函数。现在可以用中缀形式比较两个对象的顺序：
 
     ```kotlin
      class WrappedText(val text: String) : Comparable<WrappedText> {
@@ -633,68 +582,59 @@ Occurrences of `${name}` or `$index` in the replacement string are substituted w
     }
     ```
 
-* `Regex.replace()` in JS is now also not inline to unify its implementation across all platforms.
-* The `compareTo()` and `equals()` String functions, as well as the `isBlank()` CharSequence function now behave in JS exactly the same way they do on the JVM.
-  Previously there were deviations when it came to non-ASCII characters.
+* 为统一所有平台上的实现，JS 中的 `Regex.replace()` 也不再内联。
+* `String` 的 `compareTo()` 和 `equals()` 函数以及 `CharSequence` 的 `isBlank()` 函数在 JS 和 JVM 上的行为现在完全一致。此前，处理非 ASCII 字符时会有差异。
 
-### Deprecations
+### 弃用项 {id=deprecations}
 
-In Kotlin 1.6.0, we're starting the deprecation cycle with a warning for some JS-only stdlib API.
+Kotlin 1.6.0 开始逐步弃用部分仅适用于 JS 的标准库 API，目前使用时会发出警告。
 
-#### concat(), match(), and matches() string functions
+#### 字符串函数 concat()、match() 和 matches() {id=concat-match-and-matches-string-functions}
 
-* To concatenate the string with the string representation of a given other object, use `plus()` instead of `concat()`.
-* To find all occurrences of a regular expression within the input, use `findAll()` of the Regex class instead of `String.match(regex: String)`.
-* To check if the regular expression matches the entire input, use `matches()` of the Regex class instead of `String.matches(regex: String)`.
+* 要将字符串与另一对象的字符串表示拼接起来，请用 `plus()` 替代 `concat()`。
+* 要在输入中查找正则表达式的所有匹配项，请用 `Regex` 类的 `findAll()` 替代 `String.match(regex: String)`。
+* 要检查正则表达式是否匹配整个输入，请用 `Regex` 类的 `matches()` 替代 `String.matches(regex: String)`。
 
-#### sort() on arrays taking comparison functions
+#### 接受比较函数的数组 sort() 函数 {id=sort-on-arrays-taking-comparison-functions}
 
-We've deprecated the `Array<out T>.sort()` function and the inline functions `ByteArray.sort()`, `ShortArray.sort()`,
-`IntArray.sort()`, `LongArray.sort()`, `FloatArray.sort()`, `DoubleArray.sort()`, and `CharArray.sort()`, which sorted arrays following the order passed by the comparison function.
-Use other standard library functions for array sorting.
+我们弃用了根据传入的比较函数对数组排序的 `Array<out T>.sort()` 函数以及 `ByteArray.sort()`、`ShortArray.sort()`、`IntArray.sort()`、`LongArray.sort()`、`FloatArray.sort()`、`DoubleArray.sort()` 和 `CharArray.sort()` 内联函数。请改用标准库中的其他数组排序函数。
 
-See the [collection ordering](collection-ordering.md) section for reference.
+详情请参阅[集合排序](collection-ordering.md)一节。
 
-## Tools
+## 工具 {id=tools}
 
-### Kover – a code coverage tool for Kotlin
+### Kotlin 代码覆盖率工具 Kover {id=kover-a-code-coverage-tool-for-kotlin}
 
-> The Kover Gradle plugin is Experimental. We would appreciate your feedback on it in [GitHub](https://github.com/Kotlin/kotlinx-kover/issues).
+> Kover Gradle 插件处于实验阶段。欢迎在 [GitHub](https://github.com/Kotlin/kotlinx-kover/issues) 上反馈。
 >
 {style="warning"}
 
-With Kotlin 1.6.0, we're introducing Kover – a Gradle plugin for the [IntelliJ](https://github.com/JetBrains/intellij-coverage) and [JaCoCo](https://github.com/jacoco/jacoco) Kotlin code coverage agents.
-It works with all language constructs, including inline functions.
+Kotlin 1.6.0 推出了 Kover，这是一个用于 [IntelliJ](https://github.com/JetBrains/intellij-coverage) 和 [JaCoCo](https://github.com/jacoco/jacoco) Kotlin 代码覆盖率代理的 Gradle 插件，支持包括内联函数在内的所有语言结构。
 
-Learn more about Kover on its [GitHub repository](https://github.com/Kotlin/kotlinx-kover) or in this video:
+可以访问 Kover 的 [GitHub 仓库](https://github.com/Kotlin/kotlinx-kover)或观看以下视频了解详情：
 
-<video src="https://www.youtube.com/v/jNu5LY9HIbw" title="Kover – The Code Coverage Plugin"/>
+<video src="https://www.youtube.com/v/jNu5LY9HIbw" title="Kover 代码覆盖率插件"/>
 
-## Coroutines 1.6.0-RC
+## 协程 1.6.0-RC {id=coroutines-160-rc}
 
-`kotlinx.coroutines` [1.6.0-RC](https://github.com/Kotlin/kotlinx.coroutines/releases/tag/1.6.0-RC) is out with 
-multiple features and improvements:
+`kotlinx.coroutines` [1.6.0-RC](https://github.com/Kotlin/kotlinx.coroutines/releases/tag/1.6.0-RC) 带来了多项新特性和改进：
 
-* Support for the [new Kotlin/Native memory manager](#preview-of-the-new-memory-manager)
-* Introduction of dispatcher _views_ API, which allows limiting parallelism without creating additional threads
-* Migrating from Java 6 to Java 8 target
-* `kotlinx-coroutines-test` with the new reworked API and multiplatform support
-* Introduction of [`CopyableThreadContextElement`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-copyable-thread-context-element/index.html),
-  which gives coroutines a thread-safe write access to [`ThreadLocal`](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/lang/ThreadLocal.html) variables
+* 支持[新版 Kotlin/Native 内存管理器](#preview-of-the-new-memory-manager)
+* 引入调度器_视图_ API，可以在不创建额外线程的情况下限制并行度
+* 目标版本从 Java 6 升级至 Java 8
+* `kotlinx-coroutines-test` 提供重新设计的 API 并支持多平台
+* 引入 [`CopyableThreadContextElement`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-copyable-thread-context-element/index.html)，使协程可以线程安全地写入 [`ThreadLocal`](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/lang/ThreadLocal.html) 变量
 
-Learn more in the [changelog](https://github.com/Kotlin/kotlinx.coroutines/releases/tag/1.6.0-RC).
+详情请参阅[变更日志](https://github.com/Kotlin/kotlinx.coroutines/releases/tag/1.6.0-RC)。
 
-## Migrating to Kotlin 1.6.0
+## 迁移到 Kotlin 1.6.0 {id=migrating-to-kotlin-160}
 
-IntelliJ IDEA and Android Studio will suggest updating the Kotlin plugin to 1.6.0 once it is available.
+Kotlin 插件 1.6.0 可用后，IntelliJ IDEA 和 Android Studio 会提示你更新插件。
 
-To migrate existing projects to Kotlin 1.6.0, change the Kotlin version to `1.6.0` and reimport your Gradle or Maven
-project. [Learn how to update to Kotlin 1.6.0](releases.md#update-to-a-new-kotlin-version).
+要将现有项目迁移到 Kotlin 1.6.0，请将 Kotlin 版本改为 `1.6.0`，然后重新导入 Gradle 或 Maven 项目。[了解如何更新到 Kotlin 1.6.0](releases.md#update-to-a-new-kotlin-version)。
 
-To start a new project with Kotlin 1.6.0, update the Kotlin plugin and run the Project Wizard from **File** | **New** |
-**Project**.
+要使用 Kotlin 1.6.0 创建新项目，请更新 Kotlin 插件，然后通过 **File** | **New** | **Project** 启动项目向导。
 
-The new command-line compiler is available for download on the [GitHub release page](https://github.com/JetBrains/kotlin/releases/tag/v1.6.0).
+可以从 [GitHub 发布页面](https://github.com/JetBrains/kotlin/releases/tag/v1.6.0)下载新版命令行编译器。
 
-Kotlin 1.6.0 is a [feature release](kotlin-evolution-principles.md#language-and-tooling-releases) and can, therefore, bring changes that are incompatible with your code written for earlier versions of the language.
-Find the detailed list of such changes in the [Compatibility Guide for Kotlin 1.6](compatibility-guide-16.md).
+Kotlin 1.6.0 是一个功能版本，可能引入与早期语言版本编写的代码不兼容的变更。详细列表请参阅 [Kotlin 1.6 兼容性指南](compatibility-guide-16.md)。

@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd" id="kotlin-multiplatform-react-native" title="Kotlin Multiplatform 与 React Native 对比">
+    <include-in-head>
+    <![CDATA[
+        <script type="application/ld+json">
+        {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Kotlin Multiplatform 已经准备好用于生产环境了吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Kotlin Multiplatform 是一项已经成熟稳定、可以用于生产环境的技术。这意味着，在最为保守的使用场景下，你也可以利用 Kotlin Multiplatform 在 Android、iOS、桌面应用（JVM 平台）、服务器端应用（JVM 平台）以及 Web 应用中实现代码共享。Compose Multiplatform 是一个用于跨平台构建通用用户界面的框架，它基于 Kotlin Multiplatform 与 Google 的 Jetpack Compose 技术开发而成，目前已在 iOS、Android 和桌面应用环境中得到稳定验证；而其对 Web 平台的支持仍处于测试阶段。如果你想了解更多关于 Kotlin Multiplatform 的发展方向，可以阅读我们的博客文章《Kotlin Multiplatform 与 Compose Multiplatform 的未来发展方向》。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kotlin Multiplatform 是否比 React Native 更好？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Kotlin Multiplatform 和 React Native 各有所长，选择哪一种取决于你项目的具体目标、技术需求以及团队的专业能力。在上述对比中，我们总结了代码共享、构建工具、编译过程以及生态系统等方面的关键差异，这些信息有助于你判断哪种方案更适合你的实际需求。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Google 是否支持 Kotlin Multiplatform？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "在 2024 年的 Google I/O 大会上，Google 宣布正式支持在 Android 平台上使用 Kotlin Multiplatform 来实现 Android 与 iOS 之间的业务逻辑共享。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "学习 Kotlin Multiplatform 值得吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "如果你有兴趣在 Android、iOS、桌面应用和 Web 环境中共享代码，同时仍能保持原生应用的性能与灵活性，那么学习 Kotlin Multiplatform 是非常有意义的。这款技术得到了 JetBrains 的支持，在 Android 平台上也获得了 Google 的官方认可，可用于在 Android 和 iOS 之间共享业务逻辑。更重要的是，越来越多的开发公司都在实际项目中采用 KMP 与 Compose Multiplatform 来构建多平台应用。"
+      }
+    }
+  ]
+}</script>
+    ]]>
+    </include-in-head>
+
+    <web-summary>了解 Kotlin Multiplatform 结合 Compose Multiplatform 在代码共享、生态系统以及 UI 渲染方面的表现，进而判断哪种技术栈更适合你的团队。
+    </web-summary>
+
+    <tip>
+        <p>这篇对比文章指出，Kotlin Multiplatform 在为 Android 和 iOS 平台提供真正原生的使用体验方面表现优异，因为它能够完全访问这些平台的 API。对于那些注重性能、可维护性以及原生视觉效果的团队来说，KMP 尤其具有吸引力，尤其是当使用 Compose Multiplatform 来编写通用的 UI 代码时。而 React Native 则更适合那些具备 JavaScript 开发经验的团队，尤其是在进行快速原型设计时。</p>
+    </tip>
+    <p>跨平台开发极大地改变了团队构建应用的方式，使它们能够利用共享代码库为多个平台构建应用。这种开发方式简化了开发流程，也有助于确保不同设备上的用户体验保持一致。</p>
+    <p>此前，为 iOS 和 Android 构建应用意味着需要维护两个独立的代码库，而这些代码库通常由不同的团队来维护，这导致了重复工作，也让两个平台的体验出现明显差异。跨平台解决方案的出现大大缩短了产品上市的时间，同时也提高了整体开发效率。</p>
+    <p>在现有的各种工具中，Kotlin Multiplatform、React Native 和 Flutter 被认为是三种应用最为广泛的解决方案。在本文中，我们将分析这三者，帮助你为你的产品和团队选择最合适的工具。</p>
+
+    <chapter title="Kotlin Multiplatform 与 Compose Multiplatform" id="kotlin-multiplatform-and-compose-multiplatform">
+        <p><a href="https://www.jetbrains.com/kotlin-multiplatform/">Kotlin Multiplatform（KMP）</a> 是由 JetBrains 开发的一款开源技术，它能够实现代码在 Android、iOS、桌面端（Windows、macOS、Linux）、Web 以及后端环境之间的共享。该技术使开发者能够在多种环境中复用 Kotlin 代码，同时依然保持原生应用的性能与功能。</p>
+        <p>Kotlin Multiplatform 的采用率稳步上升。最近两次<a href="https://www.jetbrains.com/lp/devecosystem-2024/">开发者生态系统调查</a>显示，使用 Kotlin Multiplatform 的开发者占比从 2024 年的 7% 上升到 2025 年的 18%，短短一年内增长了一倍多。</p>
+        <img src="kmp-growth-deveco.svg" alt="在最近两次针对开发者生态系统的调查中，使用 KMP 的比例从 2024 年的 7%上升到了 2025 年的 18%" width="700"/>
+        <p><a href="https://www.jetbrains.com/kotlin-multiplatform/"><img src="discover-kmp.svg" alt="了解 Kotlin Multiplatform" style="block" width="500"/></a></p>
+        <p>使用 KMP，你可以根据自己的需求选择合适的代码共享方式：既可以共享除应用入口代码之外的所有代码，也可以仅共享某一部分逻辑模块（比如网络相关功能或数据库模块），或者在保持用户界面原生设计的同时仅共享业务逻辑代码。</p>
+        <p>要在多个平台上共享界面代码，可以使用 <a href="https://blog.jetbrains.com/kotlin/2023/11/kotlin-multiplatform-stable/">Compose Multiplatform</a>。
+            这是 JetBrains 基于 Kotlin Multiplatform 和 Google 的 Jetpack Compose 开发的现代声明式框架。
+            <a href="https://blog.jetbrains.com/kotlin/2023/11/kotlin-multiplatform-stable/?_gl=1*dcswc7*_gcl_au*MTE5NzY3MzgyLjE3NDk3MDk0NjI.*FPAU*MTE5NzY3MzgyLjE3NDk3MDk0NjI.*_ga*MTM4NjAyOTM0NS4xNzM2ODUwMzA5*_ga_9J976DJZ68*czE3NTA2NzU0MzQkbzM2JGcxJHQxNzUwNjc1NjEwJGo2MCRsMCRoMA..">iOS 版已进入稳定阶段</a>，Android 和桌面端也已稳定，Web 版仍处于 Beta 阶段。</p>
+        <p><a href="https://www.jetbrains.com/compose-multiplatform/"><img src="explore-compose.svg" alt="探索 Compose Multiplatform" style="block" width="500"/></a></p>
+        <p>Kotlin Multiplatform 最早随 Kotlin 1.2（2017 年）推出，于 2023 年 11 月进入<a href="https://blog.jetbrains.com/kotlin/2023/11/kotlin-multiplatform-stable/">稳定阶段</a>。在 2024 年 Google I/O 大会上，Google 宣布<a href="https://android-developers.googleblog.com/2024/05/android-support-for-kotlin-multiplatform-to-share-business-logic-across-mobile-web-server-desktop.html">正式支持使用 Kotlin Multiplatform 在 Android 和 iOS 之间共享业务逻辑</a>。</p>
+    </chapter>
+
+    <chapter title="React Native" id="react-native">
+        <p>React Native 是一个开源框架，可用于构建 Android 和 iOS 应用。它结合了 <a href="https://reactjs.org/">React</a>（用于构建 Web 和原生界面的库）与目标平台的原生能力。开发者可以使用 JavaScript 访问平台 API，并使用 React 组件定义界面的外观与行为。这些组件是可复用、可嵌套的代码单元。</p>
+        <p>React Native 最初是在 2015 年 1 月的 React.js 大会上宣布推出的。同年晚些时候，Meta 在 2015 年的 F8 大会上正式发布了 React Native，并一直对其进行维护至今。</p>
+        <p>Meta 负责管理 React Native 产品，而 <a href="https://github.com/facebook/react-native/blob/HEAD/ECOSYSTEM.md">React Native 生态系统</a>
+            则由合作伙伴、核心贡献者和活跃的社区共同构建。如今，世界各地的个人和企业都在为该框架提供支持和贡献代码。</p>
+    </chapter>
+
+    <chapter title="Kotlin Multiplatform 与 React Native：对比分析" id="kotlin-multiplatform-vs-react-native-side-by-side-comparison">
+        <table style="both">
+            <tr>
+                <td></td>
+                <td><b>Kotlin Multiplatform</b></td>
+                <td><b>React Native</b></td>
+            </tr>
+            <tr>
+                <td><b>开发者</b></td>
+                <td>JetBrains</td>
+                <td>Meta</td>
+            </tr>
+            <tr>
+                <td><b>语言</b></td>
+                <td>Kotlin</td>
+                <td>JavaScript、TypeScript</td>
+            </tr>
+            <tr>
+                <td><b>灵活性与代码复用性</b></td>
+                <td>你可以根据需要共享代码库中的任何部分，无论是业务逻辑还是用户界面，共享的比例可以从 1%到 100%不等。你可以逐步采用这些代码，或者完全使用它们来构建能够在各种平台上运行、且具有原生应用体验的应用。
+                </td>
+                <td>可以在各种平台上重用业务逻辑和用户界面组件，无论是针对单个功能还是整个应用。也可以将 React Native 添加到现有的原生应用中，以此来构建新的界面或用户交互流程。
+                </td>
+            </tr>
+            <tr>
+                <td><b>包、依赖关系以及生态系统</b></td>
+                <td>可从 <a href="https://central.sonatype.com/">Maven Central</a> 等仓库获取软件包。
+                    <p><a href="https://klibs.io">klibs.io</a> 便于查找 KMP 库。</p>
+                    <p>这份<a href="https://github.com/terrakok/kmp-awesome">清单</a>列出了一些热门的 KMP 库和工具。</p></td>
+                <td><a href="https://reactnative.dev/docs/libraries">React Native 库</a>通常从 <a href="https://www.npmjs.com/">npm 注册表</a>安装，可使用
+                    <a href="https://docs.npmjs.com/cli/npm">npm 命令行工具</a>或 <a href="https://classic.yarnpkg.com/en/">Yarn Classic</a>。
+                </td>
+            </tr>
+            <tr>
+                <td><b>构建工具</b></td>
+                <td>Gradle（对于针对苹果设备开发的应用，还需要搭配 Xcode 使用）。</td>
+                <td>React Native 命令行工具和 <a href="https://metrobundler.dev/">Metro 打包工具</a>。这些工具在内部调用 Gradle 构建 Android 应用，使用 Xcode 构建系统构建 iOS 应用。
+                </td>
+            </tr>
+            <tr>
+                <td><b>目标环境</b></td>
+                <td>Android、iOS、网页端、桌面端以及服务器端。</td>
+                <td>Android、iOS、网页端以及桌面端。
+                    <p>社区和合作伙伴主导的 <a href="https://github.com/necolas/react-native-web">React Native for Web</a>、<a href="https://github.com/microsoft/react-native-windows">React Native for Windows</a> 和 <a href="https://github.com/microsoft/react-native-macos">React Native for macOS</a> 等项目提供了对 Web 和桌面端的支持。</p></td>
+            </tr>
+            <tr>
+                <td><b>编译</b></td>
+                <td>可编译为适用于桌面端和 Android 的 JVM 字节码、适用于 Web 环境的 JavaScript 或 Wasm 代码，以及适用于原生平台的平台专属二进制文件。
+                </td>
+                <td>React Native 使用 Metro 来构建 JavaScript 代码及相关资源文件。
+                    <p>React Native 附带了一个内置版本的<a href="https://reactnative.dev/docs/hermes">Hermes</a>，在构建过程中，该版本会将 JavaScript 代码编译成 Hermes 字节码。同时，React Native 也支持使用 JavaScriptCore 作为<a href="https://reactnative.dev/docs/javascript-environment">JavaScript 引擎</a>。</p>
+                    <p>在 Android 平台上，Gradle 会负责编译原生代码；而在 iOS 平台上，则由 Xcode 来完成这一任务。</p></td>
+            </tr>
+            <tr>
+                <td><b>与原生 API 的交互</b></td>
+                <td>由于 Kotlin 具备与 Swift/Objective-C 以及 JavaScript 的互操作性，因此可以直接从 Kotlin 代码中访问原生 API。
+                </td>
+                <td>React Native 通过原生模块和原生组件这两组 API 将原生代码与 JavaScript 应用代码连接起来。新架构使用 <a href="https://github.com/reactwg/react-native-new-architecture/blob/main/docs/turbo-modules.md">Turbo 原生模块</a>和<a href="https://github.com/reactwg/react-native-new-architecture/blob/main/docs/fabric-native-components.md">原生组件</a>实现类似的功能。
+                </td>
+            </tr>
+            <tr>
+                <td><b>用户界面渲染</b></td>
+                <td><a href="https://www.jetbrains.com/compose-multiplatform/">Compose Multiplatform</a> 基于 Google 的 Jetpack Compose，利用与 OpenGL、ANGLE（该技术能将 OpenGL ES 2 或 3 的相关调用转换为原生 API）、Vulkan 以及 Metal 兼容的 Skia 引擎，这种技术可以用于实现跨平台的 UI 共享。
+                </td>
+                <td>React Native 提供了与平台无关的原生组件，例如 <code>View</code>、<code>Text</code> 和 <code>Image</code>。它们直接映射到各平台的原生界面构建单元，例如 iOS 上的 <code>UIView</code> 和 Android 上的 <code>android.view</code>。
+                </td>
+            </tr>
+            <tr>
+                <td><b>UI 开发的迭代过程</b></td>
+                <td>即使在通用代码中也可以预览界面。
+                    <p>通过<a href="compose-hot-reload.md">Compose 热重载功能</a>，你可以立即看到用户界面的变化，而无需重新启动应用或丢失其当前状态。</p></td>
+                <td><a href="https://reactnative.dev/docs/fast-refresh">快速刷新</a> 是 React Native 提供的一项功能，它能够让你在对 React 组件进行修改后几乎立即看到修改效果。
+                </td>
+            </tr>
+            <tr>
+                <td><b>使用这项技术的公司</b></td>
+                <td>
+                    <a href="https://www.forbes.com/sites/forbes-engineering/2023/11/13/forbes-mobile-app-shifts-to-kotlin-multiplatform/">Forbes</a>、
+                    <a href="https://www.youtube.com/watch?v=z-o9MqN86eE">Todoist</a>、<a href="https://medium.com/mcdonalds-technical-blog/mobile-multiplatform-development-at-mcdonalds-3b72c8d44ebc">麦当劳</a>、
+                    <a href="https://youtu.be/5lkZj4v4-ks?si=DoW00DU7CYkaMmKc">Google Workspace</a>、<a href="https://www.youtube.com/watch?v=hZPL8QqiLi8">Philips</a>、<a href="https://raymondctc.medium.com/adopting-kotlin-multiplatform-mobile-kmm-on-9gag-app-dfe526d9ce04">9GAG</a>、
+                    <a href="https://kotlinlang.org/lp/multiplatform/case-studies/baidu">Baidu</a>、<a href="https://kotlinlang.org/lp/multiplatform/case-studies/autodesk/">Autodesk</a>、<a href="https://touchlab.co/">TouchLab</a>、<a href="https://www.youtube.com/watch?v=YsQ-2lQYQ8M">Instabee</a> 等。更多示例见 <a href="https://kotlinlang.org/case-studies/?type=multiplatform">KMP 案例研究</a>。</td>
+                <td>Facebook、<a href="https://engineering.fb.com/2024/10/02/android/react-at-meta-connect-2024/">Instagram</a>、
+                    <a href="https://devblogs.microsoft.com/react-native/">Microsoft Office</a>、<a href="https://devblogs.microsoft.com/react-native/">Microsoft Outlook</a>、Amazon Shopping、
+                    <a href="https://medium.com/mercari-engineering/why-we-decided-to-rewrite-our-ios-android-apps-from-scratch-in-react-native-9f1737558299">Mercari</a>、Tableau、<a href="https://github.com/wordpress-mobile/gutenberg-mobile">WordPress</a>、<a href="https://nearform.com/work/puma-scaling-across-the-globe/">Puma</a>、PlayStation App 等。更多示例见 <a href="https://reactnative.dev/showcase">React Native 应用展示</a>。
+                </td>
+            </tr>
+        </table>
+        <p>你也可以看一下<a href="kotlin-multiplatform-flutter.md">Kotlin Multiplatform 与 Flutter</a>的对比情况。</p>
+    </chapter>
+
+    <chapter title="为你的项目选择合适的跨平台技术" id="choosing-the-right-cross-platform-technology-for-your-project">
+        <p>选择一款跨平台框架，并不意味着要寻找一个适用于所有情况的解决方案——而是要根据你项目的目标、技术需求以及团队的专业能力来挑选最合适的框架。无论你是正在开发一款具有复杂用户界面的功能丰富的产品，还是希望利用现有的技术能力尽快推出产品，正确的选择都取决于你的具体需求。你需要考虑自己对用户界面定制的控制程度、长期稳定性的重要性，以及你计划支持哪些平台。</p>
+        <p>对于那些拥有丰富 JavaScript 开发经验的团队来说，React Native 无疑是一个实用的选择，尤其是在进行快速原型设计时。而 Kotlin Multiplatform 则提供了另一种不同的集成方式：它能够生成完全原生的 Android 应用，并在 iOS 平台上编译为原生二进制文件，同时还能无缝访问各种原生 API。用户界面既可以完全采用原生方式实现，也可以通过 Compose Multiplatform 进行共享；后者利用高性能图形引擎来呈现界面，因此效果非常出色。对于那些特别重视应用的原生体验的团队而言，KMP 无疑具有极大的吸引力。
+            在仍然能够享受代码共享带来的好处的同时，还要确保系统的可维护性及性能表现。</p>
+        <p>你可以在我们关于如何为下一个项目选择合适的<a href="cross-platform-frameworks.topic">跨平台开发框架</a>的详细文章中找到更多有用的建议。</p>
+    </chapter>
+
+    <chapter title="常见问题解答" id="frequently-asked-questions">
+        <p>
+            <control>问：Kotlin Multiplatform 已经可以用于生产环境了吗？</control>
+        </p>
+        <p>答：Kotlin Multiplatform 是一项已经成熟稳定、可以用于生产环境的技术。这意味着，在任何使用场景下，你都可以利用 Kotlin Multiplatform 在 Android、iOS、桌面端（JVM）、服务器端（JVM）以及 Web 环境中共享代码。</p>
+        <p>Compose Multiplatform 是一个用于跨平台构建通用用户界面的框架（它基于 Kotlin Multiplatform 与 Google 的 Jetpack Compose 技术），目前该框架在 iOS、Android 以及桌面平台上已经稳定运行，而对于 Web 平台的支持目前还处于测试阶段。</p>
+        <p>如果你想了解更多关于 Kotlin Multiplatform 的发展方向，可以阅读我们的博客文章<a href="https://blog.jetbrains.com/kotlin/2025/08/kmp-roadmap-aug-2025/">Kotlin Multiplatform 与 Compose Multiplatform 的未来发展方向是什么？</a>。</p>
+        <p>
+            <control>问：Kotlin Multiplatform 是否比 React Native 更好？</control>
+        </p>
+        <p>答：Kotlin Multiplatform 和 React Native 各有优势，选择哪一种取决于你项目的具体目标、技术需求以及团队的专业能力。在上述对比中，我们总结了代码共享、构建工具、编译过程以及生态系统等方面的关键差异，这些信息能帮助你判断哪种方案更适合你的需求。</p>
+        <p>
+            <control>问：Google 是否支持 Kotlin Multiplatform？</control>
+        </p>
+        <p>在 2024 年 Google I/O 大会上，Google 宣布<a href="https://android-developers.googleblog.com/2024/05/android-support-for-kotlin-multiplatform-to-share-business-logic-across-mobile-web-server-desktop.html">正式支持使用 Kotlin Multiplatform</a> 在 Android 和 iOS 之间共享业务逻辑。</p>
+        <p>
+            <control>问：学习 Kotlin Multiplatform 值得吗？</control>
+        </p>
+        <p>答：如果你有兴趣在 Android、iOS、桌面应用和 Web 环境中共享代码，同时仍能保持原生应用的性能与灵活性，那么学习 Kotlin Multiplatform 是非常有意义的。这个技术得到了 JetBrains 的支持，在 Android 平台上也获得了 Google 的官方认可，可以用于在 Android 和 iOS 之间共享业务逻辑。此外，越来越多的企业正在将基于 KMP 和 Compose Multiplatform 开发的多平台应用应用于实际生产环境中。
+        </p>
+    </chapter>
+
+</topic>

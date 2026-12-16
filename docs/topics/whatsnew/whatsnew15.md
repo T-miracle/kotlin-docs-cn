@@ -1,50 +1,52 @@
-[//]: # (title: What's new in Kotlin 1.5.0)
+[//]: # (title: Kotlin 1.5.0 新特性)
 
-_[Released: 5 May 2021](releases.md#release-details)_
+<web-summary>阅读 Kotlin 1.5.0 发行说明，了解新的语言特性、Kotlin Multiplatform、JVM、Native 和 JS 的更新，以及对 Gradle 和 Maven 构建工具的支持。</web-summary>
 
-Kotlin 1.5.0 introduces new language features, stable IR-based JVM compiler backend, performance improvements,
-and evolutionary changes such as stabilizing experimental features and deprecating outdated ones.
+_[发布日期：2021 年 5 月 5 日](releases.md#release-history)_
 
-You can also find an overview of the changes in the [release blog post](https://blog.jetbrains.com/kotlin/2021/04/kotlin-1-5-0-released/).
+Kotlin 1.5.0 引入了新的语言特性和基于 IR 的稳定版 JVM 编译器后端，改进了性能，并将部分实验性特性提升至稳定阶段，同时弃用了一些过时的功能。
 
-## Language features
+也可以查看[发布公告](https://blog.jetbrains.com/kotlin/2021/05/kotlin-1-5-0-released/)中的变更概述。
 
-Kotlin 1.5.0 brings stable versions of the new language features presented for [preview in 1.4.30](whatsnew1430.md#language-features):
-* [JVM records support](#jvm-records-support)
-* [Sealed interfaces](#sealed-interfaces) and [sealed class improvements](#package-wide-sealed-class-hierarchies)
-* [Inline classes](#inline-classes)
+> 有关 Kotlin 发布周期的信息，请参阅 [Kotlin 发布流程](releases.md)。
+>
+{style="tip"}
 
-Detailed descriptions of these features are available in [this blog post](https://blog.jetbrains.com/kotlin/2021/02/new-language-features-preview-in-kotlin-1-4-30/)
-and the corresponding pages of Kotlin documentation.
+## 语言特性 {id=language-features}
 
-### JVM records support
+Kotlin 1.5.0 将以下[在 1.4.30 中提供预览](whatsnew1430.md#language-features)的语言新特性提升至稳定阶段：
+* [支持 JVM 记录](#jvm-records-support)
+* [密封接口](#sealed-interfaces)与[密封类改进](#package-wide-sealed-class-hierarchies)
+* [内联类](#inline-classes)
 
-Java is evolving fast, and to make sure Kotlin remains interoperable with it, we've introduced support for one of its latest
-features – [record classes](https://openjdk.java.net/jeps/395).
+有关这些特性的详细介绍，请参阅[这篇博客文章](https://blog.jetbrains.com/kotlin/2021/02/new-language-features-preview-in-kotlin-1-4-30/)和 Kotlin 文档中的相应页面。
 
-Kotlin's support for JVM records includes bidirectional interoperability:
-* In Kotlin code, you can use Java record classes like you would use typical classes with properties.
-* To use a Kotlin class as a record in Java code, make it a `data` class and mark it with the `@JvmRecord` annotation.
+### 支持 JVM 记录 {id=jvm-records-support}
+
+Java 发展迅速。为了确保 Kotlin 继续与 Java 互操作，我们新增了对 Java 最新特性之一——[记录类](https://openjdk.java.net/jeps/395)的支持。
+
+Kotlin 对 JVM 记录的支持包括双向互操作：
+* 在 Kotlin 代码中，可以像使用带属性的普通类一样使用 Java 记录类。
+* 要在 Java 代码中将 Kotlin 类用作记录，请将其声明为 `data` 类并添加 `@JvmRecord` 注解。
 
 ```kotlin
 @JvmRecord
 data class User(val name: String, val age: Int)
 ```
 
-[Learn more about using JVM records in Kotlin](jvm-records.md).
+[详细了解如何在 Kotlin 中使用 JVM 记录](jvm-records.md)。
 
-<video src="https://www.youtube.com/v/iyEWXyuuseU" title="Support for JVM Records in Kotlin 1.5.0"/>
+<video src="https://www.youtube.com/v/iyEWXyuuseU" title="Kotlin 1.5.0 对 JVM 记录的支持"/>
 
-### Sealed interfaces
+### 密封接口 {id=sealed-interfaces}
 
-Kotlin interfaces can now have the `sealed` modifier, which works on interfaces in the same way it works on classes: all
-implementations of a sealed interface are known at compile time.
+Kotlin 接口现在可以使用 `sealed` 修饰符。它在接口上的作用与在类上相同：编译时即可确定密封接口的所有直接实现。
 
 ```kotlin
 sealed interface Polygon
 ```
 
-You can rely on that fact, for example, to write exhaustive `when` expressions.
+例如，可以利用这一点编写穷尽所有分支的 `when` 表达式。
 
 ```kotlin
 fun draw(polygon: Polygon) = when (polygon) {
@@ -55,77 +57,71 @@ fun draw(polygon: Polygon) = when (polygon) {
 
 ```
 
-Additionally, sealed interfaces enable more flexible restricted class hierarchies because a class can directly inherit
-more than one sealed interface.
+此外，一个类可以直接继承多个密封接口，因此密封接口可以帮助你构建更灵活的受限类层次结构。
 
 ```kotlin
 class FilledRectangle: Polygon, Fillable
 ```
 
-[Learn more about sealed interfaces](sealed-classes.md).
+[详细了解密封接口](sealed-classes.md)。
 
-<video src="https://www.youtube.com/v/d_Mor21W_60" title="Sealed Interfaces and Sealed Classes Improvements"/>
+<video src="https://www.youtube.com/v/d_Mor21W_60" title="密封接口和密封类的改进"/>
 
-### Package-wide sealed class hierarchies
+### 包范围内的密封类层次结构 {id=package-wide-sealed-class-hierarchies}
 
-Sealed classes can now have subclasses in all files of the same compilation unit
-and the same package. Previously, all subclasses had to appear in the same file.
+密封类的直接子类现在可以位于同一编译单元、同一包中的任意文件中。此前，所有直接子类都必须出现在同一文件中。
 
-Direct subclasses may be top-level or nested inside any number of other named classes, named interfaces, or named objects.
+直接子类可以是顶层声明，也可以嵌套在任意层级的具名类、具名接口或具名对象中。
 
-The subclasses of a sealed class must have a name that is properly qualified – they cannot be local or anonymous objects.
+密封类的直接子类必须具有有效的限定名，因此不能是局部类或匿名对象。
 
-[Learn more about sealed class hierarchies](sealed-classes.md#inheritance).
+[详细了解密封类层次结构](sealed-classes.md#inheritance)。
 
-### Inline classes
+### 内联类 {id=inline-classes}
 
-Inline classes are a subset of [value-based](https://github.com/Kotlin/KEEP/blob/master/notes/value-classes.md) classes
-that only hold values. You can use them as wrappers for a value of a certain type without the additional overhead that
-comes from using memory allocations.
+内联类是[基于值的类](https://github.com/Kotlin/KEEP/blob/master/notes/value-classes.md)的一个子集，只用于保存值。可以用内联类包装特定类型的值，避免因分配内存而产生额外开销。
 
-Inline classes can be declared with the `value` modifier before the name of the class:
+声明内联类时，可以在类名之前使用 `value` 修饰符：
 
 ```kotlin
 value class Password(val s: String)
 ```
 
-The JVM backend also requires a special `@JvmInline` annotation:
+使用 JVM 后端时，还必须添加特殊的 `@JvmInline` 注解：
 
 ```kotlin
 @JvmInline
 value class Password(val s: String)
 ```
 
-The `inline` modifier is now deprecated with a warning.
+此处的 `inline` 修饰符已弃用，继续使用会触发警告。
 
-[Learn more about inline classes](inline-classes.md).
+[详细了解内联类](inline-classes.md)。
 
-<video src="https://www.youtube.com/v/LpqvtgibbsQ" title="From Inline to Value Classes"/>
+<video src="https://www.youtube.com/v/LpqvtgibbsQ" title="从内联类到值类"/>
 
 ## Kotlin/JVM
 
-Kotlin/JVM has received a number of improvements, both internal and user-facing. Here are the most notable among them:
+Kotlin/JVM 在内部实现和面向用户的功能方面都有多项改进，主要包括：
 
-* [Stable JVM IR backend](#stable-jvm-ir-backend)
-* [New default JVM target: 1.8](#new-default-jvm-target-1-8)
-* [SAM adapters via invokedynamic](#sam-adapters-via-invokedynamic)
-* [Lambdas via invokedynamic](#lambdas-via-invokedynamic)
-* [Deprecation of @JvmDefault and old Xjvm-default modes](#deprecation-of-jvmdefault-and-old-xjvm-default-modes)
-* [Improvements to handling nullability annotations](#improvements-to-handling-nullability-annotations)
+* [JVM IR 后端进入稳定阶段](#stable-jvm-ir-backend)
+* [JVM 默认目标版本改为 1.8](#new-default-jvm-target-1-8)
+* [通过 invokedynamic 实现 SAM 适配器](#sam-adapters-via-invokedynamic)
+* [通过 invokedynamic 实现 lambda 表达式](#lambdas-via-invokedynamic)
+* [弃用 @JvmDefault 和旧版 Xjvm-default 模式](#deprecation-of-jvmdefault-and-old-xjvm-default-modes)
+* [改进可空性注解处理](#improvements-to-handling-nullability-annotations)
 
-### Stable JVM IR backend
+### JVM IR 后端进入稳定阶段 {id=stable-jvm-ir-backend}
 
-The [IR-based backend](whatsnew14.md#new-jvm-ir-backend) for the Kotlin/JVM compiler is now [Stable](components-stability.md)
-and enabled by default.
+Kotlin/JVM 编译器[基于 IR 的后端](whatsnew14.md#new-jvm-ir-backend)现已[稳定](components-stability.md)并默认启用。
 
-Starting from [Kotlin 1.4.0](whatsnew14.md), early versions of the IR-based backend were available for preview, and it has
-now become the default for language version `1.5`. The old backend is still used by default for earlier language versions.
+从 [Kotlin 1.4.0](whatsnew14.md) 开始，开发者就可以预览基于 IR 的后端。现在，它已成为语言版本 `1.5` 的默认后端。较早的语言版本仍默认使用旧后端。
 
-You can find more details about the benefits of the IR backend and its future development in [this blog post](https://blog.jetbrains.com/kotlin/2021/02/the-jvm-backend-is-in-beta-let-s-make-it-stable-together/).
+有关 IR 后端的优势和未来发展方向，请参阅[这篇博客文章](https://blog.jetbrains.com/kotlin/2021/02/the-jvm-backend-is-in-beta-let-s-make-it-stable-together/)。
 
-If you need to use the old backend in Kotlin 1.5.0, you can add the following lines to the project's configuration file:
+如果需要在 Kotlin 1.5.0 中使用旧后端，请在项目配置文件中添加以下内容：
 
-* In Gradle:
+* 在 Gradle 中：
 
  <tabs group="build-script">
  <tab title="Kotlin" group-key="kotlin">
@@ -148,7 +144,7 @@ If you need to use the old backend in Kotlin 1.5.0, you can add the following li
  </tab>
  </tabs>
 
-* In Maven:
+* 在 Maven 中：
 
  ```xml
  <configuration>
@@ -158,235 +154,203 @@ If you need to use the old backend in Kotlin 1.5.0, you can add the following li
  </configuration>
  ```
 
-### New default JVM target: 1.8
+### JVM 默认目标版本改为 1.8 {id=new-default-jvm-target-1-8}
 
-The default target version for Kotlin/JVM compilations is now `1.8`. The `1.6` target is deprecated.
+Kotlin/JVM 编译的默认目标版本现为 `1.8`。`1.6` 目标版本已弃用。
 
-If you need a build for JVM 1.6, you can still switch to this target. Learn how:
+如果需要为 JVM 1.6 构建项目，仍然可以切换到此目标版本。请查看相应的配置方法：
 
-* [in Gradle](gradle-compiler-options.md#attributes-specific-to-jvm)
-* [in Maven](maven.md#attributes-specific-to-jvm)
-* [in the command-line compiler](compiler-reference.md#jvm-target-version)
+* [Gradle](gradle-compiler-options.md#attributes-specific-to-jvm)
+* [Maven](maven-kotlin-compiler.md#attributes-specific-to-jvm)
+* [命令行编译器](compiler-reference.md#jvm-target-version)
 
-### SAM adapters via invokedynamic
+### 通过 invokedynamic 实现 SAM 适配器 {id=sam-adapters-via-invokedynamic}
 
-Kotlin 1.5.0 now uses dynamic invocations (`invokedynamic`) for compiling SAM (Single Abstract Method) conversions:
-* Over any expression if the SAM type is a [Java interface](java-interop.md#sam-conversions)
-* Over lambda if the SAM type is a [Kotlin functional interface](fun-interfaces.md#sam-conversions)
+在以下情况下，Kotlin 1.5.0 会使用动态调用（`invokedynamic`）编译 SAM（单一抽象方法）转换：
+* SAM 类型为 [Java 接口](java-interop.md#sam-conversions)时，对任意表达式执行转换。
+* SAM 类型为 [Kotlin 函数式接口](fun-interfaces.md#sam-转换)时，对 lambda 表达式执行转换。
 
-The new implementation uses [`LambdaMetafactory.metafactory()`](https://docs.oracle.com/javase/8/docs/api/java/lang/invoke/LambdaMetafactory.html#metafactory-java.lang.invoke.MethodHandles.Lookup-java.lang.String-java.lang.invoke.MethodType-java.lang.invoke.MethodType-java.lang.invoke.MethodHandle-java.lang.invoke.MethodType-)
-and auxiliary wrapper classes are no longer generated during compilation. This decreases the size of the application's JAR,
-which improves the JVM startup performance.
+新实现使用 [`LambdaMetafactory.metafactory()`](https://docs.oracle.com/javase/8/docs/api/java/lang/invoke/LambdaMetafactory.html#metafactory-java.lang.invoke.MethodHandles.Lookup-java.lang.String-java.lang.invoke.MethodType-java.lang.invoke.MethodType-java.lang.invoke.MethodHandle-java.lang.invoke.MethodType-)，编译时无需再生成辅助包装类。这能减小应用 JAR 文件的体积，提高 JVM 启动性能。
 
-To roll back to the old implementation scheme based on anonymous class generation, add the compiler option `-Xsam-conversions=class`.
+要恢复基于匿名类生成的旧实现，请添加编译器选项 `-Xsam-conversions=class`。
 
-Learn how to add compiler options in [Gradle](gradle-compiler-options.md), [Maven](maven.md#specify-compiler-options), and the [command-line compiler](compiler-reference.md#compiler-options).
+了解如何在 [Gradle](gradle-compiler-options.md)、[Maven](maven-kotlin-compiler.md#specify-compiler-options) 和[命令行编译器](compiler-reference.md#compiler-options)中添加编译器选项。
 
-### Lambdas via invokedynamic
+### 通过 invokedynamic 实现 lambda 表达式 {id=lambdas-via-invokedynamic}
 
-> Compiling plain Kotlin lambdas into invokedynamic is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> Opt-in is required (see details below), and you should use it only for evaluation purposes. We would appreciate hearing your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-45375).
+> 将普通 Kotlin lambda 表达式编译为 invokedynamic 是[实验性特性](components-stability.md)，随时可能更改或移除。此特性需显式启用（详见下文），请仅用于评估。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-45375) 反馈。
 >
 {style="warning"}
 
-Kotlin 1.5.0 is introducing experimental support for compiling plain Kotlin lambdas (which are not converted to an instance
-of a functional interface) into dynamic invocations (`invokedynamic`). The implementation produces lighter binaries by using
-[`LambdaMetafactory.metafactory()`](https://docs.oracle.com/javase/8/docs/api/java/lang/invoke/LambdaMetafactory.html#metafactory-java.lang.invoke.MethodHandles.Lookup-java.lang.String-java.lang.invoke.MethodType-java.lang.invoke.MethodType-java.lang.invoke.MethodHandle-java.lang.invoke.MethodType-),
-which effectively generates the necessary classes at runtime. Currently, it has three limitations compared to ordinary
-lambda compilation:
+Kotlin 1.5.0 实验性地支持将普通 Kotlin lambda 表达式（未转换为函数式接口实例的 lambda 表达式）编译为动态调用（`invokedynamic`）。此实现使用 [`LambdaMetafactory.metafactory()`](https://docs.oracle.com/javase/8/docs/api/java/lang/invoke/LambdaMetafactory.html#metafactory-java.lang.invoke.MethodHandles.Lookup-java.lang.String-java.lang.invoke.MethodType-java.lang.invoke.MethodType-java.lang.invoke.MethodHandle-java.lang.invoke.MethodType-) 在运行时生成所需的类，从而减小二进制文件体积。与常规的 lambda 表达式编译方式相比，目前有三个限制：
 
-* A lambda compiled into invokedynamic is not serializable.
-* Calling `toString()` on such a lambda produces a less readable string representation.
-* Experimental [`reflect`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect.jvm/reflect.html) API does not support lambdas created with `LambdaMetafactory`.
+* 编译为 invokedynamic 的 lambda 表达式无法序列化。
+* 对这类 lambda 表达式调用 `toString()` 所得到的字符串可读性较差。
+* 实验性的 [`reflect`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect.jvm/reflect.html) API 不支持使用 `LambdaMetafactory` 创建的 lambda 表达式。
 
-To try this feature, add the `-Xlambdas=indy` compiler option. We would be grateful if you could share your feedback on it using
-this [YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-45375).
+要试用此特性，请添加编译器选项 `-Xlambdas=indy`。欢迎通过这条 [YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-45375)反馈。
 
-Learn how to add compiler options in [Gradle](gradle-compiler-options.md), [Maven](maven.md#specify-compiler-options), and [command-line compiler](compiler-reference.md#compiler-options).
+了解如何在 [Gradle](gradle-compiler-options.md)、[Maven](maven-kotlin-compiler.md#specify-compiler-options) 和[命令行编译器](compiler-reference.md#compiler-options)中添加编译器选项。
 
-### Deprecation of @JvmDefault and old Xjvm-default modes
+### 弃用 @JvmDefault 和旧版 Xjvm-default 模式 {id=deprecation-of-jvmdefault-and-old-xjvm-default-modes}
 
-Prior to Kotlin 1.4.0, there was the `@JvmDefault` annotation along with `-Xjvm-default=enable` and `-Xjvm-default=compatibility`
-modes. They served to create the JVM default method for any particular non-abstract member in the Kotlin interface.
+在 Kotlin 1.4.0 之前，可以将 `@JvmDefault` 注解与 `-Xjvm-default=enable` 或 `-Xjvm-default=compatibility` 模式配合使用，为 Kotlin 接口中的特定非抽象成员生成 JVM 默认方法。
 
-In Kotlin 1.4.0, we [introduced the new `Xjvm-default` modes](https://blog.jetbrains.com/kotlin/2020/07/kotlin-1-4-m3-generating-default-methods-in-interfaces/),
-which switch on default method generation for the whole project.
+Kotlin 1.4.0 [引入了新的 `Xjvm-default` 模式](https://blog.jetbrains.com/kotlin/2020/07/kotlin-1-4-m3-generating-default-methods-in-interfaces/)，可以为整个项目启用默认方法生成。
 
-In Kotlin 1.5.0, we are deprecating `@JvmDefault` and the old Xjvm-default modes: `-Xjvm-default=enable` and `-Xjvm-default=compatibility`.
+Kotlin 1.5.0 弃用了 `@JvmDefault` 和两种旧版 Xjvm-default 模式，即 `-Xjvm-default=enable` 和 `-Xjvm-default=compatibility`。
 
-[Learn more about default methods in the Java interop](java-to-kotlin-interop.md#default-methods-in-interfaces).
+[详细了解 Java 互操作中的默认方法](java-to-kotlin-interop.md#default-methods-in-interfaces)。
 
-### Improvements to handling nullability annotations
+### 改进可空性注解处理 {id=improvements-to-handling-nullability-annotations}
 
-Kotlin supports handling type nullability information from Java with [nullability annotations](java-interop.md#nullability-annotations).
-Kotlin 1.5.0 introduces a number of improvements for the feature:
+Kotlin 可以通过[可空性注解](java-interop.md#nullability-annotations)获取并处理 Java 类型的可空性信息。Kotlin 1.5.0 对此做了多项改进：
 
-* It reads nullability annotations on type arguments in compiled Java libraries that are used as dependencies.
-* It supports nullability annotations with the `TYPE_USE` target for:
-  * Arrays
-  * Varargs
-  * Fields
-  * Type parameters and their bounds
-  * Type arguments of base classes and interfaces
-* If a nullability annotation has multiple targets applicable to a type, and one of these targets is `TYPE_USE`, then `TYPE_USE` is preferred.
-  For example, the method signature `@Nullable String[] f()` becomes `fun f(): Array<String?>!` if `@Nullable` supports both
-  `TYPE_USE` and `METHOD`as targets.
+* 能够读取已编译的 Java 依赖库中类型实参上的可空性注解。
+* 在以下位置支持以 `TYPE_USE` 为目标的可空性注解：
+  * 数组
+  * 可变参数
+  * 字段
+  * 类型形参及其边界
+  * 基类和接口的类型实参
+* 如果可空性注解有多个适用于某个类型的目标，且其中包括 `TYPE_USE`，则优先采用 `TYPE_USE`。例如，如果 `@Nullable` 同时支持 `TYPE_USE` 和 `METHOD` 两个目标，那么方法签名 `@Nullable String[] f()` 会被视为 `fun f(): Array<String?>!`。
 
-For these newly supported cases, using the wrong type nullability when calling Java from Kotlin produces warnings.
-Use the `-Xtype-enhancement-improvements-strict-mode` compiler option to enable strict mode for these cases (with error reporting).
+对于这些新增支持的情况，从 Kotlin 调用 Java 时，如果类型的可空性不匹配，编译器会发出警告。使用 `-Xtype-enhancement-improvements-strict-mode` 编译器选项可为这些情况启用严格模式，将警告提升为错误。
 
-[Learn more about null-safety and platform types](java-interop.md#null-safety-and-platform-types).
+[详细了解空安全和平台类型](java-interop.md#null-safety-and-platform-types)。
 
 ## Kotlin/Native
 
-Kotlin/Native is now more performant and stable. The notable changes are:
-* [Performance improvements](#performance-improvements)
-* [Deactivation of the memory leak checker](#deactivation-of-the-memory-leak-checker)
+Kotlin/Native 的性能和稳定性都有提升。主要变化如下：
+* [性能改进](#performance-improvements)
+* [默认关闭内存泄漏检查器](#deactivation-of-the-memory-leak-checker)
 
-### Performance improvements
+### 性能改进 {id=performance-improvements}
 
-In 1.5.0, Kotlin/Native is receiving a set of performance improvements that speed up both compilation and execution.
+在 1.5.0 中，Kotlin/Native 通过多项性能改进加快了编译和运行速度。
 
-[Compiler caches](https://blog.jetbrains.com/kotlin/2020/03/kotlin-1-3-70-released/#kotlin-native) are now supported in
-debug mode for `linuxX64` (only on Linux hosts) and `iosArm64` targets. With compiler caches enabled, most debug compilations
-complete much faster, except for the first one. Measurements showed about a 200% speed increase on our test projects.
+在调试模式下，`linuxX64`（仅限 Linux 主机）和 `iosArm64` 目标现在支持[编译器缓存](https://blog.jetbrains.com/kotlin/2020/03/kotlin-1-3-70-released/#kotlin-native)。启用后，除首次编译外，大多数调试构建的编译速度都会明显提高。测试项目的测量结果显示速度提升了约 200%。
 
-To use compiler caches for new targets, opt in by adding the following lines to the project's `gradle.properties`:
-* For `linuxX64` : `kotlin.native.cacheKind.linuxX64=static`
-* For `iosArm64`: `kotlin.native.cacheKind.iosArm64=static`
+要为新支持的目标启用编译器缓存，请在项目的 `gradle.properties` 中添加相应配置：
+* 对于 `linuxX64`：`kotlin.native.cacheKind.linuxX64=static`
+* 对于 `iosArm64`：`kotlin.native.cacheKind.iosArm64=static`
 
-If you encounter any issues after enabling the compiler caches, please report them to our issue tracker [YouTrack](https://kotl.in/issue).
+如果启用编译器缓存后遇到问题，请通过问题跟踪系统 [YouTrack](https://kotl.in/issue) 报告。
 
-Other improvements speed up the execution of Kotlin/Native code:
-* Trivial property accessors are inlined.
-* `trimIndent()` on string literals is evaluated during the compilation.
+以下改进也加快了 Kotlin/Native 代码的运行速度：
+* 内联简单的属性访问器。
+* 在编译时对字符串字面量上的 `trimIndent()` 调用求值。
 
-### Deactivation of the memory leak checker
+### 默认关闭内存泄漏检查器 {id=deactivation-of-the-memory-leak-checker}
 
-The built-in Kotlin/Native memory leak checker has been disabled by default.
+Kotlin/Native 内置的内存泄漏检查器现在默认关闭。
 
-It was initially designed for internal use, and it is able to find leaks only in a limited number of cases, not all of them.
-Moreover, it later turned out to have issues that can cause application crashes. So we've decided to turn off the memory leak checker.
+此检查器最初供内部使用，只能检测有限场景下的内存泄漏。后来我们还发现，它存在可能导致应用崩溃的问题，因此决定默认关闭它。
 
-The memory leak checker can still be useful for certain cases, for example, unit testing. For these cases, you can enable
-it by adding the following line of code:
+在某些场景下，例如单元测试中，内存泄漏检查器仍然有用。可以添加以下代码来启用它：
 
 ```kotlin
 Platform.isMemoryLeakCheckerActive = true
 ```
 
-Note that enabling the checker for the application runtime is not recommended.
+不建议在应用运行时启用该检查器。
 
 ## Kotlin/JS
 
-Kotlin/JS is receiving evolutionary changes in 1.5.0. We're continuing our work on moving the [JS IR compiler backend](js-ir-compiler.md)
-towards stable and shipping other updates:
+Kotlin/JS 在 1.5.0 中继续演进。我们正在推动 [JS IR 编译器后端](js-ir-compiler.md)走向稳定，同时还带来了以下更新：
 
-* [Upgrade of webpack to version 5](#upgrade-to-webpack-5)
-* [Frameworks and libraries for the IR compiler](#frameworks-and-libraries-for-the-ir-compiler)
+* [将 webpack 升级到版本 5](#upgrade-to-webpack-5)
+* [支持 IR 编译器的框架和库](#frameworks-and-libraries-for-the-ir-compiler)
 
-### Upgrade to webpack 5
+### 升级到 webpack 5 {id=upgrade-to-webpack-5}
 
-The Kotlin/JS Gradle plugin now uses webpack 5 for browser targets instead of webpack 4. This is a major webpack upgrade
-that brings incompatible changes. If you're using a custom webpack configuration, be sure to check the [webpack 5 release notes](https://webpack.js.org/blog/2020-10-10-webpack-5-release/).
+Kotlin/JS Gradle 插件现在为浏览器目标使用 webpack 5，取代了 webpack 4。这是一次包含不兼容变更的主版本升级。如果使用自定义 webpack 配置，请务必查阅 [webpack 5 发行说明](https://webpack.js.org/blog/2020-10-10-webpack-5-release/)。
 
-[Learn more about bundling Kotlin/JS projects with webpack](js-project-setup.md#webpack-bundling).
+[详细了解如何使用 webpack 打包 Kotlin/JS 项目](js-project-setup.md#webpack-bundling)。
 
-### Frameworks and libraries for the IR compiler
+### 支持 IR 编译器的框架和库 {id=frameworks-and-libraries-for-the-ir-compiler}
 
-> The Kotlin/JS IR compiler is in [Alpha](components-stability.md). It may change incompatibly and require manual migration
->in the future. We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issues/KT).
+> Kotlin/JS IR 编译器处于 [Alpha 阶段](components-stability.md)。将来可能会出现不兼容的更改，需要手动迁移。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issues/KT) 反馈。
 >
 {style="warning"}
 
-Along with working on the IR-based backend for Kotlin/JS compiler, we encourage and help library authors to build their
-projects in `both` mode. This means they are able to produce artifacts for both Kotlin/JS compilers, therefore growing
-the ecosystem for the new compiler.
+在开发 Kotlin/JS 编译器 IR 后端的同时，我们还鼓励并帮助库作者在 `both` 模式下构建项目。该模式可以为两种 Kotlin/JS 编译器分别生成构件，促进新编译器生态系统的发展。
 
-Many well-known frameworks and libraries are already available for the IR backend: [KVision](https://kvision.io/), [fritz2](https://www.fritz2.dev/),
-[doodle](https://github.com/nacular/doodle), and others. If you're using them in your project, you can already build it
-with the IR backend and see the benefits it brings.
+许多知名框架和库已经支持 IR 后端，例如 [KVision](https://kvision.io/)、[fritz2](https://www.fritz2.dev/) 和 [doodle](https://github.com/nacular/doodle) 等。如果项目使用了这些库，就可以通过 IR 后端进行构建，体验它带来的改进。
 
-If you're writing your own library, compile it in the 'both' mode
-so that your clients can also use it with the new compiler.
+如果你正在编写自己的库，请使用 `both` 模式编译，以便用户也能搭配新编译器使用它。
 
 
 ## Kotlin Multiplatform
 
-In Kotlin 1.5.0, [choosing a testing dependency for each platform has been simplified](#simplified-test-dependencies-usage-in-multiplatform-projects)
-and it is now done automatically by the Gradle plugin.
+Kotlin 1.5.0 [简化了为各平台选择测试依赖项的过程](#simplified-test-dependencies-usage-in-multiplatform-projects)，现在由 Gradle 插件自动完成。
 
-A new [API for getting a char category is now available in multiplatform projects](#new-api-for-getting-a-char-category-now-available-in-multiplatform-code).
+多平台项目现在可以使用新的[字符类别查询 API](#new-api-for-getting-a-char-category-now-available-in-multiplatform-code)。
 
-## Standard library
+## 标准库 {id=standard-library}
 
-The standard library has received a range of changes and improvements, from stabilizing experimental parts to adding new features:
+标准库有多项变化和改进，既有实验性特性进入稳定阶段，也有新功能加入：
 
-* [Stable unsigned integer types](#stable-unsigned-integer-types)
-* [Stable locale-agnostic API for uppercase/lowercase text](#stable-locale-agnostic-api-for-upper-lowercasing-text)
-* [Stable Char-to-integer conversion API](#stable-char-to-integer-conversion-api)
-* [Stable Path API](#stable-path-api)
-* [Floored division and the mod operator](#floored-division-and-the-mod-operator)
-* [Duration API changes](#duration-api-changes)
-* [New API for getting a char category now available in multiplatform code](#new-api-for-getting-a-char-category-now-available-in-multiplatform-code)
-* [New collections function firstNotNullOf()](#new-collections-function-firstnotnullof)
-* [Strict version of String?.toBoolean()](#strict-version-of-string-toboolean)
+* [无符号整数类型进入稳定阶段](#stable-unsigned-integer-types)
+* [与区域设置无关的文本大小写转换 API 进入稳定阶段](#stable-locale-agnostic-api-for-upper-lowercasing-text)
+* [字符到整数的转换 API 进入稳定阶段](#stable-char-to-integer-conversion-api)
+* [Path API 进入稳定阶段](#stable-path-api)
+* [向下取整除法与 mod 运算符](#floored-division-and-the-mod-operator)
+* [Duration API 变更](#duration-api-changes)
+* [多平台代码支持新的字符类别查询 API](#new-api-for-getting-a-char-category-now-available-in-multiplatform-code)
+* [新增集合函数 firstNotNullOf()](#new-collections-function-firstnotnullof)
+* [String?.toBoolean() 的严格版本](#strict-version-of-string-toboolean)
 
-You can learn more about the standard library changes in [this blog post](https://blog.jetbrains.com/kotlin/2021/04/kotlin-1-5-0-rc-released).
+通过[这篇博客文章](https://blog.jetbrains.com/kotlin/2021/04/kotlin-1-5-0-rc-released)了解更多标准库变更。
 
-<video src="https://www.youtube.com/v/MyTkiT2I6-8" title="New Standard Library Features"/>
+<video src="https://www.youtube.com/v/MyTkiT2I6-8" title="标准库新特性"/>
 
-### Stable unsigned integer types
+### 无符号整数类型进入稳定阶段 {id=stable-unsigned-integer-types}
 
-The `UInt`, `ULong`, `UByte`, `UShort` unsigned integer types are now [Stable](components-stability.md). The same goes
-for operations on these types, ranges, and progressions of them. Unsigned arrays and operations on them remain in Beta.
+`UInt`、`ULong`、`UByte` 和 `UShort` 无符号整数类型现已[稳定](components-stability.md)。这些类型上的运算以及相应的区间和数列也已稳定。无符号数组及其操作仍处于 Beta 阶段。
 
-[Learn more about unsigned integer types](unsigned-integer-types.md).
+[详细了解无符号整数类型](unsigned-integer-types.md)。
 
-### Stable locale-agnostic API for upper/lowercasing text
+### 与区域设置无关的文本大小写转换 API 进入稳定阶段 {id=stable-locale-agnostic-api-for-upper-lowercasing-text}
 
-This release brings a new locale-agnostic API for uppercase/lowercase text conversion. It provides an alternative to the
-`toLowerCase()`, `toUpperCase()`, `capitalize()`, and `decapitalize()` API functions, which are locale-sensitive.
-The new API helps you avoid errors due to different locale settings.
+本次发布引入了不受区域设置影响的文本大小写转换 API。它可以替代受区域设置影响的 `toLowerCase()`、`toUpperCase()`、`capitalize()` 和 `decapitalize()` 函数，帮助你避免因区域设置不同而出现错误。
 
-Kotlin 1.5.0 provides the following fully [Stable](components-stability.md) alternatives:
+Kotlin 1.5.0 提供了以下已完全[稳定](components-stability.md)的替代方案：
 
-* For `String` functions:
+* 对于 `String` 函数：
 
-  |**Earlier versions**|**1.5.0 alternative**|
+  |**早期版本**|**1.5.0 中的替代方案**|
   | --- | --- |
   |`String.toUpperCase()`|`String.uppercase()`|
   |`String.toLowerCase()`|`String.lowercase()`|
   |`String.capitalize()`|`String.replaceFirstChar { it.uppercase() }`|
   |`String.decapitalize()`|`String.replaceFirstChar { it.lowercase() }`|
 
-* For `Char` functions:
+* 对于 `Char` 函数：
 
-  |**Earlier versions**|**1.5.0 alternative**|
+  |**早期版本**|**1.5.0 中的替代方案**|
   | --- | --- |
   |`Char.toUpperCase()`|`Char.uppercaseChar(): Char`<br/>`Char.uppercase(): String`|
   |`Char.toLowerCase()`|`Char.lowercaseChar(): Char`<br/>`Char.lowercase(): String`|
   |`Char.toTitleCase()`|`Char.titlecaseChar(): Char`<br/>`Char.titlecase(): String`|
 
-> For Kotlin/JVM, there are also overloaded `uppercase()`, `lowercase()`, and `titlecase()` functions with an explicit
-> `Locale` parameter.
+> Kotlin/JVM 还提供了显式接受 `Locale` 形参的 `uppercase()`、`lowercase()` 和 `titlecase()` 重载。
 >
 {style="note"}
 
-The old API functions are marked as deprecated and will be removed in a future release.
+旧 API 函数已标记为弃用，将在后续版本中移除。
 
-See the full list of changes to the text processing functions in [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/stdlib/locale-agnostic-case-conversions.md).
+文本处理函数的完整变更列表见 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/stdlib/locale-agnostic-case-conversions.md)。
 
-### Stable char-to-integer conversion API
+### 字符到整数的转换 API 进入稳定阶段 {id=stable-char-to-integer-conversion-api}
 
-Starting from Kotlin 1.5.0, new char-to-code and char-to-digit conversion functions are [Stable](components-stability.md).
-These functions replace the current API functions, which were often confused with the similar string-to-Int conversion.
+从 Kotlin 1.5.0 开始，将字符转换为编码值或数字值的新函数已[稳定](components-stability.md)。这些函数取代了旧 API，后者很容易与字符串到整数的转换混淆。
 
-The new API removes this naming confusion, making the code behavior more transparent and unambiguous.
+新 API 通过更明确的命名消除了这种混淆，使代码行为一目了然。
 
-This release introduces `Char` conversions that are divided into the following sets of clearly named functions:
+此版本引入的 `Char` 转换函数按用途分为以下几组：
 
-* Functions to get the integer code of `Char` and to construct `Char` from the given code:
+* 获取 `Char` 的整数编码值，或根据给定编码值构造 `Char`：
 
  ```kotlin
  fun Char(code: Int): Char
@@ -394,28 +358,26 @@ This release introduces `Char` conversions that are divided into the following s
  val Char.code: Int
  ```
 
-* Functions to convert `Char` to the numeric value of the digit it represents:
+* 将 `Char` 转换为它所表示的数字的值：
 
  ```kotlin
  fun Char.digitToInt(radix: Int): Int
  fun Char.digitToIntOrNull(radix: Int): Int?
  ```
 
-* An extension function for `Int` to convert the non-negative single digit it represents to the corresponding `Char` representation:
+* 使用 `Int` 的扩展函数，将非负的一位数转换为对应的 `Char`：
 
  ```kotlin
  fun Int.digitToChar(radix: Int): Char
  ```
 
-The old conversion APIs, including `Number.toChar()` with its implementations (all except `Int.toChar()`) and `Char` extensions for conversion to a
-numeric type, like `Char.toInt()`, are now deprecated.
+旧版转换 API 现已弃用，包括 `Number.toChar()` 及其各个实现（`Int.toChar()` 除外），以及 `Char.toInt()` 等将 `Char` 转换为数值类型的扩展函数。
 
-[Learn more about the char-to-integer conversion API in KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/stdlib/char-int-conversions.md).
+[在 KEEP 提案中详细了解字符到整数的转换 API](https://github.com/Kotlin/KEEP/blob/master/proposals/stdlib/char-int-conversions.md)。
 
-### Stable Path API
+### Path API 进入稳定阶段 {id=stable-path-api}
 
-The [experimental Path API](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.io.path/java.nio.file.-path/) with extensions
-for `java.nio.file.Path` is now [Stable](components-stability.md).
+包含 `java.nio.file.Path` 扩展的[实验性 Path API](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.io.path/java.nio.file.-path/) 现已[稳定](components-stability.md)。
 
 ```kotlin
 // construct path with the div (/) operator
@@ -426,20 +388,17 @@ val subDir = baseDir / "subdirectory"
 val kotlinFiles: List<Path> = Path("/home/user").listDirectoryEntries("*.kt")
 ```
 
-[Learn more about the Path API](whatsnew1420.md#extensions-for-java-nio-file-path).
+[详细了解 Path API](whatsnew1420.md#extensions-for-java-nio-file-path)。
 
-### Floored division and the mod operator
+### 向下取整除法与 mod 运算符 {id=floored-division-and-the-mod-operator}
 
-New operations for modular arithmetics have been added to the standard library:
-* `floorDiv()` returns the result of [floored division](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions). It is available for integer types.
-* `mod()` returns the remainder of floored division (_modulus_). It is available for all numeric types.
+标准库新增了以下模运算相关操作：
+* `floorDiv()` 返回[向下取整除法](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions)的结果，适用于整数类型。
+* `mod()` 返回向下取整除法的余数（即取模结果），适用于所有数值类型。
 
-These operations look quite similar to the existing [division of integers](numbers.md#operations-on-numbers) and [rem()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-int/rem.html)
-function (or the `%`operator), but they work differently on negative numbers:
-* `a.floorDiv(b)` differs from a regular `/` in that `floorDiv` rounds the result down (towards the lesser integer),
-  whereas `/` truncates the result to the integer closer to 0.
-* `a.mod(b)` is the difference between `a` and `a.floorDiv(b) * b`. It's either zero or has the same sign as `b`,
-  while `a % b` can have a different one.
+这些操作与已有的[整数除法](numbers.md#integer-division)和 [rem()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-int/rem.html) 函数（或 `%` 运算符）看起来十分相似，但处理负数时行为有所不同：
+* `a.floorDiv(b)` 将结果向下取整（朝更小的整数方向），而普通的 `/` 则将结果向零截断。
+* `a.mod(b)` 等于 `a` 减去 `a.floorDiv(b) * b`。结果要么为零，要么与 `b` 同号，而 `a % b` 可能与 `b` 异号。
 
 ```kotlin
 fun main() {
@@ -454,22 +413,17 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5"}
 
-### Duration API changes
+### Duration API 变更 {id=duration-api-changes}
 
-> The Duration API is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> Use it only for evaluation purposes. We would appreciate hearing your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issues/KT).
+> Duration API 处于[实验阶段](components-stability.md)，随时可能更改或移除。请仅用于评估，欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issues/KT) 反馈。
 >
 {style="warning"}
 
-There is an experimental [Duration](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/) class for representing
-duration amounts in different time units. In 1.5.0, the Duration API has received the following changes:
+实验性的 [Duration](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/) 类可以用不同的时间单位表示时长。在 1.5.0 中，Duration API 有以下变化：
 
-* Internal value representation now uses `Long` instead of `Double` to provide better precision.
-* There is a new API for conversion to a particular time unit in `Long`. It comes to replace the old API, which operates
-  with `Double` values and is now deprecated. For example, [`Duration.inWholeMinutes`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/in-whole-minutes.html) returns the value of the duration
-  expressed as `Long` and replaces `Duration.inMinutes`.
-* There are new companion functions for constructing a `Duration` from a number. For example, [`Duration.seconds(Int)`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/seconds.html)
-  creates a `Duration` object representing an integer number of seconds. Old extension properties like `Int.seconds` are now deprecated.
+* 内部表示从 `Double` 改为 `Long`，提高了精度。
+* 新增 API，可将时长转换为以特定时间单位表示的 `Long` 值。原来使用 `Double` 值的 API 已弃用。例如，[`Duration.inWholeMinutes`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/in-whole-minutes.html) 以 `Long` 类型返回时长包含的整分钟数，取代了 `Duration.inMinutes`。
+* 新增伴生对象函数，用于根据数值构造 `Duration`。例如，[`Duration.seconds(Int)`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/-duration/seconds.html) 创建表示整数秒数的 `Duration` 对象。`Int.seconds` 等旧扩展属性已弃用。
 
 ```kotlin
 import kotlin.time.Duration
@@ -485,12 +439,11 @@ fun main() {
 ```
 {validate="false"}
 
-### New API for getting a char category now available in multiplatform code
+### 多平台代码支持新的字符类别查询 API {id=new-api-for-getting-a-char-category-now-available-in-multiplatform-code}
 
-Kotlin 1.5.0 introduces the new API for getting a character's category according to Unicode in multiplatform projects.
-Several functions are now available in all the platforms and in the common code.
+Kotlin 1.5.0 为多平台项目引入了按 Unicode 标准查询字符类别的新 API。以下函数现在可以在所有平台及公共代码中使用。
 
-Functions for checking whether a char is a letter or a digit:
+判断字符是否为字母或数字的函数：
 * [`Char.isDigit()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/is-digit.html)
 * [`Char.isLetter()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/is-letter.html)
 * [`Char.isLetterOrDigit()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/is-letter-or-digit.html)
@@ -507,7 +460,7 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5"}
 
-Functions for checking the case of a char:
+检查字符大小写的函数：
 * [`Char.isLowerCase()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/is-lower-case.html)
 * [`Char.isUpperCase()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/is-upper-case.html)
 * [`Char.isTitleCase()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/is-title-case.html)
@@ -524,23 +477,17 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5"}
 
-Some other functions:
+其他函数：
 * [`Char.isDefined()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/is-defined.html)
 * [`Char.isISOControl()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/is-i-s-o-control.html)
 
-The property [`Char.category`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/category.html) and its return type
-enum class [`CharCategory`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-char-category/), which indicates
-a char's general category according to Unicode, are now also available in multiplatform projects.
+多平台项目现在还支持 [`Char.category`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/category.html) 属性及其返回类型，即枚举类 [`CharCategory`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-char-category/)。该枚举类表示 Unicode 标准定义的字符通用类别。
 
-[Learn more about characters](characters.md).
+[详细了解字符](characters.md)。
 
-### New collections function firstNotNullOf()
+### 新增集合函数 firstNotNullOf() {id=new-collections-function-firstnotnullof}
 
-The new [`firstNotNullOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/first-not-null-of.html) and [`firstNotNullOfOrNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/first-not-null-of-or-null.html)
-functions combine [`mapNotNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/map-not-null.html)
-with [`first()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/first.html) or [`firstOrNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/first-or-null.html).
-They map the original collection with the custom selector function and return the first non-null value. If there is no such value,
-`firstNotNullOf()` throws an exception, and `firstNotNullOfOrNull()` returns null.
+新函数 [`firstNotNullOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/first-not-null-of.html) 和 [`firstNotNullOfOrNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/first-not-null-of-or-null.html) 分别将 [`mapNotNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/map-not-null.html) 与 [`first()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/first.html) 或 [`firstOrNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/first-or-null.html) 结合起来。它们依次对原集合的元素应用自定义选择器函数，并返回第一个非空结果。如果不存在非空结果，`firstNotNullOf()` 会抛出异常，`firstNotNullOfOrNull()` 则返回 `null`。
 
 ```kotlin
 fun main() {
@@ -553,11 +500,11 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5"}
 
-### Strict version of String?.toBoolean()
+### String?.toBoolean() 的严格版本 {id=strict-version-of-string-toboolean}
 
-Two new functions introduce case-sensitive strict versions of the existing [String?.toBoolean()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/to-boolean.html):
-* [`String.toBooleanStrict()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/to-boolean-strict.html) throws an exception for all inputs except the literals `true` and `false`.
-* [`String.toBooleanStrictOrNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/to-boolean-strict-or-null.html) returns null for all inputs except the literals `true` and `false`.
+以下两个新函数是现有 [String?.toBoolean()](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/to-boolean.html) 的严格版本，区分大小写：
+* [`String.toBooleanStrict()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/to-boolean-strict.html) 在输入为 `"true"` 和 `"false"` 以外的字符串时抛出异常。
+* [`String.toBooleanStrictOrNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/to-boolean-strict-or-null.html) 在输入为 `"true"` 和 `"false"` 以外的字符串时返回 `null`。
 
 ```kotlin
 fun main() {
@@ -570,34 +517,31 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5"}
 
-## kotlin-test library
-The [kotlin-test](https://kotlinlang.org/api/latest/kotlin.test/) library introduces some new features:
-* [Simplified test dependencies usage in multiplatform projects](#simplified-test-dependencies-usage-in-multiplatform-projects)
-* [Automatic selection of a testing framework for Kotlin/JVM source sets](#automatic-selection-of-a-testing-framework-for-kotlin-jvm-source-sets)
-* [Assertion function updates](#assertion-function-updates)
+## kotlin-test 库 {id=kotlin-test-library}
+[kotlin-test](https://kotlinlang.org/api/latest/kotlin.test/) 库新增了以下特性：
+* [简化多平台项目中测试依赖项的使用](#simplified-test-dependencies-usage-in-multiplatform-projects)
+* [为 Kotlin/JVM 源码集自动选择测试框架](#automatic-selection-of-a-testing-framework-for-kotlin-jvm-source-sets)
+* [断言函数更新](#assertion-function-updates)
 
-### Simplified test dependencies usage in multiplatform projects
+### 简化多平台项目中测试依赖项的使用 {id=simplified-test-dependencies-usage-in-multiplatform-projects}
 
-Now you can use the `kotlin-test` dependency to add dependencies for testing in the `commonTest` source set, and the 
-Gradle plugin will infer the corresponding platform dependencies for each test source set:
-* `kotlin-test-junit` for JVM source sets, see [automatic choice of a testing framework for Kotlin/JVM source sets](#automatic-selection-of-a-testing-framework-for-kotlin-jvm-source-sets)
-* `kotlin-test-js` for Kotlin/JS source sets
-* `kotlin-test-common` and `kotlin-test-annotations-common` for common source sets
-* No extra artifact for Kotlin/Native source sets
+现在，只需在 `commonTest` 源码集中添加 `kotlin-test` 依赖项，Gradle 插件就会为各个测试源码集推断出相应的平台依赖项：
+* JVM 源码集使用 `kotlin-test-junit`，参阅[为 Kotlin/JVM 源码集自动选择测试框架](#automatic-selection-of-a-testing-framework-for-kotlin-jvm-source-sets)。
+* Kotlin/JS 源码集使用 `kotlin-test-js`。
+* 公共源码集使用 `kotlin-test-common` 和 `kotlin-test-annotations-common`。
+* Kotlin/Native 源码集无需额外构件。
 
-Additionally, you can use the `kotlin-test` dependency in any shared or platform-specific source set.
+此外，任何共享源码集或平台专用源码集都可以使用 `kotlin-test` 依赖项。
 
-An existing kotlin-test setup with explicit dependencies will continue to work both in Gradle and in Maven.
+已有的显式声明依赖项的 kotlin-test 配置在 Gradle 和 Maven 中仍然有效。
 
-Learn more about [setting dependencies on test libraries](gradle-configure-project.md#set-dependencies-on-test-libraries).
+详细了解[如何设置测试库依赖项](gradle-configure-project.md#set-dependencies-on-test-libraries)。
 
-### Automatic selection of a testing framework for Kotlin/JVM source sets
+### 为 Kotlin/JVM 源码集自动选择测试框架 {id=automatic-selection-of-a-testing-framework-for-kotlin-jvm-source-sets}
 
-The Gradle plugin now chooses and adds a dependency on a testing framework automatically. All you need to do is add
-the dependency `kotlin-test` in the common source set.
+Gradle 插件现在会自动选择测试框架并添加相应的依赖项。只需在公共源码集中添加 `kotlin-test` 依赖项即可。
 
-Gradle uses JUnit 4 by default. Therefore, the `kotlin("test")` dependency resolves to the variant for JUnit 4, 
-namely `kotlin-test-junit`:
+Gradle 默认使用 JUnit 4。因此，`kotlin("test")` 依赖项会解析为 JUnit 4 对应的变体，即 `kotlin-test-junit`：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -634,8 +578,7 @@ kotlin {
 </tab>
 </tabs>
 
-You can choose JUnit 5 or TestNG by calling [`useJUnitPlatform()`](https://docs.gradle.org/current/javadoc/org/gradle/api/tasks/testing/Test.html#useJUnitPlatform)
-or [`useTestNG()`](https://docs.gradle.org/current/javadoc/org/gradle/api/tasks/testing/Test.html#useTestNG) in the test task:
+可以在测试任务中调用 [`useJUnitPlatform()`](https://docs.gradle.org/current/javadoc/org/gradle/api/tasks/testing/Test.html#useJUnitPlatform) 或 [`useTestNG()`](https://docs.gradle.org/current/javadoc/org/gradle/api/tasks/testing/Test.html#useTestNG) 来选择 JUnit 5 或 TestNG：
 
 ```groovy
 tasks {
@@ -649,20 +592,19 @@ tasks {
 }
 ```
 
-You can disable automatic testing framework selection by adding the line `kotlin.test.infer.jvm.variant=false`
-to the project's `gradle.properties`.
+要禁用自动选择测试框架的功能，请在项目的 `gradle.properties` 中添加 `kotlin.test.infer.jvm.variant=false`。
 
-Learn more about [setting dependencies on test libraries](gradle-configure-project.md#set-dependencies-on-test-libraries).
+详细了解[如何设置测试库依赖项](gradle-configure-project.md#set-dependencies-on-test-libraries)。
 
-###  Assertion function updates
+### 断言函数更新 {id=assertion-function-updates}
 
-This release brings new assertion functions and improves the existing ones.
+本次发布新增了一些断言函数，并改进了现有函数。
 
-The `kotlin-test` library now has the following features:
+`kotlin-test` 库现在支持以下功能：
 
-* **Checking the type of a value**
+* **检查值的类型**
 
-  You can use the new `assertIs<T>` and `assertIsNot<T>` to check the type of a value:
+  可以使用新增的 `assertIs<T>` 和 `assertIsNot<T>` 检查值的类型：
 
   ```kotlin
   @Test
@@ -674,11 +616,11 @@ The `kotlin-test` library now has the following features:
   }
   ```
 
-  Because of type erasure, this assert function only checks whether the `value` is of the `List` type in the following example and doesn't check whether it's a list of the particular `String` element type:  `assertIs<List<String>>(value)`.
+  由于类型擦除，`assertIs<List<String>>(value)` 只会检查 `value` 是否为 `List` 类型，无法检查列表元素的类型是否为 `String`。
 
-* **Comparing the container content for arrays, sequences, and arbitrary iterables**
+* **比较数组、序列和任意可迭代对象的内容**
 
-  There is a new set of overloaded `assertContentEquals()` functions for comparing content for different collections that don't implement [structural equality](equality.md#structural-equality):
+  新增了一组 `assertContentEquals()` 重载，用于比较未实现[结构相等性](equality.md#structural-equality)的各类集合的内容：
 
   ```kotlin
   @Test
@@ -689,9 +631,9 @@ The `kotlin-test` library now has the following features:
   }
   ```
 
-* **New overloads to `assertEquals()` and `assertNotEquals()` for `Double` and `Float` numbers**
+* **为 `Double` 和 `Float` 新增 `assertEquals()` 与 `assertNotEquals()` 重载**
 
-  There are new overloads for the `assertEquals()` function that make it possible to compare two `Double` or `Float` numbers with absolute precision. The precision value is specified as the third parameter of the function:
+  新增的 `assertEquals()` 重载可以在指定的绝对误差范围内比较两个 `Double` 或 `Float` 数值。函数的第三个参数指定允许的绝对误差：
 
   ```kotlin
    @Test
@@ -705,10 +647,9 @@ The `kotlin-test` library now has the following features:
   }
   ```
 
-* **New functions for checking the content of collections and elements**
+* **新增检查集合及其他对象所含内容的函数**
 
-  You can now check whether the collection or element contains something with the `assertContains()` function.
-  You can use it with Kotlin collections and elements that have the `contains()` operator, such as `IntRange`, `String`, and others:
+  现在可以使用 `assertContains()` 判断集合或其他对象是否包含指定内容。此函数适用于 Kotlin 集合，以及 `IntRange`、`String` 等支持 `contains()` 运算符的类型：
 
   ```kotlin
   @Test
@@ -720,9 +661,9 @@ The `kotlin-test` library now has the following features:
   }
   ```
 
-* **`assertTrue()`, `assertFalse()`, `expect()` functions are now inline**
+* **`assertTrue()`、`assertFalse()` 和 `expect()` 现在是内联函数**
 
-  From now on, you can use these as inline functions, so it's possible to call [suspend functions](composing-suspending-functions.md) inside a lambda expression:
+  这些函数现在支持内联，因此可以在传入的 lambda 表达式中调用[挂起函数](composing-suspending-functions.md)：
 
   ```kotlin
   @Test
@@ -734,62 +675,55 @@ The `kotlin-test` library now has the following features:
   }
   ```
 
-## kotlinx libraries
+## kotlinx 系列库 {id=kotlinx-libraries}
 
-Along with Kotlin 1.5.0, we are releasing new versions of the kotlinx libraries:
+与 Kotlin 1.5.0 一同发布的还有以下 kotlinx 库的新版本：
 * `kotlinx.coroutines` [1.5.0-RC](#coroutines-1-5-0-rc)
 * `kotlinx.serialization` [1.2.1](#serialization-1-2-1)
 * `kotlinx-datetime` [0.2.0](#datetime-0-2-0)
 
-### Coroutines 1.5.0-RC
+### 协程 1.5.0-RC {id=coroutines-1-5-0-rc}
 
-`kotlinx.coroutines` [1.5.0-RC](https://github.com/Kotlin/kotlinx.coroutines/releases/tag/1.5.0-RC) is here with:
-* [New channels API](channels.md)
-* Stable [reactive integrations](async-programming.md#reactive-extensions)
-* And more
+`kotlinx.coroutines` [1.5.0-RC](https://github.com/Kotlin/kotlinx.coroutines/releases/tag/1.5.0-RC) 带来了以下更新：
+* [新的通道 API](channels.md)
+* 响应式集成进入稳定阶段
+* 其他改进
 
-Starting with Kotlin 1.5.0, [experimental coroutines](whatsnew14.md#exclusion-of-the-deprecated-experimental-coroutines)
-are disabled and the `-Xcoroutines=experimental` flag is no longer supported.
+从 Kotlin 1.5.0 开始，[实验性协程](whatsnew14.md#exclusion-of-the-deprecated-experimental-coroutines)已禁用，`-Xcoroutines=experimental` 标志也不再受支持。
 
-Learn more in the [changelog](https://github.com/Kotlin/kotlinx.coroutines/releases/tag/1.5.0-RC) and the
-[`kotlinx.coroutines` 1.5.0 release blog post](https://blog.jetbrains.com/kotlin/2021/05/kotlin-coroutines-1-5-0-released/).
+详情请参阅[变更日志](https://github.com/Kotlin/kotlinx.coroutines/releases/tag/1.5.0-RC)和 [`kotlinx.coroutines` 1.5.0 发布公告](https://blog.jetbrains.com/kotlin/2021/05/kotlin-coroutines-1-5-0-released/)。
 
 <video src="https://www.youtube.com/v/EVLnWOcR0is" title="kotlinx.coroutines 1.5.0"/>
 
-### Serialization 1.2.1
+### 序列化 1.2.1 {id=serialization-1-2-1}
 
-`kotlinx.serialization` [1.2.1](https://github.com/Kotlin/kotlinx.serialization/releases/tag/v1.2.1) is here with:
-* Improvements to JSON serialization performance
-* Support for multiple names in JSON serialization
-* Experimental .proto schema generation from `@Serializable` classes
-* And more
+`kotlinx.serialization` [1.2.1](https://github.com/Kotlin/kotlinx.serialization/releases/tag/v1.2.1) 带来了以下更新：
+* 提升 JSON 序列化性能
+* JSON 序列化支持多个名称
+* 实验性支持从带有 `@Serializable` 注解的类生成 .proto 模式定义
+* 其他改进
 
-Learn more in the [changelog](https://github.com/Kotlin/kotlinx.serialization/releases/tag/v1.2.1) and the
-[`kotlinx.serialization` 1.2.1 release blog post](https://blog.jetbrains.com/kotlin/2021/05/kotlinx-serialization-1-2-released/).
+详情请参阅[变更日志](https://github.com/Kotlin/kotlinx.serialization/releases/tag/v1.2.1)和 [`kotlinx.serialization` 1.2.1 发布公告](https://blog.jetbrains.com/kotlin/2021/05/kotlinx-serialization-1-2-released/)。
 
 <video src="https://www.youtube.com/v/698I_AH8h6s" title="kotlinx.serialization 1.2.1"/>
 
-### dateTime 0.2.0
+### 日期与时间 0.2.0 {id=datetime-0-2-0}
 
-`kotlinx-datetime` [0.2.0](https://github.com/Kotlin/kotlinx-datetime/releases/tag/v0.2.0) is here with:
-* `@Serializable` Datetime objects
-* Normalized API of `DateTimePeriod` and `DatePeriod`
-* And more
+`kotlinx-datetime` [0.2.0](https://github.com/Kotlin/kotlinx-datetime/releases/tag/v0.2.0) 带来了以下更新：
+* 日期时间对象支持 `@Serializable` 注解
+* 规范化 `DateTimePeriod` 和 `DatePeriod` 的 API
+* 其他改进
 
-Learn more in the [changelog](https://github.com/Kotlin/kotlinx-datetime/releases/tag/v0.2.0) and the
-[`kotlinx-datetime` 0.2.0 release blog post](https://blog.jetbrains.com/kotlin/2021/05/kotlinx-datetime-0-2-0-is-out/).
+详情请参阅[变更日志](https://github.com/Kotlin/kotlinx-datetime/releases/tag/v0.2.0)和 [`kotlinx-datetime` 0.2.0 发布公告](https://blog.jetbrains.com/kotlin/2021/05/kotlinx-datetime-0-2-0-is-out/)。
 
-## Migrating to Kotlin 1.5.0
+## 迁移到 Kotlin 1.5.0 {id=migrating-to-kotlin-150}
 
-IntelliJ IDEA and Android Studio will suggest updating the Kotlin plugin to 1.5.0 once it is available.
+Kotlin 插件 1.5.0 可用后，IntelliJ IDEA 和 Android Studio 会提示你更新插件。
 
-To migrate existing projects to Kotlin 1.5.0, just change the Kotlin version to `1.5.0` and re-import your Gradle or Maven
-project. [Learn how to update to Kotlin 1.5.0](releases.md#update-to-a-new-kotlin-version).
+要将现有项目迁移到 Kotlin 1.5.0，只需将 Kotlin 版本改为 `1.5.0`，然后重新导入 Gradle 或 Maven 项目。[了解如何更新到 Kotlin 1.5.0](releases.md#update-to-a-new-kotlin-version)。
 
-To start a new project with Kotlin 1.5.0, update the Kotlin plugin and run the Project Wizard from **File** | **New** |
-**Project**.
+要使用 Kotlin 1.5.0 创建新项目，请更新 Kotlin 插件，然后通过 **File** | **New** | **Project** 启动项目向导。
 
-The new command-line compiler is available for downloading on the [GitHub release page](https://github.com/JetBrains/kotlin/releases/tag/v1.5.0).
+可以从 [GitHub 发布页面](https://github.com/JetBrains/kotlin/releases/tag/v1.5.0)下载新版命令行编译器。
 
-Kotlin 1.5.0 is a [feature release](kotlin-evolution-principles.md#language-and-tooling-releases) and therefore can
-bring incompatible changes to the language. Find the detailed list of such changes in the [Compatibility Guide for Kotlin 1.5](compatibility-guide-15.md).
+Kotlin 1.5.0 是一个功能版本，可能引入不兼容的语言变更。详细列表请参阅 [Kotlin 1.5 兼容性指南](compatibility-guide-15.md)。

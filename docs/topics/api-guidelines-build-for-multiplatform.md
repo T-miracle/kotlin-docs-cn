@@ -1,88 +1,71 @@
-[//]: # (title: Building a Kotlin library for multiplatform)
+[//]: # (title: 构建多平台 Kotlin 库)
 
-When creating a Kotlin library, consider building and [publishing it with support for Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-publish-lib-setup.html).
-This broadens the target audience of your library, making it compatible with projects targeting multiple platforms.
+创建 Kotlin 库时，可以考虑构建并[发布支持 Kotlin Multiplatform 的版本](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-publish-lib-setup.html)。这样，面向多个平台的项目也能使用你的库，从而扩大库的用户群。
 
-The following sections provide guidelines to help you build a Kotlin Multiplatform library effectively.
-
-## Maximize your reach
-
-To make your library available to the largest number of projects as a dependency,
-aim to support as many [target platforms](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-dsl-reference.html#targets) of Kotlin Multiplatform as possible.
-
-If your library doesn't support the platforms used by a multiplatform project,
-whether it's a library or an application, it becomes difficult for that project to depend on your library.
-In that case, projects can use your library for some platforms and need to implement separate solutions for others,
-or they will choose an alternative library altogether that supports all their platforms.
-
-To streamline artifact production, use [cross-compilation](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-publish-lib-setup.html#host-requirements) to publish Kotlin Multiplatform libraries from any host.
-This allows you to generate `.klib` artifacts for Apple targets without an Apple machine.
-
-> For Kotlin/Native targets, consider using a [tiered approach](native-target-support.md#for-library-authors) to support all possible targets.
->
-{style="note"}
-
-## Design APIs for use from common code
-
-When creating a library, design the APIs to be usable from common Kotlin code, instead of writing platform-specific implementations.
-
-Provide reasonable default configurations when possible and include platform-specific configuration options.
-Good defaults allow users to use the library's APIs from common Kotlin code, without the need to write platform-specific implementations to configure the library.
-
-Place APIs in the broadest relevant source set using the following priority:
-
-* **The `commonMain` source set:** APIs in the `commonMain` source set are available to all platforms the library supports. Aim to place most of your library's API here.
-* **Intermediate source sets:** If some platforms don't support certain APIs, use [intermediate source sets](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-discover-project.html#intermediate-source-sets) to target specific platforms.
-For example, you can create a `concurrent` source set for targets that support multi-threading or a `nonJvm` source set for all non-JVM targets.
-* **Platform-specific source sets:** For platform-specific APIs, use source sets like `androidMain`.
-
-> To learn more about the source sets of Kotlin Multiplatform projects, see [Hierarchical project structure](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-hierarchy.html).
+> 在 [klibs.io](https://klibs.io/) 上，你可以按使用场景和目标平台查找现有的 Kotlin Multiplatform 库。
 >
 {style="tip"}
 
-## Ensure consistent behavior across platforms
+以下建议有助于你高效地构建 Kotlin Multiplatform 库。
 
-To ensure your library behaves consistently on all supported platforms,
-APIs in a multiplatform library should accept the same range of valid inputs, perform the same actions,
-and return the same results across all platforms.
-Similarly, the library should treat invalid inputs uniformly and report errors or throw exceptions consistently on all platforms.
+## 覆盖更多平台 {id=maximize-your-reach}
 
-Inconsistent behavior makes the library difficult to use and forces users to add conditional logic in common code to manage platform-specific differences.
+要让尽可能多的项目能将你的库用作依赖项，请尽量支持更多 Kotlin Multiplatform [目标平台](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-dsl-reference.html#targets)。
 
-You can use [`expect` and `actual` declarations](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-expect-actual.html) to declare functions in common code with
-platform-specific implementations that have full access to the native APIs of each platform.
-These implementations must also have the same behavior to ensure that they can be used reliably from common code.
+如果你的库只支持某个多平台项目所面向的部分平台，无论这个项目本身是库还是应用，都很难直接依赖你的库。项目可能只在部分平台上使用你的库，为其他平台单独实现解决方案，也可能直接改用一个支持全部目标平台的库。
 
-When APIs behave consistently across platforms, they only need to be documented once in the `commonMain` source set.
+为了简化构件生成流程，可以通过[交叉编译](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-publish-lib-setup.html#host-requirements)从任意主机发布 Kotlin Multiplatform 库。这样，即使没有 Apple 设备，也能为 Apple 目标平台生成 `.klib` 构件。
 
-> If platform differences are unavoidable, such as when one platform
-> supports a broader set of inputs, minimize them where possible. For example, you might not want to limit one platform's functionality to match the others. In such cases, clearly document the specific differences.
+> 对于 Kotlin/Native，可以考虑采用[分级支持策略](native-target-support.md#for-library-authors)，尽可能覆盖所有目标平台。
 >
-> {style=”note”}
+{style="note"}
 
-## Test on all platforms
+## 设计可在通用代码中使用的 API {id=design-apis-for-use-from-common-code}
 
-Multiplatform libraries can have [multiplatform tests](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-run-tests.html) written in common code that runs on all platforms.
-Executing this common test suite regularly on your supported platforms can ensure that the library behaves correctly and consistently.
+设计库的 API 时，要让用户可以直接从 Kotlin 通用代码调用 API，避免要求用户为每个平台单独编写实现。
 
-Regularly testing Kotlin/Native targets across all published platforms can be challenging.
-However, to ensure broader compatibility, consider publishing the library for all the targets it can support, using a [tiered method](native-target-support.md#for-library-authors) when testing compatibility.
+尽量提供合理的默认配置，同时提供平台专属的配置选项。默认值选择得当，用户就能在 Kotlin 通用代码中使用库的 API，无需为配置库而编写平台专属代码。
 
-Use the [`kotlin-test`](https://kotlinlang.org/api/latest/kotlin.test/) library to write tests in common code and execute them with platform-specific test runners.
+按以下优先顺序选择适用范围最广的源码集来放置 API。
 
-## Consider non-Kotlin users
+* **`commonMain` 源码集**。库支持的所有平台都能使用这里的 API。尽量将库的大部分 API 放在这里。
+* **中间源码集**。如果部分平台不支持某些 API，可以使用[中间源码集](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-discover-project.html#intermediate-source-sets)指定适用的平台。例如，为支持多线程的目标平台创建 `concurrent` 源码集，或为所有非 JVM 目标平台创建 `nonJvm` 源码集。
+* **平台专属源码集**。平台专属 API 应放在 `androidMain` 等对应的源码集中。
 
-Kotlin Multiplatform offers interoperability with native APIs and languages across its supported target platforms.
-When creating a Kotlin Multiplatform library, consider whether users might need to use your library's types and declarations
-from languages other than Kotlin.
+> 有关 Kotlin Multiplatform 项目源码集的详细信息，请参阅[分层项目结构](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-hierarchy.html)。
+>
+{style="tip"}
 
-For example, if some types from your library will be exposed to Swift code through interoperability,
-design those types to be easily accessible from Swift.
-The [Kotlin-Swift interopedia](https://github.com/kotlin-hands-on/kotlin-swift-interopedia) provides useful insights into how Kotlin APIs appear when called from Swift.
+## 确保各平台行为一致 {id=ensure-consistent-behavior-across-platforms}
 
-## Promote your library
+多平台库的 API 应在所有受支持的平台上接受相同范围的有效输入，执行相同操作并返回相同结果。对于无效输入，库也应采用统一的处理方式，在各平台上一致地报告错误或抛出异常。
 
-Your library can be featured on the [JetBrains' search platform](https://klibs.io/).
-It's designed to make it easy to look for Kotlin Multiplatform libraries based on their target platforms.
+平台间的行为差异会增加库的使用难度，迫使用户在通用代码中添加条件判断来处理这些差异。
 
-Libraries that meet the criteria are added automatically. For more information on how to add your library, see [FAQ](https://klibs.io/faq).
+使用 [`expect` 和 `actual` 声明](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-expect-actual.html)，可以在通用代码中声明函数，再为各平台提供能充分访问该平台原生 API 的实现。这些实现也必须保持行为一致，通用代码才能可靠地使用它们。
+
+只要 API 在各平台上的行为一致，你就只需在 `commonMain` 源码集中为它编写一份文档。
+
+> 如果平台差异无法避免，请尽量缩小差异。例如，某个平台可能支持更广泛的输入，你也许希望保留这一能力。遇到这种情况，请在文档中明确说明具体差异。
+>
+{style="note"}
+
+## 在所有平台上测试 {id=test-on-all-platforms}
+
+你可以在通用代码中编写能在所有平台上运行的[多平台测试](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-run-tests.html)。定期在各个受支持的平台上运行这套通用测试，有助于确保库的行为正确且一致。
+
+在发布库的所有平台上定期测试 Kotlin/Native 目标可能有一定难度。为了让更多平台能使用这个库，可以考虑为所有能支持的目标平台发布构件，并在测试兼容性时采用[分级测试策略](native-target-support.md#for-library-authors)。
+
+使用 [`kotlin-test`](https://kotlinlang.org/api/latest/kotlin.test/) 库在通用代码中编写测试，再通过各平台的测试运行器执行。
+
+## 考虑使用其他语言的用户 {id=consider-non-kotlin-users}
+
+Kotlin Multiplatform 支持与各目标平台的原生 API 和语言互操作。创建多平台库时，要考虑用户是否需要从 Kotlin 以外的语言访问库中的类型和声明。
+
+例如，如果库中的某些类型会通过互操作机制暴露给 Swift 代码，设计时就要让 Swift 用户能方便地访问它们。通过 [Kotlin-Swift interopedia](https://github.com/kotlin-hands-on/kotlin-swift-interopedia)，你可以了解在 Swift 中调用 Kotlin API 时，这些 API 会呈现为什么形式。
+
+## 推广你的库 {id=promote-your-library}
+
+你可以在 [klibs.io](https://klibs.io/) 上展示你的库。开发者通过这个搜索平台查找和评估 Kotlin Multiplatform 库。
+
+[klibs.io](https://klibs.io/) 会自动收录符合条件的库。要了解你的库是否符合收录条件，请查看[常见问题](https://klibs.io/faq)。

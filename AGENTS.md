@@ -1,0 +1,83 @@
+# Kotlin 中文文档维护与部署
+
+本仓库维护七个上游和两个独立的 Writerside 实例。「语言」站点（`kr`）整合六个上游，「多平台」站点（`mpd`）单独构建。只做翻译时，从「编辑与验证」开始。同步上游时，先按仓库核对增量。只有任务包含发布时才将部署包推送到 `main`。
+
+## 上游与同步基线
+
+从 [译者说](docs/topics/translator-says.md) 核对仓库和分支，从 [docs/v.list](docs/v.list) 读取上次同步的完整提交 SHA。译者说通过 `%变量名%` 展示各库基线。每个上游独立计算增量，不能用本仓库的 `HEAD`、Kotlin 版本号或已发布的 ZIP 代替基线。
+
+| GitHub 上游 | 分支 | 基线变量 | 本地目录树 | 主目录引用的片段 |
+| --- | --- | --- | --- | --- |
+| `JetBrains/kotlin-web-site` | `master` | `commitId` | `docs/kr.tree` | 主目录，首页为 `home.topic` |
+| `Kotlin/kotlinx.coroutines` | `master` | `coroutinesCommitId` | `docs/kc.tree` | `coroutines` |
+| `JetBrains/lincheck` | `master` | `lincheckCommitId` | `docs/kl.tree` | `lincheck` |
+| `Kotlin/api-guidelines` | `main` | `apiGuidelinesCommitId` | `docs/api-guidelines.tree` | `api-guidelines` |
+| `Kotlin/dokka` | `master` | `dokkaCommitId` | `docs/dokka.tree` | `dokka` |
+| `Kotlin/kotlinx.serialization` | `master` | `serializationCommitId` | `docs/serialization.tree` | `serialization` |
+| `JetBrains/kotlin-multiplatform-dev-docs` | `master` | `multiplatformCommitId` | `multiplatform/mpd.tree` | 独立站点，首页为 `get-started.topic` |
+
+### 同步多平台文档
+
+- 第七个仓库的根目录对应本地 `multiplatform/`。核对 `topics/`、`images/`、`snippets/`、`mpd.tree`、`writerside.cfg`、`labels.list`、`keymap.xml`、`v.list`、`cfg/` 及许可证。保留独立的模块、资源、版本变量、中文目录和站点地址。上游统计、搜索凭据、IDE 和 CI 配置不导入。
+- `mpd` 有自己的 `HelpTOC.json`、`config.json` 和图片目录。不要把它作为第六个片段加入 `kr.tree`。更新同步基线时改主站 `docs/v.list` 中的 `multiplatformCommitId`，与译者说核对。
+- 保留上游跨站链接。双站打包时只将另一个包内存在的文档地址改为相对路径，并保留原锚点。编辑标题时注意同名章节的 ID 及跨站锚点。
+
+### 同步序列化文档
+
+- 从上游 `docs-website/` 读取 Writerside 文档，将 `serialization.tree`、`topics/` 和 `images/` 映射到本地 `docs/` 下的对应位置。上游 `docs/` 中的旧版指南不参与站点同步。
+- 保留 `docs/serialization.tree` 的中文导航。主站通过 `docs/writerside.cfg` 注册 `serialization`，由 `docs/kr.tree` 的 `<include from="serialization" element-id="serialization"/>` 引入。链接到已收录的指南时使用本地主题名，如 `serialization.md`。API 参考仍指向 `kotlinlang.org/api/`。
+- `serializationCommitId` 只记录上游提交。示例共用主站的 `kotlinVersion`、`serializationVersion`、`kotlinxIoVersion` 和 `okioVersion`。核对上游 `docs-website/v.list` 和 `labels.list`，合并缺少的定义，避免用独立站点的配置覆盖主站版本。
+
+## 拉取与优选
+
+1. 在仓库根目录运行 `git status --short --branch` 和 `git remote -v`，保留已有工作区修改。`origin` 指向中文仓库。上游可使用已核对的同名 remote，也可直接使用 URL。
+2. 逐库执行下列 PowerShell 示例，按表替换仓库、分支和变量名。每次 fetch 成功后立即保存目标 SHA，下一次 fetch 会改写 `FETCH_HEAD`。
+
+   ```powershell
+   $repo = 'JetBrains/kotlin-web-site'
+   $branch = 'master'
+   $key = 'commitId'
+   [xml]$vars = Get-Content -LiteralPath docs/v.list -Raw -Encoding utf8
+   $base = $vars.SelectSingleNode("//var[@name='$key']").value
+   if ($base -notmatch '^[0-9a-f]{40}$') { throw "检查 docs/v.list 中的 $key" }
+   git fetch --no-tags "https://github.com/$repo.git" $branch
+   if ($LASTEXITCODE -ne 0) { throw "拉取 $repo 失败" }
+   $target = git rev-parse --verify 'FETCH_HEAD^{commit}'
+   if ($LASTEXITCODE -ne 0) { throw "无法确定 $repo 的目标提交" }
+   git merge-base --is-ancestor $base $target
+   if ($LASTEXITCODE -ne 0) { throw "核对 $repo 的基线对象、分支和历史" }
+   git log --reverse --oneline "$base..$target"
+   git diff --name-status -M $base $target
+   ```
+
+3. 先看完整路径变化，再用 `git ls-tree -r --name-only` 分别检查新旧提交的文档入口，用 `git diff -M $base $target -- <上游路径>` 审阅差异。按各自的 `.tree`、主题文件名和引用关系定位本地文件。各来源共享 `docs/topics/`、`docs/images/` 和 `docs/snippets/`，留意同名文件和跨目录移动。
+4. 优选正文、目录、图片、示例、变量和相关配置的变更。暂存区干净、提交只涉及所需文件且路径一致时，可用 `git cherry-pick --no-commit <SHA>` 逐个应用并检查暂存区。暂存区已有其他修改、提交混有无关文件或路径不同时，按文件或片段移植。不要整库合并或用上游目录覆盖中文站。
+5. 对照旧英文、新英文和本地译文合并。保留未变段落的中文，按语义更新有变化的段落。新增或未译内容可保留英文并列出待译项。重命名时迁移已有译文，删除前检查其他目录树和链接，必要时更新 `docs/redirection-rules.xml`。
+6. 该库范围内的文档变更全部处理并验证后，将对应变量更新到实际覆盖的完整 SHA。若有遗漏或冲突，保留原基线并报告原因。单独核对版本、发布日期和发布说明链接等变量。交付时逐库列出起止 SHA、变更、待译项和验证结果。
+
+## 编辑与验证
+
+- 用 IntelliJ IDEA 的 Writerside 插件打开项目，两个模块入口为 [docs/writerside.cfg](docs/writerside.cfg) 和 [multiplatform/writerside.cfg](multiplatform/writerside.cfg)。保留 `docs/kr.tree` 中的中文导航、译者说和五个 `<include>`，以及 `docs/cfg/` 中的站点地址、样式、统计和页脚设置。
+- 遵循 `.editorconfig`，使用 UTF-8 和 LF。保留 Markdown 硬换行、Writerside 标签、`%变量%`、代码示例和链接目标。翻译标题时保留显式 ID，原有自动锚点被引用时补上稳定 ID。
+- 检查变更涉及的目录项、片段、变量、图片和跨页锚点。在 Writerside 预览受影响页面和主目录，查看构建报告中的新增错误。运行 `git diff --check` 和 `git diff --cached --check`，结合 `git status --short` 检查新增文件、冲突和误改。无法构建时说明已做的静态检查及未验证项。
+
+### Kotlin 站点组件
+
+- 标准 Writerside 的 IDE 预览和 Web Help 会省略部分上游扩展属性。保留主题中的按钮、练习、进度和列表属性。修改这些属性、按钮文字、相关版本变量、目录树或练习测试文件后，运行 `python tools/writerside_components.py`，将生成的 `docs/cfg/static/components-data.js` 与源文件一起维护。用 `python tools/writerside_components.py --check` 检查数据是否过期。
+- `docs/cfg/thirdparty/custom-settings.html` 先加载组件数据，再加载 `static/components.js`。保持两个脚本的顺序，在 Writerside 初始化 Playground 前注入隐藏测试。保持 `automaticLinkSummaries` 开启，脚本按上游目录树限定链接摘要范围。
+- 预览和独立构建都要抽查。打开 Kotlin 之旅的 Hello World 练习，检查编辑器目标为 JUnit、参考答案不含测试代码、滚动到练习后欢迎页显示已读进度。检查协程概览的按钮和中文悬浮摘要、初级类教程的自动编号，以及 API 参考的卡片。标准预览使用 `static/components.js`、`static/components-data.js` 和 `static/custom.css`。官网构建器原生处理练习、进度和按钮，在临时副本中移除这些兼容脚本的引用，并恢复卡片面板。
+
+## 构建与部署
+
+1. 运行 `python tools/build_site.py build`，默认使用 Docker 的 `ked-websites-stable` 镜像分别构建 `kotlin-docs-cn/kr` 和 `kotlin-multiplatform-docs/mpd`。可用 `--builder /path/to/idea.sh` 指定安装了对应 Supernova 的 Linux 构建器。构建在临时副本中进行，检查 `build/{kr,mpd}-report.html`，有错误时不替换部署包。
+2. 默认预览在线加载 Kotlin 官网的前端资源，需联网，资源可能变化。正式发布前确认前端使用条件和版本。使用有权分发的静态前端时传入 `--frontend <目录>`，目录应包含 `app.js`、`app.css` 和所有动态加载的资源。双站共用 `docs/cfg/static/sections.js` 与 `sections.css`，两包各自携带一份。默认输出至被忽略的 `build/`。运行 `python tools/build_site.py serve`，从 [语言](http://127.0.0.1:18798/kotlin/home.html) 切到 [多平台](http://127.0.0.1:18798/kotlin/multiplatform/get-started.html)，再切回语言。检查桌面和手机目录、选中状态、跨站链接和图片。IDEA 内置主站预览的多平台按钮也使用该默认端口。
+
+   | 仓库根目录文件 | 包内根目录 | 推送到 `main` 且该文件发生变更时 |
+   | --- | --- | --- |
+   | `webHelpKR2.zip` | `index.html`、`home.html`、`translator-says.html`、静态资源等，不含 `images/` | [Auto Deploy Pages](.github/workflows/auto_deploy_pages.yml) 上传到 `TARGET`，进入该目录执行 `unzip -o webHelpKR2.zip` |
+   | `webHelpImages.zip` | 图片文件直接位于包根，不带外层 `images/` | [Auto Deploy Images](.github/workflows/auto_deploy_images.yml) 上传到 `TARGET`，进入该目录执行 `unzip -o webHelpImages.zip -d ./images/` |
+   | `webHelpMPD2.zip` | `index.html`、`get-started.html`、`HelpTOC.json`、`images/` 等 | [Auto Deploy Multiplatform](.github/workflows/auto_deploy_multiplatform.yml) 解压到 `TARGET/multiplatform/` |
+
+3. 在空目录检查本次生成的三个 ZIP。多平台图片随多平台页面一起部署，主站图片单独部署。核对译者说中的七个 SHA、两个目录和首页。发布任务才将需要上线的 ZIP 从 `build/` 复制到仓库根目录，推送至 `main` 后逐个确认关联工作流。首次启用切换器须同时部署主站和多平台包。GitHub Actions 仅部署预构建 ZIP。
+4. 部署使用 GitHub Secrets 中的 `HOST`、`PORT`、`USER`、`PRIVATE_KEY` 和 `TARGET`，不要输出或提交密钥。主站上传参数含 `--delete`，远端解压使用覆盖模式，旧页面或图片可能残留。涉及删除或改名时检查旧 URL 和重定向。
+5. 推送后核对对应提交的 Actions 运行结果，再访问 [首页](https://docs.namichong.com/kotlin/)、[同步记录](https://docs.namichong.com/kotlin/translator-says.html#current-commit-id) 和本次变更页面，验证线上版本、链接和图片。

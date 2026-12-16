@@ -1,128 +1,127 @@
-[//]: # (title: Get started with Kotlin/Wasm and WASI)
+[//]: # (title: Kotlin/Wasm 和 WASI 入门)
 
-<primary-label ref="beta"/> 
+<web-summary>构建、运行并测试使用 WebAssembly 系统接口（WASI）的 Kotlin/Wasm 应用，示例涵盖 Node.js、Wasmtime、Deno 和 WasmEdge。</web-summary>
 
-This tutorial demonstrates how to run a simple [Kotlin/Wasm](wasm-overview.md) application using the [WebAssembly System Interface (WASI)](https://wasi.dev/) 
-in various WebAssembly virtual machines.
+本教程演示如何在不同的 WebAssembly 虚拟机上运行一个简单的 [Kotlin/Wasm](wasm-overview.md) 应用，该应用通过[WebAssembly 系统接口（WASI）](https://wasi.dev/)访问系统功能。
 
-You can find examples of an application running on [Node.js](https://nodejs.org/en), [Deno](https://deno.com/),
-and [WasmEdge](https://wasmedge.org/) virtual machines. The output is a simple application that uses the standard WASI API.
+示例涵盖 [Node.js](https://nodejs.org/en)、[Wasmtime](https://docs.wasmtime.dev)、[Deno](https://deno.com/) 和 [WasmEdge](https://wasmedge.org/) 虚拟机。最终构建的应用使用标准 WASI API。
 
-Currently, Kotlin/Wasm supports WASI 0.1, also known as Preview 1.
-[Support for WASI 0.2 is planned for future releases](https://youtrack.jetbrains.com/issue/KT-64568).
+目前，Kotlin/Wasm 支持 WASI 0.1（也称为 Preview 1），并计划在后续版本中支持 WASI 0.2。[关注此 YouTrack 问题，了解 WASI 0.2 的支持进展](https://youtrack.jetbrains.com/issue/KT-64568)。
 
-> The Kotlin/Wasm toolchain provides Node.js tasks (`wasmWasiNode*`) out of the box.
-> Other task variants in the project, such as those utilizing Deno or WasmEdge, are included as custom tasks.
->
-{style="tip"}
+[`wasmWasi`](wasm-overview.md#kotlin-wasm-and-wasi) 目标平台[默认采用新的异常处理提案](wasm-faq.md#how-do-i-choose-the-exception-handling-version)，从而更好地兼容现代 WebAssembly 运行时。
 
-## Before you start
+## 开始之前 {id="before-you-start"}
 
-1. Download and install the latest version of [IntelliJ IDEA](https://www.jetbrains.com/idea/).
+1. 下载并安装最新版 [IntelliJ IDEA](https://www.jetbrains.com/idea/)。
 
-2. Clone the [Kotlin/Wasm WASI template repository](https://github.com/Kotlin/kotlin-wasm-wasi-template) by selecting 
-   **File | New | Project from Version Control** in IntelliJ IDEA.
+2. 在 IntelliJ IDEA 中选择 **File | New | Project from Version Control**，克隆[Kotlin/Wasm WASI 模板仓库](https://github.com/Kotlin/kotlin-wasm-wasi-template)。
 
-   You can also clone it from the command line:
+   也可以使用命令行克隆仓库。
    
    ```bash
    git clone git@github.com:Kotlin/kotlin-wasm-wasi-template.git
    ```
 
-## Run the application
+## 运行应用 {id="run-the-application"}
 
-1. Open the **Gradle** tool window by selecting **View** | **Tool Windows** | **Gradle**. 
+1. 选择 **View** | **Tool Windows** | **Gradle**，打开 **Gradle** 工具窗口。
    
-   In the **Gradle** tool window, you can find the Gradle tasks under **kotlin-wasm-wasi-example** once the project loads.
+   项目加载完成后，可以在 **Gradle** 工具窗口的 **kotlin-wasm-wasi-example** 下找到 Gradle 任务。
 
-   > You need at least Java 11 as your Gradle JVM for the tasks to load successfully.
+   > Gradle JVM 必须使用 Java 17 或更高版本，才能成功加载这些任务。
    >
    {style="note"}
 
-2. From **kotlin-wasm-wasi-example** | **Tasks** | **kotlin node**, select and run one of the following Gradle tasks:
+2. 在 **kotlin-wasm-wasi-example** | **Tasks** | **kotlin node** 中选择并运行以下任一 Gradle 任务。
 
-   * **wasmWasiNodeRun** to run the application in Node.js.
-   * **wasmWasiDenoRun** to run the application in Deno.
-   * **wasmWasiWasmEdgeRun** to run the application in WasmEdge.
+   * **wasmWasiNodeDevelopmentRun** 在 Node.js 中运行应用。
+   * **wasmWasiWasmtimeDevelopmentRun** 在 Wasmtime 中运行应用。
+   * **wasmWasiDenoDevelopmentRun** 在 Deno 中运行应用。
+   * **wasmWasiWasmEdgeDevelopmentRun** 在 WasmEdge 中运行应用。
 
-     > When using Deno on a Windows platform, ensure `deno.exe` is installed. For more information,
-     > see [Deno's installation documentation](https://docs.deno.com/runtime/manual/getting_started/installation).
+     > 在 Windows 上使用 Deno 时，请确保已安装 `deno.exe`。详情请参阅[Deno 安装文档](https://docs.deno.com/runtime/manual/getting_started/installation)。
      >
      {style="tip"}
 
-   ![Kotlin/Wasm and WASI tasks](wasm-wasi-gradle-task.png){width=600}
+   ![Kotlin/Wasm 和 WASI 任务](wasm-wasi-gradle-task.png){width=600}
    
-Alternatively, run one of the following commands 
-in the terminal from the ` kotlin-wasm-wasi-template` root directory:
+也可以在终端中进入 `kotlin-wasm-wasi-template` 根目录，运行以下命令之一。
 
-* To run the application in Node.js:
-
-  ```bash
-  ./gradlew wasmWasiNodeRun
-  ```
-
-* To run the application in Deno:
+* 在 Node.js 中运行应用：
 
   ```bash
-  ./gradlew wasmWasiDenoRun
+  ./gradlew wasmWasiNodeDevelopmentRun
   ```
 
-* To run the application in WasmEdge:
+* 在 Wasmtime 中运行应用：
 
   ```bash
-  ./gradlew wasmWasiWasmEdgeRun
+  ./gradlew wasmWasiWasmtimeDevelopmentRun
   ```
 
-The terminal displays a message when your application is built successfully:
+* 在 Deno 中运行应用：
 
-![Kotlin/Wasm and WASI app](wasm-wasi-app-terminal.png){width=600}
+  ```bash
+  ./gradlew wasmWasiDenoDevelopmentRun
+  ```
 
-## Test the application
+* 在 WasmEdge 中运行应用：
 
-You can also test that the Kotlin/Wasm application works correctly across various virtual machines.
+  ```bash
+  ./gradlew wasmWasiWasmEdgeDevelopmentRun
+  ```
 
-In the Gradle tool window, run one of the following Gradle tasks from **kotlin-wasm-wasi-example** | **Tasks** | **verification**:
+应用构建成功后，终端会显示一条消息。
 
-* **wasmWasiNodeTest** to test the application in Node.js.
-* **wasmWasiDenoTest** to test the application in Deno.
-* **wasmWasiWasmEdgeTest** to test the application in WasmEdge.
+![Kotlin/Wasm 和 WASI 应用](wasm-wasi-app-terminal.png){width=600}
 
-![Kotlin/Wasm and WASI test tasks](wasm-wasi-testing-task.png){width=600}
+## 测试应用 {id="test-the-application"}
 
-Alternatively, run one of the following commands
-in the terminal from the ` kotlin-wasm-wasi-template` root directory:
+还可以测试 Kotlin/Wasm 应用在不同虚拟机上能否正常运行。
+
+在 Gradle 工具窗口的 **kotlin-wasm-wasi-example** | **Tasks** | **verification** 中运行以下任一 Gradle 任务。
+
+* **wasmWasiNodeTest** 在 Node.js 中测试应用。
+* **wasmWasiWasmtimeTest** 在 Wasmtime 中测试应用。
+* **wasmWasiDenoTest** 在 Deno 中测试应用。
+* **wasmWasiWasmEdgeTest** 在 WasmEdge 中测试应用。
+
+![Kotlin/Wasm 和 WASI 测试任务](wasm-wasi-testing-task.png){width=600}
+
+也可以在终端中进入 `kotlin-wasm-wasi-template` 根目录，运行以下命令之一。
     
-* To test the application in Node.js:
+* 在 Node.js 中测试应用：
 
   ```bash
   ./gradlew wasmWasiNodeTest
   ```
+
+* 在 Wasmtime 中测试应用：
+
+  ```bash
+  ./gradlew wasmWasiWasmtimeTest
+  ```
    
-* To test the application in Deno:
+* 在 Deno 中测试应用：
    
   ```bash
   ./gradlew wasmWasiDenoTest
   ```
 
-* To test the application in WasmEdge:
+* 在 WasmEdge 中测试应用：
 
   ```bash
   ./gradlew wasmWasiWasmEdgeTest
   ```
 
-The terminal displays the test results:
+## 后续步骤 {id="what-s-next"}
 
-![Kotlin/Wasm and WASI test](wasm-wasi-tests-results.png){width=600}
+在 Kotlin Slack 上加入 Kotlin/Wasm 社区。
 
-## What's next?
+<a href="https://slack-chats.kotlinlang.org/c/webassembly" as="button" mode="rock" icon="arrow-right" icon-position="right">加入 Kotlin/Wasm 社区</a>
 
-Join the Kotlin/Wasm community in Kotlin Slack:
+尝试更多 Kotlin/Wasm 示例。
 
-<a href="https://slack-chats.kotlinlang.org/c/webassembly"><img src="join-slack-channel.svg" width="500" alt="Join the Kotlin/Wasm community" style="block"/></a>
-
-Try more Kotlin/Wasm examples:
-
-* [Compose image viewer](https://github.com/JetBrains/compose-multiplatform/tree/master/examples/imageviewer)
-* [Jetsnack application](https://github.com/JetBrains/compose-multiplatform/tree/master/examples/jetsnack)
-* [Node.js example](https://github.com/Kotlin/kotlin-wasm-nodejs-template)
-* [Compose example](https://github.com/Kotlin/kotlin-wasm-compose-template)
+* [Compose 图片查看器](https://github.com/JetBrains/compose-multiplatform/tree/master/examples/imageviewer)
+* [Node.js 示例](https://github.com/Kotlin/kotlin-wasm-nodejs-template)
+* [Compose 示例](https://github.com/Kotlin/kotlin-wasm-compose-template)

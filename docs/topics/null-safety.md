@@ -1,39 +1,32 @@
 [//]: # (title: 空安全)
 
-空安全是 Kotlin 的一项特性，旨在显著减少空引用的风险，也被称为
-[十亿美元的错误](https://en.wikipedia.org/wiki/Null_pointer#History)。
+Kotlin 的空安全机制能显著降低空引用带来的风险。引入空引用曾被称为[价值十亿美元的错误](https://en.wikipedia.org/wiki/Null_pointer#History)。
 
-许多编程语言（包括 Java）中的一个常见陷阱是，访问空引用的成员会导致空引用异常。
-在 Java 中，这等同于 `NullPointerException`，简称 _NPE_。
+在包括 Java 在内的许多编程语言中，访问空引用的成员都会引发异常。在 Java 中，这种异常称为空指针异常（`NullPointerException`，简称 _NPE_）。
 
-Kotlin 明确支持可空性作为其类型系统的一部分，这意味着你可以显式声明哪些变量或属性允许为 `null`。
-此外，当你声明非空变量时，编译器会强制确保这些变量不能持有 `null` 值，从而防止出现 NPE。
+Kotlin 将可空性纳入类型系统。你可以显式声明哪些变量或属性允许取值为 `null`。对于非空变量，编译器会阻止你将 `null` 赋给它们。
 
-Kotlin 的空安全通过在编译时捕获潜在的与 `null` 相关的问题，而不是在运行时捕获，从而确保代码的安全性。
-此特性通过显式表达 `null` 值，改善了代码的稳健性、可读性和可维护性，使代码更易于理解和管理。
+这样，许多与空值有关的问题在编译时就能被发现。明确标出哪些值可能为 `null`，也让代码更健壮、更易读、更易维护。
 
-Kotlin 中可能导致 NPE 的原因只可能是以下几种：
+在 Kotlin 中，以下情况可能导致 NPE：
 
-* 显式调用 [`throw NullPointerException()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-null-pointer-exception/)。
-* 使用 [非空断言操作符 `!!`](#not-null-assertion-operator)。
+* 显式抛出异常，即执行 [`throw NullPointerException()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-null-pointer-exception/)。
+* 对空值使用[非空断言运算符 `!!`](#not-null-assertion-operator)。
 * 初始化期间的数据不一致，例如：
-  * 构造函数中未初始化的 `this` 被在其他地方使用（[“泄漏 `this`”](https://youtrack.jetbrains.com/issue/KTIJ-9751)）。
-  * 调用父类构造函数时，调用一个开放（open）成员，该成员在派生类中的实现使用了未初始化的状态（[继承中的初始化顺序](inheritance.md#derived-class-initialization-order)）。
-* Java 互操作：
-  * 尝试访问 `null` 引用的成员，引用的是 [平台类型](java-interop.md#null-safety-and-platform-types)。
-  * 与泛型类型相关的可空性问题。例如，Java 代码片段将 `null` 添加到 Kotlin 的 `MutableList<String>` 中，而正确的做法是使用 `MutableList<String?>` 来处理。
+  * 构造函数将尚未完成初始化的对象通过 `this` 暴露给其他代码（即[泄漏 `this`](https://youtrack.jetbrains.com/issue/KTIJ-9751)）。
+  * 超类构造函数调用了可重写的成员，而派生类中重写的实现访问了尚未初始化的状态（参阅[派生类的初始化顺序](inheritance.md#derived-class-initialization-order)）。
+* 与 Java 互操作时出现问题，例如：
+  * 访问[平台类型](java-interop.md#null-safety-and-platform-types)的引用所指向的对象的成员，而该引用实际为 `null`。
+  * 泛型的可空性不匹配。例如，Java 代码向 Kotlin 的 `MutableList<String>` 添加了 `null`。如果列表允许包含空值，应使用 `MutableList<String?>`。
   * 由外部 Java 代码引起的其他问题。
 
-> 除了 NPE，另一个与空安全相关的异常是 [`UninitializedPropertyAccessException`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-uninitialized-property-access-exception/)。
-> 当你尝试访问一个尚未初始化的属性时，Kotlin 会抛出这个异常，确保在属性准备好之前，非空属性不能被使用。
-> 这通常发生在 [`lateinit` 属性](properties.md#late-initialized-properties-and-variables) 中。
+> 另一个与空安全相关的异常是 [`UninitializedPropertyAccessException`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-uninitialized-property-access-exception/)。如果在初始化之前读取非空属性，Kotlin 可能会抛出这个异常。这种情况通常发生在使用 [`lateinit` 属性](properties.md#late-initialized-properties-and-variables)时。
 >
 {style="tip"}
 
 ## 可空类型和非空类型 {id=nullable-types-and-non-nullable-types}
 
-在 Kotlin 中，类型系统区分了可以保存 `null` 的类型（可空类型）和不能保存 `null` 的类型（非空类型）。
-例如，`String` 类型的普通变量不能保存 `null`：
+Kotlin 的类型系统区分可空类型和非空类型。前者允许值为 `null`，后者则不允许。例如，不能将 `null` 赋给 `String` 类型的变量：
 
 ```kotlin
 fun main() {
@@ -49,8 +42,7 @@ fun main() {
 ```
 {kotlin-runnable="true" validate="false"}
 
-你可以安全地调用方法或访问 `a` 的属性。由于 `a` 是一个非空变量，调用不会导致空指针异常（NPE）。
-编译器确保 `a` 始终持有有效的 `String` 值，因此没有访问其属性或方法时发生空指针异常的风险：
+由于编译器能保证 `a` 的值是非空的 `String`，你可以直接访问它的属性或调用它的方法，不必担心因 `a` 为空而触发 NPE：
 
 ```kotlin
 fun main() {
@@ -66,8 +58,7 @@ fun main() {
 ```
 {kotlin-runnable="true" validate="false"}
 
-为了允许 `null` 值，在变量类型后加上 `?` 符号进行声明。例如，你可以通过写 `String?` 来声明一个可空字符串。
-这个表达式使得 `String` 成为一个可以接受 `null` 的类型：
+要允许变量的值为 `null`，请在类型名后加上 `?`。例如，`String?` 表示可空的字符串类型，既可以保存 `String` 值，也可以保存 `null`：
 
 ```kotlin
 fun main() {
@@ -83,8 +74,7 @@ fun main() {
 ```
 {kotlin-runnable="true"}
 
-如果你尝试直接访问 `b` 的 `length` 属性，编译器会报错。这是因为 `b` 被声明为可空变量，可以保存 `null` 值。
-直接在可空类型上访问属性会导致空指针异常（NPE）：
+由于 `b` 的值可能为 `null`，直接访问它的 `length` 属性可能导致 NPE。编译器会阻止这种访问并报错：
 
 ```kotlin
 fun main() {
@@ -102,22 +92,22 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="2.0" validate="false"}
 
-在上述示例中，编译器要求你使用安全调用来检查是否为 `null`，然后再访问属性或执行操作。处理可空类型有几种方式：
+在上例中，编译器要求你在访问属性时考虑接收者可能为 `null` 的情况。处理可空类型的方法包括：
 
 * [使用 `if` 条件检查 `null`](#check-for-null-with-the-if-conditional)
-* [安全调用操作符 `?.`](#safe-call-operator)
-* [Elvis 操作符 `?:`](#elvis-operator)
-* [非空断言操作符 `!!`](#not-null-assertion-operator)
+* [安全调用运算符 `?.`](#safe-call-operator)
+* [Elvis 运算符 `?:`](#elvis-operator)
+* [非空断言运算符 `!!`](#not-null-assertion-operator)
 * [可空接收者](#nullable-receiver)
 * [`let` 函数](#let-function)
 * [安全类型转换 `as?`](#safe-casts)
-* [可空类型的集合](#collections-of-a-nullable-type)
+* [元素可空的集合](#collections-of-a-nullable-type)
 
-请继续阅读接下来的章节，了解更多关于 `null` 处理的工具和技巧。
+下面分别介绍这些处理空值的方法。
 
 ## 使用 `if` 条件检查 `null` {id=check-for-null-with-the-if-conditional}
 
-在处理可空类型时，需要安全地处理空值以避免空指针异常（NPE）。一种方法是使用 `if` 条件表达式显式地检查空值。
+一种避免空指针异常的方法是使用 `if` 表达式显式检查值是否为 `null`。
 
 例如，检查 `b` 是否为 `null`，然后再访问 `b.length`：
 
@@ -135,10 +125,9 @@ fun main() {
 ```
 {kotlin-runnable="true"}
 
-在上述示例中，编译器执行了 [智能类型转换](typecasts.md#smart-casts)，将类型从可空的 `String?` 转换为非空的 `String`。
-它还跟踪你执行的检查，并允许在 `if` 条件内调用 `length`。
+编译器会跟踪 `b != null` 这一检查的结果。在条件成立的分支中，编译器会通过[智能转换](typecasts.md#smart-casts)将 `b` 的类型从 `String?` 转换为 `String`，因此可以直接访问 `length` 属性。
 
-更复杂的条件也受到支持：
+你也可以使用更复杂的条件：
 
 ```kotlin
 fun main() {
@@ -159,13 +148,11 @@ fun main() {
 ```
 {kotlin-runnable="true"}
 
-请注意，上述示例仅在编译器可以保证 `b` 在检查和使用之间不会改变时才有效，这与
-[智能类型转换的前提条件](typecasts.md#smart-cast-prerequisites) 相同。
+只有当编译器能保证 `b` 的值从检查到使用期间保持不变时，上述写法才有效。详见[智能转换的前提条件](typecasts.md#smart-cast-prerequisites)。
 
-## 安全调用操作符 {id=safe-call-operator}
+## 安全调用运算符 {id=safe-call-operator}
 
-安全调用操作符 `?.` 允许你以更简洁的方式安全地处理空值。
-如果对象为 `null`，则 `?.` 操作符会直接返回 `null`，而不是抛出空指针异常（NPE）：
+安全调用运算符 `?.` 提供了更简洁的空值处理方式。如果接收者为 `null`，安全调用会直接返回 `null`，避免抛出 NPE：
 
 ```kotlin
 fun main() {
@@ -185,21 +172,20 @@ fun main() {
 ```
 {kotlin-runnable="true"}
 
-`b?.length` 表达式会检查是否为 `null`，如果 `b` 不为 `null`，则返回 `b.length`，否则返回 `null`。这个表达式的类型是 `Int?`。
+如果 `b` 不为 `null`，表达式 `b?.length` 就返回 `b.length`，否则返回 `null`。因此，这个表达式的类型是 `Int?`。
 
-你可以在 Kotlin 中使用 `?.` 操作符与 [`var` 和 `val` 变量](basic-syntax.md#variables)：
+对于 [`var` 和 `val` 声明的变量](basic-syntax.md#variables)，都可以使用 `?.` 运算符：
 
-* 一个可空的 `var` 可以保存 `null`（例如，`var nullableValue: String? = null`）或非空值（例如，`var nullableValue: String? = "Kotlin"`）。如果它是非空值，你可以随时将其改为 `null`。
-* 一个可空的 `val` 可以保存 `null`（例如，`val nullableValue: String? = null`）或非空值（例如，`val nullableValue: String? = "Kotlin"`）。如果它是非空值，之后不能再将其改为 `null`。
+* 可空的 `var` 变量可以初始化为 `null`（如 `var nullableValue: String? = null`），也可以初始化为非空值（如 `var nullableValue: String? = "Kotlin"`）。之后随时可以重新赋值，包括赋值为 `null`。
+* 可空的 `val` 变量同样可以初始化为 `null`（如 `val nullableValue: String? = null`）或非空值（如 `val nullableValue: String? = "Kotlin"`），但初始化后不能重新赋值。
 
-安全调用在链式调用中非常有用。例如，Bob 是一个可能被分配到某个部门（也可能没有）的员工。
-这个部门可能有另一个作为部门负责人的员工。为了获得 Bob 的部门负责人的名字（如果有的话），你可以这样写：
+安全调用尤其适合链式调用。例如，员工 Bob 可能还没有分配到任何部门，而他所在的部门也可能还没有负责人。要获取 Bob 所在部门负责人的姓名，可以这样写：
 
 ```kotlin
 bob?.department?.head?.name
 ```
 
-This chain returns `null` if any of its properties are `null`.
+只要链中有一个属性的值为 `null`，整个表达式就返回 `null`。
 
 你还可以将安全调用放在赋值语句的左侧：
 
@@ -207,8 +193,7 @@ This chain returns `null` if any of its properties are `null`.
 person?.department?.head = managersPool.getManager()
 ```
 
-In the example above, if one of the receivers in the safe call chain is `null`, the assignment is skipped, and the expression on the right is not evaluated at all. For example, if either
-`person` or `person.department` is `null`, the function is not called. Here's the equivalent of the same safe call but with the `if` conditional:
+如果安全调用链中任一接收者为 `null`，就会跳过赋值，连右侧的表达式也不会求值。例如，只要 `person` 或 `person.department` 为 `null`，就不会调用右侧的函数。用 `if` 表达式可以写出等价的代码：
 
 ```kotlin
 if (person != null && person.department != null) {
@@ -216,7 +201,7 @@ if (person != null && person.department != null) {
 }
 ```
 
-## Elvis 操作符 {id=elvis-operator}
+## Elvis 运算符 {id=elvis-operator}
 
 在处理可空类型时，你可以检查是否为 `null` 并提供一个替代值。
 例如，如果 `b` 不为 `null`，则访问 `b.length`。否则，返回一个替代值：
@@ -235,7 +220,7 @@ fun main() {
 ```
 {kotlin-runnable="true"}
 
-你可以使用 Elvis 操作符 `?:` 更简洁地处理这个问题，而不需要写完整的 `if` 表达式：
+使用 Elvis 运算符 `?:` 可以省去完整的 `if` 表达式，让代码更简洁：
 
 ```kotlin
 fun main() {
@@ -251,11 +236,9 @@ fun main() {
 ```
 {kotlin-runnable="true"}
 
-如果 Elvis 操作符左侧的表达式不为 `null`，则返回它。
-否则，Elvis 操作符返回右侧的表达式。右侧的表达式仅在左侧为 `null` 时才会被计算。
+如果 Elvis 运算符左侧表达式的值不为 `null`，就返回该值。只有当左侧的值为 `null` 时，才会对右侧表达式求值并返回其结果。
 
-由于 `throw` 和 `return` 在 Kotlin 中也是表达式，你也可以将它们用于 Elvis 操作符的右侧。
-例如，在检查函数参数时，这非常方便：
+在 Kotlin 中，`throw` 和 `return` 也是表达式，因此可以放在 Elvis 运算符右侧。这种写法特别适合检查函数参数：
 
 ```kotlin
 fun foo(node: Node): String? {
@@ -267,14 +250,13 @@ fun foo(node: Node): String? {
 }
 ```
 
-## 非空断言操作符 {id=not-null-assertion-operator}
+## 非空断言运算符 {id=not-null-assertion-operator}
 
-非空断言操作符 `!!` 将任何值转换为非空类型。
+非空断言运算符 `!!` 用于断言某个值不为 `null`。
 
-当你对一个值不为 `null` 的变量使用 `!!` 操作符时，它会被安全地处理为非空类型，代码会正常执行。
-然而，如果该值为 `null`，`!!` 操作符会强制它作为非空类型来处理，从而导致空指针异常 (NPE)。
+如果该值确实不为 `null`，`!!` 就以对应的非空类型返回原值。如果该值为 `null`，`!!` 就会抛出空指针异常（NPE）。
 
-当 `b` 不为 `null` 且 `!!` 操作符使其返回非空值（在这个例子中是 `String` 类型）时，它可以正确地访问 `length` 属性：
+例如，当 `b` 不为 `null` 时，`b!!` 的类型为 `String`，因此可以直接访问 `length` 属性：
 
 ```kotlin
 fun main() {
@@ -290,7 +272,7 @@ fun main() {
 ```
 {kotlin-runnable="true"}
 
-当 `b` 为 `null` 且 `!!` 操作符强制它返回非空值时，会发生空指针异常 (NPE)：
+当 `b` 为 `null` 时，计算 `b!!` 就会抛出 NPE：
 
 ```kotlin
 fun main() {
@@ -306,15 +288,13 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="2.0" validate="false"}
 
-The `!!` operator is particularly useful 
-when you are confident that a value is not `null` and there's no chance of getting an NPE, but the compiler cannot guarantee this due to certain rules. 
-In such cases, you can use the `!!` operator to explicitly tell the compiler that the value is not `null`.
+有时你可以确定某个值绝不会为 `null`，但编译器受限于类型检查规则，无法得出相同的结论。这时可以使用 `!!` 运算符显式告诉编译器该值非空。
 
 ## 可空接收者 {id=nullable-receiver}
 
-你可以对 [可空接收者类型](extensions.md#nullable-receivers) 使用扩展函数，从而允许这些函数在可能为 `null` 的变量上调用。
+可以为[可空接收者类型](extensions.md#nullable-receivers)定义扩展函数，这样就能在值可能为 `null` 的变量上调用这些函数。
 
-通过在可空接收者类型上定义扩展函数，你可以在函数内部处理 `null` 值，而无需在每次调用函数时都进行 `null` 检查。
+你可以在扩展函数内部统一处理空值，无需每次调用前都检查接收者是否为 `null`。
 
 例如，[`.toString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/to-string.html) 扩展函数可以在可空接收者上调用。
 当它在 `null` 值上被调用时，会安全地返回字符串 `"null"`，而不会抛出异常：
@@ -338,8 +318,7 @@ data class Person(val name: String)
 
 在上面的例子中，即使 `person` 为 `null`，`.toString()` 函数仍然安全地返回了字符串 `"null"`。这对于调试和日志记录非常有帮助。
 
-如果你期望 `.toString()` 函数返回一个可空字符串（即可能是字符串表示或 `null`），可以使用 [安全调用操作符 `?.`](#safe-call-operator)。
-`?.` 操作符只有在对象不为 `null` 时才会调用 `.toString()`，否则会返回 `null`：
+如果希望接收者为空时得到的是 `null` 而非字符串 `"null"`，可以使用[安全调用运算符 `?.`](#safe-call-operator)。这样，只有当接收者不为 `null` 时才会调用 `.toString()`，否则表达式直接返回 `null`：
 
 ```kotlin
 //sampleStart
@@ -361,13 +340,13 @@ data class Person(val name: String)
 ```
 {kotlin-runnable="true"}
 
-`?.` 操作符使你能够安全地处理可能为 `null` 的值，同时仍然访问可能为 `null` 对象的属性或方法。
+因此，即使接收者可能为 `null`，也可以使用 `?.` 安全地访问它的属性或调用它的方法。
 
-## Let 函数 {id=let-function}
+## `let` 函数 {id=let-function}
 
-为了处理 `null` 值并仅在非空类型上执行操作，你可以将安全调用操作符 `?.` 与 [`let` 函数](scope-functions.md#let) 一起使用。
+要让一段代码仅在值非空时执行，可以将安全调用运算符 `?.` 与 [`let` 函数](scope-functions.md#let)结合使用。
 
-这种组合对于评估一个表达式，检查结果是否为 `null`，并且仅在非空时执行代码非常有用，从而避免了手动进行 `null` 检查：
+这样就可以先对表达式求值，再仅当结果非空时执行代码块，无需手动检查结果是否为 `null`：
 
 ```kotlin
 fun main() {
@@ -388,11 +367,9 @@ fun main() {
 
 ## 安全类型转换 {id=safe-casts}
 
-Kotlin 中用于 [类型转换](typecasts.md#unsafe-cast-operator) 的常规操作符是 `as` 操作符。
-然而，常规类型转换如果目标类型不匹配，可能会抛出异常。
+Kotlin 中常规的[类型转换](typecasts.md#unsafe-cast-operator)运算符是 `as`。如果值与目标类型不匹配，转换可能抛出异常。
 
-你可以使用 `as?` 操作符进行安全类型转换。
-它尝试将一个值转换为指定的类型，如果该值不是目标类型，则返回 `null`：
+要安全地转换类型，可以使用 `as?` 运算符。如果值与目标类型不匹配，它就返回 `null`：
 
 ```kotlin
 fun main() {
@@ -414,13 +391,11 @@ fun main() {
 ```
 {kotlin-runnable="true"}
 
-上述代码打印 `null`，因为 `a` 不是 `Int` 类型，转换失败并安全地返回 `null`。
-它也打印了 `"Hello, Kotlin!"`，因为它匹配了 `String?` 类型，安全转换成功。
+上例中，`a` 的值不是 `Int`，所以第一次转换失败，输出 `null`。由于该值是 `String`，第二次转换成功，输出 `Hello, Kotlin!`。
 
-## 可空类型的集合 {id=collections-of-a-nullable-type}
+## 元素可空的集合 {id=collections-of-a-nullable-type}
 
-如果你有一个包含可空元素的集合，并且希望只保留非空元素，可以使用
-`filterNotNull()` 函数：
+要从元素可空的集合中筛选出所有非空元素，请使用 `filterNotNull()` 函数：
 
 ```kotlin
 fun main() {
@@ -438,7 +413,7 @@ fun main() {
 ```
 {kotlin-runnable="true"}
 
-## 接下来做什么？ {id=whats-next}
+## 下一步 {id=whats-next}
 
-* 学习如何在 [Java 和 Kotlin 中处理 nullability](java-to-kotlin-nullability-guide.md)。
-* 了解哪些泛型类型是 [绝对非空的](generics.md#definitely-non-nullable-types)。
+* 学习如何在 [Java 和 Kotlin 中处理可空性](java-to-kotlin-nullability-guide.md)。
+* 了解泛型中的[绝对非空类型](generics.md#definitely-non-nullable-types)。

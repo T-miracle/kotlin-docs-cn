@@ -1,86 +1,61 @@
-[//]: # (title: Dokka plugins)
+[//]: # (title: Dokka 插件)
 
-Dokka was built from the ground up to be easily extensible and highly customizable, which allows the community
-to implement plugins for missing or very specific features that are not provided out of the box.
-
-Dokka plugins range anywhere from supporting other programming language sources to exotic output formats. You can add
-support for your own KDoc tags or annotations, teach Dokka how to render different DSLs that are found in KDoc
-descriptions, visually redesign Dokka's pages to be seamlessly integrated into your company's website, integrate it
-with other tools and so much more. 
-
-If you want to learn how to create Dokka plugins, see 
-[Developer guides](https://kotlin.github.io/dokka/%dokkaVersion%/developer_guide/introduction/).
-
-## Apply Dokka plugins
-
-Dokka plugins are published as separate artifacts, so to apply a Dokka plugin you only need to add it as a dependency.
-From there, the plugin extends Dokka by itself - no further action is needed.
-
-> Plugins that use the same extension points or work in a similar way can interfere with each other.
-> This may lead to visual bugs, general undefined behaviour or even failed builds. However, it should not lead to 
-> concurrency issues since Dokka does not expose any mutable data structures or objects.
+> 本指南适用于 Dokka Gradle 插件（DGP）的 v2 模式。DGP 已停止支持 v1 模式。
+> 如需从 v1 模式升级到 v2 模式，请参阅[迁移指南](dokka-migration.md)。
 >
-> If you notice problems like this, it's a good idea to check which plugins are applied and what they do.
-> 
 {style="note"}
 
-Let's have a look at how you can apply the [mathjax plugin](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/dokka-subprojects/plugin-mathjax)
-to your project:
+Dokka 从设计之初就注重易于扩展和灵活定制。对于尚未内置的功能或特定场景下的需求，社区可以通过开发插件来满足。
+
+Dokka 插件可以支持其他编程语言的源码，也可以生成少见的输出格式。你可以添加对自定义 KDoc 标签或注解的支持，让 Dokka 渲染 KDoc 说明中使用的各种 DSL，重新设计文档页面以融入公司网站的视觉风格，或将 Dokka 与其他工具集成。
+
+要了解如何创建 Dokka 插件，请参阅[开发者指南](https://kotlin.github.io/dokka/%dokkaVersion%/developer_guide/introduction/)。
+
+## 应用 Dokka 插件 {id=apply-dokka-plugins}
+
+Dokka 插件以独立构件的形式发布。只需将插件添加为依赖项，插件就会自动扩展 Dokka 的功能，无需额外操作。
+
+> 使用相同扩展点或工作方式相近的插件可能会互相干扰，导致页面显示异常、行为不确定，甚至构建失败。不过，由于 Dokka 不会暴露可变的数据结构或对象，通常不会因此产生并发问题。
+>
+> 如果遇到这类问题，建议检查项目应用了哪些插件，以及各个插件的作用。
+>
+{style="note"}
+
+下面以 [MathJax 插件](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/dokka-subprojects/plugin-mathjax)为例，介绍如何在项目中应用插件。
 
 <tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
-
-> These instructions reflect Dokka Gradle plugin v1 configuration and tasks. Starting from Dokka 2.0.0, several configuration options, Gradle tasks, and steps to generate your documentation have been updated, including:
->
-> * [Configure Dokka plugins](dokka-migration.md#configure-dokka-plugins)
-> * [Work with multi-module projects](dokka-migration.md#share-dokka-configuration-across-modules)
-> 
-> For more details and the full list of changes in Dokka Gradle Plugin v2, see the [Migration guide](dokka-migration.md).
-> 
-> {style="note"}
-
-The Gradle plugin for Dokka creates convenient dependency configurations that allow you to apply plugins universally or
-for a specific output format only.
+<tab title="Gradle Kotlin DSL" group-key="kotlin">
 
 ```kotlin
+plugins {
+    id("org.jetbrains.dokka") version "%dokkaVersion%"
+}
+
 dependencies {
-    // Is applied universally
-    dokkaPlugin("org.jetbrains.dokka:mathjax-plugin:%dokkaVersion%")
-
-    // Is applied for the single-module dokkaHtml task only
-    dokkaHtmlPlugin("org.jetbrains.dokka:kotlin-as-java-plugin:%dokkaVersion%")
-
-    // Is applied for HTML format in multi-project builds
-    dokkaHtmlPartialPlugin("org.jetbrains.dokka:kotlin-as-java-plugin:%dokkaVersion%")
+    dokkaPlugin("org.jetbrains.dokka:mathjax-plugin")
 }
 ```
 
-> When documenting [multi-project](dokka-gradle.md#multi-project-builds) builds, you need to apply Dokka plugins within
-> subprojects as well as in their parent project.
+> * HTML 和 Javadoc 等内置插件会自动应用。你只需配置它们，无需声明对它们的依赖。
+>
+> * 为多模块项目（多项目构建）生成文档时，需要[在各子项目之间共享 Dokka 配置和插件](dokka-gradle.md#multi-project-configuration)。
 >
 {style="note"}
 
 </tab>
-<tab title="Groovy" group-key="groovy">
-
-The Gradle plugin for Dokka creates convenient dependency configurations that allow you to apply Dokka plugins universally or
-for a specific output format only.
+<tab title="Gradle Groovy DSL" group-key="groovy">
 
 ```groovy
+plugins {
+    id 'org.jetbrains.dokka' version '%dokkaVersion%'
+}
+
 dependencies {
-    // Is applied universally
-    dokkaPlugin 'org.jetbrains.dokka:mathjax-plugin:%dokkaVersion%'
-
-    // Is applied for the single-module dokkaHtml task only
-    dokkaHtmlPlugin 'org.jetbrains.dokka:kotlin-as-java-plugin:%dokkaVersion%'
-
-    // Is applied for HTML format in multi-project builds
-    dokkaHtmlPartialPlugin 'org.jetbrains.dokka:kotlin-as-java-plugin:%dokkaVersion%'
+    dokkaPlugin 'org.jetbrains.dokka:mathjax-plugin'
 }
 ```
 
-> When documenting [multi-project](dokka-gradle.md#multi-project-builds) builds, you need to apply Dokka plugins within
-> subprojects as well as in their parent project.
+> 为[多项目构建](dokka-gradle.md#multi-project-configuration)生成文档时，需要[在各子项目之间共享 Dokka 配置和插件](dokka-gradle.md#multi-project-configuration)。
 >
 {style="note"}
 
@@ -107,8 +82,7 @@ dependencies {
 </tab>
 <tab title="CLI" group-key="cli">
 
-If you are using the [CLI](dokka-cli.md) runner with [command line options](dokka-cli.md#run-with-command-line-options), 
-Dokka plugins should be passed as `.jar` files to `-pluginsClasspath`:
+如果通过[命令行选项](dokka-cli.md#run-with-command-line-options)配置 [CLI 运行器](dokka-cli.md)，请将 Dokka 插件的 `.jar` 文件路径传给 `-pluginsClasspath`。
 
 ```Shell
 java -jar dokka-cli-%dokkaVersion%.jar \
@@ -116,8 +90,7 @@ java -jar dokka-cli-%dokkaVersion%.jar \
      ...
 ```
 
-If you are using [JSON configuration](dokka-cli.md#run-with-json-configuration), Dokka plugins should be specified under 
-`pluginsClasspath`.
+如果使用 [JSON 配置](dokka-cli.md#run-with-json-configuration)，请在 `pluginsClasspath` 中指定 Dokka 插件。
 
 ```json
 {
@@ -134,81 +107,43 @@ If you are using [JSON configuration](dokka-cli.md#run-with-json-configuration),
 </tab>
 </tabs>
 
-## Configure Dokka plugins
+## 配置 Dokka 插件 {id=configure-dokka-plugins}
 
-Dokka plugins can also have configuration options of their own. To see which options are available, consult
-the documentation of the plugins you are using. 
+Dokka 插件可以提供自己的配置选项。要了解某个插件有哪些可用选项，请查阅该插件的文档。
 
-Let's have a look at how you can configure the `DokkaBase` plugin, which is responsible for generating [HTML](dokka-html.md)
-documentation, by adding a custom image to the assets (`customAssets` option), by adding custom style sheets
-(`customStyleSheets` option), and by modifying the footer message (`footerMessage` option):
+下面的示例演示如何配置内置 HTML 插件。通过 `customAssets` 添加自定义图片，通过 `customStyleSheets` 添加自定义样式表，再通过 `footerMessage` 修改页脚文字。
 
 <tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
+<tab title="Gradle Kotlin DSL" group-key="kotlin">
 
-Gradle's Kotlin DSL allows for type-safe plugin configuration. This is achievable by adding the plugin's artifact to 
-the classpath dependencies in the `buildscript` block, and then importing plugin and configuration classes:
+要以类型安全的方式配置 Dokka 插件，请使用 `dokka.pluginsConfiguration {}` 块。
 
 ```kotlin
-import org.jetbrains.dokka.base.DokkaBase
-import org.jetbrains.dokka.gradle.DokkaTask
-import org.jetbrains.dokka.base.DokkaBaseConfiguration
-
-buildscript {
-    dependencies {
-        classpath("org.jetbrains.dokka:dokka-base:%dokkaVersion%")
-    }
-}
-
-tasks.withType<DokkaTask>().configureEach {
-    pluginConfiguration<DokkaBase, DokkaBaseConfiguration> {
-        customAssets = listOf(file("my-image.png"))
-        customStyleSheets = listOf(file("my-styles.css"))
-        footerMessage = "(c) 2022 MyOrg"
+dokka {
+    pluginsConfiguration.html {
+        customAssets.from("logo.png")
+        customStyleSheets.from("styles.css")
+        footerMessage.set("(c) Your Company")
     }
 }
 ```
 
-Alternatively, plugins can be configured via JSON. With this method, no additional dependencies are needed.
+有关配置示例，请参阅 [Dokka 版本管理插件](https://github.com/Kotlin/dokka/tree/master/examples/gradle-v2/versioning-multimodule-example)。
 
-```kotlin
-import org.jetbrains.dokka.gradle.DokkaTask
-
-tasks.withType<DokkaTask>().configureEach {
-    val dokkaBaseConfiguration = """
-    {
-      "customAssets": ["${file("assets/my-image.png")}"],
-      "customStyleSheets": ["${file("assets/my-styles.css")}"],
-      "footerMessage": "(c) 2022 MyOrg"
-    }
-    """
-    pluginsMapConfiguration.set(
-        mapOf(
-            // fully qualified plugin name to json configuration
-            "org.jetbrains.dokka.base.DokkaBase" to dokkaBaseConfiguration
-        )
-    )
-}
-```
+你还可以通过[配置自定义插件](https://github.com/Kotlin/dokka/blob/v2.3.1/examples/gradle-v2/custom-dokka-plugin-example/demo-library/build.gradle.kts)扩展 Dokka 的功能，调整文档生成过程。
 
 </tab>
-<tab title="Groovy" group-key="groovy">
+<tab title="Gradle Groovy DSL" group-key="groovy">
 
 ```groovy
-import org.jetbrains.dokka.gradle.DokkaTask
-
-tasks.withType(DokkaTask.class) {
-    String dokkaBaseConfiguration = """
-    {
-      "customAssets": ["${file("assets/my-image.png")}"],
-      "customStyleSheets": ["${file("assets/my-styles.css")}"],
-      "footerMessage": "(c) 2022 MyOrg"
+dokka {
+    pluginsConfiguration {
+        html {
+            customAssets.from("logo.png")
+            customStyleSheets.from("styles.css")
+            footerMessage.set("(c) Your Company")
+        }
     }
-    """
-    pluginsMapConfiguration.set(
-            // fully qualified plugin name to json configuration
-            ["org.jetbrains.dokka.base.DokkaBase": dokkaBaseConfiguration]
-    )
 }
 ```
 
@@ -241,10 +176,9 @@ tasks.withType(DokkaTask.class) {
 </tab>
 <tab title="CLI" group-key="cli">
 
-If you are using the [CLI](dokka-cli.md) runner with [command line options](dokka-cli.md#run-with-command-line-options),
-use the `-pluginsConfiguration` option that accepts JSON configuration in the form of `fullyQualifiedPluginName=json`.
+如果通过[命令行选项](dokka-cli.md#run-with-command-line-options)配置 [CLI 运行器](dokka-cli.md)，请使用 `-pluginsConfiguration` 选项，以 `fullyQualifiedPluginName=json` 的形式传入插件的完全限定名和 JSON 配置。
 
-If you need to configure multiple plugins, you can pass multiple values separated by `^^`.
+如果要配置多个插件，请用 `^^` 分隔各个配置值。
 
 ```Bash
 java -jar dokka-cli-%dokkaVersion%.jar \
@@ -252,8 +186,7 @@ java -jar dokka-cli-%dokkaVersion%.jar \
      -pluginsConfiguration "org.jetbrains.dokka.base.DokkaBase={\"customAssets\": [\"my-image.png\"], \"customStyleSheets\": [\"my-styles.css\"], \"footerMessage\": \"(c) 2022 MyOrg CLI\"}"
 ```
 
-If you are using [JSON configuration](dokka-cli.md#run-with-json-configuration), there exists a similar
-`pluginsConfiguration` array that accepts JSON configuration in `values`.
+如果使用 [JSON 配置](dokka-cli.md#run-with-json-configuration)，可以通过 `pluginsConfiguration` 数组完成类似的设置，在各个元素的 `values` 中提供 JSON 配置。
 
 ```json
 {
@@ -271,17 +204,18 @@ If you are using [JSON configuration](dokka-cli.md#run-with-json-configuration),
 </tab>
 </tabs>
 
-## Notable plugins
+## 常用插件 {id=notable-plugins}
 
-Here are some notable Dokka plugins that you might find useful:
+下面列出了一些可能对你有用的 Dokka 插件。
 
-| **Name**                                                                                                                           | **Description**                                                                                              |
-|------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
-| [Android documentation plugin](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/dokka-subprojects/plugin-android-documentation) | Improves the documentation experience on Android                                                             |
-| [Versioning plugin](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/dokka-subprojects/plugin-versioning)                       | Adds version selector and helps to organize documentation for different versions of your application/library |
-| [MermaidJS HTML plugin](https://github.com/glureau/dokka-mermaid)                                                                  | Renders [MermaidJS](https://mermaid-js.github.io/mermaid/#/) diagrams and visualizations found in KDocs      |
-| [Mathjax HTML plugin](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/dokka-subprojects/plugin-mathjax)                        | Pretty prints mathematics found in KDocs                                                                     |
-| [Kotlin as Java plugin](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/dokka-subprojects/plugin-kotlin-as-java)              | Renders Kotlin signatures as seen from Java's perspective                                                    |
+| **名称** | **说明** |
+|---|---|
+| [Android 文档插件](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/dokka-subprojects/plugin-android-documentation) | 改善 Android 项目的文档体验。 |
+| [版本管理插件](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/dokka-subprojects/plugin-versioning) | 添加版本选择器，方便整理应用或库的各个版本的文档。 |
+| [MermaidJS HTML 插件](https://github.com/glureau/dokka-mermaid) | 渲染 KDoc 中的 [MermaidJS](https://mermaid-js.github.io/mermaid/#/) 图表和可视化内容。 |
+| [MathJax HTML 插件](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/dokka-subprojects/plugin-mathjax) | 为 KDoc 中的数学公式排版。 |
+| [Kotlin as Java 插件](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/dokka-subprojects/plugin-kotlin-as-java) | 按 Java 调用方看到的形式呈现 Kotlin 签名。 |
+| [GFM 插件](https://github.com/Kotlin/dokka/tree/master/dokka-subprojects/plugin-gfm) | 支持生成 GitHub 风格的 Markdown 文档。 |
+| [Jekyll 插件](https://github.com/Kotlin/dokka/tree/master/dokka-subprojects/plugin-jekyll) | 支持生成 Jekyll 风格的 Markdown 文档。 |
 
-If you are a Dokka plugin author and would like to add your plugin to this list, get in touch with maintainers
-via [Slack](dokka-introduction.md#community) or [GitHub](https://github.com/Kotlin/dokka/).
+如果你是 Dokka 插件作者，希望将自己的插件加入此列表，请通过 [Slack](dokka-introduction.md#community) 或 [GitHub](https://github.com/Kotlin/dokka/) 联系维护者。

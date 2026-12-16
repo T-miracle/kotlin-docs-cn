@@ -2,32 +2,18 @@
 
 <no-index/>
 
-<tldr>
-    <p><img src="icon-1-done.svg" width="20" alt="第一步" /> <a href="kotlin-tour-intermediate-extension-functions.md">扩展函数</a><br />
-        <img src="icon-2-done.svg" width="20" alt="第二步" /> <a href="kotlin-tour-intermediate-scope-functions.md">作用域函数</a><br />
-        <img src="icon-3.svg" width="20" alt="第三步" /> <strong>带接收者的 Lambda 表达式</strong><br />
-        <img src="icon-4-todo.svg" width="20" alt="第四步" /> <a href="kotlin-tour-intermediate-classes-interfaces.md">类和接口</a><br />
-        <img src="icon-5-todo.svg" width="20" alt="第五步" /> <a href="kotlin-tour-intermediate-objects.md">对象</a><br />
-        <img src="icon-6-todo.svg" width="20" alt="第六步" /> <a href="kotlin-tour-intermediate-open-special-classes.md">开放类和特殊类</a><br />
-        <img src="icon-7-todo.svg" width="20" alt="第七步" /> <a href="kotlin-tour-intermediate-properties.md">属性</a><br />
-        <img src="icon-8-todo.svg" width="20" alt="第八步" /> <a href="kotlin-tour-intermediate-null-safety.md">空安全</a><br />
-        <img src="icon-9-todo.svg" width="20" alt="第九步" /> <a href="kotlin-tour-intermediate-libraries-and-apis.md">库和 API</a></p>
-</tldr>
 
-在本章中，你将学习如何在另一类函数 —— Lambda 表达式中使用接收者，以及它们如何帮助你创建领域特定语言（DSL）。
+本章介绍如何在 Lambda 表达式中使用接收者，以及如何借助这种写法创建领域特定语言（DSL）。
 
 ## 带接收者的 Lambda 表达式 {id=lambda-expressions-with-receiver}
 
-在入门导览中，你学习了如何使用 [Lambda 表达式](kotlin-tour-functions.md#lambda-expressions)。Lambda 表达式也可以拥有接收者。
-在这种情况下，Lambda 表达式可以访问接收者的任何成员函数或属性，而无需每次都显式指定接收者。
-省略这些额外引用后，代码更易读且易于维护。
+你在初级之旅中已经学习了 [Lambda 表达式](kotlin-tour-functions.md#lambda-expressions)。Lambda 表达式也可以带有接收者。这样，在表达式中就能直接访问接收者的成员函数和属性，无需反复写出接收者，让代码更简洁、更易维护。
 
-> 带接收者的 Lambda 表达式也称为 带接收者的函数字面量（function literals with receiver）。
+> 带接收者的 Lambda 表达式也称为带接收者的函数字面量（function literals with receiver）。
 >
 {style="tip"}
 
-在定义函数类型时，带接收者的 Lambda 表达式的语法有所不同。首先，写出你希望扩展的接收者类型。
-然后加上一个 `.`，接着完成函数类型的剩余定义。例如：
+声明带接收者的函数类型时，先写出接收者类型和点号 `.`，再按通常的方式写出参数类型和返回类型。例如：
 
 ```kotlin
 MutableList<Int>.() -> Unit
@@ -35,9 +21,9 @@ MutableList<Int>.() -> Unit
 
 该函数类型包含：
 
-* `MutableList<Int>` 作为接收者。
-* 括号 `()` 内没有函数参数。
-* 无返回值：`Unit`。
+* 接收者类型为 `MutableList<Int>`。
+* 空圆括号 `()` 表示没有其他参数。
+* 返回类型为 `Unit`。
 
 请看下面这个在画布上绘制图形的示例：
 
@@ -64,24 +50,23 @@ fun main() {
     }
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-intermediate-tour-lambda-expression-with-receiver"}
+{kotlin-runnable="true" id="kotlin-intermediate-tour-lambda-expression-with-receiver"}
 
 在这个示例中：
 
 * `Canvas` 类有两个函数，用于模拟绘制圆形或方形。
 * `render()` 函数接收一个 `block` 参数，并返回一个 `Canvas` 类的实例。
-* `block` 参数是一个带接收者的 Lambda 表达式，其中 `Canvas` 类作为接收者。
-* `render()` 函数创建一个 `Canvas` 实例，并在该实例上调用 `block()` Lambda 表达式，将其作为接收者。
+* `block` 的类型是带接收者的函数类型，接收者类型为 `Canvas`。
+* `render()` 创建一个 `Canvas` 实例，然后以该实例为接收者调用 `block()`。
 * `main()` 函数调用 `render()` 函数，并传入一个 Lambda 表达式作为 `block` 参数。
 * 在传入 `render()` 的 Lambda 表达式内部，程序直接调用了 `Canvas` 实例的 `drawCircle()` 和 `drawSquare()` 函数。
 
-由于 `drawCircle()` 和 `drawSquare()` 在带接收者的 Lambda 表达式中调用，它们可以直接被调用，就像在 `Canvas` 类内部一样。
+因此，调用 `drawCircle()` 和 `drawSquare()` 时，就像在 `Canvas` 类内部调用它们一样，无需写出接收者。
 
 带接收者的 Lambda 表达式在创建领域特定语言（DSL）时非常有用。
 由于可以直接访问接收者的成员函数和属性而无需显式引用接收者，代码变得更加简洁。
 
-为了演示这一点，我们来看一个配置菜单项的示例。
-首先定义一个 `MenuItem` 类，以及一个包含添加菜单项函数 `item()` 和存储所有菜单项的列表 `items` 的 `Menu` 类：
+以配置菜单项为例，先定义 `MenuItem` 和 `Menu` 两个类。`Menu` 类中有一个用于添加菜单项的 `item()` 函数，以及一个存放所有菜单项的列表 `items`：
 
 ```kotlin
 class MenuItem(val name: String)
@@ -95,7 +80,7 @@ class Menu(val name: String) {
 }
 ```
 
-我们可以将带接收者的 Lambda 表达式作为函数参数（`init`）传入 `menu()` 函数，用于构建菜单，作为起点：
+接着定义 `menu()` 函数，作为构建菜单的入口。它的 `init` 参数接收一个带接收者的 Lambda 表达式：
 
 ```kotlin
 fun menu(name: String, init: Menu.() -> Unit): Menu {
@@ -151,29 +136,25 @@ fun main() {
 }
 //sampleEnd
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-intermediate-tour-lambda-expression-with-receiver-dsl"}
+{kotlin-runnable="true" id="kotlin-intermediate-tour-lambda-expression-with-receiver-dsl"}
 
-如你所见，使用带接收者的 Lambda 表达式可以大大简化创建菜单所需的代码。
-Lambda 表达式不仅适用于对象的初始化和创建，也适用于配置。
-它们在构建 API、UI 框架以及配置生成器的 DSL 时非常常用，能够生成简洁的代码，让你更专注于底层代码结构和逻辑。
+有了带接收者的 Lambda 表达式，构建菜单就只需几行代码。这种写法既适合创建和初始化对象，也适合配置对象。设计 API、界面框架和配置构建器的 DSL 时，经常会用到它，让使用者可以专注于要表达的结构和逻辑。
 
-Kotlin 生态系统中有许多这种设计模式的示例，例如标准库中的
-[`buildList()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/build-list.html) 和
-[`buildString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/build-string.html) 函数。
+Kotlin 标准库中的 [`buildList()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/build-list.html) 和 [`buildString()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/build-string.html) 函数也采用了这种设计。
 
-> 带接收者的 Lambda 表达式可以与 Kotlin 的 **类型安全构建器（type-safe builders）** 结合使用，使 DSL 能在编译时而非运行时检测类型问题。
+> 使用带接收者的 Lambda 表达式可以实现**类型安全构建器**（type-safe builders），让编译器在编译时就发现 DSL 中的类型错误。
 > 想了解更多，请参阅 [类型安全构建器](type-safe-builders.md)。
 >
 {style="tip"}
 
-## 练习 {id=practice}
+## 练习 {id=practice completion-point="true"}
 
-### 练习 1 {initial-collapse-state="collapsed" collapsible="true" id="lambda-receivers-exercise-1"}
+<deflist appearance="clear" collapsible="true" numbered="true">
+<def title="使用带接收者的 Lambda 表达式处理数据" id="lambda-receivers-exercise-1">
 
 你有一个 `fetchData()` 函数，它接受一个带接收者的 Lambda 表达式。
 请更新 Lambda 表达式，使用 `append()` 函数，使代码输出为：`Data received - Processed`。
 
-|---|---|
 ```kotlin
 fun fetchData(callback: StringBuilder.() -> Unit) {
     val builder = StringBuilder("Data received")
@@ -187,9 +168,8 @@ fun main() {
     }
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-lambda-receivers-exercise-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/FetchDataTest.kt" validate="false" id="kotlin-tour-lambda-receivers-exercise-1"}
 
-|---|---|
 ```kotlin
 fun fetchData(callback: StringBuilder.() -> Unit) {
     val builder = StringBuilder("Data received")
@@ -204,12 +184,13 @@ fun main() {
     }
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-lambda-receivers-solution-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/FetchDataTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-lambda-receivers-solution-1"}
 
-### 练习 2 {initial-collapse-state="collapsed" collapsible="true" id="lambda-receivers-exercise-2"}
+</def>
+<def title="处理双击事件" id="lambda-receivers-exercise-2">
 
 你有一个 `Button` 类，以及 `ButtonEvent` 和 `Position` 数据类。
-编写代码触发 `Button` 类的 `onEvent()` 成员函数，使其触发双击事件，并打印 `"Double click!"`。
+请调用 `Button` 类的 `onEvent()` 成员函数，在检测到双击事件时输出 `"Double click!"`。
 
 ```kotlin
 class Button {
@@ -240,9 +221,8 @@ fun main() {
     }
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-lambda-receivers-exercise-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/ButtonEventTest.kt" validate="false" id="kotlin-tour-lambda-receivers-exercise-2"}
 
-|---|---|
 ```kotlin
 class Button {
     fun onEvent(action: ButtonEvent.() -> Unit) {
@@ -274,11 +254,12 @@ fun main() {
     }
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-lambda-receivers-solution-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/ButtonEventTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-lambda-receivers-solution-2"}
 
-### 练习 3 {initial-collapse-state="collapsed" collapsible="true" id="lambda-receivers-exercise-3"}
+</def>
+<def title="生成元素值逐个加一的新列表" id="lambda-receivers-exercise-3">
 
-编写一个函数，创建一个整数列表的副本，其中每个元素都加 1。使用提供的函数骨架扩展 `List<Int>` 并定义 `incremented` 函数。
+根据给出的函数框架，为 `List<Int>` 定义扩展函数 `incremented`，返回一个新列表，其中每个元素都比原列表对应的元素大 1。
 
 ```kotlin
 fun List<Int>.incremented(): List<Int> {
@@ -295,9 +276,8 @@ fun main() {
     // [2, 3, 4]
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-lambda-receivers-exercise-3"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/IncrementedTest.kt" validate="false" id="kotlin-tour-lambda-receivers-exercise-3"}
 
-|---|---|
 ```kotlin
 fun List<Int>.incremented(): List<Int> {
     val originalList = this
@@ -313,8 +293,18 @@ fun main() {
     // [2, 3, 4]
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-lambda-receivers-solution-3"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/IncrementedTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-lambda-receivers-solution-3"}
 
-## 下一步
+</def>
+</deflist>
 
-[中级：类和接口](kotlin-tour-intermediate-classes-interfaces.md)
+<seealso></seealso>
+
+<list columns="2" id="tour-nav">
+  <li>
+    <a as="button" href="kotlin-tour-intermediate-scope-functions.md" mode="outline" icon="arrow-left" icon-position="left">上一步</a>
+  </li>
+  <li>
+    <a as="button" href="kotlin-tour-intermediate-classes-interfaces.md" mode="classic" icon="arrow-right" icon-position="right">下一步</a>
+  </li>
+</list>

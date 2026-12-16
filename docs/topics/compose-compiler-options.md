@@ -1,58 +1,52 @@
-[//]: # (title: Compose compiler options DSL)
+[//]: # (title: Compose 编译器选项 DSL)
 
-The Compose compiler Gradle plugin offers a DSL for various compiler options.
-You can use it to configure the compiler in the `composeCompiler {}` block of the `build.gradle.kts` file for the module
-you're applying the plugin to.
+Compose 编译器 Gradle 插件提供了用于配置各项编译器选项的 DSL。在应用该插件的模块中，打开 `build.gradle.kts` 文件，在 `composeCompiler {}` 块中配置编译器。
 
-There are two kinds of options you can specify:
+你可以指定两类选项：
 
-* General compiler settings, which can be disabled or enabled as needed in any given project.
-* Feature flags that enable or disable new and experimental features, which should eventually become part of the baseline.
+* 常规编译器设置。每个项目都可以根据需要启用或停用这些设置。
+* 功能开关。用于启用或停用新的实验性功能，这些功能预计最终会成为标准功能。
 
-You can find the [list of available general settings](https://kotlinlang.org/api/kotlin-gradle-plugin/compose-compiler-gradle-plugin/org.jetbrains.kotlin.compose.compiler.gradle/-compose-compiler-gradle-plugin-extension/)
-and the [list of supported feature flags](https://kotlinlang.org/api/kotlin-gradle-plugin/compose-compiler-gradle-plugin/org.jetbrains.kotlin.compose.compiler.gradle/-compose-feature-flag/-companion/)
-in the Compose compiler Gradle plugin API reference.
+在 Compose 编译器 Gradle 插件的 API 参考中，可以查看[可用的常规设置](https://kotlinlang.org/api/kotlin-gradle-plugin/compose-compiler-gradle-plugin/org.jetbrains.kotlin.compose.compiler.gradle/-compose-compiler-gradle-plugin-extension/)和[支持的功能开关](https://kotlinlang.org/api/kotlin-gradle-plugin/compose-compiler-gradle-plugin/org.jetbrains.kotlin.compose.compiler.gradle/-compose-feature-flag/-companion/)。
 
-Here's an example configuration:
+配置示例如下：
 
 ```kotlin
 composeCompiler {
     includeSourceInformation = true
 
     featureFlags = setOf(
-        ComposeFeatureFlag.StrongSkipping.disabled(),
+        ComposeFeatureFlag.PausableComposition.disabled(),
         ComposeFeatureFlag.OptimizeNonSkippingGroups
     )
 }
 ```
 
-> The Gradle plugin provides defaults for several Compose compiler options that were only specified manually before Kotlin 2.0.
-> If you have any of them set up with `freeCompilerArgs`, for example, Gradle reports a duplicate options error.
+> 在 Kotlin 2.0 之前，部分 Compose 编译器选项只能手动指定。现在，Gradle 插件会为这些选项提供默认值。
+> 如果你还通过 `freeCompilerArgs` 等方式设置了其中任何一个选项，Gradle 会报告选项重复错误。
 >
 {style="warning"}
 
-## Purpose and use of feature flags
+## 功能开关的用途和用法 {id=purpose-and-use-of-feature-flags}
 
-Feature flags are organized into a separate set of options to minimize changes to top-level properties as new flags
-are continuously rolled out and deprecated.
+新的功能开关会不断推出，旧的开关也会陆续弃用。将这些开关集中到单独的选项集合中，可以减少对顶层属性的改动。
 
-To enable a feature flag that is disabled by default, specify it in the set, for example:
+要启用默认关闭的功能，请将相应的开关加入集合。例如：
 
 ```kotlin
 featureFlags = setOf(ComposeFeatureFlag.OptimizeNonSkippingGroups)
 ```
 
-To disable a feature flag that is enabled by default, call the `disabled()` function on it, for example:
+要停用默认开启的功能，请对相应的开关调用 `disabled()` 函数。例如：
 
 ```kotlin
-featureFlags = setOf(ComposeFeatureFlag.StrongSkipping.disabled())
+featureFlags = setOf(ComposeFeatureFlag.PausableComposition.disabled())
 ```
 
-If you are configuring the Compose compiler directly, use the following syntax to pass feature flags to it:
+如果直接配置 Compose 编译器，请使用以下语法向编译器传递功能开关：
 
 ```none
 -P plugin:androidx.compose.compiler.plugins.kotlin:featureFlag=<flag name>
 ```
 
-See the [list of supported feature flags](https://kotlinlang.org/api/kotlin-gradle-plugin/compose-compiler-gradle-plugin/org.jetbrains.kotlin.compose.compiler.gradle/-compose-feature-flag/-companion/)
-in the Compose compiler Gradle plugin API reference.
+请参阅 Compose 编译器 Gradle 插件 API 参考中的[功能开关列表](https://kotlinlang.org/api/kotlin-gradle-plugin/compose-compiler-gradle-plugin/org.jetbrains.kotlin.compose.compiler.gradle/-compose-feature-flag/-companion/)。

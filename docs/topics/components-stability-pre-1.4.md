@@ -1,40 +1,40 @@
-[//]: # (title: Stability of Kotlin components \(pre 1.4\))
+[//]: # (title: Kotlin 组件的稳定性（1.4 以前）)
 
 <no-index/>
 
-There can be different modes of stability depending on how quickly a component is evolving:
+根据组件的演进速度，可以将稳定性分为以下几种模式：
 
 <a name="moving-fast"/>
 
-*   **Moving fast (MF)**: no compatibility should be expected between even [incremental releases](kotlin-evolution-principles.md#language-and-tooling-releases), any functionality can be added, removed or changed without warning.
+* **快速演进（MF）**：即使在增量版本之间也不保证兼容。任何功能都可能在不事先通知的情况下添加、移除或修改。
 
-*   **Additions in Incremental Releases (AIR)**: things can be added in an incremental release, removals and changes of behavior should be avoided and announced in a previous incremental release if necessary.
+* **增量版本允许新增功能（AIR）**：可以在增量版本中引入新功能。应尽量避免移除功能或改变行为，确有必要时，应在先前的增量版本中预告。
 
-*   **Stable Incremental Releases (SIR)**: incremental releases are fully compatible, only optimizations and bug fixes happen. Any changes can be made in a [language release](kotlin-evolution-principles.md#language-and-tooling-releases).
+* **增量版本稳定（SIR）**：增量版本之间完全兼容，只进行优化和缺陷修复。语言版本可以引入任意变更。
 
 <a name="fully-stable"/>
 
-*   **Fully Stable (FS)**: incremental releases are fully compatible, only optimizations and bug fixes happen. Feature releases are backwards compatible.
+* **完全稳定（FS）**：增量版本之间完全兼容，只进行优化和缺陷修复。功能版本保持向后兼容。
 
-Source and binary compatibility may have different modes for the same component, e.g. the source language can reach full stability before the binary format stabilizes, or vice versa.
+同一个组件的源码和二进制文件可以采用不同的稳定性模式。例如，源语言可能比二进制格式更早达到完全稳定状态，反之亦然。
 
-The provisions of the [Kotlin evolution policy](kotlin-evolution-principles.md) fully apply only to components that have reached Full Stability (FS). From that point on incompatible changes have to be approved by the Language Committee.
+只有达到完全稳定（FS）状态的组件才全面适用 [Kotlin 演进政策](kotlin-evolution-principles.md)的各项规定。自此以后，任何不兼容的变更都必须获得语言委员会批准。
 
-|**Component**|**Status Entered at version**|**Mode for Sources**|**Mode for Binaries**|
-| --- | --- | --- | --- |
-Kotlin/JVM|1.0|FS|FS|
-kotlin-stdlib (JVM)|1.0|FS|FS
-KDoc syntax|1.0|FS|N/A
-Coroutines|1.3|FS|FS
-kotlin-reflect (JVM)|1.0|SIR|SIR
-Kotlin/JS|1.1|AIR|MF
-Kotlin/Native|1.3|AIR|MF
-Kotlin Scripts (*.kts)|1.2|AIR|MF
-dokka|0.1|MF|N/A
-Kotlin Scripting APIs|1.2|MF|MF
-Compiler Plugin API|1.0|MF|MF
-Serialization|1.3|MF|MF
-Multiplatform Projects|1.2|MF|MF
-Inline classes|1.3|MF|MF
-Unsigned arithmetics|1.3|MF|MF
-**All other experimental features, by default**|N/A|**MF**|**MF**
+| **组件** | **进入该状态的版本** | **源码稳定性模式** | **二进制稳定性模式** |
+|-------------------------------------------------|-------------------------------|----------------------|-----------------------|
+| Kotlin/JVM                                      | 1.0                           | FS                   | FS                    |
+| kotlin-stdlib (JVM)                             | 1.0                           | FS                   | FS                    |
+| KDoc 语法 | 1.0 | FS | 不适用 |
+| 协程 | 1.3 | FS | FS |
+| kotlin-reflect (JVM)                            | 1.0                           | SIR                  | SIR                   |
+| Kotlin/JS                                       | 1.1                           | AIR                  | MF                    |
+| Kotlin/Native                                   | 1.3                           | AIR                  | MF                    |
+| Kotlin 脚本（*.kts） | 1.2 | AIR | MF |
+| Dokka | 0.1 | MF | 不适用 |
+| Kotlin 脚本 API | 1.2 | MF | MF |
+| 编译器插件 API | 1.0 | MF | MF |
+| 序列化 | 1.3 | MF | MF |
+| 多平台项目 | 1.2 | MF | MF |
+| 内联类 | 1.3 | MF | MF |
+| 无符号数运算 | 1.3 | MF | MF |
+| **其他所有实验性功能的默认模式** | 不适用 | **MF** | **MF** |

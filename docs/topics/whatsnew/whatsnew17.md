@@ -1,90 +1,80 @@
-[//]: # (title: What's new in Kotlin 1.7.0)
+[//]: # (title: Kotlin 1.7.0 新特性)
+
+<web-summary>阅读 Kotlin 1.7.0 发布说明，了解语言新特性、Kotlin Multiplatform、JVM、Native 和 JS 的更新，以及对 Gradle 和 Maven 的支持。</web-summary>
 
 <tldr>
-   <p>The IDE support for Kotlin 1.7.0 is available for IntelliJ IDEA 2021.2, 2021.3, and 2022.1.</p>
+   <p>IntelliJ IDEA 2021.2、2021.3 和 2022.1 支持 Kotlin 1.7.0。</p>
 </tldr>
 
-_[Released: 9 June 2022](releases.md#release-details)_
+_[发布日期：2022 年 6 月 9 日](releases.md#release-history)_
 
-Kotlin 1.7.0 has been released. It unveils the Alpha version of the new Kotlin/JVM K2 compiler, stabilizes language
-features, and brings performance improvements for the JVM, JS, and Native platforms.
+Kotlin 1.7.0 现已发布。此版本推出了全新 Kotlin/JVM K2 编译器的 Alpha 版，让多项语言特性进入稳定阶段，并提升了 JVM、JS 和 Native 平台的性能。
 
-Here is a list of the major updates in this version:
+本次发布的主要更新如下：
 
-* [The new Kotlin K2 compiler is in Alpha now](#new-kotlin-k2-compiler-for-the-jvm-in-alpha), and it offers serious
-  performance improvements. It is available only for the JVM, and none of the compiler plugins, including kapt, work with it.
-* [A new approach to the incremental compilation in Gradle](#a-new-approach-to-incremental-compilation). Incremental
-  compilation is now also supported for changes made inside dependent non-Kotlin modules and is compatible with Gradle.
-* We've stabilized [opt-in requirement annotations](#stable-opt-in-requirements), [definitely non-nullable types](#stable-definitely-non-nullable-types),
-  and [builder inference](#stable-builder-inference).
-* [There's now an underscore operator for type args](#underscore-operator-for-type-arguments). You can use it to
-  automatically infer a type of argument when other types are specified.
-* [This release allows implementation by delegation to an inlined value of an inline class](#allow-implementation-by-delegation-to-an-inlined-value-of-an-inline-class). You can now create
-  lightweight wrappers that do not allocate memory in most cases.
+* [全新 Kotlin K2 编译器进入 Alpha 阶段](#new-kotlin-k2-compiler-for-the-jvm-in-alpha)，性能大幅提升。它仅适用于 JVM，暂不支持任何编译器插件，包括 kapt。
+* [Gradle 增量编译的新方案](#a-new-approach-to-incremental-compilation)。现在，非 Kotlin 依赖模块内部的变更也支持增量编译，且与 Gradle 兼容。
+* [选择加入要求注解](#stable-opt-in-requirements)、[绝对非空类型](#stable-definitely-non-nullable-types)和[构建器推断](#stable-builder-inference)进入稳定阶段。
+* [为类型实参引入下划线运算符](#underscore-operator-for-type-arguments)。显式指定其他类型时，可以让编译器自动推断某个类型实参。
+* [允许将接口实现委托给内联类的内联值](#allow-implementation-by-delegation-to-an-inlined-value-of-an-inline-class)。现在可以创建通常无需分配内存的轻量级包装类。
 
-You can also find a short overview of the changes in this video:
+也可以通过这段视频快速了解本次更新：
 
-<video src="https://www.youtube.com/v/54WEfLKtCGk" title="What's new in Kotlin 1.7.0"/>
+<video src="https://www.youtube.com/v/54WEfLKtCGk" title="Kotlin 1.7.0 新特性"/>
 
-## New Kotlin K2 compiler for the JVM in Alpha
+> 有关 Kotlin 发布周期的信息，请参阅 [Kotlin 发布流程](releases.md)。
+>
+{style="tip"}
 
-This Kotlin release introduces the **Alpha** version of the new Kotlin K2 compiler. The new compiler aims to speed up
-the development of new language features, unify all of the platforms Kotlin supports, bring performance improvements, and
-provide an API for compiler extensions.
+## 面向 JVM 的新一代 Kotlin K2 编译器进入 Alpha 阶段 {id=new-kotlin-k2-compiler-for-the-jvm-in-alpha}
 
-We've already published some detailed explanations of our new compiler and its benefits:
+本次发布推出了新一代 Kotlin K2 编译器的 **Alpha** 版。新编译器旨在加快语言新特性的开发，统一 Kotlin 支持的各个平台的编译器实现，提升性能，并为编译器扩展提供 API。
 
-* [The Road to the New Kotlin Compiler](https://www.youtube.com/watch?v=iTdJJq_LyoY)
-* [K2 Compiler: a Top-Down View](https://www.youtube.com/watch?v=db19VFLZqJM)
+我们已发布以下文章，详细介绍新编译器及其优势：
 
-It's important to point out that with the Alpha version of the new K2 compiler we were primarily focused on performance
-improvements, and it only works with JVM projects. It doesn't support Kotlin/JS, Kotlin/Native, or other multi-platform
-projects, and none of compiler plugins, including [kapt](kapt.md), work with it.
+* [迈向新一代 Kotlin 编译器之路](https://www.youtube.com/watch?v=iTdJJq_LyoY)
+* [自顶向下看 K2 编译器](https://www.youtube.com/watch?v=db19VFLZqJM)
 
-Our benchmarks show some outstanding results on our internal projects:
+请注意，K2 编译器的 Alpha 版主要着眼于性能提升，仅适用于 JVM 项目。它尚不支持 Kotlin/JS、Kotlin/Native 或其他多平台项目，也无法使用包括 [kapt](kapt.md) 在内的任何编译器插件。
 
-| Project       | Current Kotlin compiler performance | New K2 Kotlin compiler performance | Performance boost |
+在内部项目上进行的基准测试显示，性能提升显著：
+
+| 项目 | 现有 Kotlin 编译器性能 | 新版 Kotlin K2 编译器性能 | 提速倍数 |
 |---------------|-------------------------------------|------------------------------------|-------------------|
 | Kotlin        | 2.2 KLOC/s                          | 4.8 KLOC/s                         | ~ x2.2            |
 | YouTrack      | 1.8 KLOC/s                          | 4.2 KLOC/s                         | ~ x2.3            |
 | IntelliJ IDEA | 1.8 KLOC/s                          | 3.9 KLOC/s                         | ~ x2.2            |
 | Space         | 1.2 KLOC/s                          | 2.8 KLOC/s                         | ~ x2.3            |
 
-> The KLOC/s performance numbers stand for the number of thousands of lines of code that the compiler processes per
-> second.
+> KLOC/s 表示编译器每秒处理的代码行数，以千行为单位。
 >
 > {style="tip"}
 
-You can check out the performance boost on your JVM projects and compare it with the results of the old compiler. To
-enable the Kotlin K2 compiler, use the following compiler option:
+你可以在自己的 JVM 项目上测试性能提升幅度，并与旧编译器的结果进行比较。使用以下编译器选项启用 Kotlin K2 编译器：
 
 ```bash
 -Xuse-k2
 ```
 
-Also, the K2 compiler [includes a number of bugfixes](https://youtrack.jetbrains.com/issues/KT?q=tag:%20FIR-preview-qa%20%23Resolved).
-Please note that even issues with **State: Open** from this list are in fact fixed in K2.
+K2 编译器还[修复了多个问题](https://youtrack.jetbrains.com/issues/KT?q=tag:%20FIR-preview-qa%20%23Resolved)。请注意，即使列表中的问题仍显示为 **State: Open**，实际上也已在 K2 中修复。
 
-The next Kotlin releases will improve the stability of the K2 compiler and provide more features, so stay tuned!
+后续 Kotlin 版本将继续提升 K2 编译器的稳定性并提供更多功能，敬请期待！
 
-If you face any performance issues with the Kotlin K2 compiler, please [report them to our issue tracker](https://kotl.in/issue).
+如果你在使用 Kotlin K2 编译器时遇到性能问题，请[在问题跟踪系统中报告](https://kotl.in/issue)。
 
-## Language
+## 语言 {id=language}
 
-Kotlin 1.7.0 introduces support for implementation by delegation and a new underscore operator for type arguments. It
-also stabilizes several language features introduced as previews in previous releases:
+Kotlin 1.7.0 支持将实现委托给内联值，并为类型实参引入下划线运算符。此前以预览形式发布的多项语言特性也已进入稳定阶段：
 
-* [Implementation by delegation to inlined value of inline class](#allow-implementation-by-delegation-to-an-inlined-value-of-an-inline-class)
-* [Underscore operator for type arguments](#underscore-operator-for-type-arguments)
-* [Stable builder inference](#stable-builder-inference)
-* [Stable opt-in requirements](#stable-opt-in-requirements)
-* [Stable definitely non-nullable types](#stable-definitely-non-nullable-types)
+* [将实现委托给内联类的内联值](#allow-implementation-by-delegation-to-an-inlined-value-of-an-inline-class)
+* [类型实参的下划线运算符](#underscore-operator-for-type-arguments)
+* [构建器推断进入稳定阶段](#stable-builder-inference)
+* [选择加入要求进入稳定阶段](#stable-opt-in-requirements)
+* [绝对非空类型进入稳定阶段](#stable-definitely-non-nullable-types)
 
-### Allow implementation by delegation to an inlined value of an inline class
+### 允许将实现委托给内联类的内联值 {id=allow-implementation-by-delegation-to-an-inlined-value-of-an-inline-class}
 
-If you want to create a lightweight wrapper for a value or class instance, it's necessary to implement all interface
-methods by hand. Implementation by delegation solves this issue, but it did not work with inline classes before 1.7.0.
-This restriction has been removed, so you can now create lightweight wrappers that do not allocate memory in most cases.
+为值或类实例创建轻量级包装类时，往往需要手动实现接口的所有方法。委托实现可以解决这个问题，但在 1.7.0 之前不适用于内联类。现在这项限制已解除，你可以创建在大多数情况下无需分配内存的轻量级包装类。
 
 ```kotlin
 interface Bar {
@@ -100,10 +90,9 @@ fun main() {
 }
 ```
 
-### Underscore operator for type arguments
+### 类型实参的下划线运算符 {id=underscore-operator-for-type-arguments}
 
-Kotlin 1.7.0 introduces an underscore operator, `_`, for type arguments. You can use it to automatically infer a type
-argument when other types are specified:
+Kotlin 1.7.0 为类型实参引入下划线运算符 `_`。显式指定其他类型时，可以用它自动推断某个类型实参：
 
 ```kotlin
 abstract class SomeClass<T> {
@@ -135,39 +124,29 @@ fun main() {
 }
 ```
 
-> You can use the underscore operator in any position in the variables list to infer a type argument.
+> 可以在类型实参列表的任意位置使用下划线运算符，让编译器推断该位置的类型实参。
 >
 {style="note"}
 
-### Stable builder inference
+### 构建器推断进入稳定阶段 {id=stable-builder-inference}
 
-Builder inference is a special kind of type inference that is useful when calling generic builder functions. It helps
-the compiler infer the type arguments of a call using the type information about other calls inside its lambda argument.
+构建器推断是一种特殊的类型推断方式，适用于调用泛型构建器函数的场景。编译器可以根据传入的 Lambda 表达式内部其他调用提供的类型信息，推断构建器调用的类型实参。
 
-Starting with 1.7.0, builder inference is automatically activated if a regular type inference cannot get enough
-information about a type without specifying the `-Xenable-builder-inference` compiler option, which
-was [introduced in 1.6.0](whatsnew16.md#changes-to-builder-inference).
+从 1.7.0 起，如果常规类型推断无法获得足够的类型信息，编译器就会自动启用构建器推断，无需指定 [1.6.0 引入的](whatsnew16.md#changes-to-builder-inference) `-Xenable-builder-inference` 编译器选项。
 
-[Learn how to write custom generic builders](using-builders-with-builder-inference.md).
+[了解如何编写自定义泛型构建器](using-builders-with-builder-inference.md)。
 
-### Stable opt-in requirements
+### 选择加入要求进入稳定阶段 {id=stable-opt-in-requirements}
 
-[Opt-in requirements](opt-in-requirements.md) are now [Stable](components-stability.md) and do not require
-additional compiler configuration.
+[选择加入要求](opt-in-requirements.md)现已[稳定](components-stability.md)，无需额外配置编译器。
 
-Before 1.7.0, the opt-in feature itself required the argument `-opt-in=kotlin.RequiresOptIn` to avoid a warning. It no
-longer requires this; however, you can still use the compiler argument `-opt-in` to opt-in for other
-annotations, [a module](opt-in-requirements.md#opt-in-a-module).
+在 1.7.0 之前，选择加入机制本身需要指定 `-opt-in=kotlin.RequiresOptIn` 参数才能避免警告。现在已无需该参数，但仍可以通过 `-opt-in` 编译器参数为[整个模块](opt-in-requirements.md#opt-in-a-module)选择加入其他注解所标记的 API。
 
-### Stable definitely non-nullable types
+### 绝对非空类型进入稳定阶段 {id=stable-definitely-non-nullable-types}
 
-In Kotlin 1.7.0, definitely non-nullable types have been promoted to [Stable](components-stability.md). They provide
-better interoperability when extending generic Java classes and interfaces.
+在 Kotlin 1.7.0 中，绝对非空类型已进入[稳定阶段](components-stability.md)。它们改善了继承 Java 泛型类和接口时的互操作性。
 
-You can mark a generic type parameter as definitely non-nullable at the use site with the new syntax `T & Any`. The
-syntactic form comes from the notation for [intersection types](https://en.wikipedia.org/wiki/Intersection_type) and is
-now limited to a type parameter with nullable upper bounds on the left side of `&` and a non-nullable `Any` on the right
-side:
+可以在使用处通过新语法 `T & Any` 将泛型类型形参标记为绝对非空。这种语法源自[交集类型](https://en.wikipedia.org/wiki/Intersection_type)的表示法。目前，`&` 左侧只能是上界可空的类型形参，右侧只能是非空的 `Any`：
 
 ```kotlin
 fun <T> elvisLike(x: T, y: T & Any): T & Any = x ?: y
@@ -185,214 +164,157 @@ fun main() {
 }
 ```
 
-Learn more about definitely non-nullable types
-in [this KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/definitely-non-nullable-types.md).
+有关绝对非空类型的更多信息，请参阅[这份 KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/definitely-non-nullable-types.md)。
 
 ## Kotlin/JVM
 
-This release brings performance improvements for the Kotlin/JVM compiler and a new compiler option. Additionally,
-callable references to functional interface constructors have become Stable. Note that since 1.7.0, the default target
-version for Kotlin/JVM compilations is `1.8`.
+本版提升了 Kotlin/JVM 编译器的性能，引入了新的编译器选项，对函数式接口构造函数的可调用引用也已稳定。请注意，从 1.7.0 起，Kotlin/JVM 的默认编译目标版本为 `1.8`。
 
-* [Compiler performance optimizations](#compiler-performance-optimizations)
-* [New compiler option `-Xjdk-release`](#new-compiler-option-xjdk-release)
-* [Stable callable references to functional interface constructors](#stable-callable-references-to-functional-interface-constructors)
-* [Removed the JVM target version 1.6](#removed-jvm-target-version-1-6)
+* [编译器性能优化](#compiler-performance-optimizations)
+* [新的编译器选项 `-Xjdk-release`](#new-compiler-option-xjdk-release)
+* [对函数式接口构造函数的可调用引用进入稳定阶段](#stable-callable-references-to-functional-interface-constructors)
+* [移除 JVM 目标版本 1.6](#removed-jvm-target-version-1-6)
 
-### Compiler performance optimizations
+### 编译器性能优化 {id=compiler-performance-optimizations}
 
-Kotlin 1.7.0 introduces performance improvements for the Kotlin/JVM compiler. According to our benchmarks, compilation
-time has been [reduced by 10% on average](https://youtrack.jetbrains.com/issue/KT-48233/Switching-to-JVM-IR-backend-increases-compilation-time-by-more-t#focus=Comments-27-6114542.0-0)
-compared to Kotlin 1.6.0. Projects with lots of usages of inline functions, for
-example, [projects using `kotlinx.html`](https://youtrack.jetbrains.com/issue/KT-51416/Compilation-of-kotlinx-html-DSL-should-still-be-faster),
-will compile faster thanks to the improvements to the bytecode postprocessing.
+Kotlin 1.7.0 提升了 Kotlin/JVM 编译器的性能。基准测试表明，与 Kotlin 1.6.0 相比，编译时间[平均缩短了 10%](https://youtrack.jetbrains.com/issue/KT-48233/Switching-to-JVM-IR-backend-increases-compilation-time-by-more-t#focus=Comments-27-6114542.0-0)。得益于字节码后处理的改进，大量使用内联函数的项目（如[使用 `kotlinx.html` 的项目](https://youtrack.jetbrains.com/issue/KT-51416/Compilation-of-kotlinx-html-DSL-should-still-be-faster)）编译速度会更快。
 
-### New compiler option: -Xjdk-release
+### 新的编译器选项 -Xjdk-release {id=new-compiler-option-xjdk-release}
 
-Kotlin 1.7.0 presents a new compiler option, `-Xjdk-release`. This option is similar to
-the [javac's command-line `--release` option](http://openjdk.java.net/jeps/247). The `-Xjdk-release` option controls the
-target bytecode version and limits the API of the JDK in the classpath to the specified Java version. For
-example, `kotlinc -Xjdk-release=1.8` won't allow referencing `java.lang.Module` even if the JDK in the dependencies is
-version 9 or higher.
+Kotlin 1.7.0 引入了新的编译器选项 `-Xjdk-release`，类似于 [javac 的 `--release` 命令行选项](http://openjdk.java.net/jeps/247)。`-Xjdk-release` 控制目标字节码版本，并将类路径中可用的 JDK API 限定为指定 Java 版本的 API。例如，即使依赖的是 JDK 9 或更高版本，`kotlinc -Xjdk-release=1.8` 也不允许引用 `java.lang.Module`。
 
-> This option is [not guaranteed](https://youtrack.jetbrains.com/issue/KT-29974) to be effective for each JDK distribution.
+> [不保证](https://youtrack.jetbrains.com/issue/KT-29974)该选项在所有 JDK 发行版上均有效。
 >
 {style="note"}
 
-Please leave your feedback
-on [this YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-29974/Add-a-compiler-option-Xjdk-release-similar-to-javac-s-release-to).
+请在[这张 YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-29974/Add-a-compiler-option-Xjdk-release-similar-to-javac-s-release-to)中提供反馈。
 
-### Stable callable references to functional interface constructors
+### 对函数式接口构造函数的可调用引用进入稳定阶段 {id=stable-callable-references-to-functional-interface-constructors}
 
-[Callable references](reflection.md#callable-references) to functional interface constructors are
-now [Stable](components-stability.md). Learn how
-to [migrate](fun-interfaces.md#migration-from-an-interface-with-constructor-function-to-a-functional-interface)
-from an interface with a constructor function to a functional interface using callable references.
+对函数式接口构造函数的[可调用引用](fun-interfaces.md#pass-callable-references-to-sam-parameters)现已[稳定](components-stability.md)。了解如何利用可调用引用，将带有构造函数式工厂函数的接口[迁移](fun-interfaces.md#从带构造函数的接口迁移到函数式接口)为函数式接口。
 
-Please report any issues you find in [YouTrack](https://youtrack.jetbrains.com/newissue?project=kt).
+如发现问题，请在 [YouTrack](https://youtrack.jetbrains.com/newissue?project=kt) 中报告。
 
-### Removed JVM target version 1.6
+### 移除 JVM 目标版本 1.6 {id=removed-jvm-target-version-1-6}
 
-The default target version for Kotlin/JVM compilations is `1.8`. The `1.6` target has been removed.
+Kotlin/JVM 的默认编译目标版本为 `1.8`。目标版本 `1.6` 已移除。
 
-Please migrate to JVM target 1.8 or above. Learn how to update the JVM target version for:
+请迁移到 JVM 目标版本 1.8 或更高版本。了解如何在以下工具中更新 JVM 目标版本：
 
 * [Gradle](gradle-compiler-options.md#attributes-specific-to-jvm)
-* [Maven](maven.md#attributes-specific-to-jvm)
-* [The command-line compiler](compiler-reference.md#jvm-target-version)
+* [Maven](maven-kotlin-compiler.md#attributes-specific-to-jvm)
+* [命令行编译器](compiler-reference.md#jvm-target-version)
 
 ## Kotlin/Native
 
-Kotlin 1.7.0 includes changes to Objective-C and Swift interoperability and stabilizes features that were introduced in
-previous releases. It also brings performance improvements for the new memory manager along with other updates:
+Kotlin 1.7.0 改进了与 Objective-C 和 Swift 的互操作性，并让此前引入的多项功能进入稳定阶段。此版本还提升了新内存管理器的性能，具体更新如下：
 
-* [Performance improvements for the new memory manager](#performance-improvements-for-the-new-memory-manager)
-* [Unified compiler plugin ABI with JVM and JS IR backends](#unified-compiler-plugin-abi-with-jvm-and-js-ir-backends)
-* [Support for standalone Android executables](#support-for-standalone-android-executables)
-* [Interop with Swift async/await: returning `Void` instead of `KotlinUnit`](#interop-with-swift-async-await-returning-void-instead-of-kotlinunit)
-* [Prohibited undeclared exceptions through Objective-C bridges](#prohibited-undeclared-exceptions-through-objective-c-bridges)
-* [Improved CocoaPods integration](#improved-cocoapods-integration)
-* [Overriding of the Kotlin/Native compiler download URL](#overriding-the-kotlin-native-compiler-download-url)
+* [新内存管理器的性能改进](#performance-improvements-for-the-new-memory-manager)
+* [与 JVM 和 JS IR 后端统一编译器插件 ABI](#unified-compiler-plugin-abi-with-jvm-and-js-ir-backends)
+* [支持独立的 Android 可执行文件](#support-for-standalone-android-executables)
+* [与 Swift async/await 互操作：返回 `Void` 取代 `KotlinUnit`](#interop-with-swift-async-await-returning-void-instead-of-kotlinunit)
+* [禁止通过 Objective-C 桥接传递未声明的异常](#prohibited-undeclared-exceptions-through-objective-c-bridges)
+* [改进 CocoaPods 集成](#improved-cocoapods-integration)
+* [覆盖 Kotlin/Native 编译器下载地址](#overriding-the-kotlin-native-compiler-download-url)
 
-### Performance improvements for the new memory manager
+### 新内存管理器的性能改进 {id=performance-improvements-for-the-new-memory-manager}
 
-> The new Kotlin/Native memory manager is in [Alpha](components-stability.md).
-> It may change incompatibly and require manual migration in the future.
-> We would appreciate your feedback in [YouTrack](https://youtrack.jetbrains.com/issue/KT-48525).
+> 新的 Kotlin/Native 内存管理器处于 [Alpha 阶段](components-stability.md)。未来可能引入不兼容变更，需要手动迁移。欢迎在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-48525) 中提供反馈。
 >
 {style="note"}
 
-The new memory manager is still in Alpha, but it is on its way to becoming [Stable](components-stability.md).
-This release delivers significant performance improvements for the new memory manager, especially in garbage
-collection (GC). In particular, concurrent implementation of the sweep phase, [introduced in 1.6.20](whatsnew1620.md),
-is now enabled by default. This helps reduce the time the application is paused for GC. The new GC scheduler is better
-at choosing the GC frequency, especially for larger heaps.
+新内存管理器虽然仍处于 Alpha 阶段，但正在迈向[稳定阶段](components-stability.md)。本版显著提升了新内存管理器的性能，尤其是垃圾回收（GC）性能。其中，[1.6.20 引入的](whatsnew1620.md)清扫阶段并发实现现已默认启用，有助于缩短应用因 GC 而暂停的时间。新的 GC 调度器能够更合理地选择回收频率，尤其是在堆较大时。
 
-Also, we've specifically optimized debug binaries, ensuring that the proper optimization level and link-time
-optimizations are used in the implementation code of the memory manager. This helped us improve execution time by
-roughly 30% for debug binaries on our benchmarks.
+我们还专门优化了调试版二进制文件，确保内存管理器的实现代码使用适当的优化级别并启用链接时优化。基准测试中，调试版二进制文件的执行时间因此缩短了约 30%。
 
-Try using the new memory manager in your projects to see how it works, and share your feedback with us
-in [YouTrack](https://youtrack.jetbrains.com/issue/KT-48525).
+欢迎在项目中试用新内存管理器，并在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-48525) 中分享反馈。
 
-### Unified compiler plugin ABI with JVM and JS IR backends
+### 与 JVM 和 JS IR 后端统一编译器插件 ABI {id=unified-compiler-plugin-abi-with-jvm-and-js-ir-backends}
 
-Starting with Kotlin 1.7.0, the Kotlin Multiplatform Gradle plugin uses the embeddable compiler jar for Kotlin/Native by
-default. This [feature was announced in 1.6.0](whatsnew16.md#unified-compiler-plugin-abi-with-jvm-and-js-ir-backends) as
-Experimental, and now it's Stable and ready to use.
+从 Kotlin 1.7.0 起，Kotlin Multiplatform Gradle 插件默认对 Kotlin/Native 使用可嵌入的编译器 JAR。[这项功能在 1.6.0 发布时](whatsnew16.md#unified-compiler-plugin-abi-with-jvm-and-js-ir-backends)仍处于实验阶段，现在已稳定，可以正式使用。
 
-This improvement is very handy for library authors, as it improves the compiler plugin development experience. Before
-this release, you had to provide separate artifacts for Kotlin/Native, but now you can use the same compiler plugin
-artifacts for Native and other supported platforms.
+这项改进简化了编译器插件的开发，对库作者尤其有用。此前，你需要为 Kotlin/Native 提供单独的构件。现在，Native 与其他受支持的平台可以共用同一套编译器插件构件。
 
-> This feature might require plugin developers to take migration steps for their existing plugins.
+> 插件开发者可能需要迁移现有插件才能使用这项功能。
 >
-> Learn how to prepare your plugin for the update in
-> this [YouTrack issue](https://youtrack.jetbrains.com/issue/KT-48595).
+> 请参阅[这张 YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-48595)，了解如何为插件升级做好准备。
 >
 {style="warning"}
 
-### Support for standalone Android executables
+### 支持独立的 Android 可执行文件 {id=support-for-standalone-android-executables}
 
-Kotlin 1.7.0 provides full support for generating standard executables for Android Native targets.
-It was [introduced in 1.6.20](whatsnew1620.md#support-for-standalone-android-executables), and now it's enabled
-by default.
+Kotlin 1.7.0 全面支持为 Android Native 目标生成标准可执行文件。该功能于 [1.6.20 引入](whatsnew1620.md#support-for-standalone-android-executables)，现已默认启用。
 
-If you want to roll back to the previous behavior when Kotlin/Native generated shared libraries, use the following
-setting:
+要恢复 Kotlin/Native 以前生成共享库的行为，请使用以下设置：
 
 ```kotlin
 binaryOptions["androidProgramType"] = "nativeActivity"
 ```
 
-### Interop with Swift async/await: returning Void instead of KotlinUnit
+### 与 Swift async/await 互操作：返回 Void 取代 KotlinUnit {id=interop-with-swift-async-await-returning-void-instead-of-kotlinunit}
 
-Kotlin `suspend` functions now return the `Void` type instead of `KotlinUnit` in Swift. This is the result of the
-improved interop with Swift's `async`/`await`. This feature
-was [introduced in 1.6.20](whatsnew1620.md#interop-with-swift-async-await-returning-void-instead-of-kotlinunit),
-and this release enables this behavior by default.
+得益于与 Swift `async`/`await` 互操作性的改进，Kotlin 的 `suspend` 函数在 Swift 中的返回类型从 `KotlinUnit` 变为 `Void`。该功能于 [1.6.20 引入](whatsnew1620.md#interop-with-swift-async-await-returning-void-instead-of-kotlinunit)，此版本默认启用该行为。
 
-You don't need to use the `kotlin.native.binary.unitSuspendFunctionObjCExport=proper` property anymore to return the
-proper type for such functions.
+现在无需再设置 `kotlin.native.binary.unitSuspendFunctionObjCExport=proper`，这些函数就能返回正确的类型。
 
-### Prohibited undeclared exceptions through Objective-C bridges
+### 禁止通过 Objective-C 桥接传递未声明的异常 {id=prohibited-undeclared-exceptions-through-objective-c-bridges}
 
-When you call Kotlin code from Swift/Objective-C code (or vice versa) and this code throws an exception, it should be
-handled by the code where the exception occurred, unless you specifically allowed the forwarding of exceptions between
-languages with proper conversion (for example, using the `@Throws` annotation).
+从 Swift 或 Objective-C 调用 Kotlin 代码（反之亦然）时，如果被调用的代码抛出异常，应当在发生异常的一侧处理。只有在你明确允许异常经适当转换后跨语言传递时（例如使用 `@Throws` 注解），才能将异常转发到另一侧。
 
-Previously, Kotlin had another unintended behavior where undeclared exceptions could "leak" from one language to another
-in some cases. Kotlin 1.7.0 fixes that issue, and now such cases lead to program termination.
+此前，Kotlin 在某些情况下会意外地让未声明的异常从一种语言泄漏到另一种语言。Kotlin 1.7.0 修复了这个问题，现在遇到这种情况程序会终止。
 
-So, for example, if you have a `{ throw Exception() }` lambda in Kotlin and call it from Swift, in Kotlin 1.7.0 it will
-terminate as soon as the exception reaches the Swift code. In previous Kotlin versions, such an exception could leak to
-the Swift code.
+例如，从 Swift 调用 Kotlin 中的 `{ throw Exception() }` Lambda 表达式时，在 Kotlin 1.7.0 中，程序会在异常到达 Swift 代码时立即终止。在旧版 Kotlin 中，这类异常可能泄漏到 Swift 代码。
 
-The `@Throws` annotation continues to work as before.
+`@Throws` 注解的行为保持不变。
 
-### Improved CocoaPods integration
+### 改进 CocoaPods 集成 {id=improved-cocoapods-integration}
 
-Starting with Kotlin 1.7.0, you no longer need to install the `cocoapods-generate` plugin if you want to integrate
-CocoaPods in your projects.
+从 Kotlin 1.7.0 起，在项目中集成 CocoaPods 无需再安装 `cocoapods-generate` 插件。
 
-Previously, you needed to install both the CocoaPods dependency manager and the `cocoapods-generate` plugin to use
-CocoaPods, for example, to handle [iOS dependencies](https://kotlinlang.org/docs/multiplatform/multiplatform-ios-dependencies.html#with-cocoapods) in
-Kotlin Multiplatform Mobile projects.
+此前，使用 CocoaPods 时需要同时安装 CocoaPods 依赖管理器和 `cocoapods-generate` 插件。例如，在 Kotlin Multiplatform Mobile 项目中管理 [iOS 依赖项](https://kotlinlang.org/docs/multiplatform/multiplatform-ios-dependencies.html#with-cocoapods)时就需要这样做。
 
-Now setting up the CocoaPods integration is easier, and we've resolved the issue when `cocoapods-generate` couldn't be
-installed on Ruby 3 and later. Now the newest Ruby versions that work better on Apple M1 are also supported.
+现在，配置 CocoaPods 集成更加简单。我们也解决了 Ruby 3 及更高版本无法安装 `cocoapods-generate` 的问题，因此可以使用在 Apple M1 上运行得更好的新版 Ruby。
 
-See how to set up
-the [initial CocoaPods integration](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html#set-up-an-environment-to-work-with-cocoapods).
+了解如何[首次配置 CocoaPods 集成](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html#set-up-an-environment-to-work-with-cocoapods)。
 
-### Overriding the Kotlin/Native compiler download URL
+### 覆盖 Kotlin/Native 编译器下载地址 {id=overriding-the-kotlin-native-compiler-download-url}
 
-Starting with Kotlin 1.7.0, you can customize the download URL for the Kotlin/Native compiler. This is useful when
-external links on the CI are forbidden.
+从 Kotlin 1.7.0 起，你可以自定义 Kotlin/Native 编译器的下载地址。这在 CI 环境禁止访问外部链接时很有用。
 
-To override the default base URL `https://download.jetbrains.com/kotlin/native/builds`, use the following Gradle
-property:
+要覆盖默认的基础 URL `https://download.jetbrains.com/kotlin/native/builds`，请使用以下 Gradle 属性：
 
 ```none
 kotlin.native.distribution.baseDownloadUrl=https://example.com
 ```
 
-> The downloader will append the native version and target OS to this base URL to ensure it downloads the actual
-> compiler distribution.
+> 下载器会将 Native 版本和目标操作系统追加到基础 URL 后，以便下载对应的编译器发行包。
 >
 {style="note"}
 
 ## Kotlin/JS
 
-Kotlin/JS is receiving further improvements to the [JS IR compiler backend](js-ir-compiler.md) along with other updates
-that can make your development experience better:
+Kotlin/JS 进一步改进了 [JS IR 编译器后端](js-ir-compiler.md)，还带来以下提升开发体验的更新：
 
-* [Performance improvements for the new IR backend](#performance-improvements-for-the-new-ir-backend)
-* [Minification for member names when using IR](#minification-for-member-names-when-using-ir)
-* [Support for older browsers via polyfills in the IR backend](#support-for-older-browsers-via-polyfills-in-the-ir-backend)
-* [Dynamically load JavaScript modules from js expressions](#dynamically-load-javascript-modules-from-js-expressions)
-* [Specify environment variables for JavaScript test runners](#specify-environment-variables-for-javascript-test-runners)
+* [新 IR 后端的性能改进](#performance-improvements-for-the-new-ir-backend)
+* [使用 IR 时缩短成员名称](#minification-for-member-names-when-using-ir)
+* [IR 后端通过 polyfill 支持旧版浏览器](#support-for-older-browsers-via-polyfills-in-the-ir-backend)
+* [从 js 表达式动态加载 JavaScript 模块](#dynamically-load-javascript-modules-from-js-expressions)
+* [为 JavaScript 测试运行器指定环境变量](#specify-environment-variables-for-javascript-test-runners)
 
-### Performance improvements for the new IR backend
+### 新 IR 后端的性能改进 {id=performance-improvements-for-the-new-ir-backend}
 
-This release has some major updates that should improve your development experience:
+本版通过以下重要更新改进开发体验：
 
-* Incremental compilation performance of Kotlin/JS has been significantly improved. It takes less time to build your JS
-  projects. Incremental rebuilds should now be roughly on par with the legacy backend in many cases now.
-* The Kotlin/JS final bundle requires less space, as we have significantly reduced the size of the final artifacts.
-  We've measured up to a 20% reduction in the production bundle size compared to the legacy backend for some large
-  projects.
-* Type checking for interfaces has been improved by orders of magnitude.
-* Kotlin generates higher-quality JS code
+* Kotlin/JS 的增量编译性能大幅提升，构建 JS 项目耗时更短。现在，许多场景下增量重新构建的速度应当已与旧后端相当。
+* 我们显著缩小了最终构件的体积，因此 Kotlin/JS 的最终打包文件占用的空间更小。根据实测，在一些大型项目中，生产环境的打包文件比使用旧后端时最多缩小了 20%。
+* 接口类型检查的速度提升了几个数量级。
+* Kotlin 生成的 JS 代码质量更高。
 
-### Minification for member names when using IR
+### 使用 IR 时缩短成员名称 {id=minification-for-member-names-when-using-ir}
 
-The Kotlin/JS IR compiler now uses its internal information about the relationships of your Kotlin classes and functions
-to apply more efficient minification, shortening the names of functions, properties, and classes. This shrinks the
-resulting bundled applications.
+Kotlin/JS IR 编译器现在利用其掌握的 Kotlin 类和函数之间的关系，更高效地缩短函数、属性和类的名称，从而减小应用打包后的体积。
 
-This type of minification is automatically applied when you build your Kotlin/JS application in production mode and is
-enabled by default. To disable member name minification, use the `-Xir-minimized-member-names` compiler flag:
+在生产模式下构建 Kotlin/JS 应用时，默认会自动缩短成员名称。要停用此功能，请使用 `-Xir-minimized-member-names` 编译器选项：
 
 ```kotlin
 kotlin {
@@ -404,33 +326,25 @@ kotlin {
 }
 ```
 
-### Support for older browsers via polyfills in the IR backend
+### IR 后端通过 polyfill 支持旧版浏览器 {id=support-for-older-browsers-via-polyfills-in-the-ir-backend}
 
-The IR compiler backend for Kotlin/JS now includes the same polyfills as the legacy backend. This allows code compiled
-with the new compiler to run in older browsers that do not support all the methods from ES2015 used by the Kotlin
-standard library. Only those polyfills actually used by the project are included in the final bundle, which minimizes
-their potential impact on the bundle size.
+Kotlin/JS IR 编译器后端现已包含与旧后端相同的兼容性补丁（polyfill）。即使旧版浏览器未实现 Kotlin 标准库所用的全部 ES2015 方法，也能运行新编译器生成的代码。最终打包时只会包含项目实际用到的 polyfill，尽量减小对文件体积的影响。
 
-This feature is enabled by default when using the IR compiler, and you don't need to configure it.
+使用 IR 编译器时，此功能默认启用，无需配置。
 
-### Dynamically load JavaScript modules from js expressions
+### 从 js 表达式动态加载 JavaScript 模块 {id=dynamically-load-javascript-modules-from-js-expressions}
 
-When working with the JavaScript modules, most applications use static imports, whose use is covered with
-the [JavaScript module integration](js-modules.md). However, Kotlin/JS was missing a mechanism to load JavaScript
-modules dynamically at runtime in your applications.
+大多数应用通过静态导入使用 JavaScript 模块，具体用法见 [JavaScript 模块集成](js-modules.md)。但此前 Kotlin/JS 缺少在应用运行时动态加载 JavaScript 模块的机制。
 
-Starting with Kotlin 1.7.0, the `import` statement from JavaScript is supported in `js` blocks, allowing you to
-dynamically bring packages into your application at runtime:
+从 Kotlin 1.7.0 起，`js` 块支持 JavaScript 的 `import` 语法，可以在应用运行时动态引入包：
 
 ```kotlin
 val myPackage = js("import('my-package')")
 ```
 
-### Specify environment variables for JavaScript test runners
+### 为 JavaScript 测试运行器指定环境变量 {id=specify-environment-variables-for-javascript-test-runners}
 
-To tune Node.js package resolution or pass external information to Node.js tests, you can now specify environment
-variables used by the JavaScript test runners. To define an environment variable, use the `environment()` function with
-a key-value pair inside the `testTask` block in your build script:
+现在可以为 JavaScript 测试运行器指定环境变量，以调整 Node.js 的包解析行为，或将外部信息传给 Node.js 测试。在构建脚本的 `testTask` 块中调用 `environment()` 函数并传入键值对，即可定义环境变量：
 
 ```kotlin
 kotlin {
@@ -444,32 +358,26 @@ kotlin {
 }
 ```
 
-## Standard library
+## 标准库 {id=standard-library}
 
-In Kotlin 1.7.0, the standard library has received a range of changes and improvements. They introduce new features,
-stabilize experimental ones, and unify support for named capturing groups for Native, JS, and the JVM:
+Kotlin 1.7.0 对标准库做了多项改进，引入新功能，让一些实验性功能进入稳定阶段，并统一了 Native、JS 和 JVM 对具名捕获组的支持：
 
-* [min() and max() collection functions return as non-nullable](#min-and-max-collection-functions-return-as-non-nullable)
-* [Regular expression matching at specific indices](#regular-expression-matching-at-specific-indices)
-* [Extended support of previous language and API versions](#extended-support-for-previous-language-and-api-versions)
-* [Access to annotations via reflection](#access-to-annotations-via-reflection)
-* [Stable deep recursive functions](#stable-deep-recursive-functions)
-* [Time marks based on inline classes for default time source](#time-marks-based-on-inline-classes-for-default-time-source)
-* [New experimental extension functions for Java Optionals](#new-experimental-extension-functions-for-java-optionals)
-* [Support for named capturing groups in JS and Native](#support-for-named-capturing-groups-in-js-and-native)
+* [集合函数 min() 和 max() 以非空返回类型回归](#min-and-max-collection-functions-return-as-non-nullable)
+* [从指定索引开始匹配正则表达式](#regular-expression-matching-at-specific-indices)
+* [扩大对旧版语言和 API 的支持范围](#extended-support-for-previous-language-and-api-versions)
+* [通过反射访问注解](#access-to-annotations-via-reflection)
+* [深递归函数进入稳定阶段](#stable-deep-recursive-functions)
+* [默认时间源使用基于内联类的时间标记](#time-marks-based-on-inline-classes-for-default-time-source)
+* [为 Java Optional 新增实验性扩展函数](#new-experimental-extension-functions-for-java-optionals)
+* [JS 和 Native 支持具名捕获组](#support-for-named-capturing-groups-in-js-and-native)
 
-### min() and max() collection functions return as non-nullable
+### 集合函数 min() 和 max() 以非空返回类型回归 {id=min-and-max-collection-functions-return-as-non-nullable}
 
-In [Kotlin 1.4.0](whatsnew14.md), we renamed the `min()` and `max()` collection functions to `minOrNull()`
-and `maxOrNull()`. These new names better reflect their behavior – returning null if the receiver collection is empty.
-It also helped align the functions' behavior with naming conventions used throughout the Kotlin collections API.
+在 [Kotlin 1.4.0](whatsnew14.md) 中，我们将集合函数 `min()` 和 `max()` 重命名为 `minOrNull()` 和 `maxOrNull()`。新名称更准确地反映了它们的行为：接收者集合为空时返回 `null`。这些函数的命名也因此与 Kotlin 集合 API 的通用约定保持一致。
 
-The same was true of `minBy()`, `maxBy()`, `minWith()`, and `maxWith()`, which all got their *OrNull() synonyms in
-Kotlin 1.4.0. Older functions affected by this change were gradually deprecated.
+同理，Kotlin 1.4.0 为 `minBy()`、`maxBy()`、`minWith()` 和 `maxWith()` 都提供了以 `OrNull()` 结尾的等效函数。受影响的旧函数随后逐步弃用。
 
-Kotlin 1.7.0 reintroduces the original function names, but with a non-nullable return type. The new `min()`, `max()`
-, `minBy()`, `maxBy()`, `minWith()`, and `maxWith()` functions now strictly return the collection element or throw an
-exception.
+Kotlin 1.7.0 重新启用了原来的函数名，但返回类型改为非空。新的 `min()`、`max()`、`minBy()`、`maxBy()`、`minWith()` 和 `maxWith()` 要么返回集合中的元素，要么抛出异常。
 
 ```kotlin
 fun main() {
@@ -479,14 +387,11 @@ fun main() {
 }
 ```
 
-### Regular expression matching at specific indices
+### 从指定索引开始匹配正则表达式 {id=regular-expression-matching-at-specific-indices}
 
-The `Regex.matchAt()` and `Regex.matchesAt()`
-functions, [introduced in 1.5.30](whatsnew1530.md#matching-with-regex-at-a-particular-position), are now Stable. They
-provide a way to check whether a regular expression has an exact match at a particular position in a `String`
-or `CharSequence`.
+[在 1.5.30 中引入的](whatsnew1530.md#matching-with-regex-at-a-particular-position) `Regex.matchAt()` 和 `Regex.matchesAt()` 函数现已稳定。可以用它们检查正则表达式能否恰好从 `String` 或 `CharSequence` 中的指定位置开始匹配。
 
-`matchesAt()` checks for a match and returns a boolean result:
+`matchesAt()` 检查是否匹配，返回布尔值：
 
 ```kotlin
 fun main() {
@@ -499,7 +404,7 @@ fun main() {
 }
 ```
 
-`matchAt()` returns the match if it's found, or `null` if it isn't:
+`matchAt()` 在匹配成功时返回匹配结果，否则返回 `null`：
 
 ```kotlin
 fun main() {
@@ -511,24 +416,17 @@ fun main() {
 }
 ```
 
-We'd be grateful for your feedback on this [YouTrack issue](https://youtrack.jetbrains.com/issue/KT-34021).
+欢迎在[这张 YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-34021)中提出反馈。
 
-### Extended support for previous language and API versions
+### 扩大对旧版语言和 API 的支持范围 {id=extended-support-for-previous-language-and-api-versions}
 
-To support library authors developing libraries that are meant to be consumable in a wide range of previous Kotlin
-versions, and to address the increased frequency of major Kotlin releases, we have extended our support for previous
-language and API versions.
+为了方便库作者开发能在更多旧版 Kotlin 中使用的库，同时适应 Kotlin 大版本发布频率的提高，我们扩大了对旧版语言和 API 的支持范围。
 
-With Kotlin 1.7.0, we're supporting three previous language and API versions rather than two. This means Kotlin 1.7.0
-supports the development of libraries targeting Kotlin versions down to 1.4.0. For more information on backward
-compatibility, see [Compatibility options](kotlin-evolution-principles.md#compatibility-options).
+Kotlin 1.7.0 支持之前三个版本的语言和 API，此前只支持两个版本。这意味着使用 Kotlin 1.7.0 可以开发最低兼容 Kotlin 1.4.0 的库。有关向后兼容性的更多信息，请参阅[兼容性选项](kotlin-evolution-principles.md#compatibility-options)。
 
-### Access to annotations via reflection
+### 通过反射访问注解 {id=access-to-annotations-via-reflection}
 
-The [`KAnnotatedElement.findAnnotations()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect.full/find-annotations.html)
-extension function, which was first [introduced in 1.6.0](whatsnew16.md#repeatable-annotations-with-runtime-retention-for-1-8-jvm-target),
-is now [Stable](components-stability.md). This [reflection](reflection.md)
-function returns all annotations of a given type on an element, including individually applied and repeated annotations.
+[`KAnnotatedElement.findAnnotations()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect.full/find-annotations.html) 扩展函数于 [1.6.0 首次引入](whatsnew16.md#repeatable-annotations-with-runtime-retention-for-1-8-jvm-target)，现已[稳定](components-stability.md)。这个[反射](reflection.md)函数返回元素上指定类型的所有注解，包括单独应用的注解和重复注解。
 
 ```kotlin
 @Repeatable
@@ -547,16 +445,11 @@ fun main() {
 }
 ```
 
-### Stable deep recursive functions
+### 深递归函数进入稳定阶段 {id=stable-deep-recursive-functions}
 
-Deep recursive functions have been available as an experimental feature
-since [Kotlin 1.4.0](https://blog.jetbrains.com/kotlin/2020/07/kotlin-1-4-rc-debugging-coroutines/#Defining_deep_recursive_functions_using_coroutines),
-and they are now [Stable](components-stability.md) in Kotlin 1.7.0. Using `DeepRecursiveFunction`, you can define a
-function that keeps its stack on the heap instead of using the actual call stack. This allows you to run very deep
-recursive computations. To call a deep recursive function, `invoke` it.
+深递归函数自 [Kotlin 1.4.0](https://blog.jetbrains.com/kotlin/2020/07/kotlin-1-4-rc-debugging-coroutines/#Defining_deep_recursive_functions_using_coroutines) 起作为实验性功能提供，在 Kotlin 1.7.0 中已[稳定](components-stability.md)。使用 `DeepRecursiveFunction` 可以定义一个将栈保存在堆上的函数，避免使用实际调用栈，从而执行层次极深的递归计算。调用深递归函数时，使用其 `invoke` 运算符即可。
 
-In this example, a deep recursive function is used to calculate the depth of a binary tree recursively. Even though this
-sample function calls itself recursively 100,000 times, no `StackOverflowError` is thrown:
+下例使用深递归函数递归计算二叉树深度。即使函数递归调用自身 100,000 次，也不会抛出 `StackOverflowError`：
 
 ```kotlin
 class Tree(val left: Tree?, val right: Tree?)
@@ -578,15 +471,11 @@ fun main() {
 }
 ```
 
-Consider using deep recursive functions in your code where your recursion depth exceeds 1000 calls.
+如果递归深度超过 1,000 次调用，可以考虑使用深递归函数。
 
-### Time marks based on inline classes for default time source
+### 默认时间源使用基于内联类的时间标记 {id=time-marks-based-on-inline-classes-for-default-time-source}
 
-Kotlin 1.7.0 improves the performance of time measurement functionality by changing the time marks returned
-by `TimeSource.Monotonic` into inline value classes. This means that calling functions like `markNow()`, `elapsedNow()`
-, `measureTime()`, and `measureTimedValue()` doesn't allocate wrapper classes for their `TimeMark` instances. Especially
-when measuring a piece of code that is part of a hot path, this can help minimize the performance impact of the
-measurement:
+Kotlin 1.7.0 将 `TimeSource.Monotonic` 返回的时间标记改为内联值类，提升了时间测量的性能。这意味着调用 `markNow()`、`elapsedNow()`、`measureTime()` 和 `measureTimedValue()` 等函数时，无需为 `TimeMark` 实例分配包装对象。测量频繁执行的代码时，这尤其有助于降低测量本身的性能开销：
 
 ```kotlin
 @OptIn(ExperimentalTime::class)
@@ -596,19 +485,15 @@ fun main() {
 }
 ```
 
-> This optimization is only available if the time source from which the `TimeMark` is obtained is statically known to
-> be `TimeSource.Monotonic`.
+> 只有静态确定 `TimeMark` 来源为 `TimeSource.Monotonic` 时，这项优化才会生效。
 >
 {style="note"}
 
-### New experimental extension functions for Java Optionals
+### 为 Java Optional 新增实验性扩展函数 {id=new-experimental-extension-functions-for-java-optionals}
 
-Kotlin 1.7.0 comes with new convenience functions that simplify working with `Optional` classes in Java. These new
-functions can be used to unwrap and convert optional objects on the JVM and help make working with Java APIs more
-concise.
+Kotlin 1.7.0 新增了几个便捷函数，简化了 Java `Optional` 类的使用。在 JVM 上，可以用这些函数提取和转换可选对象中的值，让调用 Java API 的代码更简洁。
 
-The `getOrNull()`, `getOrDefault()`, and `getOrElse()` extension functions allow you to get the value of an `Optional`
-if it's present. Otherwise, you get `null`, a default value, or a value returned by a function, respectively:
+如果 `Optional` 包含值，扩展函数 `getOrNull()`、`getOrDefault()` 和 `getOrElse()` 都能取出该值。否则，它们分别返回 `null`、默认值或给定函数的返回值：
 
 ```kotlin
 val presentOptional = Optional.of("I'm here!")
@@ -630,9 +515,7 @@ println(absentOptional.getOrElse {
 // "Default value!"
 ```
 
-The `toList()`, `toSet()`, and `asSequence()` extension functions convert the value of a present `Optional` to a list,
-set, or sequence, or return an empty collection otherwise. The `toCollection()` extension function appends
-the `Optional` value to an already existing destination collection:
+`toList()`、`toSet()` 和 `asSequence()` 扩展函数将 `Optional` 中的值转换为列表、集合或序列。若不存在值，则返回对应的空集合或空序列。`toCollection()` 扩展函数将 `Optional` 中的值追加到已有目标集合中：
 
 ```kotlin
 val presentOptional = Optional.of("I'm here!")
@@ -653,24 +536,17 @@ println(list)
 // ["I'm here!"]
 ```
 
-These extension functions are being introduced as Experimental in Kotlin 1.7.0. You can learn more about `Optional`
-extensions in [this KEEP](https://github.com/Kotlin/KEEP/pull/291). As always, we welcome your feedback in
-the [Kotlin issue tracker](https://kotl.in/issue).
+这些扩展函数在 Kotlin 1.7.0 中作为实验性功能引入。有关 `Optional` 扩展的更多信息，请参阅[这份 KEEP 提案](https://github.com/Kotlin/KEEP/pull/291)。欢迎在 [Kotlin 问题跟踪系统](https://kotl.in/issue)中反馈。
 
-### Support for named capturing groups in JS and Native
+### JS 和 Native 支持具名捕获组 {id=support-for-named-capturing-groups-in-js-and-native}
 
-Starting with Kotlin 1.7.0, named capturing groups are supported not only on the JVM, but on the JS and Native platforms
-as well.
+从 Kotlin 1.7.0 起，除 JVM 外，JS 和 Native 平台也支持具名捕获组。
 
-To give a name to a capturing group, use the (`?<name>group`) syntax in your regular expression. To get the text matched
-by a group, call the newly introduced [`MatchGroupCollection.get()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/get.html)
-function and pass the group name.
+在正则表达式中使用 `(?<name>group)` 语法为捕获组命名。要获取某个组匹配的文本，请调用新引入的 [`MatchGroupCollection.get()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/get.html) 函数并传入组名。
 
-#### Retrieve matched group value by name
+#### 按名称获取匹配组的值 {id=retrieve-matched-group-value-by-name}
 
-Consider this example for matching city coordinates. To get a collection of groups matched by the regular expression,
-use [`groups`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-match-result/groups.html). Compare retrieving a
-group's contents by its number (index) and by its name using `value`:
+下面以匹配城市坐标为例。通过 [`groups`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-match-result/groups.html) 获取正则表达式匹配的组集合。对比以下两种用 `value` 获取组内容的方式，一种按编号（索引）查找，另一种按名称查找：
 
 ```kotlin
 fun main() {
@@ -682,10 +558,9 @@ fun main() {
 }
 ```
 
-#### Named backreferencing
+#### 具名反向引用 {id=named-backreferencing}
 
-You can now also use group names when backreferencing groups. Backreferences match the same text that was previously
-matched by a capturing group. For this, use the `\k<name>` syntax in your regular expression:
+现在，反向引用捕获组时也可以使用组名。反向引用会匹配与捕获组此前匹配的文本相同的内容。为此，请在正则表达式中使用 `\k<name>` 语法：
 
 ```kotlin
 fun backRef() {
@@ -696,16 +571,11 @@ fun backRef() {
 }
 ```
 
-#### Named groups in replacement expressions
+#### 替换表达式中的具名组 {id=named-groups-in-replacement-expressions}
 
-Named group references can be used with replacement expressions. Consider
-the [`replace()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-regex/replace.html) function that substitutes all
-occurrences of the specified regular expression in the input with a replacement expression, and
-the [`replaceFirst()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-regex/replace-first.html) function that
-swaps the first match only.
+替换表达式也可以按名称引用捕获组。以 [`replace()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-regex/replace.html) 和 [`replaceFirst()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-regex/replace-first.html) 为例，前者用替换表达式替换输入中所有与指定正则表达式匹配的内容，后者只替换第一次匹配的内容。
 
-Occurrences of `${name}` in the replacement string are substituted with the subsequences corresponding to the captured
-groups with the specified name. You can compare replacements in group references by name and index:
+替换字符串中的 `${name}` 会被替换为指定名称的捕获组所匹配的子序列。下面对比按名称和按索引引用组的替换方式：
 
 ```kotlin
 fun dateReplace() {
@@ -718,172 +588,130 @@ fun dateReplace() {
 
 ## Gradle
 
-This release introduces new build reports, support for Gradle plugin variants, new statistics in kapt, and a lot more:
+本版新增了构建报告、Gradle 插件变体支持、kapt 统计信息等功能：
 
-* [A new approach to incremental compilation](#a-new-approach-to-incremental-compilation)
-* [New build reports for tracking compiler performance](#build-reports-for-kotlin-compiler-tasks)
-* [Changes to the minimum supported versions of Gradle and the Android Gradle plugin](#bumping-minimum-supported-versions)
-* [Support for Gradle plugin variants](#support-for-gradle-plugin-variants)
-* [Updates in the Kotlin Gradle plugin API](#updates-in-the-kotlin-gradle-plugin-api)
-* [Availability of the sam-with-receiver plugin via the plugins API](#the-sam-with-receiver-plugin-is-available-via-the-plugins-api)
-* [Changes in compile tasks](#changes-in-compile-tasks)
-* [New statistics of generated files by each annotation processor in kapt](#statistics-of-generated-files-by-each-annotation-processor-in-kapt)
-* [Deprecation of the kotlin.compiler.execution.strategy system property](#deprecation-of-the-kotlin-compiler-execution-strategy-system-property)
-* [Removal of deprecated options, methods, and plugins](#removal-of-deprecated-options-methods-and-plugins)
+* [新的增量编译方案](#a-new-approach-to-incremental-compilation)
+* [用于跟踪编译器性能的新构建报告](#build-reports-for-kotlin-compiler-tasks)
+* [Gradle 和 Android Gradle 插件最低支持版本的变更](#bumping-minimum-supported-versions)
+* [支持 Gradle 插件变体](#support-for-gradle-plugin-variants)
+* [Kotlin Gradle 插件 API 更新](#updates-in-the-kotlin-gradle-plugin-api)
+* [通过 plugins API 使用 sam-with-receiver 插件](#the-sam-with-receiver-plugin-is-available-via-the-plugins-api)
+* [编译任务的变化](#changes-in-compile-tasks)
+* [kapt 新增各注解处理器生成的文件统计信息](#statistics-of-generated-files-by-each-annotation-processor-in-kapt)
+* [弃用 kotlin.compiler.execution.strategy 系统属性](#deprecation-of-the-kotlin-compiler-execution-strategy-system-property)
+* [移除已弃用的选项、方法和插件](#removal-of-deprecated-options-methods-and-plugins)
 
-### A new approach to incremental compilation
+### 新的增量编译方案 {id=a-new-approach-to-incremental-compilation}
 
-> The new approach to incremental compilation is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> Opt-in is required (see the details below). We encourage you to use it only for evaluation purposes, and we would
-> appreciate your feedback in [YouTrack](https://youtrack.jetbrains.com/issues/KT).
+> 新的增量编译方案处于[实验阶段](components-stability.md)，可能随时移除或变更，需要显式选择加入（详见下文）。建议仅用于评估，欢迎在 [YouTrack](https://youtrack.jetbrains.com/issues/KT) 中提供反馈。
 >
 {style="warning"}
 
-In Kotlin 1.7.0, we've reworked incremental compilation for cross-module changes. Now incremental compilation is also
-supported for changes made inside dependent non-Kotlin modules, and it is compatible with
-the [Gradle build cache](https://docs.gradle.org/current/userguide/build_cache.html). Support for compilation avoidance
-has also been improved.
+Kotlin 1.7.0 重新设计了处理跨模块变更的增量编译机制。现在，非 Kotlin 依赖模块内部的变更也支持增量编译，并与 [Gradle 构建缓存](https://docs.gradle.org/current/userguide/build_cache.html)兼容。我们还改进了对编译规避机制的支持。
 
-We expect you'll see the most significant benefit of the new approach if you use the build cache or frequently make
-changes in non-Kotlin Gradle modules. Our tests for the Kotlin project on the `kotlin-gradle-plugin` module show an
-improvement of greater than 80% for the changes after the cache hit.
+如果你使用构建缓存或经常修改非 Kotlin 的 Gradle 模块，新方案带来的收益可能最显著。在 Kotlin 项目的 `kotlin-gradle-plugin` 模块上进行的测试显示，缓存命中后再进行修改，构建性能提升了 80% 以上。
 
-To try this new approach, set the following option in your `gradle.properties`:
+要试用新方案，请在 `gradle.properties` 中设置以下选项：
 
 ```none
 kotlin.incremental.useClasspathSnapshot=true
 ```
 
-> The new approach to incremental compilation is currently available for the JVM backend in the Gradle build system
-> only.
+> 新的增量编译方案目前仅适用于 Gradle 构建系统中的 JVM 后端。
 >
 {style="note"}
 
-Learn how the new approach to incremental compilation is implemented under the hood in
-[this blog post](https://blog.jetbrains.com/kotlin/2022/07/a-new-approach-to-incremental-compilation-in-kotlin/).
+阅读[这篇博文](https://blog.jetbrains.com/kotlin/2022/07/a-new-approach-to-incremental-compilation-in-kotlin/)了解新方案的底层实现。
 
-Our plan is to stabilize this technology and add support for other backends (JS, for instance) and build systems. We'd
-appreciate your reports in [YouTrack](https://youtrack.jetbrains.com/issues/KT) about any issues or strange behavior you
-encounter in this compilation scheme. Thank you!
+我们计划让这项技术进入稳定阶段，并支持其他后端（如 JS）和构建系统。如果遇到问题或异常行为，请在 [YouTrack](https://youtrack.jetbrains.com/issues/KT) 中报告。谢谢！
 
-The Kotlin team is very grateful to [Ivan Gavrilovic](https://github.com/gavra0), [Hung Nguyen](https://github.com/hungvietnguyen),
-[Cédric Champeau](https://github.com/melix), and other external contributors for their help.
+Kotlin 团队非常感谢 [Ivan Gavrilovic](https://github.com/gavra0)、[Hung Nguyen](https://github.com/hungvietnguyen)、[Cédric Champeau](https://github.com/melix) 和其他外部贡献者的帮助。
 
-### Build reports for Kotlin compiler tasks
+### Kotlin 编译器任务的构建报告 {id=build-reports-for-kotlin-compiler-tasks}
 
-> Kotlin build reports are [Experimental](components-stability.md). They may be dropped or changed at any time.
-> Opt-in is required (see details below). Use them only for evaluation purposes. We appreciate your feedback on them
-> in [YouTrack](https://youtrack.jetbrains.com/issues/KT).
+> Kotlin 构建报告目前为[实验性功能](components-stability.md)，可能随时移除或变更。你需要显式选择加入（详见下文）。请仅用于评估。欢迎在 [YouTrack](https://youtrack.jetbrains.com/issues/KT) 中提供反馈。
 >
 {style="warning"}
 
-Kotlin 1.7.0 introduces build reports that help track compiler performance. Reports contain the durations of different
-compilation phases and reasons why compilation couldn't be incremental.
+Kotlin 1.7.0 引入了构建报告，帮助跟踪编译器性能。报告包含各编译阶段的耗时和无法执行增量编译的原因。
 
-Build reports come in handy when you want to investigate issues with compiler tasks, for example:
+排查编译器任务的问题时，构建报告很有用，例如：
 
-* When the Gradle build takes too much time and you want to understand the root cause of the poor performance.
-* When the compilation time for the same project differs, sometimes taking seconds, sometimes taking minutes.
+* Gradle 构建耗时过长，需要查找性能不佳的根本原因。
+* 同一项目的编译时间不一致，有时只需几秒，有时却要几分钟。
 
-To enable build reports, declare where to save the build report output in `gradle.properties`:
+要启用构建报告，请在 `gradle.properties` 中声明报告的输出位置：
 
 ```none
 kotlin.build.report.output=file
 ```
 
-The following values (and their combinations) are available:
+可使用以下值或其组合：
 
-* `file` saves build reports in a local file.
-* `build_scan` saves build reports in the `custom values` section of the [build scan](https://scans.gradle.com/).
+* `file` 将构建报告保存到本地文件。
+* `build_scan` 将构建报告保存到[构建扫描](https://scans.gradle.com/)的 `custom values` 部分。
 
-  > The Gradle Enterprise plugin limits the number of custom values and their length. In big projects, some values could
-  be lost.
+  > Gradle Enterprise 插件限制了自定义值的数量和长度。大型项目中的部分值可能会丢失。
   >
   {style="note"}
 
-* `http` posts build reports using HTTP(S). The POST method sends metrics in the JSON format. Data may change from version
-  to version. You can see the current version of the sent data in the [Kotlin repository](https://github.com/JetBrains/kotlin/blob/master/libraries/tools/kotlin-gradle-plugin/src/common/kotlin/org/jetbrains/kotlin/gradle/report/data/GradleCompileStatisticsData.kt).
+* `http` 通过 HTTP(S) 发送构建报告。POST 方法以 JSON 格式发送指标。数据可能随版本变化。你可以在 [Kotlin 仓库](https://github.com/JetBrains/kotlin/blob/master/libraries/tools/kotlin-gradle-plugin/src/common/kotlin/org/jetbrains/kotlin/gradle/report/data/GradleCompileStatisticsData.kt)中查看当前版本发送的数据。
 
-There are two common cases that analyzing build reports for long-running compilations can help you resolve:
+编译耗时过长时，分析构建报告有助于解决两类常见问题：
 
-* The build wasn't incremental. Analyze the reasons and fix underlying problems.
-* The build was incremental, but took too much time. Try to reorganize source files — split big files, save separate
-  classes in different files, refactor large classes, declare top-level functions in different files, and so on.
+* 构建未采用增量编译。请分析原因并解决根本问题。
+* 构建采用了增量编译，但仍耗时过长。可以尝试重新组织源文件，例如拆分大文件、将不同的类放入不同文件、重构大型类或将顶层函数分散到不同文件中。
 
-Learn more about new build reports in [this blog post](https://blog.jetbrains.com/kotlin/2022/06/introducing-kotlin-build-reports/).
+阅读[这篇博文](https://blog.jetbrains.com/kotlin/2022/06/introducing-kotlin-build-reports/)了解新构建报告的更多信息。
 
-You are welcome to try using build reports in your infrastructure. If you have any feedback, encounter any issues, or
-want to suggest improvements, please don't hesitate to report them in
-our [issue tracker](https://youtrack.jetbrains.com/newIssue). Thank you!
+欢迎在自己的基础设施中试用构建报告。如有反馈、问题或改进建议，请在[问题跟踪系统](https://youtrack.jetbrains.com/newIssue)中提交。谢谢！
 
-### Bumping minimum supported versions
+### 提高最低支持版本 {id=bumping-minimum-supported-versions}
 
-Starting with Kotlin 1.7.0, the minimum supported Gradle version is 6.7.1. We had
-to [raise the version](https://youtrack.jetbrains.com/issue/KT-49733/Bump-minimal-supported-Gradle-version-to-6-7-1) to
-support [Gradle plugin variants](#support-for-gradle-plugin-variants) and the new Gradle API. In the future, we should
-not have to raise the minimum supported version as often, thanks to the Gradle plugin variants feature.
+从 Kotlin 1.7.0 起，[最低支持的 Gradle 版本已提高到](https://youtrack.jetbrains.com/issue/KT-49733/Bump-minimal-supported-Gradle-version-to-6-7-1) 6.7.1。为了支持 [Gradle 插件变体](#support-for-gradle-plugin-variants)和新版 Gradle API，我们必须提高最低支持版本。借助 Gradle 插件变体，今后应该无需再频繁提高最低支持版本。
 
-Also, the minimal supported Android Gradle plugin version is now 3.6.4.
+Android Gradle 插件的最低支持版本也已提高到 3.6.4。
 
-### Support for Gradle plugin variants
+### 支持 Gradle 插件变体 {id=support-for-gradle-plugin-variants}
 
-Gradle 7.0 introduced a new feature for Gradle plugin authors
-— [plugins with variants](https://docs.gradle.org/7.0/userguide/implementing_gradle_plugins.html#plugin-with-variants).
-This feature makes it easier to add support for new Gradle features while maintaining compatibility for Gradle versions
-below 7.1. Learn more about [variant selection in Gradle](https://docs.gradle.org/current/userguide/variant_model.html).
+Gradle 7.0 为插件作者引入了[带变体的插件](https://docs.gradle.org/7.0/userguide/implementing_gradle_plugins.html#plugin-with-variants)。借助这项功能，可以更轻松地支持 Gradle 的新功能，同时保持与 7.1 之前版本的兼容性。了解 [Gradle 如何选择变体](https://docs.gradle.org/current/userguide/variant_model.html)。
 
-With Gradle plugin variants, we can ship different Kotlin Gradle plugin variants for different Gradle versions. The goal
-is to support the base Kotlin compilation in the `main` variant, which corresponds to the oldest supported versions of
-Gradle. Each variant will have implementations for Gradle features from a corresponding release. The latest variant will
-support the widest Gradle feature set. With this approach, we can extend support for older Gradle versions with limited
-functionality.
+借助 Gradle 插件变体，我们可以针对不同 Gradle 版本发布不同的 Kotlin Gradle 插件变体。`main` 变体对应受支持的最早 Gradle 版本，目标是支持基本的 Kotlin 编译。每个变体会实现对应版本的 Gradle 功能，最新变体支持的功能最全面。这样，我们可以延长对旧版 Gradle 的支持，但只提供部分功能。
 
-Currently, there are only two variants of the Kotlin Gradle plugin:
+Kotlin Gradle 插件目前只有两个变体：
 
-* `main` for Gradle versions 6.7.1–6.9.3
-* `gradle70` for Gradle versions 7.0 and higher
+* `main` 适用于 Gradle 6.7.1 至 6.9.3。
+* `gradle70` 适用于 Gradle 7.0 及更高版本。
 
-In future Kotlin releases, we may add more.
+未来的 Kotlin 版本中可能会加入更多变体。
 
-To check which variant your build uses, enable
-the [`--info` log level](https://docs.gradle.org/current/userguide/logging.html#sec:choosing_a_log_level) and find a
-string in the output starting with `Using Kotlin Gradle plugin`, for example, `Using Kotlin Gradle plugin main variant`.
+要查看构建所用的变体，请启用 [`--info` 日志级别](https://docs.gradle.org/current/userguide/logging.html#sec:choosing_a_log_level)，查找输出中以 `Using Kotlin Gradle plugin` 开头的字符串，例如 `Using Kotlin Gradle plugin main variant`。
 
-> Here are workarounds for some known issues with variant selection in Gradle:
-> * [ResolutionStrategy in pluginManagement is not working for plugins with multivariants](https://github.com/gradle/gradle/issues/20545)
-> * [Plugin variants are ignored when a plugin is added as the `buildSrc` common dependency](https://github.com/gradle/gradle/issues/20847)
+> 以下是 Gradle 选择变体时一些已知问题的解决办法：[pluginManagement 中的 ResolutionStrategy 对多变体插件无效](https://github.com/gradle/gradle/issues/20545)、[将插件添加为 `buildSrc` 的通用依赖项时插件变体被忽略](https://github.com/gradle/gradle/issues/20847)。
 >
 {style="note"}
 
-Leave your feedback
-on [this YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-49227/Support-Gradle-plugins-variants).
+请在[这张 YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-49227/Support-Gradle-plugins-variants)中提供反馈。
 
-### Updates in the Kotlin Gradle plugin API
+### Kotlin Gradle 插件 API 更新 {id=updates-in-the-kotlin-gradle-plugin-api}
 
-The Kotlin Gradle plugin API artifact has received several improvements:
+Kotlin Gradle 插件的 API 构件有以下改进：
 
-* There are new interfaces for Kotlin/JVM and Kotlin/kapt tasks with user-configurable inputs.
-* There is a new `KotlinBasePlugin` interface that all Kotlin plugins inherit from. Use this interface when you want to
-  trigger some configuration action whenever any Kotlin Gradle plugin (JVM, JS, Multiplatform, Native, and other
-  platforms) is applied:
+* 为允许用户配置输入的 Kotlin/JVM 和 Kotlin/kapt 任务新增了接口。
+* 新增 `KotlinBasePlugin` 接口，所有 Kotlin 插件都继承自该接口。若想在应用任意 Kotlin Gradle 插件（JVM、JS、Multiplatform、Native 等）时触发配置操作，可以使用这个接口：
 
   ```kotlin
   project.plugins.withType<org.jetbrains.kotlin.gradle.plugin.KotlinBasePlugin>() {
       // Configure your action here
   }
   ```
-  You can leave your feedback about the `KotlinBasePlugin`
-  in [this YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-48008/Consider-offering-a-KotlinBasePlugin).
+  欢迎在[这张 YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-48008/Consider-offering-a-KotlinBasePlugin)中反馈 `KotlinBasePlugin` 的使用体验。
 
-* We've laid the groundwork for the Android Gradle plugin to configure Kotlin compilation within itself, meaning you
-  won't need to add the Kotlin Android Gradle plugin to your build.
-  Follow [Android Gradle Plugin release announcements](https://developer.android.com/studio/releases/gradle-plugin) to
-  learn about the added support and try it out!
+* 我们为 Android Gradle 插件自行配置 Kotlin 编译打下了基础，届时你将无需再向构建中添加 Kotlin Android Gradle 插件。请关注 [Android Gradle 插件发布公告](https://developer.android.com/studio/releases/gradle-plugin)，了解相关支持并试用！
 
-### The sam-with-receiver plugin is available via the plugins API
+### 通过 plugins API 使用 sam-with-receiver 插件 {id=the-sam-with-receiver-plugin-is-available-via-the-plugins-api}
 
-The [sam-with-receiver compiler plugin](sam-with-receiver-plugin.md) is now available via
-the [Gradle plugins DSL](https://docs.gradle.org/current/userguide/plugins.html#sec:plugins_block):
+使用 [sam-with-receiver 编译器插件](sam-with-receiver-plugin.md) 时可以通过 [Gradle plugins DSL](https://docs.gradle.org/current/userguide/plugins.html#sec:plugins_block) 进行配置：
 
 ```kotlin
 plugins {
@@ -891,38 +719,29 @@ plugins {
 }
 ```
 
-### Changes in compile tasks
+### 编译任务的变化 {id=changes-in-compile-tasks}
 
-Compile tasks have received lots of changes in this release:
+本版对编译任务做了多项调整：
 
-* Kotlin compile tasks no longer inherit the Gradle `AbstractCompile` task. They inherit only the `DefaultTask`.
-* The `AbstractCompile` task has the `sourceCompatibility` and `targetCompatibility` inputs. Since the `AbstractCompile`
-  task is no longer inherited, these inputs are no longer available in Kotlin users' scripts.
-* The `SourceTask.stableSources` input is no longer available, and you should use the `sources` input. `setSource(...)`
-  methods are still available.
-* All compile tasks now use the `libraries` input for a list of libraries required for compilation. The `KotlinCompile`
-  task still has the deprecated Kotlin property `classpath`, which will be removed in future releases.
-* Compile tasks still implement the `PatternFilterable` interface, which allows the filtering of Kotlin sources.
-  The `sourceFilesExtensions` input was removed in favor of using `PatternFilterable` methods.
-* The deprecated `Gradle destinationDir: File` output was replaced with the `destinationDirectory: DirectoryProperty`
-  output.
-* The Kotlin/Native `AbstractNativeCompile` task now inherits the `AbstractKotlinCompileTool` base class. This is an
-  initial step toward integrating Kotlin/Native build tools into all the other tools.
+* Kotlin 编译任务不再继承 Gradle 的 `AbstractCompile` 任务，只继承 `DefaultTask`。
+* `sourceCompatibility` 和 `targetCompatibility` 是 `AbstractCompile` 任务的输入。由于不再继承该任务，Kotlin 用户的脚本中也不再提供这些输入。
+* `SourceTask.stableSources` 输入不再可用，请改用 `sources` 输入。`setSource(...)` 方法仍然可用。
+* 所有编译任务现在都通过 `libraries` 输入指定编译所需的库列表。`KotlinCompile` 任务仍保留已弃用的 Kotlin 属性 `classpath`，将在后续版本移除。
+* 编译任务仍实现 `PatternFilterable` 接口，可用来筛选 Kotlin 源文件。`sourceFilesExtensions` 输入已移除，请改用 `PatternFilterable` 的方法。
+* 已弃用的 Gradle 输出 `destinationDir: File` 已替换为 `destinationDirectory: DirectoryProperty`。
+* Kotlin/Native 的 `AbstractNativeCompile` 任务现在继承 `AbstractKotlinCompileTool` 基类。这是将 Kotlin/Native 构建工具与其他工具集成的第一步。
 
-Please leave your feedback in [this YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-32805).
+请在[这张 YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-32805)中提供反馈。
 
-### Statistics of generated files by each annotation processor in kapt
+### kapt 按注解处理器统计生成的文件 {id=statistics-of-generated-files-by-each-annotation-processor-in-kapt}
 
-The `kotlin-kapt` Gradle plugin
-already [reports performance statistics for each processor](https://github.com/JetBrains/kotlin/pull/4280). Starting
-with Kotlin 1.7.0, it can also report statistics on the number of generated files for each annotation processor.
+`kotlin-kapt` Gradle 插件已能[报告各处理器的性能统计信息](https://github.com/JetBrains/kotlin/pull/4280)。从 Kotlin 1.7.0 起，它还能报告每个注解处理器生成的文件数量。
 
-This is useful to track if there are unused annotation processors as a part of the build. You can use the generated
-report to find modules that trigger unnecessary annotation processors and update the modules to prevent that.
+这有助于发现构建中未实际使用的注解处理器。你可以利用报告找出触发了不必要的注解处理器的模块，并调整这些模块，避免再次触发。
 
-Enable the statistics in two steps:
+按以下两步启用统计功能：
 
-* Set the `showProcessorStats` flag to `true` in your `build.gradle.kts`:
+* 在 `build.gradle.kts` 中将 `showProcessorStats` 标志设为 `true`：
 
   ```kotlin
   kapt {
@@ -930,20 +749,17 @@ Enable the statistics in two steps:
   }
   ```
 
-* Set the `kapt.verbose` Gradle property to `true` in your `gradle.properties`:
+* 在 `gradle.properties` 中将 Gradle 属性 `kapt.verbose` 设为 `true`：
   
   ```none
   kapt.verbose=true
   ```
 
-> You can also enable verbose output via the [command line option `verbose`](kapt.md#use-in-cli).
+> 也可以使用[命令行选项 `verbose`](kapt.md#cli) 启用详细输出。
 >
 {style="note"}
 
-The statistics will appear in the logs with the `info` level. You'll see the `Annotation processor stats:` line followed
-by statistics on the execution time of each annotation processor. After these lines, there will be
-the `Generated files report:` line followed by statistics on the number of generated files for each annotation
-processor. For example:
+统计信息会出现在 `info` 级别的日志中。`Annotation processor stats:` 行后列出每个注解处理器的执行时间。接下来是 `Generated files report:` 行及各注解处理器生成的文件数量。例如：
 
 ```text
 [INFO] Annotation processor stats:
@@ -952,36 +768,27 @@ processor. For example:
 [INFO] org.mapstruct.ap.MappingProcessor: total sources: 2, sources per round: 2, 0, 0
 ```
 
-Please leave your feedback
-in [this YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-51132/KAPT-Support-reporting-the-number-of-generated-files-by-each-ann).
+请在[这张 YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-51132/KAPT-Support-reporting-the-number-of-generated-files-by-each-ann)中提供反馈。
 
-### Deprecation of the kotlin.compiler.execution.strategy system property
-{id=deprecation-of-the-kotlin-compiler-execution-strategy-system-property}
+### 弃用 kotlin.compiler.execution.strategy 系统属性 {id=deprecation-of-the-kotlin-compiler-execution-strategy-system-property}
 
-Kotlin 1.6.20
-introduced [new properties for defining a Kotlin compiler execution strategy](whatsnew1620.md#properties-for-defining-kotlin-compiler-execution-strategy).
-In Kotlin 1.7.0, a deprecation cycle has started for the old system property `kotlin.compiler.execution.strategy` in
-favor of the new properties.
+Kotlin 1.6.20 引入了[用于指定 Kotlin 编译器执行策略的新属性](whatsnew1620.md#properties-for-defining-kotlin-compiler-execution-strategy)。从 Kotlin 1.7.0 起，旧系统属性 `kotlin.compiler.execution.strategy` 进入弃用周期，建议改用新属性。
 
-When using the `kotlin.compiler.execution.strategy` system property, you'll receive a warning. This property will be
-deleted in future releases. To preserve the old behavior, replace the system property with the Gradle property of the
-same name. You can do this in `gradle.properties`, for example:
+使用 `kotlin.compiler.execution.strategy` 系统属性时，你会收到警告。该属性将在后续版本中移除。要保留原有行为，请将系统属性替换为同名 Gradle 属性。例如，可以在 `gradle.properties` 中进行设置：
 
 ```none
 kotlin.compiler.execution.strategy=out-of-process
 ```
 
-You can also use the compile task property `compilerExecutionStrategy`. Learn more about this on
-the [Gradle page](gradle-compilation-and-caches.md#defining-kotlin-compiler-execution-strategy).
+你还可以使用编译任务的 `compilerExecutionStrategy` 属性。详情请参阅[编译器执行策略](compiler-execution-strategy.md)。
 
-### Removal of deprecated options, methods, and plugins
+### 移除已弃用的选项、方法和插件 {id=removal-of-deprecated-options-methods-and-plugins}
 
-#### Removal of the useExperimentalAnnotation method
+#### 移除 useExperimentalAnnotation 方法 {id=removal-of-the-useexperimentalannotation-method}
 
-In Kotlin 1.7.0, we completed the deprecation cycle for the `useExperimentalAnnotation` Gradle method. Use `optIn()`
-instead to opt in to using an API in a module.
+Kotlin 1.7.0 完成了 Gradle 方法 `useExperimentalAnnotation` 的弃用周期。要在模块中选择加入 API，请改用 `optIn()`。
 
-For example, if your Gradle module is multiplatform:
+例如，对于多平台 Gradle 模块：
 
 ```kotlin
 sourceSets {
@@ -991,50 +798,38 @@ sourceSets {
 }
 ```
 
-Learn more about [opt-in requirements](opt-in-requirements.md) in Kotlin.
+了解 Kotlin 中的[选择加入要求](opt-in-requirements.md)。
 
-#### Removal of deprecated compiler options
+#### 移除已弃用的编译器选项 {id=removal-of-deprecated-compiler-options}
 
-We've completed the deprecation cycle for several compiler options:
+以下编译器选项的弃用周期已结束：
 
-* The `kotlinOptions.jdkHome` compiler option was deprecated in 1.5.30 and has been removed in the current release.
-  Gradle builds now fail if they contain this option. We encourage you to
-  use [Java toolchains](whatsnew1530.md#support-for-java-toolchains), which have been supported since Kotlin 1.5.30.
-* The deprecated `noStdlib` compiler option has also been removed. The Gradle plugin uses
-  the `kotlin.stdlib.default.dependency=true` property to control whether the Kotlin standard library is present.
+* `kotlinOptions.jdkHome` 在 1.5.30 中弃用，本版已移除。包含该选项的 Gradle 构建现在会失败。建议改用 Kotlin 1.5.30 起就已支持的 [Java 工具链](whatsnew1530.md#support-for-java-toolchains)。
+* 已弃用的 `noStdlib` 编译器选项也已移除。Gradle 插件通过 `kotlin.stdlib.default.dependency=true` 属性控制是否引入 Kotlin 标准库。
 
-> The compiler arguments `-jdkHome` and `-no-stdlib` are still available.
+> 编译器参数 `-jdkHome` 和 `-no-stdlib` 仍然可用。
 >
 {style="note"}
 
-#### Removal of deprecated plugins
+#### 移除已弃用的插件 {id=removal-of-deprecated-plugins}
 
-In Kotlin 1.4.0, the `kotlin2js` and `kotlin-dce-plugin` plugins were deprecated, and they have been removed in this
-release. Instead of `kotlin2js`, use the new `org.jetbrains.kotlin.js` plugin. Dead code elimination (DCE) works when
-the Kotlin/JS Gradle plugin is properly configured.
+Kotlin 1.4.0 弃用的 `kotlin2js` 和 `kotlin-dce-plugin` 插件已在本版移除。请使用新的 `org.jetbrains.kotlin.js` 插件替代 `kotlin2js`。正确配置 Kotlin/JS Gradle 插件后，死代码消除（DCE）就会生效。
 
-In Kotlin 1.6.0, we changed the deprecation level of the `KotlinGradleSubplugin` class to `ERROR`. Developers used this
-class for writing compiler plugins. In this
-release, [this class has been removed](https://youtrack.jetbrains.com/issue/KT-48831/). Use
-the `KotlinCompilerPluginSupportPlugin` class instead.
+在 Kotlin 1.6.0 中，我们将 `KotlinGradleSubplugin` 类的弃用级别改为 `ERROR`。开发者以往使用这个类编写编译器插件。[本版已将其移除](https://youtrack.jetbrains.com/issue/KT-48831/)，请改用 `KotlinCompilerPluginSupportPlugin` 类。
 
-> The best practice is to use Kotlin plugins with versions 1.7.0 and higher throughout your project.
+> 建议在整个项目中统一使用 1.7.0 或更高版本的 Kotlin 插件。
 >
 {style="tip"}
 
-#### Removal of the deprecated coroutines DSL option and property
+#### 移除已弃用的协程 DSL 选项和属性 {id=removal-of-the-deprecated-coroutines-dsl-option-and-property}
 
-We removed the deprecated `kotlin.experimental.coroutines` Gradle DSL option and the `kotlin.coroutines` property used
-in `gradle.properties`. Now you can just use _[suspending functions](coroutines-basics.md)_
-or [add the `kotlinx.coroutines` dependency](gradle-configure-project.md#set-a-dependency-on-a-kotlinx-library) to your build
-script.
+我们移除了已弃用的 Gradle DSL 选项 `kotlin.experimental.coroutines` 和 `gradle.properties` 中的 `kotlin.coroutines` 属性。现在可以直接使用_[挂起函数](coroutines-basics.md)_，或在构建脚本中[添加 `kotlinx.coroutines` 依赖项](gradle-configure-project.md#set-a-dependency-on-a-kotlinx-library)。
 
-Learn more about coroutines in the [Coroutines guide](coroutines-guide.md).
+详情请参阅[协程指南](coroutines-guide.md)。
 
-#### Removal of the type cast in the toolchain extension method
+#### 移除工具链扩展方法中的类型转换 {id=removal-of-the-type-cast-in-the-toolchain-extension-method}
 
-Before Kotlin 1.7.0, you had to do the type cast into the `JavaToolchainSpec` class when configuring the Gradle
-toolchain with Kotlin DSL:
+在 Kotlin 1.7.0 之前，使用 Kotlin DSL 配置 Gradle 工具链时，必须显式转换为 `JavaToolchainSpec` 类型：
 
 ```kotlin
 kotlin {
@@ -1044,7 +839,7 @@ kotlin {
 }
 ```
 
-Now, you can omit the `(this as JavaToolchainSpec)` part:
+现在可以省略 `(this as JavaToolchainSpec)` 部分：
 
 ```kotlin
 kotlin {
@@ -1054,27 +849,24 @@ kotlin {
 }
 ```
 
-## Migrating to Kotlin 1.7.0
+## 迁移到 Kotlin 1.7.0 {id=migrating-to-kotlin-170}
 
-### Install Kotlin 1.7.0
+### 安装 Kotlin 1.7.0 {id=install-kotlin-170}
 
-IntelliJ IDEA 2022.1 and Android Studio Chipmunk (212) automatically suggest updating the Kotlin plugin to 1.7.0.
+IntelliJ IDEA 2022.1 和 Android Studio Chipmunk（212）会自动提示你将 Kotlin 插件更新到 1.7.0。
 
-> For IntelliJ IDEA 2022.2, and Android Studio Dolphin (213) or Android Studio Electric Eel (221), the Kotlin plugin 1.7.0 will be delivered with upcoming IntelliJ IDEA and Android Studios updates.
+> 对于 IntelliJ IDEA 2022.2、Android Studio Dolphin（213）和 Android Studio Electric Eel（221），Kotlin 插件 1.7.0 将随后续的 IDE 更新提供。
 > 
 {style="note"}
 
-The new command-line compiler is available for download on the [GitHub release page](https://github.com/JetBrains/kotlin/releases/tag/v1.7.0).
+可从 [GitHub 发布页](https://github.com/JetBrains/kotlin/releases/tag/v1.7.0)下载新版命令行编译器。
 
-### Migrate existing or start a new project with Kotlin 1.7.0
+### 迁移现有项目或使用 Kotlin 1.7.0 创建新项目 {id=migrate-existing-or-start-a-new-project-with-kotlin-170}
 
-* To migrate existing projects to Kotlin 1.7.0, change the Kotlin version to `1.7.0` and reimport your Gradle or Maven
-project. [Learn how to update to Kotlin 1.7.0](releases.md#update-to-a-new-kotlin-version).
+* 要将现有项目迁移到 Kotlin 1.7.0，请将 Kotlin 版本改为 `1.7.0`，然后重新导入 Gradle 或 Maven 项目。[了解如何升级到 Kotlin 1.7.0](releases.md#update-to-a-new-kotlin-version)。
 
-* To start a new project with Kotlin 1.7.0, update the Kotlin plugin and run the Project Wizard from **File** | **New** |
-**Project**.
+* 要使用 Kotlin 1.7.0 创建新项目，请先更新 Kotlin 插件，再通过 **File** | **New** | **Project** 启动项目向导。
 
-### Compatibility guide for Kotlin 1.7.0
+### Kotlin 1.7.0 兼容性指南 {id=compatibility-guide-for-kotlin-170}
 
-Kotlin 1.7.0 is a [feature release](kotlin-evolution-principles.md#language-and-tooling-releases) and can, therefore, bring changes that are incompatible with your code written for earlier versions of the language.
-Find the detailed list of such changes in the [Compatibility guide for Kotlin 1.7.0](compatibility-guide-17.md).
+Kotlin 1.7.0 是功能版本，可能引入与早期语言版本编写的代码不兼容的变更。详细变更列表见 [Kotlin 1.7.0 兼容性指南](compatibility-guide-17.md)。

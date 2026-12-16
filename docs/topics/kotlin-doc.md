@@ -1,25 +1,21 @@
-[//]: # (title: Document Kotlin code: KDoc)
+[//]: # (title: 用 KDoc 编写 Kotlin 代码文档)
 
-The language used to document Kotlin code (the equivalent of Java's Javadoc) is called **KDoc**. In essence, KDoc
-combines Javadoc's syntax for block tags (extended to support Kotlin's specific constructs) and Markdown for
-inline markup.
+**KDoc** 是用于编写 Kotlin 代码文档的语言，相当于 Java 的 Javadoc。KDoc 沿用 Javadoc 的块标签语法，并加以扩展以支持 Kotlin 特有的语言结构。行内标记则采用 Markdown 语法。
 
-> Kotlin's documentation engine: Dokka, understands KDoc and can be used to generate documentation in various formats.
-> For more information, read our [Dokka documentation](dokka-introduction.md).
+> Kotlin 文档引擎 Dokka 可以解析 KDoc 并生成多种格式的文档。
+> 详情请参阅 [Dokka 文档](dokka-introduction.md)。
 >
 {style="note"}
 
-## KDoc syntax
+## KDoc 语法 {id=kdoc-syntax}
 
-Just like with Javadoc, KDoc comments start with `/**` and end with `*/`. Every line of the comment may begin with
-an asterisk, which is not considered part of the contents of the comment.
+与 Javadoc 一样，KDoc 注释以 `/**` 开头，以 `*/` 结尾。注释的每一行都可以用星号开头，行首的星号不计入注释内容。
 
-By convention, the first paragraph of the documentation text (the block of text until the first blank line) is the
-summary description of the element, and the following text is the detailed description.
+按照惯例，文档的第一段（首个空行之前的文字）用于概述所描述的元素，后续段落提供详细说明。
 
-Every block tag begins on a new line and starts with the `@` character.
+每个块标签都要另起一行，以 `@` 字符开头。
 
-Here's an example of a class documented using KDoc:
+下面的示例用 KDoc 为一个类编写文档：
 
 ```kotlin
 /**
@@ -40,15 +36,13 @@ class Group<T>(val name: String) {
 }
 ```
 
-### Block tags
+### 块标签 {id=block-tags}
 
-KDoc currently supports the following block tags:
+KDoc 目前支持以下块标签：
 
 ### @param _name_
 
-Documents a value parameter of a function or a type parameter of a class, property or function.
-To better separate the parameter name from the description, if you prefer, you can enclose the name of the
-parameter in brackets. The following two syntaxes are therefore equivalent:
+描述函数的值参数，或类、属性、函数的类型形参。为了让参数名与说明文字更容易区分，可以用方括号括起参数名。以下两种写法等价：
 
 ```none
 @param name description.
@@ -57,96 +51,84 @@ parameter in brackets. The following two syntaxes are therefore equivalent:
 
 ### @return
 
-Documents the return value of a function.
+描述函数的返回值。
 
 ### @constructor
 
-Documents the primary constructor of a class.
+描述类的主构造函数。
 
 ### @receiver
 
-Documents the receiver of an extension function.
+描述扩展函数的接收者。
 
 ### @property _name_
 
-Documents the property of a class which has the specified name. This tag can be used for documenting properties
-declared in the primary constructor, where putting a doc comment directly before the property definition would be
-awkward.
+描述类中具有指定名称的属性。对于在主构造函数中声明的属性，在属性定义前直接插入文档注释可能影响可读性，这时就可以使用该标签。
 
 ### @throws _class_, @exception _class_
 
-Documents an exception which can be thrown by a method. Since Kotlin does not have checked exceptions, there is
-also no expectation that all possible exceptions are documented, but you can still use this tag when it provides
-useful information for users of the class.
+描述方法可能抛出的异常。Kotlin 没有受检异常，因此无需列出所有可能抛出的异常。如果某种异常对类的使用者有参考价值，可以用这个标签加以说明。
 
 ### @sample _identifier_
 
-Embeds the body of the function with the specified qualified name into the documentation for the current element,
-in order to show an example of how the element could be used.
+将指定限定名对应的函数体嵌入当前元素的文档中，演示如何使用该元素。
 
 ### @see _identifier_
 
-Adds a link to the specified class or method to the **See also** block of the documentation.
+在文档的 **See also**（另请参阅）部分添加指向指定类或方法的链接。
 
 ### @author
 
-Specifies the author of the element being documented.
+指明该元素的作者。
 
 ### @since
 
-Specifies the version of the software in which the element being documented was introduced.
+指明首次引入该元素的软件版本。
 
 ### @suppress
 
-Excludes the element from the generated documentation. Can be used for elements which are not part of the official
-API of a module but still have to be visible externally.
+从生成的文档中排除该元素。对于必须对外可见、但不属于模块正式 API 的元素，可以使用这个标签。
 
-> KDoc does not support the `@deprecated` tag. Instead, please use the [`@Deprecated`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-deprecated/) annotation.
+> KDoc 不支持 `@deprecated` 标签。请使用 [`@Deprecated`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-deprecated/) 注解。
 >
 {style="note"}
 
-## Inline markup
+## 行内标记 {id=inline-markup}
 
-For inline markup, KDoc uses the regular [Markdown](https://daringfireball.net/projects/markdown/syntax) syntax, extended
-to support a shorthand syntax for linking to other elements in the code.
+KDoc 的行内标记采用常规 [Markdown](https://daringfireball.net/projects/markdown/syntax) 语法，并额外提供了链接到其他代码元素的简写语法。
 
-### Links to elements
+### 指向代码元素的链接 {id=links-to-elements}
 
-To link to another element (class, method, property, or parameter), simply put its name in square brackets:
+要链接到另一个元素（类、方法、属性或参数），只需用方括号括起元素名：
 
 ```none
 Use the method [foo] for this purpose.
 ```
 
-If you want to specify a custom label for the link, add it in another set of square brackets before the element link:
+要自定义链接文本，请在元素链接前再加一对方括号，并在其中写入链接文本：
 
 ```none
 Use [this method][foo] for this purpose.
 ```
 
-You can also use qualified names in the element links. Note that, unlike Javadoc, qualified names always use the dot character
-to separate the components, even before a method name:
+元素链接中也可以使用限定名。与 Javadoc 不同，KDoc 始终用点号分隔限定名的各个部分，方法名前也一样：
 
 ```none
 Use [kotlin.reflect.KClass.properties] to enumerate the properties of the class.
 ```
 
-Names in element links are resolved using the same rules as if the name was used inside the element being documented.
-In particular, this means that if you have imported a name into the current file, you don't need to fully qualify it
-when you use it in a KDoc comment.
+元素链接中的名称遵循与当前元素内部相同的名称解析规则。因此，如果当前文件已经导入某个名称，在 KDoc 注释中使用它时就无需再写出完全限定名。
 
-Note that KDoc does not have any syntax for resolving overloaded members in links. Since Kotlin's documentation generation
-tool puts the documentation for all overloads of a function on the same page, identifying a specific overloaded function
-is not required for the link to work.
+KDoc 没有提供在链接中区分重载成员的语法。Kotlin 文档生成工具会将同一函数的所有重载放在同一页，因此链接无需指明具体的重载。
 
-### External links
+### 外部链接 {id=external-links}
 
-To add an external link, use the typical Markdown syntax:
+添加外部链接时，使用常规 Markdown 语法：
 
 ```none
 For more information about KDoc syntax, see [KDoc](<example-URL>).
 ```
 
-## What's next?
+## 下一步 {id=what-s-next}
 
-Learn how to use Kotlin's documentation generation tool: [Dokka](dokka-introduction.md).
+学习使用 Kotlin 文档生成工具 [Dokka](dokka-introduction.md)。

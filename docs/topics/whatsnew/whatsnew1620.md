@@ -1,33 +1,36 @@
-[//]: # (title: What's new in Kotlin 1.6.20)
+[//]: # (title: Kotlin 1.6.20 新特性)
 
-_[Released: 4 April 2022](releases.md#release-details)_
+<web-summary>阅读 Kotlin 1.6.20 发行说明，了解新的语言特性、Kotlin Multiplatform、JVM、Native 和 JS 的更新，以及对 Gradle 和 Maven 构建工具的支持。</web-summary>
 
-Kotlin 1.6.20 reveals previews of the future language features, makes the hierarchical structure the default for multiplatform projects, and brings evolutionary improvements to other components.
+_[发布日期：2022 年 4 月 4 日](releases.md#release-history)_
 
-You can also find a short overview of the changes in this video:
+Kotlin 1.6.20 提供了未来语言特性的预览，将分层结构设为多平台项目的默认结构，并对其他组件做了多项改进。
 
-<video src="https://www.youtube.com/v/8F19ds109-o" title="What's new in Kotlin 1.6.20"/>
+也可以观看以下视频，快速了解这些变化：
 
-## Language
+<video src="https://www.youtube.com/v/8F19ds109-o" title="Kotlin 1.6.20 新特性"/>
 
-In Kotlin 1.6.20, you can try two new language features:
+> 有关 Kotlin 发布周期的信息，请参阅 [Kotlin 发布流程](releases.md)。
+>
+{style="tip"}
 
-* [Prototype of context receivers for Kotlin/JVM](#prototype-of-context-receivers-for-kotlin-jvm)
-* [Definitely non-nullable types](#definitely-non-nullable-types)
+## 语言 {id=language}
 
-### Prototype of context receivers for Kotlin/JVM {id=prototype-of-context-receivers-for-kotlin-jvm}
+在 Kotlin 1.6.20 中，可以试用以下两项语言新特性：
 
-> The feature is a prototype available only for Kotlin/JVM. With `-Xcontext-receivers` enabled,
-> the compiler will produce pre-release binaries that cannot be used in production code.
-> Use context receivers only in your toy projects.
-> We appreciate your feedback in [YouTrack](https://youtrack.jetbrains.com/issues/KT).
+* [Kotlin/JVM 上下文接收者原型](#prototype-of-context-receivers-for-kotlin-jvm)
+* [绝对非空类型](#definitely-non-nullable-types)
+
+### Kotlin/JVM 上下文接收者原型 {id=prototype-of-context-receivers-for-kotlin-jvm}
+
+> 此特性仍为原型，仅适用于 Kotlin/JVM。启用 `-Xcontext-receivers` 后，编译器将生成不能用于生产代码的预发布版二进制文件。请仅在练习项目中试用上下文接收者。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issues/KT) 反馈。
 >
 {style="warning"}
 
-With Kotlin 1.6.20, you are no longer limited to having one receiver. If you need more, you can make functions, properties, and classes context-dependent (or _contextual_) by adding context receivers to their declaration. A contextual declaration does the following:
+Kotlin 1.6.20 不再将接收者的数量限制为一个。如果需要更多接收者，可以在函数、属性和类的声明中添加上下文接收者，使声明依赖于上下文（称为_上下文声明_）。这类声明具有以下特点：
 
-* It requires all declared context receivers to be present in a caller's scope as implicit receivers.
-* It brings declared context receivers into its body scope as implicit receivers.
+* 声明的所有上下文接收者都必须作为隐式接收者存在于调用方的作用域中。
+* 声明的上下文接收者会作为隐式接收者引入声明体的作用域。
 
 ```kotlin
 interface LoggingContext {
@@ -49,27 +52,22 @@ fun test(loggingContext: LoggingContext) {
 }
 ```
 
-To enable context receivers in your project, use the `-Xcontext-receivers` compiler option.
-You can find a detailed description of the feature and its syntax in the [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/context-receivers.md#detailed-design).
+要在项目中启用上下文接收者，请使用 `-Xcontext-receivers` 编译器选项。有关该特性及其语法的详细说明，请参阅 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/context-receivers.md#detailed-design)。
 
-Please note that the implementation is a prototype:
+请注意，目前的实现仍为原型：
 
-* With `-Xcontext-receivers` enabled, the compiler will produce pre-release binaries that cannot be used in production code
-* The IDE support for context receivers is minimal for now
+* 启用 `-Xcontext-receivers` 后，编译器会生成不能用于生产代码的预发布版二进制文件。
+* 目前 IDE 仅为上下文接收者提供最基本的支持。
 
-Try the feature in your toy projects and share your thoughts and experience with us in [this YouTrack issue](https://youtrack.jetbrains.com/issue/KT-42435).
-If you run into any problems, please [file a new issue](https://kotl.in/issue).
+欢迎在练习项目中试用这项特性，并在[这条 YouTrack 问题记录](https://youtrack.jetbrains.com/issue/KT-42435)中分享你的想法和使用体验。如果遇到问题，请[提交新问题](https://kotl.in/issue)。
 
-### Definitely non-nullable types
+### 绝对非空类型 {id=definitely-non-nullable-types}
 
-> Definitely non-nullable types are in [Beta](components-stability.md). They are almost stable,
-> but migration steps may be required in the future.
-> We'll do our best to minimize any changes you have to make.
+> 绝对非空类型处于 [Beta 阶段](components-stability.md)。该特性已接近稳定，但将来可能仍需要执行迁移步骤。我们会尽量减少你需要做的改动。
 >
 {style="warning"}
 
-To provide better interoperability when extending generic Java classes and interfaces, Kotlin 1.6.20 allows you to mark a generic type parameter as definitely non-nullable on the use site with the new syntax `T & Any`.
-The syntactic form comes from a notation of [intersection types](https://en.wikipedia.org/wiki/Intersection_type) and is now limited to a type parameter with nullable upper bounds on the left side of `&` and non-nullable `Any` on the right side:
+为改善继承 Java 泛型类和实现 Java 泛型接口时的互操作性，Kotlin 1.6.20 允许通过新语法 `T & Any` 在使用处将泛型类型形参标记为绝对非空。此语法源自[交集类型](https://en.wikipedia.org/wiki/Intersection_type)的记法，目前要求 `&` 左侧是上界可空的类型形参，右侧是非空的 `Any`：
 
 ```kotlin
 fun <T> elvisLike(x: T, y: T & Any): T & Any = x ?: y
@@ -88,7 +86,7 @@ fun main() {
 ```
 {validate="false"}
 
-Set the language version to `1.7` to enable the feature:
+将语言版本设为 `1.7` 即可启用此特性：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -119,86 +117,70 @@ kotlin {
 </tab>
 </tabs>
 
-Learn more about definitely non-nullable types in [the KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/definitely-non-nullable-types.md).
+在 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/definitely-non-nullable-types.md)中详细了解绝对非空类型。
 
 ## Kotlin/JVM
 
-Kotlin 1.6.20 introduces:
+Kotlin 1.6.20 引入了以下特性：
 
-* Compatibility improvements of default methods in JVM interfaces: [new `@JvmDefaultWithCompatibility` annotation for interfaces](#new-jvmdefaultwithcompatibility-annotation-for-interfaces) and [compatibility changes in the `-Xjvm-default` modes](#compatibility-changes-in-the-xjvm-default-modes)
-* [Support for parallel compilation of a single module in the JVM backend](#support-for-parallel-compilation-of-a-single-module-in-the-jvm-backend)
-* [Support for callable references to functional interface constructors](#support-for-callable-references-to-functional-interface-constructors)
+* 改善 JVM 接口默认方法的兼容性，包括[为接口新增 `@JvmDefaultWithCompatibility` 注解](#new-jvmdefaultwithcompatibility-annotation-for-interfaces)和[调整 `-Xjvm-default` 各模式的兼容性](#compatibility-changes-in-the-xjvm-default-modes)。
+* [JVM 后端支持在单个模块内并行编译](#support-for-parallel-compilation-of-a-single-module-in-the-jvm-backend)。
+* [支持对函数式接口构造函数使用可调用引用](#support-for-callable-references-to-functional-interface-constructors)。
 
-### New @JvmDefaultWithCompatibility annotation for interfaces
+### 为接口新增 @JvmDefaultWithCompatibility 注解 {id=new-jvmdefaultwithcompatibility-annotation-for-interfaces}
 
-Kotlin 1.6.20 introduces the new annotation [`@JvmDefaultWithCompatibility`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvm-default-with-compatibility/): use it along with the `-Xjvm-default=all` compiler option [to create the default method in JVM interface](java-to-kotlin-interop.md#default-methods-in-interfaces) for any non-abstract member in any Kotlin interface.
+Kotlin 1.6.20 引入了新的 [`@JvmDefaultWithCompatibility`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvm-default-with-compatibility/) 注解。将其与 `-Xjvm-default=all` 编译器选项配合使用，就能为 Kotlin 接口中的任意非抽象成员[在 JVM 接口中生成默认方法](java-to-kotlin-interop.md#default-methods-in-interfaces)。
 
-If there are clients that use your Kotlin interfaces compiled without the `-Xjvm-default=all` option, they may be binary-incompatible with the code compiled with this option.
-Before Kotlin 1.6.20, to avoid this compatibility issue, the [recommended approach](https://blog.jetbrains.com/kotlin/2020/07/kotlin-1-4-m3-generating-default-methods-in-interfaces/#JvmDefaultWithoutCompatibility) was to use the `-Xjvm-default=all-compatibility` mode and also the `@JvmDefaultWithoutCompatibility` annotation for interfaces that didn't need this type of compatibility.
+如果调用方使用的 Kotlin 接口是在未启用 `-Xjvm-default=all` 时编译的，那么调用方可能与启用此选项后编译的代码存在二进制不兼容。在 Kotlin 1.6.20 之前，为避免此问题，[推荐的方式](https://blog.jetbrains.com/kotlin/2020/07/kotlin-1-4-m3-generating-default-methods-in-interfaces/#JvmDefaultWithoutCompatibility)是使用 `-Xjvm-default=all-compatibility` 模式，并为无需此类兼容性的接口添加 `@JvmDefaultWithoutCompatibility` 注解。
 
-This approach had some disadvantages:
+这种方式有一些不足：
 
-* You could easily forget to add the annotation when a new interface was added.
-* Usually there are more interfaces in non-public parts than in the public API, so you end up having this annotation in many places in your code.
+* 添加新接口时很容易忘记加上注解。
+* 通常，非公开部分的接口数量比公开 API 中的接口更多，导致需要在代码中的许多地方添加注解。
 
-Now, you can use the `-Xjvm-default=all` mode and mark interfaces with the `@JvmDefaultWithCompatibility` annotation.
-This allows you to add this annotation to all interfaces in the public API once, and you won't need to use any annotations for new non-public code.
+现在可以使用 `-Xjvm-default=all` 模式，并用 `@JvmDefaultWithCompatibility` 注解标记接口。只需一次性为公开 API 中的所有接口添加该注解，以后新增的非公开代码就不需要添加任何注解。
 
-Leave your feedback about this new annotation in [this YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-48217).
+欢迎在[这条 YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-48217)中反馈你对新注解的看法。
 
-### Compatibility changes in the -Xjvm-default modes
+### -Xjvm-default 各模式的兼容性变更 {id=compatibility-changes-in-the-xjvm-default-modes}
 
-Kotlin 1.6.20 adds the option to compile modules in the default mode (the `-Xjvm-default=disable` compiler option) against modules compiled with the `-Xjvm-default=all` or `-Xjvm-default=all-compatibility` modes.
-As before, compilations will also be successful if all modules have the `-Xjvm-default=all` or `-Xjvm-default=all-compatibility` modes.
-You can leave your feedback in this [YouTrack issue](https://youtrack.jetbrains.com/issue/KT-47000).
+Kotlin 1.6.20 允许以默认模式（编译器选项 `-Xjvm-default=disable`）编译依赖于其他模块的模块，即使依赖的模块使用 `-Xjvm-default=all` 或 `-Xjvm-default=all-compatibility` 模式编译也可以。与以前一样，如果所有模块都使用 `-Xjvm-default=all` 或 `-Xjvm-default=all-compatibility` 模式，编译也能成功。欢迎在这条 [YouTrack 问题记录](https://youtrack.jetbrains.com/issue/KT-47000)中反馈。
 
-Kotlin 1.6.20 deprecates the `compatibility` and `enable` modes of the compiler option `-Xjvm-default`.
-There are changes in other modes' descriptions regarding the compatibility, but the overall logic remains the same.
-You can check out the [updated descriptions](java-to-kotlin-interop.md#compatibility-modes-for-default-methods).
+Kotlin 1.6.20 弃用了编译器选项 `-Xjvm-default` 的 `compatibility` 和 `enable` 模式。其他模式有关兼容性的说明也有所调整，但总体逻辑保持不变。可以查看[更新后的说明](java-to-kotlin-interop.md#compatibility-modes-for-default-methods)。
 
-For more information about default methods in the Java interop, see the [interoperability documentation](java-to-kotlin-interop.md#default-methods-in-interfaces) and
-[this blog post](https://blog.jetbrains.com/kotlin/2020/07/kotlin-1-4-m3-generating-default-methods-in-interfaces/).
+有关 Java 互操作中默认方法的更多信息，请参阅[互操作文档](java-to-kotlin-interop.md#default-methods-in-interfaces)和[这篇博客文章](https://blog.jetbrains.com/kotlin/2020/07/kotlin-1-4-m3-generating-default-methods-in-interfaces/)。
 
-### Support for parallel compilation of a single module in the JVM backend
+### JVM 后端支持在单个模块内并行编译 {id=support-for-parallel-compilation-of-a-single-module-in-the-jvm-backend}
 
-> Support for parallel compilation of a single module in the JVM backend is [Experimental](components-stability.md).
-> It may be dropped or changed at any time. Opt-in is required (see details below), and you should use it only for evaluation purposes.
-> We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-46085).
+> JVM 后端在单个模块内并行编译的功能处于[实验阶段](components-stability.md)，随时可能更改或移除。此功能需显式启用（详见下文），请仅用于评估。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-46085) 反馈。
 >
 {style="warning"}
 
-We are continuing our work to [improve the new JVM IR backend compilation time](https://youtrack.jetbrains.com/issue/KT-46768).
-In Kotlin 1.6.20, we added the experimental JVM IR backend mode to compile all the files in a module in parallel.
-Parallel compilation can reduce the total compilation time by up to 15%.
+我们继续努力[缩短新 JVM IR 后端的编译时间](https://youtrack.jetbrains.com/issue/KT-46768)。Kotlin 1.6.20 为 JVM IR 后端引入了实验性的并行编译模式，可以并行编译模块中的所有文件。并行编译最多可将总编译时间缩短 15%。
 
-Enable the experimental parallel backend mode with the [compiler option](compiler-reference.md#compiler-options) `-Xbackend-threads`.
-Use the following arguments for this option:
+使用[编译器选项](compiler-reference.md#compiler-options) `-Xbackend-threads` 即可启用实验性的后端并行模式。此选项接受以下实参：
 
-* `N` is the number of threads you want to use. It should not be greater than your number of CPU cores; otherwise, parallelization stops being effective because of switching context between threads
-* `0` to use a separate thread for each CPU core
+* `N`：要使用的线程数。建议不要超过 CPU 核心数，否则线程间的上下文切换会抵消并行执行的收益。
+* `0`：为每个 CPU 核心分配一个独立线程。
 
-[Gradle](gradle.md) can run tasks in parallel, but this type of parallelization doesn't help a lot when a project (or a major part of a project) is just one big task from Gradle's perspective.
-If you have a very big monolithic module, use parallel compilation to compile more quickly.
-If your project consists of lots of small modules and has a build parallelized by Gradle, adding another layer of parallelization may hurt performance because of context switching.
+[Gradle](gradle.md) 可以并行执行任务，但如果整个项目或项目的大部分在 Gradle 看来只是一个大型任务，这种并行方式的作用就很有限。如果项目包含一个超大的单体模块，可以使用并行编译来加快编译速度。如果项目由许多小模块组成，且 Gradle 已经并行执行构建任务，再引入一层并行处理反而可能因上下文切换而降低性能。
 
-> Parallel compilation has some constraints:
-> * It doesn't work with [kapt](kapt.md) because kapt disables the IR backend
-> * It requires more JVM heap by design. The amount of heap is proportional to the number of threads
+> 并行编译有以下限制：
+> * 无法与 [kapt](kapt.md) 一起使用，因为此版本的 kapt 会禁用 IR 后端。
+> * 需要更多 JVM 堆内存。所需堆内存大小与线程数成正比。
 >
 {style="note"}
 
 
-### Support for callable references to functional interface constructors
+### 支持对函数式接口构造函数使用可调用引用 {id=support-for-callable-references-to-functional-interface-constructors}
 
-> Support for callable references to functional interface constructors is [Experimental](components-stability.md).
-> It may be dropped or changed at any time. Opt-in is required (see details below), and you should use it only for evaluation purposes.
-> We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-47939).
+> 对函数式接口构造函数使用可调用引用的功能处于[实验阶段](components-stability.md)，随时可能更改或移除。此功能需显式启用（详见下文），请仅用于评估。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-47939) 反馈。
 >
 {style="warning"}
 
-Support for [callable references](reflection.md#可调用引用) to functional interface constructors adds a source-compatible way to migrate from an interface with a constructor function to a [functional interface](fun-interfaces.md).
+函数式接口的构造函数支持[可调用引用](lambdas.md#callable-reference)后，就可以将提供了同名工厂函数的普通接口迁移为[函数式接口](fun-interfaces.md)，同时保持源码兼容性。
 
-Consider the following code:
+请看以下代码：
 
 ```kotlin
 interface Printer {
@@ -208,7 +190,7 @@ interface Printer {
 fun Printer(block: () -> Unit): Printer = object : Printer { override fun print() = block() }
 ```
 
-With callable references to functional interface constructors enabled, this code can be replaced with just a functional interface declaration:
+启用对函数式接口构造函数的可调用引用支持后，只需一条函数式接口声明就能替代上述代码：
 
 ```kotlin
 fun interface Printer {
@@ -216,14 +198,14 @@ fun interface Printer {
 }
 ```
 
-Its constructor will be created implicitly, and any code using the `::Printer` function reference will compile. For example:
+编译器会隐式创建构造函数，因此原来使用 `::Printer` 函数引用的代码仍能编译通过。例如：
 
 ```kotlin
 documentsStorage.addPrinter(::Printer)
 ```
 {validate="false"}
 
-Preserve the binary compatibility by marking the legacy function `Printer` with the [`@Deprecated`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-deprecated/) annotation with `DeprecationLevel.HIDDEN`:
+要保持二进制兼容性，请为旧函数 `Printer` 添加级别为 `DeprecationLevel.HIDDEN` 的 [`@Deprecated`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-deprecated/) 注解：
 
 ```kotlin
 @Deprecated(message = "Your message about the deprecation", level = DeprecationLevel.HIDDEN)
@@ -231,96 +213,82 @@ fun Printer(...) {...}
 ```
 {validate="false"}
 
-Use the compiler option `-XXLanguage:+KotlinFunInterfaceConstructorReference` to enable this feature.
+使用编译器选项 `-XXLanguage:+KotlinFunInterfaceConstructorReference` 即可启用此特性。
 
 ## Kotlin/Native
 
-Kotlin/Native 1.6.20 marks continued development of its new components. We've taken another step toward consistent experience with Kotlin on other platforms:
+Kotlin/Native 1.6.20 继续完善新组件，使开发体验与其他 Kotlin 平台更加一致：
 
-* [An update on the new memory manager](#an-update-on-the-new-memory-manager)
-* [Concurrent implementation for the sweep phase in new memory manager](#concurrent-implementation-for-the-sweep-phase-in-new-memory-manager)
-* [Instantiation of annotation classes](#instantiation-of-annotation-classes)
-* [Interop with Swift async/await: returning Swift's Void instead of KotlinUnit](#interop-with-swift-async-await-returning-void-instead-of-kotlinunit)
-* [Better stack traces with libbacktrace](#better-stack-traces-with-libbacktrace)
-* [Support for standalone Android executables](#support-for-standalone-android-executables)
-* [Performance improvements](#performance-improvements)
-* [Improved error handling during cinterop modules import](#improved-error-handling-during-cinterop-modules-import)
-* [Support for Xcode 13 libraries](#support-for-xcode-13-libraries)
+* [新内存管理器进展](#an-update-on-the-new-memory-manager)
+* [新内存管理器支持并发清扫](#concurrent-implementation-for-the-sweep-phase-in-new-memory-manager)
+* [实例化注解类](#instantiation-of-annotation-classes)
+* [与 Swift async/await 互操作时返回 Swift 的 Void，取代 KotlinUnit](#interop-with-swift-async-await-returning-void-instead-of-kotlinunit)
+* [使用 libbacktrace 改进栈跟踪](#better-stack-traces-with-libbacktrace)
+* [支持独立的 Android 可执行文件](#support-for-standalone-android-executables)
+* [性能改进](#performance-improvements)
+* [改进导入 cinterop 模块时的错误处理](#improved-error-handling-during-cinterop-modules-import)
+* [支持 Xcode 13 的库](#support-for-xcode-13-libraries)
 
-### An update on the new memory manager 
+### 新内存管理器进展 {id=an-update-on-the-new-memory-manager}
 
-> The new Kotlin/Native memory manager is in [Alpha](components-stability.md). 
-> It may change incompatibly and require manual migration in the future.
-> We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-48525).
+> 新版 Kotlin/Native 内存管理器处于 [Alpha 阶段](components-stability.md)。将来可能会出现不兼容的更改，需要手动迁移。欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-48525) 反馈。
 >
 {style="note"}
 
-With Kotlin 1.6.20, you can try the Alpha version of the new Kotlin/Native memory manager.
-It eliminates the differences between the JVM and Native platforms to provide a consistent developer experience in multiplatform projects.
-For example, you'll have a much easier time creating new cross-platform mobile applications that work on both Android and iOS.
+在 Kotlin 1.6.20 中，可以试用新版 Kotlin/Native 内存管理器的 Alpha 版。它消除了 JVM 和 Native 平台在内存管理上的差异，为多平台项目提供一致的开发体验。例如，创建同时支持 Android 和 iOS 的跨平台移动应用会容易得多。
 
-The new Kotlin/Native memory manager lifts restrictions on object-sharing between threads.
-It also provides leak-free concurrent programming primitives that are safe and don't require any special management or annotations.
+新版 Kotlin/Native 内存管理器取消了在线程之间共享对象的限制，还提供了安全、无内存泄漏的并发编程原语，无需特殊管理或添加注解。
 
-The new memory manager will become the default in future versions, so we encourage you to try it now.
-Check out our [blog post](https://blog.jetbrains.com/kotlin/2021/08/try-the-new-kotlin-native-memory-manager-development-preview/) to learn more about the new memory manager and explore demo projects, or jump right to the [migration instructions](https://github.com/JetBrains/kotlin/blob/master/kotlin-native/NEW_MM.md) to try it yourself.
+新内存管理器将在后续版本中默认启用，欢迎现在就开始试用。可以阅读[这篇博客文章](https://blog.jetbrains.com/kotlin/2021/08/try-the-new-kotlin-native-memory-manager-development-preview/)，了解新内存管理器并查看演示项目，也可以直接按照[迁移说明](https://github.com/JetBrains/kotlin/blob/master/kotlin-native/NEW_MM.md)进行尝试。
 
-Try using the new memory manager on your projects to see how it works and share feedback in our issue tracker, [YouTrack](https://youtrack.jetbrains.com/issue/KT-48525).
+请在自己的项目中试用新内存管理器，并通过问题跟踪系统 [YouTrack](https://youtrack.jetbrains.com/issue/KT-48525) 反馈。
 
-### Concurrent implementation for the sweep phase in new memory manager
+### 新内存管理器支持并发清扫 {id=concurrent-implementation-for-the-sweep-phase-in-new-memory-manager}
 
-If you have already switched to our new memory manager, which was [announced in Kotlin 1.6](whatsnew16.md#preview-of-the-new-memory-manager), you might notice a huge execution time improvement: our benchmarks show 35% improvement on average.
-Starting with 1.6.20, there is also a concurrent implementation for the sweep phase available for the new memory manager.
-This should also improve the performance and decrease the duration of garbage collector pauses.
+如果已经切换到 [Kotlin 1.6 中公布的](whatsnew16.md#preview-of-the-new-memory-manager)新内存管理器，你可能会发现程序运行速度大幅提升。我们的基准测试显示性能平均提升了 35%。从 1.6.20 开始，新内存管理器还提供了清扫阶段的并发实现，有望进一步提高性能并缩短垃圾回收暂停时间。
 
-To enable the feature for the new Kotlin/Native memory manager, pass the following compiler option:
+要为新版 Kotlin/Native 内存管理器启用此功能，请传入以下编译器选项：
 
 ```bash
 -Xgc=cms 
 ```
 
-Feel free to share your feedback on the new memory manager performance in this [YouTrack issue](https://youtrack.jetbrains.com/issue/KT-48526).
+欢迎在这条 [YouTrack 问题记录](https://youtrack.jetbrains.com/issue/KT-48526)中反馈新内存管理器的性能表现。
 
-### Instantiation of annotation classes
+### 实例化注解类 {id=instantiation-of-annotation-classes}
 
-In Kotlin 1.6.0, instantiation of annotation classes became [Stable](components-stability.md) for Kotlin/JVM and Kotlin/JS.
-The 1.6.20 version delivers support for Kotlin/Native.
+Kotlin/JVM 和 Kotlin/JS 对注解类实例化的支持在 Kotlin 1.6.0 中已[稳定](components-stability.md)。从 1.6.20 开始，Kotlin/Native 也支持实例化注解类。
 
-Learn more about [instantiation of annotation classes](annotations.md#instantiation).
+详细了解[注解类的实例化](annotations.md#instantiation)。
 
-### Interop with Swift async/await: returning Void instead of KotlinUnit
+### 与 Swift async/await 互操作时返回 Void，取代 KotlinUnit {id=interop-with-swift-async-await-returning-void-instead-of-kotlinunit}
 
-> Concurrency interoperability with Swift async/await is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> You should use it only for evaluation purposes. We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-47610).
+> 与 Swift async/await 的并发互操作处于[实验阶段](components-stability.md)，随时可能更改或移除。请仅用于评估，欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-47610) 反馈。
 >
 {style="warning"}
 
-We've continued working on the [experimental interop with Swift's async/await](whatsnew1530.md#experimental-interoperability-with-swift-5-5-async-await) (available since Swift 5.5).
-Kotlin 1.6.20 differs from previous versions in the way it works with `suspend` functions with the `Unit` return type.
+我们继续改进[与 Swift async/await 的实验性互操作](whatsnew1530.md#experimental-interoperability-with-swift-5-5-async-await)（Swift 5.5 起可用）。Kotlin 1.6.20 调整了处理返回类型为 `Unit` 的 `suspend` 函数的方式。
 
-Previously, such functions were presented in Swift as `async` functions returning `KotlinUnit`. However, the proper return type for them is `Void`, similar to non-suspending functions.
+以前，这些函数在 Swift 中表示为返回 `KotlinUnit` 的 `async` 函数。但与非挂起函数一样，它们更合适的返回类型是 `Void`。
 
-To avoid breaking the existing code, we're introducing a Gradle property that makes the compiler translate `Unit`-returning suspend functions to `async` Swift with the `Void` return type:
+为避免破坏现有代码，我们新增了一个 Gradle 属性。启用后，编译器会将返回 `Unit` 的挂起函数转换为返回 `Void` 的 Swift `async` 函数：
 
 ```none
 # gradle.properties
 kotlin.native.binary.unitSuspendFunctionObjCExport=proper
 ```
 
-We plan to make this behavior the default in future Kotlin releases.
+我们计划在后续 Kotlin 版本中将此行为设为默认行为。
 
-### Better stack traces with libbacktrace
+### 使用 libbacktrace 改进栈跟踪 {id=better-stack-traces-with-libbacktrace}
 
-> Using libbacktrace for resolving source locations is [Experimental](components-stability.md). It may be dropped or changed at any time.
-> You should use it only for evaluation purposes. We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-48424).
+> 使用 libbacktrace 解析源码位置的功能处于[实验阶段](components-stability.md)，随时可能更改或移除。请仅用于评估，欢迎通过 [YouTrack](https://youtrack.jetbrains.com/issue/KT-48424) 反馈。
 >
 {style="warning"}
 
-Kotlin/Native is now able to produce detailed stack traces with file locations and line numbers
-for better debugging of `linux*` (except `linuxMips32` and `linuxMipsel32`) and `androidNative*` targets.
+Kotlin/Native 现在可以为 `linux*`（`linuxMips32` 和 `linuxMipsel32` 除外）和 `androidNative*` 目标生成包含文件位置和行号的详细栈跟踪信息，方便调试。
 
-This feature uses the [libbacktrace](https://github.com/ianlancetaylor/libbacktrace) library under the hood.
-Take a look at the following code to see an example of the difference:
+此功能底层使用 [libbacktrace](https://github.com/ianlancetaylor/libbacktrace) 库。可以通过以下代码示例查看区别：
 
 ```kotlin
 fun main() = bar()
@@ -330,7 +298,7 @@ inline fun baz() {
 }
 ```
 
-* **Before 1.6.20:**
+* **在 1.6.20 之前：**
 
 ```text
 Uncaught Kotlin exception: kotlin.IllegalStateException:
@@ -341,9 +309,9 @@ Uncaught Kotlin exception: kotlin.IllegalStateException:
    at 4   example.kexe        0x25d708       kfun:#bar(){} + 104
    at 5   example.kexe        0x25d68c       kfun:#main(){} + 12
 ```
-{collapsible="true" collapsible="true"}
+{collapsible="true"}
 
-* **1.6.20 with libbacktrace:**
+* **在 1.6.20 中使用 libbacktrace：**
 
 ```text
 Uncaught Kotlin exception: kotlin.IllegalStateException:
@@ -356,11 +324,11 @@ Uncaught Kotlin exception: kotlin.IllegalStateException:
    at 6   example.kexe        0x25fac8    kfun:#bar(){} + 104 (/private/tmp/backtrace/src/commonMain/kotlin/app.kt:2:13)
    at 7   example.kexe        0x25fa4c    kfun:#main(){} + 12 (/private/tmp/backtrace/src/commonMain/kotlin/app.kt:1:14)
 ```
-{collapsible="true" collapsible="true"}
+{collapsible="true"}
 
-On Apple targets, which already had file locations and line numbers in stack traces, libbacktrace provides more details for inline function calls:
+Apple 目标平台的栈跟踪已包含文件位置和行号，使用 libbacktrace 还可以获得内联函数调用的更多细节：
 
-* **Before 1.6.20:**
+* **在 1.6.20 之前：**
 
 ```text
 Uncaught Kotlin exception: kotlin.IllegalStateException:
@@ -372,10 +340,10 @@ Uncaught Kotlin exception: kotlin.IllegalStateException:
    at 5   example.kexe    0x10a84891c    kfun:#main(){} + 12 (/private/tmp/backtrace/src/commonMain/kotlin/app.kt:1:14)
 ...
 ```
-{collapsible="true" collapsible="true"}
+{collapsible="true"}
 
 
-* **1.6.20 with libbacktrace:**
+* **在 1.6.20 中使用 libbacktrace：**
 
 ```text
 Uncaught Kotlin exception: kotlin.IllegalStateException:
@@ -389,23 +357,22 @@ Uncaught Kotlin exception: kotlin.IllegalStateException:
    at 7   example.kexe    0x106689cac    kfun:#main(){} + 12 (/private/tmp/backtrace/src/commonMain/kotlin/app.kt:1:14)
 ...
 ```
-{collapsible="true" collapsible="true"}
+{collapsible="true"}
 
-To produce better stack traces with libbacktrace, add the following line to `gradle.properties`:
+要用 libbacktrace 生成更详细的栈跟踪信息，请在 `gradle.properties` 中添加以下内容：
 
 ```none
 # gradle.properties
 kotlin.native.binary.sourceInfoType=libbacktrace
 ```
 
-Please tell us how debugging Kotlin/Native with libbacktrace works for you in [this YouTrack issue](https://youtrack.jetbrains.com/issue/KT-48424).
+欢迎在[这条 YouTrack 问题记录](https://youtrack.jetbrains.com/issue/KT-48424)中分享使用 libbacktrace 调试 Kotlin/Native 的体验。
 
-### Support for standalone Android executables
+### 支持独立的 Android 可执行文件 {id=support-for-standalone-android-executables}
 
-Previously, Android Native executables in Kotlin/Native were not actually executables but shared libraries that you could use as a NativeActivity. Now there's an option to generate standard executables for Android Native targets.
+以前，Kotlin/Native 为 Android Native 生成的可执行文件实际上是可用作 NativeActivity 的共享库。现在可以选择为 Android Native 目标生成标准可执行文件。
 
-For that, in the `build.gradle(.kts)` part of your project, configure the executable block of your `androidNative` target.
-Add the following binary option:
+为此，请在项目的 `build.gradle(.kts)` 文件中配置 `androidNative` 目标的可执行文件代码块，添加以下二进制选项：
 
 ```kotlin
 kotlin {
@@ -419,94 +386,76 @@ kotlin {
 }
 ```
 
-Note that this feature will become the default in Kotlin 1.7.0.
-If you want to preserve the current behavior, use the following setting:
+从 Kotlin 1.7.0 开始，此功能将默认启用。如果想保留当前行为，请使用以下设置：
 
 ```kotlin
 binaryOptions["androidProgramType"] = "nativeActivity"
 ```
 
-Thanks to Mattia Iavarone for the [implementation](https://github.com/jetbrains/kotlin/pull/4624)!
+感谢 Mattia Iavarone [实现此功能](https://github.com/jetbrains/kotlin/pull/4624)！
 
-### Performance improvements
+### 性能改进 {id=performance-improvements}
 
-We are working hard on Kotlin/Native to [speed up the compilation process](https://youtrack.jetbrains.com/issue/KT-42294) and improve your developing experience.
+我们正在努力[加快 Kotlin/Native 的编译速度](https://youtrack.jetbrains.com/issue/KT-42294)，改善开发体验。
 
-Kotlin 1.6.20 brings some performance updates and bug fixes that affect the LLVM IR that Kotlin generates.
-According to the benchmarks on our internal projects, we achieved the following performance boosts on average:
+Kotlin 1.6.20 对 Kotlin 生成的 LLVM IR 做了多项性能优化和错误修复。内部项目的基准测试显示，平均性能提升如下：
 
-* 15% reduction in execution time
-* 20% reduction in the code size of both release and debug binaries
-* 26% reduction in the compilation time of release binaries
+* 运行时间缩短 15%。
+* 发行版和调试版二进制文件的代码体积均减小 20%。
+* 发行版二进制文件的编译时间缩短 26%。
 
-These changes also provide a 10% reduction in compilation time for a debug binary on a large internal project.
+在一个大型内部项目中，这些变更还使调试版二进制文件的编译时间缩短了 10%。
 
-To achieve this, we've implemented static initialization for some of the compiler-generated synthetic objects, improved the way we structure LLVM IR for every function, and optimized the compiler caches.
+为此，我们对编译器生成的部分合成对象采用静态初始化，改进了各函数的 LLVM IR 组织方式，并优化了编译器缓存。
 
-### Improved error handling during cinterop modules import
+### 改进导入 cinterop 模块时的错误处理 {id=improved-error-handling-during-cinterop-modules-import}
 
-This release introduces improved error handling for cases where you import an Objective-C module using the `cinterop` tool (as is typical for CocoaPods pods).
-Previously, if you got an error while trying to work with an Objective-C module (for instance, when dealing with a compilation error in a header), you received an uninformative error message, such as `fatal error: could not build module $name`.
-We expanded upon this part of the `cinterop` tool, so you'll get an error message with an extended description.
+本次发布改进了使用 `cinterop` 工具导入 Objective-C 模块时的错误处理（导入 CocoaPods 的 Pod 时通常会用到该工具）。以前，处理 Objective-C 模块时如果出现错误，例如头文件编译失败，你只能看到 `fatal error: could not build module $name` 之类的信息，难以判断原因。现在，`cinterop` 工具会提供更详细的错误说明。
 
-### Support for Xcode 13 libraries
+### 支持 Xcode 13 的库 {id=support-for-xcode-13-libraries}
 
-Libraries delivered with Xcode 13 have full support as of this release.
-Feel free to access them from anywhere in your Kotlin code.
+从此版本开始，Kotlin/Native 全面支持 Xcode 13 随附的库。可以在 Kotlin 代码的任意位置访问这些库。
 
 ## Kotlin Multiplatform
 
-1.6.20 brings the following notable updates to Kotlin Multiplatform:
+1.6.20 为 Kotlin Multiplatform 带来了以下重要更新：
 
-* [Hierarchical structure support is now default for all new multiplatform projects](#hierarchical-structure-support-for-multiplatform-projects)
-* [Kotlin CocoaPods Gradle plugin received several useful features for CocoaPods integration](#kotlin-cocoapods-gradle-plugin)
+* [所有新建的多平台项目默认启用分层结构支持](#hierarchical-structure-support-for-multiplatform-projects)
+* [Kotlin CocoaPods Gradle 插件为 CocoaPods 集成新增多项实用功能](#kotlin-cocoapods-gradle-plugin)
 
-### Hierarchical structure support for multiplatform projects
+### 多平台项目的分层结构支持 {id=hierarchical-structure-support-for-multiplatform-projects}
 
-Kotlin 1.6.20 comes with hierarchical structure support enabled by default.
-Since [introducing it in Kotlin 1.4.0](whatsnew14.md#sharing-code-in-several-targets-with-the-hierarchical-project-structure), we've significantly improved the frontend and made IDE import stable.
+Kotlin 1.6.20 默认启用分层结构支持。自 [Kotlin 1.4.0 引入此功能](whatsnew14.md#sharing-code-in-several-targets-with-the-hierarchical-project-structure)以来，我们对前端做了大量改进，也让 IDE 导入功能趋于稳定。
 
-Previously, there were two ways to add code in a multiplatform project. The first was to insert it in a platform-specific source set, which is limited to one target and can't be reused by other platforms.
-The second is to use a common source set shared across all the platforms that are currently supported by Kotlin.
+以前，在多平台项目中添加代码有两种方式。一种是放在平台专用源码集中，代码仅限一个目标平台使用，其他平台无法复用。另一种是放在公共源码集中，由 Kotlin 当前支持的所有目标平台共享。
 
-Now you can [share source code](#better-code-sharing-in-your-project) among several similar native targets that reuse a lot of the common logic and third-party APIs.
-The technology will provide the correct default dependencies and find the exact API available in the shared code.
-This eliminates a complex build setup and having to use workarounds to get IDE support for sharing source sets among native targets.
-It also helps prevent unsafe API usages meant for a different target.
+现在，可以在多个相似的原生目标平台之间[共享源码](#better-code-sharing-in-your-project)，复用大量公共逻辑和第三方 API。工具会提供正确的默认依赖项，并确定共享代码中可用的 API。这样就省去了复杂的构建配置，也无需通过变通方法让 IDE 支持在原生目标之间共享源码集，还能避免误用仅适用于其他目标平台的 API。
 
-The technology will come in handy for [library authors](#more-opportunities-for-library-authors), too, as a hierarchical project structure allows them to publish and consume libraries with common APIs for a subset of targets.
+[库作者](#more-opportunities-for-library-authors)也能从中受益。借助分层项目结构，可以发布和使用为部分目标平台提供公共 API 的库。
 
-By default, libraries published with the hierarchical project structure are compatible only with hierarchical structure projects.
+默认情况下，以分层项目结构发布的库只兼容使用分层结构的项目。
 
-#### Better code-sharing in your project
+#### 改进项目中的代码共享 {id=better-code-sharing-in-your-project}
 
-Without hierarchical structure support, there is no straightforward way to share code across _some_ but not _all_ [Kotlin targets](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html#targets).
-One popular example is sharing code across all iOS targets and having access to iOS-specific [dependencies](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#connect-platform-specific-libraries), like Foundation.
+没有分层结构支持时，很难只在_部分_ [Kotlin 目标平台](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html#targets)之间共享代码。一个常见的例子是，在所有 iOS 目标之间共享代码，同时还能访问 Foundation 等 iOS 专用[依赖项](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#connect-platform-specific-libraries)。
 
-Thanks to the hierarchical project structure support, you can now achieve this out of the box.
-In the new structure, source sets form a hierarchy.
-You can use platform-specific language features and dependencies available for each target that a given source set compiles to.
+现在，借助分层项目结构，无需额外配置就能实现上述需求。在新结构中，源码集组成层次结构。对于任一源码集，只要其编译面向的所有目标平台都支持某项平台专用语言特性或依赖项，就可以在该源码集中使用它。
 
-For example, consider a typical multiplatform project with two targets — `iosArm64` and `iosX64` for iOS devices and simulators.
-The Kotlin tooling understands that both targets have the same function and allows you to access that function from the intermediate source set, `iosMain`.
+例如，一个典型的多平台项目包含两个目标 `iosArm64` 和 `iosX64`，分别用于 iOS 设备和模拟器。Kotlin 工具能识别出两者都提供了某个函数，因此允许你在中间源码集 `iosMain` 中访问该函数。
 
-![iOS hierarchy example](ios-hierarchy-example.jpg){width=700}
+![iOS 分层结构示例](ios-hierarchy-example.jpg){width=700}
 
-The Kotlin toolchain provides the correct default dependencies, like Kotlin/Native stdlib or native libraries.
-Moreover, Kotlin tooling will try its best to find exactly the API surface area available in the shared code.
-This prevents such cases as, for example, the use of a macOS-specific function in code shared for Windows.
+Kotlin 工具链会提供正确的默认依赖项，例如 Kotlin/Native 标准库或原生库。此外，Kotlin 工具会尽可能准确地识别共享代码可用的 API 范围，以免在与 Windows 平台共享的代码中使用 macOS 专用函数等。
 
-#### More opportunities for library authors
+#### 为库作者提供更多可能 {id=more-opportunities-for-library-authors}
 
-When a multiplatform library is published, the API of its intermediate source sets is now properly published alongside it, making it available for consumers.
-Again, the Kotlin toolchain will automatically figure out the API available in the consumer source set while carefully watching out for unsafe usages, like using an API meant for the JVM in JS code.
-Learn more about [sharing code in libraries](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#share-code-in-libraries).
+现在，发布多平台库时，其中间源码集的 API 也会一并正确发布，供使用方调用。Kotlin 工具链同样会自动判断使用方源码集中有哪些可用的 API，并检查不安全的用法，例如在 JS 代码中使用面向 JVM 的 API。详细了解[如何在库中共享代码](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#share-code-in-libraries)。
 
-#### Configuration and setup
+#### 配置与设置 {id=configuration-and-setup}
 
-Starting with Kotlin 1.6.20, all your new multiplatform projects will have a hierarchical project structure. No additional setup is required.
+从 Kotlin 1.6.20 开始，所有新建的多平台项目都采用分层项目结构，无需额外配置。
 
-* If you've already [turned it on manually](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#share-code-on-similar-platforms), you can remove the deprecated options from `gradle.properties`:
+* 如果已经[手动启用分层结构](https://kotlinlang.org/docs/multiplatform/multiplatform-share-on-platforms.html#share-code-on-similar-platforms)，可以从 `gradle.properties` 中移除以下已弃用的选项：
 
   ```none
   # gradle.properties
@@ -514,38 +463,36 @@ Starting with Kotlin 1.6.20, all your new multiplatform projects will have a hie
   kotlin.native.enableDependencyPropagation=false // or 'true', depending on your previous setup
   ```
 
-* For Kotlin 1.6.20, we recommend using [Android Studio 2021.1.1](https://developer.android.com/studio) (Bumblebee) or later to get the best experience.
+* 为获得最佳体验，建议搭配 Kotlin 1.6.20 使用 [Android Studio 2021.1.1](https://developer.android.com/studio)（Bumblebee）或更高版本。
 
-* You can also opt out. To disable hierarchical structure support, set the following options in `gradle.properties`:
+* 如果希望禁用分层结构支持，可以在 `gradle.properties` 中设置以下选项：
 
   ```none
   # gradle.properties
   kotlin.mpp.hierarchicalStructureSupport=false
   ```
 
-#### Leave your feedback
+#### 提供反馈 {id=leave-your-feedback}
 
-This is a significant change to the whole ecosystem. We would appreciate your feedback to help make it even better.
+这项变化对整个生态系统影响重大。欢迎试用此功能，并通过[问题跟踪系统](https://kotl.in/issue)报告遇到的困难，帮助我们进一步改进。
 
-Try it now and report any difficulties you encounter to [our issue tracker](https://kotl.in/issue).
+### Kotlin CocoaPods Gradle 插件 {id=kotlin-cocoapods-gradle-plugin}
 
-### Kotlin CocoaPods Gradle plugin
+为简化 CocoaPods 集成，Kotlin 1.6.20 提供了以下功能：
 
-To simplify CocoaPods integration, Kotlin 1.6.20 delivers the following features:
-
-* The CocoaPods plugin now has tasks that build XCFrameworks with all registered targets and generate the Podspec file. This can be useful when you don't want to integrate with Xcode directly, but you want to build artifacts and deploy them to your local CocoaPods repository.
+* CocoaPods 插件新增了用于构建包含所有已注册目标的 XCFramework 以及生成 Podspec 文件的任务。如果想构建构件并将其部署到本地 CocoaPods 仓库，无需直接与 Xcode 集成，这些任务就能派上用场。
   
-  Learn more about [building XCFrameworks](https://kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html#build-xcframeworks).
+  详细了解[如何构建 XCFramework](https://kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html#build-xcframeworks)。
 
-* If you use [CocoaPods integration](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html) in your projects, you're used to specifying the required Pod version for the entire Gradle project. Now you have more options:
-  * Specify the Pod version directly in the `cocoapods` block
-  * Continue using a Gradle project version
+* 此前，在项目中使用 [CocoaPods 集成](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html)时，需要为整个 Gradle 项目指定所需的 Pod 版本。现在可以选择以下方式：
+  * 直接在 `cocoapods` 代码块中指定 Pod 版本。
+  * 继续使用 Gradle 项目版本。
   
-  If none of these properties is configured, you'll get an error.
+  如果两个属性都未配置，就会报错。
 
-* You can now configure the CocoaPod name in the `cocoapods` block instead of changing the name of the whole Gradle project.
+* 现在可以在 `cocoapods` 代码块中配置 Pod 名称，无需更改整个 Gradle 项目的名称。
 
-* The CocoaPods plugin introduces a new `extraSpecAttributes` property, which you can use to configure properties in a Podspec file that were previously hard-coded, like `libraries` or `vendored_frameworks`.
+* CocoaPods 插件引入了 `extraSpecAttributes` 属性，用于配置 Podspec 文件中原来硬编码的属性，例如 `libraries` 和 `vendored_frameworks`。
 
 ```kotlin
 kotlin {
@@ -559,45 +506,41 @@ kotlin {
 }
 ```
 
-See the full Kotlin CocoaPods Gradle plugin [DSL reference](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-dsl-reference.html).
+请查看 Kotlin CocoaPods Gradle 插件的完整 [DSL 参考文档](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-dsl-reference.html)。
 
 ## Kotlin/JS
 
-Kotlin/JS improvements in 1.6.20 mainly affect the IR compiler:
+1.6.20 中 Kotlin/JS 的改进主要涉及 IR 编译器：
 
-* [Incremental compilation for development binaries (IR)](#incremental-compilation-for-development-binaries-with-ir-compiler)
-* [Lazy initialization of top-level properties by default (IR)](#lazy-initialization-of-top-level-properties-by-default-with-ir-compiler)
-* [Separate JS files for project modules by default (IR)](#separate-js-files-for-project-modules-by-default-with-ir-compiler)
-* [Char class optimization (IR)](#char-class-optimization)
-* [Export improvements (both IR and legacy backends)](#improvements-to-export-and-typescript-declaration-generation)
-* [@AfterTest guarantees for asynchronous tests](#aftertest-guarantees-for-asynchronous-tests)
+* [开发版二进制文件的增量编译（IR）](#incremental-compilation-for-development-binaries-with-ir-compiler)
+* [默认惰性初始化顶层属性（IR）](#lazy-initialization-of-top-level-properties-by-default-with-ir-compiler)
+* [默认为项目模块生成独立的 JS 文件（IR）](#separate-js-files-for-project-modules-by-default-with-ir-compiler)
+* [Char 类优化（IR）](#char-class-optimization)
+* [导出改进（IR 后端和旧版后端）](#improvements-to-export-and-typescript-declaration-generation)
+* [确保为异步测试执行 @AfterTest](#aftertest-guarantees-for-asynchronous-tests)
 
-### Incremental compilation for development binaries with IR compiler
+### 使用 IR 编译器增量编译开发版二进制文件 {id=incremental-compilation-for-development-binaries-with-ir-compiler}
 
-To make Kotlin/JS development with the IR compiler more efficient, we're introducing a new _incremental compilation_ mode.
+为了提高使用 IR 编译器开发 Kotlin/JS 应用的效率，我们引入了新的_增量编译_模式。
 
-When building **development binaries** with the `compileDevelopmentExecutableKotlinJs` Gradle task in this mode, the compiler caches the results of previous compilations on the module level.
-It uses the cached compilation results for unchanged source files during subsequent compilations, making them complete more quickly, especially with small changes.
-Note that this improvement exclusively targets the development process (shortening the edit-build-debug cycle) and doesn't affect the building of production artifacts.
+在此模式下，使用 Gradle 任务 `compileDevelopmentExecutableKotlinJs` 构建**开发版二进制文件**时，编译器会按模块缓存编译结果。在后续编译中，未修改的源文件会复用已缓存的编译结果，从而加快编译速度，改动较少时效果尤其明显。此项改进只针对开发过程，旨在缩短编辑、构建和调试周期，不影响生产构件的构建。
 
-To enable incremental compilation for development binaries, add the following line to the project's `gradle.properties`:
+要为开发版二进制文件启用增量编译，请在项目的 `gradle.properties` 中添加以下内容：
 
 ```none
 # gradle.properties
 kotlin.incremental.js.ir=true // false by default
 ```
 
-In our test projects, the new mode made incremental compilation up to 30% faster. However, the clean build in this mode became slower because of the need to create and populate the caches.
+在我们的测试项目中，新模式使增量编译速度最高提升了 30%。不过，由于需要创建和填充缓存，此模式下的全新构建会变慢。
 
-Please tell us what you think of using incremental compilation with your Kotlin/JS projects in [this YouTrack issue](https://youtrack.jetbrains.com/issue/KT-50203).
+欢迎在[这条 YouTrack 问题记录](https://youtrack.jetbrains.com/issue/KT-50203)中分享你在 Kotlin/JS 项目中使用增量编译的体验。
 
-### Lazy initialization of top-level properties by default with IR compiler
+### IR 编译器默认惰性初始化顶层属性 {id=lazy-initialization-of-top-level-properties-by-default-with-ir-compiler}
 
-In Kotlin 1.4.30, we presented a prototype of [lazy initialization of top-level properties](whatsnew1430.md#lazy-initialization-of-top-level-properties) in the JS IR compiler.
-By eliminating the need to initialize all properties when the application launches, lazy initialization reduces the startup time.
-Our measurements showed about a 10% speed-up on a real-life Kotlin/JS application.
+在 Kotlin 1.4.30 中，我们为 JS IR 编译器引入了[顶层属性惰性初始化](whatsnew1430.md#lazy-initialization-of-top-level-properties)的原型。惰性初始化使应用启动时无需初始化所有属性，从而缩短启动时间。我们在一个实际的 Kotlin/JS 应用中测得启动速度提升了约 10%。
 
-Now, having polished and properly tested this mechanism, we're making lazy initialization the default for top-level properties in the IR compiler.
+经过完善和充分测试，IR 编译器现在默认对顶层属性采用惰性初始化。
 
 ```kotlin
 // lazy initialization
@@ -608,60 +551,52 @@ val a = run {
 } // run is executed upon the first usage of the variable
 ```
 
-If for some reason you need to initialize a property eagerly (upon the application start), mark it with the [`@EagerInitialization`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native/-eager-initialization/) annotation.
+如果需要在应用启动时立即初始化某个属性，请为其添加 [`@EagerInitialization`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native/-eager-initialization/) 注解。
 
-### Separate JS files for project modules by default with IR compiler
+### IR 编译器默认为项目模块生成独立的 JS 文件 {id=separate-js-files-for-project-modules-by-default-with-ir-compiler}
 
-Previously, the JS IR compiler offered an [ability to generate separate `.js` files]( https://youtrack.jetbrains.com/issue/KT-44319) for project modules.
-This was an alternative to the default option – a single `.js` file for the whole project.
-This file might be too large and inconvenient to use, because whenever you want to use a function from your project, you have to include the entire JS file as a dependency.
-Having multiple files adds flexibility and decreases the size of such dependencies. This feature was available with the `-Xir-per-module` compiler option.
+以前，JS IR 编译器提供了[为各项目模块生成独立 `.js` 文件的选项]( https://youtrack.jetbrains.com/issue/KT-44319)，默认则为整个项目生成单个 `.js` 文件。单个文件可能过大，使用起来也不方便，因为即使只需要项目中的一个函数，也得将整个 JS 文件作为依赖项引入。拆分为多个文件可以提高灵活性，减小此类依赖项的体积。此前可通过编译器选项 `-Xir-per-module` 启用该功能。
 
-Starting from 1.6.20, the JS IR compiler generates separate `.js` files for project modules by default.
+从 1.6.20 开始，JS IR 编译器默认会为项目中的各个模块生成独立的 `.js` 文件。
 
-Compiling the project into a single `.js` file is now available with the following Gradle property:
+要将项目编译为单个 `.js` 文件，现在可以使用以下 Gradle 属性：
 
 ```none
 # gradle.properties
 kotlin.js.ir.output.granularity=whole-program // `per-module` is the default
 ```
 
-In previous releases, the experimental per-module mode (available via the `-Xir-per-module=true` flag) invoked `main()` functions in each module. This is inconsistent with the regular single `.js` mode. Starting with 1.6.20, the `main()` function will be invoked in the main module only in both cases. If you do need to run some code when a module is loaded, you can use top-level properties annotated with the `@EagerInitialization` annotation. See [Lazy initialization of top-level properties by default (IR)](#lazy-initialization-of-top-level-properties-by-default-with-ir-compiler).
+在早期版本中，实验性的按模块编译模式（使用 `-Xir-per-module=true` 标志启用）会调用每个模块的 `main()` 函数。这与常规的单个 `.js` 文件模式不一致。从 1.6.20 开始，两种模式都只会调用主模块的 `main()` 函数。如果需要在加载模块时运行某些代码，可以使用带有 `@EagerInitialization` 注解的顶层属性。请参阅[默认惰性初始化顶层属性（IR）](#lazy-initialization-of-top-level-properties-by-default-with-ir-compiler)。
 
-### Char class optimization
+### Char 类优化 {id=char-class-optimization}
 
-The `Char` class is now handled by the Kotlin/JS compiler without introducing boxing (similar to [inline classes](inline-classes.md)).
-This speeds up operations on chars in Kotlin/JS code.
+Kotlin/JS 编译器现在处理 `Char` 类时无需装箱（与[内联类](inline-classes.md)类似），加快了 Kotlin/JS 代码中的字符操作。
 
-Aside from the performance improvement, this changes the way `Char` is exported to JavaScript: it's now translated to `Number`.
+除了提高性能，这项变化还改变了 `Char` 导出到 JavaScript 的方式。现在它会被转换为 `Number`。
 
-### Improvements to export and TypeScript declaration generation
+### 改进导出和 TypeScript 声明生成 {id=improvements-to-export-and-typescript-declaration-generation}
 
-Kotlin 1.6.20 is bringing multiple fixes and improvements to the export mechanism (the [`@JsExport`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/-js-export/) annotation), including the [generation of TypeScript declarations (`.d.ts`)](js-project-setup.md#generation-of-typescript-declaration-files-d-ts)
-We've added the ability to export interfaces and enums, and we've fixed the export behavior in some corner cases that were reported to us previously.
-For more details, see the [list of export improvements in YouTrack](https://youtrack.jetbrains.com/issues?q=Project:%20Kotlin%20issue%20id:%20KT-45434,%20KT-44494,%20KT-37916,%20KT-43191,%20KT-46961,%20KT-40236).
+Kotlin 1.6.20 对导出机制（[`@JsExport`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/-js-export/) 注解）做了多项修复和改进，包括[生成 TypeScript 声明（`.d.ts`）](js-project-setup.md#generation-of-typescript-declaration-files-d-ts)。我们增加了导出接口和枚举的功能，还修复了一些用户先前报告的边界情况下的导出行为。详情请参阅 [YouTrack 中的导出改进列表](https://youtrack.jetbrains.com/issues?q=Project:%20Kotlin%20issue%20id:%20KT-45434,%20KT-44494,%20KT-37916,%20KT-43191,%20KT-46961,%20KT-40236)。
 
-Learn more about [using Kotlin code from JavaScript](js-to-kotlin-interop.md).
+详细了解[如何在 JavaScript 中使用 Kotlin 代码](js-to-kotlin-interop.md)。
 
-### @AfterTest guarantees for asynchronous tests
+### 确保为异步测试执行 @AfterTest {id=aftertest-guarantees-for-asynchronous-tests}
 
-Kotlin 1.6.20 makes [`@AfterTest`](https://kotlinlang.org/api/latest/kotlin.test/kotlin.test/-after-test/) functions work properly with asynchronous tests on Kotlin/JS.
-If a test function's return type is statically resolved to [`Promise`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/-promise/), the compiler now schedules the execution of the `@AfterTest` function to the corresponding [`then()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/-promise/then.html) callback.
+在 Kotlin 1.6.20 中，[`@AfterTest`](https://kotlinlang.org/api/latest/kotlin.test/kotlin.test/-after-test/) 函数现在可以在 Kotlin/JS 异步测试中正常工作。如果测试函数的返回类型静态解析为 [`Promise`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/-promise/)，编译器就会安排在对应的 [`then()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/-promise/then.html) 回调中执行 `@AfterTest` 函数。
 
-## Security
+## 安全性 {id=security}
 
-Kotlin 1.6.20 introduces a couple of features to improve the security of your code:
+Kotlin 1.6.20 引入了几项提高代码安全性的功能：
 
-* [Using relative paths in klibs](#using-relative-paths-in-klibs)
-* [Persisting yarn.lock for Kotlin/JS Gradle projects](#persisting-yarn-lock-for-kotlin-js-gradle-projects)
-* [Installation of npm dependencies with `--ignore-scripts` by default](#installation-of-npm-dependencies-with-ignore-scripts-by-default)
+* [在 klib 中使用相对路径](#using-relative-paths-in-klibs)
+* [在 Kotlin/JS Gradle 项目中持久保存 yarn.lock](#persisting-yarn-lock-for-kotlin-js-gradle-projects)
+* [默认使用 `--ignore-scripts` 安装 npm 依赖项](#installation-of-npm-dependencies-with-ignore-scripts-by-default)
 
-### Using relative paths in klibs
+### 在 klib 中使用相对路径 {id=using-relative-paths-in-klibs}
 
-A library in `klib` format [contains](native-libraries.md#library-format) a serialized IR representation of source files, which also includes their paths for generating proper debug information.
-Before Kotlin 1.6.20, stored file paths were absolute. Since the library author may not want to share absolute paths, the 1.6.20 version comes with an alternative option.
+`klib` 格式的库[包含](native-libraries.md#library-format)源文件的序列化 IR 表示，其中还包含源文件路径，以便生成正确的调试信息。Kotlin 1.6.20 之前，保存的都是绝对路径。考虑到库作者可能不希望公开绝对路径，1.6.20 提供了另一种选择。
 
-If you are publishing a `klib` and want to use only relative paths of source files in the artifact, you can now pass the `-Xklib-relative-path-base` compiler option with one or multiple base paths of source files:
+如果发布 `klib` 时只希望在构件中保留源文件的相对路径，现在可以通过 `-Xklib-relative-path-base` 编译器选项传入一个或多个源文件基准路径：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -688,23 +623,19 @@ tasks.withType(org.jetbrains.kotlin.gradle.dsl.KotlinCompile).configureEach {
 </tab>
 </tabs>
 
-### Persisting yarn.lock for Kotlin/JS Gradle projects
+### 在 Kotlin/JS Gradle 项目中持久保存 yarn.lock {id=persisting-yarn-lock-for-kotlin-js-gradle-projects}
 
-> The feature was backported to Kotlin 1.6.10.
+> 此项功能已回移至 Kotlin 1.6.10。
 >
 {style="note"}
 
-The Kotlin/JS Gradle plugin now provides an ability to persist the `yarn.lock` file, making it possible to lock the versions of the npm dependencies for your project without additional Gradle configuration.
-The feature brings changes to the default project structure by adding the auto-generated `kotlin-js-store` directory to the project root.
-It holds the `yarn.lock` file inside.
+Kotlin/JS Gradle 插件现在可以持久保存 `yarn.lock` 文件，无需额外的 Gradle 配置就能锁定项目中的 npm 依赖项版本。此功能会改变默认项目结构，在项目根目录下自动生成 `kotlin-js-store` 目录，用于存放 `yarn.lock` 文件。
 
-We strongly recommend committing the `kotlin-js-store` directory and its contents to your version control system.
-Committing lockfiles to your version control system is a [recommended practice](https://classic.yarnpkg.com/blog/2016/11/24/lockfiles-for-all/) because it ensures your application is being built with the exact same dependency tree on all machines, regardless of whether those are development environments on other machines or CI/CD services.
-Lockfiles also prevent your npm dependencies from being silently updated when a project is checked out on a new machine, which is a security concern.
+强烈建议将 `kotlin-js-store` 目录及其内容提交到版本控制系统。将锁文件纳入版本控制是[推荐做法](https://classic.yarnpkg.com/blog/2016/11/24/lockfiles-for-all/)，可以确保在其他开发者的计算机和 CI/CD 服务等不同环境中使用完全相同的依赖树构建应用。锁文件还能防止在新计算机上检出项目时 npm 依赖项悄然更新，从而降低安全风险。
 
-Tools like [Dependabot](https://github.com/dependabot) can also parse the `yarn.lock` files of your Kotlin/JS projects, and provide you with warnings if any npm package you depend on is compromised.
+[Dependabot](https://github.com/dependabot) 等工具也可以解析 Kotlin/JS 项目的 `yarn.lock` 文件。如果项目依赖的某个 npm 包遭到入侵，这些工具就能发出警告。
 
-If needed, you can change both directory and lockfile names in the build script:
+如有需要，可以在构建脚本中修改目录名和锁文件名：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -731,20 +662,19 @@ rootProject.plugins.withType(org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlu
 </tab>
 </tabs>
 
-> Changing the name of the lockfile may cause dependency inspection tools to no longer pick up the file.
+> 更改锁文件名可能导致依赖项检查工具无法再识别该文件。
 > 
 {style="warning"}
 
-### Installation of npm dependencies with --ignore-scripts by default
+### 默认使用 --ignore-scripts 安装 npm 依赖项 {id=installation-of-npm-dependencies-with-ignore-scripts-by-default}
 
-> The feature was backported to Kotlin 1.6.10.
+> 此项功能已回移至 Kotlin 1.6.10。
 >
 {style="note"}
 
-The Kotlin/JS Gradle plugin now prevents the execution of [lifecycle scripts](https://docs.npmjs.com/cli/v8/using-npm/scripts#life-cycle-scripts) during the installation of npm dependencies by default.
-The change is aimed at reducing the likelihood of executing malicious code from compromised npm packages.
+Kotlin/JS Gradle 插件现在默认禁止在安装 npm 依赖项时执行[生命周期脚本](https://docs.npmjs.com/cli/v8/using-npm/scripts#life-cycle-scripts)，以降低运行遭到篡改的 npm 包中恶意代码的风险。
 
-To roll back to the old configuration, you can explicitly enable lifecycle scripts execution by adding the following lines to `build.gradle(.kts)`:
+要恢复旧配置，可以在 `build.gradle(.kts)` 中添加以下内容，显式允许执行生命周期脚本：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -767,57 +697,55 @@ rootProject.plugins.withType(org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlu
 </tab>
 </tabs>
 
-Learn more about [npm dependencies of a Kotlin/JS Gradle project](js-project-setup.md#npm-dependencies).
+详细了解 [Kotlin/JS Gradle 项目的 npm 依赖项](js-project-setup.md#npm-dependencies)。
 
 ## Gradle
 
-Kotlin 1.6.20 brings the following changes for the Kotlin Gradle Plugin:
+Kotlin 1.6.20 对 Kotlin Gradle 插件做了以下变更：
 
-* New [properties `kotlin.compiler.execution.strategy` and `compilerExecutionStrategy`](#properties-for-defining-kotlin-compiler-execution-strategy) for defining a Kotlin compiler execution strategy
-* [Deprecation of the options `kapt.use.worker.api`, `kotlin.experimental.coroutines`, and `kotlin.coroutines`](#deprecation-of-build-options-for-kapt-and-coroutines)
-* [Removal of the `kotlin.parallel.tasks.in.project` build option](#removal-of-the-kotlin-parallel-tasks-in-project-build-option)
+* 新增用于指定 Kotlin 编译器执行策略的[属性 `kotlin.compiler.execution.strategy` 和 `compilerExecutionStrategy`](#properties-for-defining-kotlin-compiler-execution-strategy)。
+* [弃用 `kapt.use.worker.api`、`kotlin.experimental.coroutines` 和 `kotlin.coroutines` 选项](#deprecation-of-build-options-for-kapt-and-coroutines)。
+* [移除 `kotlin.parallel.tasks.in.project` 构建选项](#removal-of-the-kotlin-parallel-tasks-in-project-build-option)。
 
-### Properties for defining Kotlin compiler execution strategy
+### 指定 Kotlin 编译器执行策略的属性 {id=properties-for-defining-kotlin-compiler-execution-strategy}
 
-Before Kotlin 1.6.20, you used the system property `-Dkotlin.compiler.execution.strategy` to define a Kotlin compiler execution strategy.
-This property might have been inconvenient in some cases.
-Kotlin 1.6.20 introduces a Gradle property with the same name, `kotlin.compiler.execution.strategy`, and the compile task property `compilerExecutionStrategy`.
+在 Kotlin 1.6.20 之前，需要通过系统属性 `-Dkotlin.compiler.execution.strategy` 指定 Kotlin 编译器执行策略，在某些情况下不太方便。Kotlin 1.6.20 引入了同名的 Gradle 属性 `kotlin.compiler.execution.strategy` 和编译任务属性 `compilerExecutionStrategy`。
 
-The system property still works, but it will be removed in future releases.
+原有的系统属性仍然有效，但将在后续版本中移除。
 
-The current priority of properties is the following:
+目前各属性的优先级如下：
 
-* The task property `compilerExecutionStrategy` takes priority over the system property and the Gradle property `kotlin.compiler.execution.strategy`.
-* The Gradle property takes priority over the system property.
+* 任务属性 `compilerExecutionStrategy` 优先于系统属性和 Gradle 属性 `kotlin.compiler.execution.strategy`。
+* Gradle 属性优先于系统属性。
 
-There are three compiler execution strategies that you can assign to these properties:
+这些属性可以指定以下三种编译器执行策略：
 
-| Strategy       | Where Kotlin compiler is executed    | Incremental compilation | Other characteristics                                                  |
+| 策略 | Kotlin 编译器的执行位置 | 支持增量编译 | 其他特点 |
 |----------------|--------------------------------------|-------------------------|------------------------------------------------------------------------|
-| Daemon         | Inside its own daemon process        | Yes                     | *The default strategy*. Can be shared between different Gradle daemons |
-| In process     | Inside the Gradle daemon process     | No                      | May share the heap with the Gradle daemon                              |
-| Out of process | In a separate process for each call  | No                      | —                                                                      |
+| 守护进程 | 独立的 Kotlin 守护进程 | 是 | *默认策略*。不同的 Gradle 守护进程可以共享同一个 Kotlin 守护进程。 |
+| 进程内执行 | Gradle 守护进程内部 | 否 | 可以与 Gradle 守护进程共享堆内存。 |
+| 进程外执行 | 每次调用都使用独立的进程 | 否 | — |
 
 
-Accordingly, the available values for `kotlin.compiler.execution.strategy` properties (both system and Gradle's) are:
-1. `daemon` (default)
+相应地，`kotlin.compiler.execution.strategy` 属性（系统属性和 Gradle 属性）的可选值如下：
+1. `daemon`（默认）
 2. `in-process`
 3. `out-of-process`
 
-Use the Gradle property `kotlin.compiler.execution.strategy` in `gradle.properties`:
+在 `gradle.properties` 中使用 Gradle 属性 `kotlin.compiler.execution.strategy`：
 
 ```none
 # gradle.properties
 kotlin.compiler.execution.strategy=out-of-process
 ```
 
-The available values for the `compilerExecutionStrategy` task property are:
+任务属性 `compilerExecutionStrategy` 的可选值如下：
 
-1. `org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy.DAEMON` (default)
+1. `org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy.DAEMON`（默认）
 2. `org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy.IN_PROCESS`
 3. `org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy.OUT_OF_PROCESS`
 
-Use the task property `compilerExecutionStrategy` in the `build.gradle.kts` build script:
+在构建脚本 `build.gradle.kts` 中使用任务属性 `compilerExecutionStrategy`：
 
 ```kotlin
 import org.jetbrains.kotlin.gradle.dsl.KotlinCompile
@@ -830,28 +758,24 @@ tasks.withType<KotlinCompile>().configureEach {
 }
 ```
 
-Please leave your feedback in [this YouTrack task](https://youtrack.jetbrains.com/issue/KT-49299).
+欢迎在[这条 YouTrack 任务](https://youtrack.jetbrains.com/issue/KT-49299)中反馈。
 
-### Deprecation of build options for kapt and coroutines
+### 弃用 kapt 和协程的构建选项 {id=deprecation-of-build-options-for-kapt-and-coroutines}
 
-In Kotlin 1.6.20, we changed deprecation levels of the properties:
+Kotlin 1.6.20 调整了以下属性的弃用级别：
 
-* We deprecated the ability to run [kapt](kapt.md) via the Kotlin daemon with `kapt.use.worker.api` – now it produces a warning to Gradle's output. 
-  By default, [kapt has been using Gradle workers](kapt.md#run-kapt-tasks-in-parallel) since the 1.3.70 release, and we recommend sticking to this method.
+* 已弃用借助 `kapt.use.worker.api` 选项通过 Kotlin 守护进程运行 [kapt](kapt.md) 的方式。现在这样做会在 Gradle 输出中产生警告。从 1.3.70 开始，[kapt 默认使用 Gradle 工作进程](kapt.md#run-kapt-tasks-in-parallel)，建议继续使用这种方式。
 
-  We are going to remove the option `kapt.use.worker.api` in future releases.
+  我们将在后续版本中移除 `kapt.use.worker.api` 选项。
 
-* We deprecated the `kotlin.experimental.coroutines` Gradle DSL option and the `kotlin.coroutines` property used in `gradle.properties`.
-  Just use _suspending functions_ or [add the `kotlinx.coroutines` dependency](gradle-configure-project.md#set-a-dependency-on-a-kotlinx-library) to your `build.gradle(.kts)` file.
+* 已弃用 Gradle DSL 选项 `kotlin.experimental.coroutines` 和 `gradle.properties` 中的 `kotlin.coroutines` 属性。现在可以直接使用_挂起函数_，或在 `build.gradle(.kts)` 文件中[添加 `kotlinx.coroutines` 依赖项](gradle-configure-project.md#set-a-dependency-on-a-kotlinx-library)。
   
-  Learn more about coroutines in the [Coroutines guide](coroutines-guide.md).
+  有关协程的更多信息，请参阅[协程指南](coroutines-guide.md)。
 
-### Removal of the kotlin.parallel.tasks.in.project build option
+### 移除 kotlin.parallel.tasks.in.project 构建选项 {id=removal-of-the-kotlin-parallel-tasks-in-project-build-option}
 
-In Kotlin 1.5.20, we announced [the deprecation of the build option `kotlin.parallel.tasks.in.project`](whatsnew1520.md#deprecation-of-the-kotlin-parallel-tasks-in-project-build-property).
-This option has been removed in Kotlin 1.6.20.
+我们在 Kotlin 1.5.20 中宣布[弃用构建选项 `kotlin.parallel.tasks.in.project`](whatsnew1520.md#deprecation-of-the-kotlin-parallel-tasks-in-project-build-property)。Kotlin 1.6.20 已移除此选项。
 
-Depending on the project, parallel compilation in the Kotlin daemon may require more memory.
-To reduce memory consumption, [increase the heap size for the Kotlin daemon](gradle-compilation-and-caches.md#setting-kotlin-daemon-s-jvm-arguments).
+视项目情况而定，在 Kotlin 守护进程中并行编译可能需要更多内存。要缓解内存不足的问题，可以[增大 Kotlin 守护进程的堆内存](gradle-compilation-and-caches.md#setting-kotlin-daemon-s-jvm-arguments)。
 
-Learn more about the [currently supported compiler options](gradle-compiler-options.md) in the Kotlin Gradle plugin.
+详细了解 Kotlin Gradle 插件[目前支持的编译器选项](gradle-compiler-options.md)。

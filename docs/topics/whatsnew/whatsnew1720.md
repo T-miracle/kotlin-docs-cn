@@ -1,56 +1,58 @@
-[//]: # (title: What's new in Kotlin 1.7.20)
+[//]: # (title: Kotlin 1.7.20 新特性)
+
+<web-summary>阅读 Kotlin 1.7.20 发布说明，了解新的语言特性、Kotlin Multiplatform、JVM、Native、JS 的更新，以及对 Gradle 和 Maven 的支持。</web-summary>
 
 <tldr>
-   <p>The IDE support for Kotlin 1.7.20 is available for IntelliJ IDEA 2021.3, 2022.1, and 2022.2.</p>
+   <p>IntelliJ IDEA 2021.3、2022.1 和 2022.2 支持 Kotlin 1.7.20。</p>
 </tldr>
 
-_[Released: 29 September 2022](releases.md#release-details)_
+_[发布日期：2022 年 9 月 29 日](releases.md#release-history)_
 
-The Kotlin 1.7.20 release is out! Here are some highlights from this release:
+Kotlin 1.7.20 现已发布！主要更新如下：
 
-* [The new Kotlin K2 compiler supports `all-open`, SAM with receiver, Lombok, and other compiler plugins](#support-for-kotlin-k2-compiler-plugins)
-* [We introduced the preview of the `..<` operator for creating open-ended ranges](#preview-of-the-operator-for-creating-open-ended-ranges)
-* [The new Kotlin/Native memory manager is now enabled by default](#the-new-kotlin-native-memory-manager-enabled-by-default)
-* [We introduced a new experimental feature for JVM: inline classes with a generic underlying type](#generic-inline-classes)
+* [新一代 Kotlin K2 编译器支持 `all-open`、SAM with receiver、Lombok 等编译器插件](#support-for-kotlin-k2-compiler-plugins)。
+* [预览用于创建左闭右开区间的 `..<` 运算符](#preview-of-the-operator-for-creating-open-ended-ranges)。
+* [默认启用新的 Kotlin/Native 内存管理器](#the-new-kotlin-native-memory-manager-enabled-by-default)。
+* [JVM 新增实验性功能：支持底层类型为泛型的内联类](#generic-inline-classes)。
 
-You can also find a short overview of the changes in this video:
+也可以通过这段视频快速了解本次更新：
 
-<video src="https://www.youtube.com/v/OG9npowJgE8" title="What's new in Kotlin 1.7.20"/>
+<video src="https://www.youtube.com/v/OG9npowJgE8" title="Kotlin 1.7.20 新特性"/>
 
-## Support for Kotlin K2 compiler plugins
+> 有关 Kotlin 发布周期的信息，请参阅 [Kotlin 发布流程](releases.md)。
+>
+{style="tip"}
 
-The Kotlin team continues to stabilize the K2 compiler.
-K2 is still in **Alpha** (as announced in the [Kotlin 1.7.0 release](whatsnew17.md#new-kotlin-k2-compiler-for-the-jvm-in-alpha)),
-but it now supports several compiler plugins. You can follow [this YouTrack issue](https://youtrack.jetbrains.com/issue/KT-52604)
-to get updates from the Kotlin team on the new compiler.
+## Kotlin K2 编译器的插件支持 {id=support-for-kotlin-k2-compiler-plugins}
 
-Starting with this 1.7.20 release, the Kotlin K2 compiler supports the following plugins:
+Kotlin 团队继续提升 K2 编译器的稳定性。如 [Kotlin 1.7.0 发布说明](whatsnew17.md#new-kotlin-k2-compiler-for-the-jvm-in-alpha)所述，K2 仍处于 **Alpha** 阶段，但现在已经支持多个编译器插件。你可以关注[这张 YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-52604)，跟踪 Kotlin 团队发布的新编译器动态。
+
+从 1.7.20 起，Kotlin K2 编译器支持以下插件：
 
 * [`all-open`](all-open-plugin.md)
 * [`no-arg`](no-arg-plugin.md)
-* [SAM with receiver](sam-with-receiver-plugin.md)
+* [带接收者的 SAM](sam-with-receiver-plugin.md)
 * [Lombok](lombok.md)
 * AtomicFU
 * `jvm-abi-gen`
 
-> The Alpha version of the new K2 compiler only works with JVM projects.
-> It doesn't support Kotlin/JS, Kotlin/Native, or other multiplatform projects.
+> 新版 K2 编译器的 Alpha 版仅适用于 JVM 项目，尚不支持 Kotlin/JS、Kotlin/Native 或其他多平台项目。
 >
 {style="warning"}
 
-Learn more about the new compiler and its benefits in the following videos:
-* [The Road to the New Kotlin Compiler](https://www.youtube.com/watch?v=iTdJJq_LyoY)
-* [K2 Compiler: a Top-Down View](https://www.youtube.com/watch?v=db19VFLZqJM)
+观看以下视频，了解新编译器及其优势：
+* [迈向新一代 Kotlin 编译器之路](https://www.youtube.com/watch?v=iTdJJq_LyoY)
+* [自顶向下看 K2 编译器](https://www.youtube.com/watch?v=db19VFLZqJM)
 
-### How to enable the Kotlin K2 compiler
+### 如何启用 Kotlin K2 编译器 {id=how-to-enable-the-kotlin-k2-compiler}
 
-To enable the Kotlin K2 compiler and test it, use the following compiler option:
+使用以下编译器选项启用并测试 Kotlin K2 编译器：
 
 ```bash
 -Xuse-k2
 ```
 
-You can specify it in your `build.gradle(.kts)` file:
+可以在 `build.gradle(.kts)` 文件中指定该选项：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -72,38 +74,36 @@ compileKotlin {
 </tab>
 </tabs>
 
-Check out the performance boost on your JVM projects and compare it with the results of the old compiler.
+试试你的 JVM 项目能获得多大的性能提升，并与旧编译器的结果进行比较。
 
-### Leave your feedback on the new K2 compiler
+### 反馈新版 K2 编译器的使用体验 {id=leave-your-feedback-on-the-new-k2-compiler}
 
-We really appreciate your feedback in any form:
-* Provide your feedback directly to K2 developers in Kotlin Slack: [get an invite](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up?_gl=1*ju6cbn*_ga*MTA3MTk5NDkzMC4xNjQ2MDY3MDU4*_ga_9J976DJZ68*MTY1ODMzNzA3OS4xMDAuMS4xNjU4MzQwODEwLjYw) and join the [#k2-early-adopters](https://kotlinlang.slack.com/archives/C03PK0PE257) channel.
-* Report any problems you faced with the new K2 compiler to [our issue tracker](https://kotl.in/issue).
-* [Enable the **Send usage statistics** option](https://www.jetbrains.com/help/idea/settings-usage-statistics.html) to allow JetBrains collecting anonymous data about K2 usage.
+我们欢迎各种形式的反馈：
+* 在 Kotlin Slack 中直接向 K2 开发者反馈：[获取邀请](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up?_gl=1*ju6cbn*_ga*MTA3MTk5NDkzMC4xNjQ2MDY3MDU4*_ga_9J976DJZ68*MTY1ODMzNzA3OS4xMDAuMS4xNjU4MzQwODEwLjYw)并加入 [#k2-early-adopters](https://kotlinlang.slack.com/archives/C03PK0PE257) 频道。
+* 在[问题跟踪系统](https://kotl.in/issue)中报告使用新版 K2 编译器时遇到的任何问题。
+* [启用 **Send usage statistics** 选项](https://www.jetbrains.com/help/idea/settings-usage-statistics.html)，允许 JetBrains 收集有关 K2 使用情况的匿名数据。
 
-## Language
+## 语言 {id=language}
 
-Kotlin 1.7.20 introduces preview versions for new language features, as well as puts restrictions on builder type inference:
+Kotlin 1.7.20 提供了多项语言新特性的预览版，并对构建器类型推断施加了一些限制：
 
-* [Preview of the ..< operator for creating open-ended ranges](#preview-of-the-operator-for-creating-open-ended-ranges)
-* [New data object declarations](#improved-string-representations-for-singletons-and-sealed-class-hierarchies-with-data-objects)
-* [Builder type inference restrictions](#new-builder-type-inference-restrictions)
+* [预览用于创建左闭右开区间的 ..< 运算符](#preview-of-the-operator-for-creating-open-ended-ranges)
+* [新增数据对象声明](#improved-string-representations-for-singletons-and-sealed-class-hierarchies-with-data-objects)
+* [构建器类型推断的限制](#new-builder-type-inference-restrictions)
 
-### Preview of the ..< operator for creating open-ended ranges
+### 预览用于创建左闭右开区间的 ..< 运算符 {id=preview-of-the-operator-for-creating-open-ended-ranges}
 
-> The new operator is [Experimental](components-stability.md#stability-levels-explained), and it has limited support in the IDE.
+> 新运算符处于[实验阶段](components-stability.md#stability-levels-explained)，IDE 对它的支持有限。
 >
 {style="warning"}
 
-This release introduces the new `..<` operator. Kotlin has the `..` operator to express a range of values. The new `..<`
-operator acts like the `until` function and helps you define the open-ended range.
+本版引入了新的 `..<` 运算符。Kotlin 已有的 `..` 运算符可以表示一个值区间。新的 `..<` 运算符与 `until` 函数作用相同，用于定义左闭右开区间。
 
-<video src="https://www.youtube.com/watch?v=v0AHdAIBnbs" title="New operator for open-ended ranges"/>
+<video src="https://www.youtube.com/watch?v=v0AHdAIBnbs" title="左闭右开区间的新运算符"/>
 
-Our research shows that this new operator does a better job at expressing open-ended ranges and making it clear that the
-upper bound is not included.
+我们的研究表明，新运算符能更直观地表达左闭右开区间，让人一眼看出区间不包含上界。
 
-Here is an example of using the `..<` operator in a `when` expression:
+下面是在 `when` 表达式中使用 `..<` 运算符的示例：
 
 ```kotlin
 when (value) {
@@ -115,14 +115,13 @@ when (value) {
 ```
 {validate="false"}
 
-#### Standard library API changes
+#### 标准库 API 变更 {id=standard-library-api-changes}
 
-The following new types and operations will be introduced in the `kotlin.ranges` packages in the common Kotlin standard
-library:
+Kotlin 通用标准库的 `kotlin.ranges` 包将引入以下类型和操作：
 
-##### New OpenEndRange&lt;T&gt; interface
+##### 新增 OpenEndRange&lt;T&gt; 接口 {id=new-openendrange-t-interface}
 
-The new interface to represent open-ended ranges is very similar to the existing `ClosedRange<T>` interface:
+表示左闭右开区间的新接口与现有的 `ClosedRange<T>` 接口非常相似：
 
 ```kotlin
 interface OpenEndRange<T : Comparable<T>> {
@@ -136,12 +135,9 @@ interface OpenEndRange<T : Comparable<T>> {
 ```
 {validate="false"}
 
-##### Implementing OpenEndRange in the existing iterable ranges
+##### 让现有可迭代区间实现 OpenEndRange {id=implementing-openendrange-in-the-existing-iterable-ranges}
 
-When developers need to get a range with an excluded upper bound, they currently use the `until` function to effectively
-produce a closed iterable range with the same values. To make these ranges acceptable in the new API that takes `OpenEndRange<T>`,
-we want to implement that interface in the existing iterable ranges: `IntRange`, `LongRange`, `CharRange`, `UIntRange`,
-and `ULongRange`. So they will simultaneously implement both the `ClosedRange<T>` and `OpenEndRange<T>` interfaces.
+目前，开发者需要排除上界时，会使用 `until` 函数生成一个包含相同元素的可迭代闭区间。为了让接受 `OpenEndRange<T>` 的新 API 也能使用这些区间，我们计划让现有可迭代区间 `IntRange`、`LongRange`、`CharRange`、`UIntRange` 和 `ULongRange` 实现该接口。这样，它们就会同时实现 `ClosedRange<T>` 和 `OpenEndRange<T>`。
 
 ```kotlin
 class IntRange : IntProgression(...), ClosedRange<Int>, OpenEndRange<Int> {
@@ -152,33 +148,27 @@ class IntRange : IntProgression(...), ClosedRange<Int>, OpenEndRange<Int> {
 ```
 {validate="false"}
 
-##### rangeUntil operators for the standard types
+##### 标准类型的 rangeUntil 运算符 {id=rangeuntil-operators-for-the-standard-types}
 
-The `rangeUntil` operators will be provided for the same types and combinations currently defined by the `rangeTo` operator.
-We provide them as extension functions for prototype purposes, but for consistency, we plan to make them members later
-before stabilizing the open-ended ranges API.
+`rangeUntil` 运算符支持的类型及组合将与现有的 `rangeTo` 运算符一致。原型阶段以扩展函数形式提供这些运算符。为保持一致性，我们计划在左闭右开区间 API 稳定前将它们改为成员函数。
 
-#### How to enable the ..&lt; operator
+#### 如何启用 ..&lt; 运算符 {id=how-to-enable-the-operator}
 
-To use the `..<` operator or to implement that operator convention for your own types, enable the `-language-version 1.8`
-compiler option.
+要使用 `..<` 运算符，或为自定义类型实现相应的运算符约定，请启用 `-language-version 1.8` 编译器选项。
 
-The new API elements introduced to support the open-ended ranges of the standard types require an opt-in, as usual for
-an experimental stdlib API: `@OptIn(ExperimentalStdlibApi::class)`. Alternatively, you could use
-the `-opt-in=kotlin.ExperimentalStdlibApi` compiler option.
+为标准类型的左闭右开区间新增的 API 与其他实验性标准库 API 一样，需要通过 `@OptIn(ExperimentalStdlibApi::class)` 选择加入。也可以使用 `-opt-in=kotlin.ExperimentalStdlibApi` 编译器选项。
 
-[Read more about the new operator in this KEEP document](https://github.com/kotlin/KEEP/blob/open-ended-ranges/proposals/open-ended-ranges.md).
+[阅读这份 KEEP 文档，了解新运算符的更多信息](https://github.com/kotlin/KEEP/blob/open-ended-ranges/proposals/open-ended-ranges.md)。
 
-### Improved string representations for singletons and sealed class hierarchies with data objects
+### 使用数据对象改进单例和密封类层次结构的字符串表示 {id=improved-string-representations-for-singletons-and-sealed-class-hierarchies-with-data-objects}
 
-> Data objects are [Experimental](components-stability.md#stability-levels-explained), and have limited support in the IDE at the moment.
+> 数据对象处于[实验阶段](components-stability.md#stability-levels-explained)，IDE 目前对它的支持有限。
 >
 {style="warning"}
 
-This release introduces a new type of `object` declaration for you to use: `data object`. [Data object](https://youtrack.jetbrains.com/issue/KT-4107)
-behaves conceptually identical to a regular `object` declaration but comes with a clean `toString` representation out of the box.
+本版引入了一种新的 `object` 声明形式：`data object`。[数据对象](https://youtrack.jetbrains.com/issue/KT-4107)在概念上与常规 `object` 声明的行为一致，同时默认提供简洁的 `toString` 表示。
 
-<video src="https://www.youtube.com/v/ovAqcwFhEGc" title="Data objects in Kotlin 1.7.20"/>
+<video src="https://www.youtube.com/v/ovAqcwFhEGc" title="Kotlin 1.7.20 中的数据对象"/>
 
 ```kotlin
 package org.example
@@ -191,10 +181,7 @@ fun main() {
 }
 ```
 
-This makes `data object` declarations perfect for sealed class hierarchies, where you may use them alongside `data class`
-declarations. In this snippet, declaring `EndOfFile` as a `data object` instead of a plain `object` means that it will
-get a pretty `toString` without the need to override it manually, maintaining symmetry with the accompanying `data class`
-definitions:
+因此，`data object` 特别适合在密封类层次结构中与 `data class` 搭配使用。下例将 `EndOfFile` 声明为 `data object`，这样无需手动重写 `toString` 就能得到清晰的字符串表示，与其他 `data class` 声明保持一致：
 
 ```kotlin
 sealed class ReadResult {
@@ -210,10 +197,9 @@ fun main() {
 }
 ```
 
-#### How to enable data objects
+#### 如何启用数据对象 {id=how-to-enable-data-objects}
 
-To use data object declarations in your code, enable the `-language-version 1.9` compiler option. In a Gradle project,
-you can do so by adding the following to your `build.gradle(.kts)`:
+要在代码中使用数据对象声明，请启用 `-language-version 1.9` 编译器选项。在 Gradle 项目中，可以将以下内容添加到 `build.gradle(.kts)`：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -237,22 +223,17 @@ compileKotlin {
 </tab>
 </tabs>
 
-Read more about data objects, and share your feedback on their implementation in the [respective KEEP document](https://github.com/Kotlin/KEEP/pull/316).
+阅读[相应的 KEEP 文档](https://github.com/Kotlin/KEEP/pull/316)，进一步了解数据对象，并就其实现提供反馈。
 
-### New builder type inference restrictions
+### 构建器类型推断的新限制 {id=new-builder-type-inference-restrictions}
 
-Kotlin 1.7.20 places some major restrictions on the [use of builder type inference](using-builders-with-builder-inference.md)
-that could affect your code. These restrictions apply to code containing builder lambda functions, where it's impossible
-to derive the parameter without analyzing the lambda itself. The parameter is used as an argument. Now, the compiler will
-always show an error for such code and ask you to specify the type explicitly.
+Kotlin 1.7.20 对[构建器类型推断的使用](using-builders-with-builder-inference.md)增加了几项重要限制，可能会影响你的代码。如果构建器 Lambda 中将某个参数用作实参，而不分析 Lambda 本身就无法推断这个参数的类型，编译器现在一律报错并要求显式指定类型。
 
-This is a breaking change, but our research shows that these cases are very rare, and the restrictions shouldn't affect
-your code. If they do, consider the following cases:
+这是一项破坏性变更，但研究表明这类情况非常少见，通常不会影响你的代码。若遇到问题，请对照以下情况：
 
-* Builder inference with extension that hides members.
+* 构建器推断涉及遮蔽成员的扩展。
 
-  If your code contains an extension function with the same name that will be used during the builder inference,
-  the compiler will show you an error:
+  如果代码中有同名扩展函数，且构建器推断会用到它，编译器就会报错：
 
     ```kotlin
     class Data {
@@ -270,7 +251,7 @@ your code. If they do, consider the following cases:
     ```
     {validate="false"} 
   
-  To fix the code, you should specify the type explicitly:
+  要修复代码，请显式指定类型：
 
     ```kotlin
     class Data {
@@ -287,10 +268,9 @@ your code. If they do, consider the following cases:
     }
     ```
 
-* Builder inference with multiple lambdas and the type arguments are not specified explicitly.
+* 构建器推断涉及多个 Lambda 表达式，且未显式指定类型实参。
 
-  If there are two or more lambda blocks in builder inference, they affect the type. To prevent an error, the compiler
-  requires you to specify the type:
+  如果构建器推断涉及两个或更多 Lambda 块，它们都会影响推断出的类型。为了避免出错，编译器要求你指定类型：
 
     ```kotlin
     fun <T: Any> buildList(
@@ -317,7 +297,7 @@ your code. If they do, consider the following cases:
     ```
     {validate="false"}
 
-  To fix the error, you should specify the type explicitly and fix the type mismatch:
+  要解决这个错误，请显式指定类型，并修复类型不匹配的问题：
 
     ```kotlin
     fun main() {
@@ -333,33 +313,29 @@ your code. If they do, consider the following cases:
     }
     ```
 
-If you haven't found your case mentioned above, [file an issue](https://kotl.in/issue) to our team.
+如果你的情况不在上述示例之列，请向团队[提交问题](https://kotl.in/issue)。
 
-See this [YouTrack issue](https://youtrack.jetbrains.com/issue/KT-53797) for more information about this builder inference update.
+有关此次构建器推断更新的更多信息，请参阅[这张 YouTrack 工单](https://youtrack.jetbrains.com/issue/KT-53797)。
 
 ## Kotlin/JVM
 
-Kotlin 1.7.20 introduces generic inline classes, adds more bytecode optimizations for delegated properties, and supports
-IR in the kapt stub generating task, making it possible to use all the newest Kotlin features with kapt:
+Kotlin 1.7.20 引入泛型内联类，针对更多委托属性场景优化字节码，并在 kapt 存根生成任务中支持 IR，让你可以配合 kapt 使用最新的 Kotlin 特性：
 
-* [Generic inline classes](#generic-inline-classes)
-* [More optimized cases of delegated properties](#more-optimized-cases-of-delegated-properties)
-* [Support for the JVM IR backend in kapt stub generating task](#support-for-the-jvm-ir-backend-in-kapt-stub-generating-task)
+* [泛型内联类](#generic-inline-classes)
+* [优化更多委托属性场景](#more-optimized-cases-of-delegated-properties)
+* [kapt 存根生成任务支持 JVM IR 后端](#support-for-the-jvm-ir-backend-in-kapt-stub-generating-task)
 
-### Generic inline classes
+### 泛型内联类 {id=generic-inline-classes}
 
-> Generic inline classes is an [Experimental](components-stability.md#stability-levels-explained) feature.
-> It may be dropped or changed at any time. Opt-in is required (see details below), and you should use it only for evaluation purposes.
-> We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-52994).
+> 泛型内联类是[实验性功能](components-stability.md#stability-levels-explained)，可能随时移除或更改。你需要显式选择加入（详见下文），且应仅用于评估。欢迎在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-52994) 中反馈。
 >
 {style="warning"}
 
-Kotlin 1.7.20 allows the underlying type of JVM inline classes to be a type parameter. The compiler maps it to `Any?` or,
-generally, to the upper bound of the type parameter.
+Kotlin 1.7.20 允许将类型形参用作 JVM 内联类的底层类型。编译器会将其映射到 `Any?`，更一般地说，是映射到该类型形参的上界。
 
-<video src="https://www.youtube.com/v/0JRPA0tt9og" title="Generic inline classes in Kotlin 1.7.20"/>
+<video src="https://www.youtube.com/v/0JRPA0tt9og" title="Kotlin 1.7.20 中的泛型内联类"/>
 
-Consider the following example:
+请看以下示例：
 
 ```kotlin
 @JvmInline
@@ -368,19 +344,17 @@ value class UserId<T>(val value: T)
 fun compute(s: UserId<String>) {} // Compiler generates fun compute-<hashcode>(s: Any?)
 ```
 
-The function accepts the inline class as a parameter. The parameter is mapped to the upper bound, not the type argument.
+这个函数接受内联类作为参数。编译器将该参数映射到类型形参的上界，而非具体的类型实参。
 
-To enable this feature, use the `-language-version 1.8` compiler option.
+要启用此功能，请使用 `-language-version 1.8` 编译器选项。
 
-We would appreciate your feedback on this feature in [YouTrack](https://youtrack.jetbrains.com/issue/KT-52994).
+欢迎在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-52994) 中反馈此功能的使用体验。
 
-### More optimized cases of delegated properties
+### 优化更多委托属性场景 {id=more-optimized-cases-of-delegated-properties}
 
-In Kotlin 1.6.0, we optimized the case of delegating to a property by omitting the `$delegate` field and [generating
-immediate access to the referenced property](whatsnew16.md#optimize-delegated-properties-which-call-get-set-on-the-given-kproperty-instance). In 1.7.20, we've implemented this optimization for more cases.
-The `$delegate` field will now be omitted if a delegate is:
+Kotlin 1.6.0 优化了委托给另一个属性的场景，省略 `$delegate` 字段，并[生成直接访问所引用属性的代码](whatsnew16.md#optimize-delegated-properties-which-call-get-set-on-the-given-kproperty-instance)。1.7.20 将这种优化扩展到更多场景。现在，如果委托是以下任意一种，就会省略 `$delegate` 字段：
 
-* A named object:
+* 具名对象（`object`）：
 
   ```kotlin
   object NamedObject {
@@ -391,7 +365,7 @@ The `$delegate` field will now be omitted if a delegate is:
   ```
   {validate="false"}
 
-* A final `val` property with a [backing field](properties.md#幕后字段) and a default getter in the same module:
+* 同一模块中带有[幕后字段](properties.md#backing-fields)和默认 getter 的 `final val` 属性：
 
   ```kotlin
   val impl: ReadOnlyProperty<Any?, String> = ...
@@ -402,7 +376,7 @@ The `$delegate` field will now be omitted if a delegate is:
   ```
   {validate="false"}
 
-* A constant expression, an enum entry, `this`, or `null`. Here's an example of `this`:
+* 常量表达式、枚举项、`this` 或 `null`。下面以 `this` 为例：
 
   ```kotlin
   class A {
@@ -413,157 +387,125 @@ The `$delegate` field will now be omitted if a delegate is:
   ```
   {validate="false"}
 
-Learn more about [delegated properties](delegated-properties.md).
+详细了解[委托属性](delegated-properties.md)。
 
-We would appreciate your feedback on this feature in [YouTrack](https://youtrack.jetbrains.com/issue/KT-23397).
+欢迎在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-23397) 中反馈此功能的使用体验。
 
-### Support for the JVM IR backend in kapt stub generating task
+### kapt 存根生成任务支持 JVM IR 后端 {id=support-for-the-jvm-ir-backend-in-kapt-stub-generating-task}
 
-> Support for the JVM IR backend in the kapt stub generating task is an [Experimental](components-stability.md) feature.
-> It may be changed at any time. Opt-in is required (see details below), and you should use it only for evaluation purposes.
+> kapt 存根生成任务对 JVM IR 后端的支持仍是[实验性功能](components-stability.md)，可能随时更改。你需要显式选择加入（详见下文），且应仅用于评估。
 >
 {style="warning"}
 
-Before 1.7.20, the kapt stub generating task used the old backend, and [repeatable annotations](annotations.md#repeatable-annotations)
-didn't work with [kapt](kapt.md). With Kotlin 1.7.20, we've added support for the [JVM IR backend](whatsnew15.md#stable-jvm-ir-backend)
-in the kapt stub generating task. This makes it possible to use all the newest Kotlin features with kapt, including
-repeatable annotations.
+1.7.20 之前，kapt 存根生成任务使用旧后端，[可重复注解](annotations.md#repeatable-annotations)无法配合 [kapt](kapt.md) 使用。Kotlin 1.7.20 为该任务增加了对 [JVM IR 后端](whatsnew15.md#stable-jvm-ir-backend)的支持，因此你可以配合 kapt 使用包括可重复注解在内的所有最新 Kotlin 特性。
 
-To use the IR backend in kapt, add the following option to your `gradle.properties` file:
+要在 kapt 中使用 IR 后端，请将以下选项添加到 `gradle.properties` 文件中：
 
 ```none
 kapt.use.jvm.ir=true
 ```
 
-We would appreciate your feedback on this feature in [YouTrack](https://youtrack.jetbrains.com/issue/KT-49682).
+欢迎在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-49682) 中反馈此功能的使用体验。
 
 ## Kotlin/Native
 
-Kotlin 1.7.20 comes with the new Kotlin/Native memory manager enabled by default and gives you the option to customize
-the `Info.plist` file:
+Kotlin 1.7.20 默认启用新的 Kotlin/Native 内存管理器，并允许你自定义 `Info.plist` 文件：
 
-* [The new default memory manager](#the-new-kotlin-native-memory-manager-enabled-by-default)
-* [Customizing the Info.plist file](#customizing-the-info-plist-file)
+* [新的默认内存管理器](#the-new-kotlin-native-memory-manager-enabled-by-default)
+* [自定义 Info.plist 文件](#customizing-the-info-plist-file)
 
-### The new Kotlin/Native memory manager enabled by default
+### 默认启用新的 Kotlin/Native 内存管理器
 {id=the-new-kotlin-native-memory-manager-enabled-by-default}
 
-This release brings further stability and performance improvements to the new memory manager, allowing us to promote the
-new memory manager to [Beta](components-stability.md).
+本版进一步提升了新内存管理器的稳定性和性能，使其进入 [Beta 阶段](components-stability.md)。
 
-The previous memory manager complicated writing concurrent and asynchronous code, including issues with implementing the
-`kotlinx.coroutines` library. This blocked the adoption of Kotlin Multiplatform Mobile because concurrency limitations
-created problems with sharing Kotlin code between iOS and Android platforms. The new memory manager finally paves the way
-to [promote Kotlin Multiplatform Mobile to Beta](https://blog.jetbrains.com/kotlin/2022/05/kotlin-multiplatform-mobile-beta-roadmap-update/).
+旧内存管理器增加了编写并发和异步代码的难度，`kotlinx.coroutines` 库的实现也受到影响。并发限制使得在 iOS 和 Android 之间共享 Kotlin 代码变得困难，阻碍了 Kotlin Multiplatform Mobile 的普及。新内存管理器为 [Kotlin Multiplatform Mobile 进入 Beta 阶段](https://blog.jetbrains.com/kotlin/2022/05/kotlin-multiplatform-mobile-beta-roadmap-update/)扫清了障碍。
 
-The new memory manager also supports the compiler cache that makes compilation times comparable to previous releases.
-For more on the benefits of the new memory manager, see our original [blog post](https://blog.jetbrains.com/kotlin/2021/08/try-the-new-kotlin-native-memory-manager-development-preview/)
-for the preview version. You can find more technical details in the [documentation](native-memory-manager.md).
+新内存管理器还支持编译器缓存，使编译耗时与先前版本相当。要了解新内存管理器的更多优势，请阅读最初介绍预览版的[博文](https://blog.jetbrains.com/kotlin/2021/08/try-the-new-kotlin-native-memory-manager-development-preview/)。更多技术细节见[文档](native-memory-manager.md)。
 
-#### Configuration and setup
+#### 设置与配置 {id=configuration-and-setup}
 
-Starting with Kotlin 1.7.20, the new memory manager is the default. Not much additional setup is required.
+从 Kotlin 1.7.20 起，默认使用新内存管理器，几乎无需额外配置。
 
-If you've already turned it on manually, you can remove the `kotlin.native.binary.memoryModel=experimental` option from
-your `gradle.properties` or `binaryOptions["memoryModel"] = "experimental"` from the `build.gradle(.kts)` file.
+如果此前已手动启用，可以移除 `gradle.properties` 中的 `kotlin.native.binary.memoryModel=experimental` 选项，或 `build.gradle(.kts)` 中的 `binaryOptions["memoryModel"] = "experimental"`。
 
-If necessary, you can switch back to the legacy memory manager with the `kotlin.native.binary.memoryModel=strict` option
-in your `gradle.properties`. However, compiler cache support is no longer available for the legacy memory manager,
-so compilation times might worsen.
+如有必要，可以在 `gradle.properties` 中使用 `kotlin.native.binary.memoryModel=strict` 选项切换回旧内存管理器。不过，旧内存管理器不再支持编译器缓存，因此编译可能变慢。
 
-#### Freezing
+#### 冻结 {id=freezing}
 
-In the new memory manager, freezing is deprecated. Don't use it unless you need your code to work with the legacy manager
-(where freezing is still required). This may be helpful for library authors that need to maintain support for the legacy
-memory manager or developers who want to have a fallback if they encounter issues with the new memory manager.
+新内存管理器已弃用冻结机制。只有当代码仍需兼容要求冻结的旧内存管理器时，才应使用该机制。例如，库作者可能需要继续支持旧内存管理器，开发者也可能希望在新内存管理器出现问题时保留回退方案。
 
-In such cases, you can temporarily support code for both new and legacy memory managers. To ignore deprecation warnings,
-do one of the following:
+在这些情况下，代码可以暂时同时支持两种内存管理器。要忽略弃用警告，请采用以下任一方式：
 
-* Annotate usages of the deprecated API with `@OptIn(FreezingIsDeprecated::class)`.
-* Apply `languageSettings.optIn("kotlin.native.FreezingIsDeprecated")` to all the Kotlin source sets in Gradle.
-* Pass the compiler flag `-opt-in=kotlin.native.FreezingIsDeprecated`.
+* 在使用已弃用 API 的地方添加 `@OptIn(FreezingIsDeprecated::class)` 注解。
+* 在 Gradle 中对所有 Kotlin 源码集应用 `languageSettings.optIn("kotlin.native.FreezingIsDeprecated")`。
+* 传入编译器选项 `-opt-in=kotlin.native.FreezingIsDeprecated`。
 
-#### Calling Kotlin suspending functions from Swift/Objective-C
+#### 从 Swift 或 Objective-C 调用 Kotlin 挂起函数 {id=calling-kotlin-suspending-functions-from-swiftobjective-c}
 
-The new memory manager still restricts calling Kotlin `suspend` functions from Swift and Objective-C from threads other
-than the main one, but you can lift it with a new Gradle option.
+新内存管理器仍限制 Swift 和 Objective-C 在主线程以外的线程上调用 Kotlin `suspend` 函数，但现在可以通过新的 Gradle 选项解除限制。
 
-This restriction was originally introduced in the legacy memory manager due to cases where the code dispatched a continuation
-to be resumed on the original thread. If this thread didn't have a supported event loop, the task would never run,
-and the coroutine would never be resumed.
+旧内存管理器最初引入这一限制，是因为有些代码会将续体调度回原线程恢复执行。如果这个线程没有受支持的事件循环，任务就永远不会运行，协程也无法恢复。
 
-In certain cases, this restriction is no longer required, but a check of all the necessary conditions can't be easily
-implemented. Because of this, we decided to keep it in the new memory manager while introducing an option for you to disable
-it. For this, add the following option to your `gradle.properties`:
+在某些情况下，已无需这项限制，但要检查所有必要条件并不容易。因此，我们在新内存管理器中保留了这项限制，同时提供了停用它的选项。要解除限制，请在 `gradle.properties` 中添加以下选项：
 
 ```none
 kotlin.native.binary.objcExportSuspendFunctionLaunchThreadRestriction=none
 ```
 
-> Do not add this option if you use the `native-mt` version of `kotlinx.coroutines` or other libraries that have the same
-> "dispatch to the original thread" approach.
+> 如果你使用的是 `kotlinx.coroutines` 的 `native-mt` 版本，或其他采用相同的“调度回原线程”方式的库，请勿添加此选项。
 >
 {style="warning"}
 
-The Kotlin team is very grateful to [Ahmed El-Helw](https://github.com/ahmedre) for implementing this option.
+Kotlin 团队非常感谢 [Ahmed El-Helw](https://github.com/ahmedre) 实现了这一选项。
 
-#### Leave your feedback
+#### 提供反馈 {id=leave-your-feedback}
 
-This is a significant change to our ecosystem. We would appreciate your feedback to help make it even better.
+这是 Kotlin 生态系统的一次重大变更。欢迎提供反馈，帮助我们继续改进。
 
-Try the new memory manager on your projects and [share feedback in our issue tracker, YouTrack](https://youtrack.jetbrains.com/issue/KT-48525).
+请在项目中试用新内存管理器，并[在问题跟踪系统 YouTrack 中分享反馈](https://youtrack.jetbrains.com/issue/KT-48525)。
 
-### Customizing the Info.plist file {id=customizing-the-info-plist-file}
+### 自定义 Info.plist 文件 {id=customizing-the-info-plist-file}
 
-When producing a framework, the Kotlin/Native compiler generates the information property list file, `Info.plist`.
-Previously, it was cumbersome to customize its contents. With Kotlin 1.7.20, you can directly set the following properties:
+生成框架时，Kotlin/Native 编译器会生成信息属性列表文件 `Info.plist`。此前，自定义文件内容比较繁琐。现在，Kotlin 1.7.20 允许直接设置以下属性：
 
-| Property                     | Binary option              |
+| 属性 | 二进制选项 |
 |------------------------------|----------------------------|
 | `CFBundleIdentifier`         | `bundleId`                 |
 | `CFBundleShortVersionString` | `bundleShortVersionString` |
 | `CFBundleVersion`            | `bundleVersion`            |
 
-To do that, use the corresponding binary option. Pass the
-`-Xbinary=$option=$value` compiler flag or set the `binaryOption(option, value)` Gradle DSL for the necessary framework.
+请使用对应的二进制选项。你可以传入编译器选项 `-Xbinary=$option=$value`，也可以在 Gradle DSL 中为目标框架设置 `binaryOption(option, value)`。
 
-The Kotlin team is very grateful to Mads Ager for implementing this feature.
+Kotlin 团队非常感谢 Mads Ager 实现了这项功能。
 
 ## Kotlin/JS
 
-Kotlin/JS has received some enhancements that improve the developer experience and boost performance:
+Kotlin/JS 在开发体验和性能方面有以下改进：
 
-* Klib generation is faster in both incremental and clean builds, thanks to efficiency improvements for the loading of dependencies.
-* [Incremental compilation for development binaries](js-ir-compiler.md#incremental-compilation-for-development-binaries)
-  has been reworked, resulting in major improvements in clean build scenarios, faster incremental builds, and stability fixes.
-* We've improved `.d.ts` generation for nested objects, sealed classes, and parameters with default values in constructors.
+* 依赖项加载效率提高，因此无论增量构建还是全新构建，生成 klib 的速度都更快。
+* 重新设计了[开发版二进制文件的增量编译机制](js-ir-compiler.md#incremental-compilation-for-development-binaries)，显著改善了全新构建场景，加快了增量构建速度，并修复了稳定性问题。
+* 改进了嵌套对象、密封类以及构造函数中带默认值的参数的 `.d.ts` 文件生成。
 
-## Gradle
+## Gradle {id=gradle}
 
-The updates for the Kotlin Gradle plugin are focused on compatibility with the new Gradle features and the latest Gradle
-versions.
+Kotlin Gradle 插件的更新主要涉及与 Gradle 新功能及最新版本的兼容性。
 
-Kotlin 1.7.20 contains changes to support Gradle 7.1. Deprecated methods and properties were removed or replaced,
-reducing the number of deprecation warnings produced by the Kotlin Gradle plugin and unblocking future support for Gradle 8.0.
+Kotlin 1.7.20 为支持 Gradle 7.1 移除或替换了已弃用的方法和属性，减少了 Kotlin Gradle 插件产生的弃用警告，也为将来支持 Gradle 8.0 扫清了障碍。
 
-There are, however, some potentially breaking changes that may need your attention:
+不过，以下变更可能会影响兼容性，需要特别留意。
 
-### Target configuration
+### 目标配置 {id=target-configuration}
 
-* `org.jetbrains.kotlin.gradle.dsl.SingleTargetExtension` now has a generic parameter, `SingleTargetExtension<T : KotlinTarget>`.
-* The `kotlin.targets.fromPreset()` convention has been deprecated. Instead, you can still use `kotlin.targets { fromPreset() }`,
-  but we recommend [setting up targets explicitly](https://kotlinlang.org/docs/multiplatform/multiplatform-discover-project.html#targets).
-* Target accessors auto-generated by Gradle are no longer available inside the `kotlin.targets { }` block. Please use the `findByName("targetName")`
-  method instead.
+* `org.jetbrains.kotlin.gradle.dsl.SingleTargetExtension` 现在有了泛型参数，声明为 `SingleTargetExtension<T : KotlinTarget>`。
+* 已弃用 `kotlin.targets.fromPreset()` 约定。你仍可使用 `kotlin.targets { fromPreset() }`，但我们建议[显式设置目标](https://kotlinlang.org/docs/multiplatform/multiplatform-discover-project.html#targets)。
+* 在 `kotlin.targets { }` 块中无法再使用 Gradle 自动生成的目标访问器。请改用 `findByName("targetName")` 方法。
 
-  Note that such accessors are still available in the case of `kotlin.targets`, for example, `kotlin.targets.linuxX64`.
+  请注意，仍可通过 `kotlin.targets` 使用这些访问器，例如 `kotlin.targets.linuxX64`。
 
-### Source directories configuration
+### 源码目录配置 {id=source-directories-configuration}
 
-The Kotlin Gradle plugin now adds Kotlin `SourceDirectorySet` as a `kotlin` extension to Java's `SourceSet` group.
-This makes it possible to configure source directories in the `build.gradle.kts` file similarly to how they are configured
-in [Java, Groovy, and Scala](https://docs.gradle.org/7.1/release-notes.html#easier-source-set-configuration-in-kotlin-dsl):
+Kotlin Gradle 插件现在将 Kotlin 的 `SourceDirectorySet` 作为 `kotlin` 扩展添加到 Java 的 `SourceSet` 中。这样就能在 `build.gradle.kts` 文件中配置源码目录，方式与 [Java、Groovy 和 Scala](https://docs.gradle.org/7.1/release-notes.html#easier-source-set-configuration-in-kotlin-dsl) 类似。
 
 ```kotlin
 sourceSets {
@@ -576,9 +518,9 @@ sourceSets {
 }
 ```
 
-You no longer need to use a deprecated Gradle convention and specify the source directories for Kotlin.
+指定 Kotlin 源码目录时，无需再使用已弃用的 Gradle 约定。
 
-Remember that you can also use the `kotlin` extension to access `KotlinSourceSet`:
+还可以通过 `kotlin` 扩展访问 `KotlinSourceSet`。
 
 ```kotlin
 kotlin {
@@ -590,11 +532,9 @@ kotlin {
 }
 ```
 
-### New method for JVM toolchain configuration
+### 配置 JVM 工具链的新方法 {id=new-method-for-jvm-toolchain-configuration}
 
-This release provides a new `jvmToolchain()` method for enabling the [JVM toolchain feature](gradle-configure-project.md#gradle-java-toolchains-support).
-If you don't need any additional [configuration fields](https://docs.gradle.org/current/javadoc/org/gradle/jvm/toolchain/JavaToolchainSpec.html),
-such as `implementation` or `vendor`, you can use this method from the Kotlin extension:
+此版本提供了新的 `jvmToolchain()` 方法来启用 [JVM 工具链功能](gradle-configure-project.md#gradle-java-toolchains-support)。如果不需要 `implementation` 或 `vendor` 等额外的[配置字段](https://docs.gradle.org/current/javadoc/org/gradle/jvm/toolchain/JavaToolchainSpec.html)，可以在 Kotlin 扩展中调用此方法。
 
 ```kotlin
 kotlin {
@@ -602,8 +542,7 @@ kotlin {
 }
 ```
 
-This simplifies the Kotlin project setup process without any additional configuration.
-Before this release, you could specify the JDK version only in the following way:
+这样就简化了 Kotlin 项目的设置，无需额外配置。在此之前，只能按以下方式指定 JDK 版本。
 
 ```kotlin
 kotlin {
@@ -613,28 +552,23 @@ kotlin {
 }
 ```
 
-## Standard library
+## 标准库 {id=standard-library}
 
-Kotlin 1.7.20 offers new [extension functions](extensions.md#extension-functions) for the `java.nio.file.Path` class, which allows you to walk through a file tree:
+Kotlin 1.7.20 为 `java.nio.file.Path` 类提供了新的[扩展函数](extensions.md#extension-functions)，可用于遍历文件树。
 
-* `walk()` lazily traverses the file tree rooted at the specified path.
-* `fileVisitor()` makes it possible to create a `FileVisitor` separately. `FileVisitor` defines actions on directories
-  and files when traversing them.
-* `visitFileTree(fileVisitor: FileVisitor, ...)` consumes a ready `FileVisitor` and uses `java.nio.file.Files.walkFileTree()`
-  under the hood.
-* `visitFileTree(..., builderAction: FileVisitorBuilder.() -> Unit)` creates a `FileVisitor` with the `builderAction` and
-  calls the `visitFileTree(fileVisitor, ...)` function.
-* `FileVisitResult`, return type of `FileVisitor`, has the `CONTINUE` default value that continues the processing of the
-  file.
+* `walk()` 惰性遍历以指定路径为根的文件树。
+* `fileVisitor()` 可单独创建一个 `FileVisitor`。`FileVisitor` 定义了遍历目录和文件时要执行的操作。
+* `visitFileTree(fileVisitor: FileVisitor, ...)` 接受现有的 `FileVisitor`，底层调用 `java.nio.file.Files.walkFileTree()`。
+* `visitFileTree(..., builderAction: FileVisitorBuilder.() -> Unit)` 使用 `builderAction` 创建 `FileVisitor`，然后调用 `visitFileTree(fileVisitor, ...)` 函数。
+* `FileVisitor` 中各方法的返回类型为 `FileVisitResult`，默认值 `CONTINUE` 表示继续处理文件。
 
-> The new extension functions for `java.nio.file.Path` are [Experimental](components-stability.md).
-> They may be changed at any time. Opt-in is required (see details below), and you should use them only for evaluation purposes.
+> `java.nio.file.Path` 的新扩展函数处于[实验阶段](components-stability.md)，随时可能发生变化。使用前需要选择加入（详见下文），且建议仅用于评估。
 >
 {style="warning"}
 
-Here are some things you can do with these new extension functions:
+下面列举了这些新扩展函数的几种用法。
 
-* Explicitly create a `FileVisitor` and then use:
+* 显式创建 `FileVisitor`，然后使用它。
 
   ```kotlin
   val cleanVisitor = fileVisitor {
@@ -654,7 +588,7 @@ Here are some things you can do with these new extension functions:
   projectDirectory.visitFileTree(cleanVisitor)
   ```
 
-* Create a `FileVisitor` with the `builderAction` and use it immediately:
+* 使用 `builderAction` 创建 `FileVisitor` 并立即使用。
 
   ```kotlin
   projectDirectory.visitFileTree {
@@ -671,7 +605,7 @@ Here are some things you can do with these new extension functions:
   }
   ```
 
-* Traverse a file tree rooted at the specified path with the `walk()` function:
+* 使用 `walk()` 函数遍历以指定路径为根的文件树。
 
   ```kotlin
   @OptIn(kotlin.io.path.ExperimentalPathApi::class)
@@ -724,54 +658,47 @@ Here are some things you can do with these new extension functions:
   }
   ```
 
-As is usual for an experimental API, the new extensions require an opt-in: `@OptIn(kotlin.io.path.ExperimentalPathApi::class)`
-or `@kotlin.io.path.ExperimentalPathApi`. Alternatively, you can use a compiler option: `-opt-in=kotlin.io.path.ExperimentalPathApi`.
+与其他实验性 API 一样，使用这些新扩展也需要通过 `@OptIn(kotlin.io.path.ExperimentalPathApi::class)` 或 `@kotlin.io.path.ExperimentalPathApi` 选择加入。也可以使用编译器选项 `-opt-in=kotlin.io.path.ExperimentalPathApi`。
 
-We would appreciate your feedback on the [`walk()` function](https://youtrack.jetbrains.com/issue/KT-52909) and the
-[visit extension functions](https://youtrack.jetbrains.com/issue/KT-52910) in YouTrack.
+欢迎在 YouTrack 上反馈你对 [`walk()` 函数](https://youtrack.jetbrains.com/issue/KT-52909)和[访问文件树的扩展函数](https://youtrack.jetbrains.com/issue/KT-52910)的意见。
 
-## Documentation updates
+## 文档更新 {id=documentation-updates}
 
-Since the previous release, the Kotlin documentation has received some notable changes:
+自上一版本发布以来，Kotlin 文档有以下重要更新。
 
-### Revamped and improved pages
+### 重新编排和改进的页面 {id=revamped-and-improved-pages}
 
-* [Basic types overview](types-overview.md) – learn about the basic types used in Kotlin: numbers, Booleans, characters, strings, arrays, and unsigned integer numbers.
-* [IDEs for Kotlin development](kotlin-ide.md) – see the list of IDEs with official Kotlin support and tools that have community-supported plugins.
+* [基本类型概览](types-overview.md)介绍 Kotlin 中的基本类型，包括数字、布尔值、字符、字符串、数组和无符号整数。
+* [用于 Kotlin 开发的 IDE](kotlin-ide.md)列出了官方支持 Kotlin 的 IDE 和提供社区支持插件的工具。
 
-### New articles in the Kotlin Multiplatform journal
+### Kotlin Multiplatform 专栏新文章 {id=new-articles-in-the-kotlin-multiplatform-journal}
 
-* [Native and cross-platform app development: how to choose?](https://kotlinlang.org/docs/multiplatform/native-and-cross-platform.html) – check out our overview and advantages of cross-platform app development and the native approach.
-* [The six best cross-platform app development frameworks](https://kotlinlang.org/docs/multiplatform/cross-platform-frameworks.html) – read about the key aspects to help you choose the right framework for your cross-platform project.
+* [原生应用开发和跨平台应用开发该如何选择？](https://kotlinlang.org/docs/multiplatform/native-and-cross-platform.html)概述了这两种开发方式及其各自的优势。
+* [六大跨平台应用开发框架](https://kotlinlang.org/docs/multiplatform/cross-platform-frameworks.html)介绍了为跨平台项目选择合适框架时应考虑的关键因素。
 
-### New and updated tutorials
+### 新增和更新的教程 {id=new-and-updated-tutorials}
 
-* [Get started with Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform/multiplatform-create-first-app.html) – learn about cross-platform mobile development with Kotlin and create an app that works on both Android and iOS.
-* [Build a web application with React and Kotlin/JS](js-react.md) – create a browser app exploring Kotlin's DSLs and features of a typical React program.
+* [Kotlin Multiplatform 入门](https://kotlinlang.org/docs/multiplatform/multiplatform-create-first-app.html)介绍了如何使用 Kotlin 进行跨平台移动开发，带你创建可在 Android 和 iOS 上运行的应用。
+* [使用 React 和 Kotlin/JS 构建 Web 应用](js-react.md)带你创建浏览器应用，探索 Kotlin 的 DSL 和典型 React 程序的特性。
 
-### Changes in release documentation
+### 发布文档的变化 {id=changes-in-release-documentation}
 
-We no longer provide a list of recommended kotlinx libraries for each release. This list included only the versions
-recommended and tested with Kotlin itself. It didn't take into account that some libraries depend on each other and require
-a special kotlinx version, which may differ from the recommended Kotlin version.
+我们不再为每个版本提供推荐使用的 kotlinx 库列表。此前的列表只包含经过 Kotlin 本身测试并推荐使用的版本，没有考虑库之间的依赖关系。有些库依赖特定版本的 kotlinx 库，而这些版本可能与 Kotlin 推荐的版本不同。
 
-We're working on finding a way to provide information on how libraries interrelate and depend on each other so that it
-will be clear which kotlinx library version you should use when you upgrade the Kotlin version in your project.
+我们正在探索如何呈现各个库之间的关联和依赖关系，以便你在升级项目中的 Kotlin 版本时，能明确知道应使用哪个版本的 kotlinx 库。
 
-## Install Kotlin 1.7.20
+## 安装 Kotlin 1.7.20 {id=install-kotlin-1720}
 
-[IntelliJ IDEA](https://www.jetbrains.com/idea/download/) 2021.3, 2022.1, and 2022.2 automatically suggest updating the Kotlin plugin to 1.7.20.
+[IntelliJ IDEA](https://www.jetbrains.com/idea/download/) 2021.3、2022.1 和 2022.2 会自动提示将 Kotlin 插件更新到 1.7.20。
 
-> For Android Studio Dolphin (213), Electric Eel (221), and Flamingo (222), the Kotlin plugin 1.7.20 will be delivered
-> with upcoming Android Studios updates.
+> 对于 Android Studio Dolphin (213)、Electric Eel (221) 和 Flamingo (222)，Kotlin 插件 1.7.20 将随 Android Studio 后续更新提供。
 >
 {style="note"}
 
-The new command-line compiler is available for download on the [GitHub release page](https://github.com/JetBrains/kotlin/releases/tag/v1.7.20).
+可在 [GitHub 发布页面](https://github.com/JetBrains/kotlin/releases/tag/v1.7.20)下载新版命令行编译器。
 
-### Compatibility guide for Kotlin 1.7.20
+### Kotlin 1.7.20 兼容性指南 {id=compatibility-guide-for-kotlin-1720}
 
-Although Kotlin 1.7.20 is an incremental release, there are still incompatible changes we had to make
-to limit spread of the issues introduced in Kotlin 1.7.0.
+尽管 Kotlin 1.7.20 是增量版本，但为了限制 Kotlin 1.7.0 引入的问题的影响范围，我们仍不得不做出一些不兼容的变更。
 
-Find the detailed list of such changes in the [Compatibility guide for Kotlin 1.7.20](compatibility-guide-1720.md).
+完整的变更列表见 [Kotlin 1.7.20 兼容性指南](compatibility-guide-1720.md)。

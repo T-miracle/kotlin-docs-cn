@@ -5,87 +5,102 @@
 <vars>
 
     <!--当前主仓库版本号-->
-    <var name="commitId" value="97c057b0a7403199c082183a436e2c21bec1b730" type="string"/>
+    <var name="commitId" value="702b625b91a9206d2295ceee7945851b86ec4416" type="string"/>
 
     <!--当前 协程 仓库版本号-->
-    <var name="coroutinesCommitId" value="1f521941faad4d2ee9c8236a7d5fa2c62eaa6b7d" type="string"/>
+    <var name="coroutinesCommitId" value="8de702c6c9d4767607f43e6228825c60ae1c6841" type="string"/>
 
     <!--协程 远程仓库前缀-->
     <var name="coroutinesRemotePrefix" value="https://github.com/Kotlin/kotlinx.coroutines/blob/master" type="string"/>
 
     <!--当前 lincheck 仓库版本号-->
-    <var name="lincheckCommitId" value="2d277fdaf384c7f360b43d053da6912421347876" type="string"/>
+    <var name="lincheckCommitId" value="0c6982dbd1fe1ae481992c57e188385e5c6dd5e0" type="string"/>
 
     <!--当前 api-guidelines 仓库版本号-->
-    <var name="apiGuidelinesCommitId" value="8d1aeaa322711e6acd1ccf32d3ad2771149dfe65" type="string"/>
+    <var name="apiGuidelinesCommitId" value="2f1eec4daebb3fc48d44c701fcaaa23cd0d19996" type="string"/>
 
     <!--当前 dokka 仓库版本号-->
-    <var name="dokkaCommitId" value="1554f6efafc0ad099be7fe1d5c55dc9692408327" type="string"/>
+    <var name="dokkaCommitId" value="256747aac00dd3d3a4465723a84ce47a6e05c33a" type="string"/>
 
+    <!--当前 kotlinx.serialization 仓库版本号-->
+    <var name="serializationCommitId" value="99172ab9ff063e16466226bbeb9a5d00703bbf41" type="string"/>
+
+    <!-- Kotlin Multiplatform 独立站 -->
+    <var name="multiplatformCommitId" value="24c2d04ad7035880f7ec378e86a1dfe6471023ed" type="string"/>
 
     <!-- Kotlin -->
-    <var name="kotlinVersion" value="2.2.21"/>
-    <var name="kotlinReleaseDate" value="October 23, 2025"/>
-    <var name="kotlinLatestUrl" value="https://github.com/JetBrains/kotlin/releases/tag/v2.2.21"/>
-    <var name="kotlinLatestWhatsnew" value="whatsnew2220.md"/>
+    <var name="kotlinVersion" value="2.5.0"/>
+    <var name="kotlinReleaseDate" value="2026 年 12 月 2 日"/>
+    <var name="kotlinLatestUrl" value="https://github.com/JetBrains/kotlin/releases/tag/v2.5.0"/>
+    <var name="kotlinLatestWhatsnew" value="whatsnew25.md"/>
 
-    <var name="languageVersion" value="2.1"/>
-    <var name="apiVersion" value="2.1"/>
+    <var name="languageVersion" value="2.5"/>
+    <var name="apiVersion" value="2.5"/>
 
     <!-- Kotlin EAP -->
-    <var name="kotlinEapVersion" value="2.3.0-RC3"/>
-    <var name="kotlinEapReleaseDate" value="December 9, 2025"/>
+    <var name="kotlinEapVersion" value="2.5.0-RC2"/>
+    <var name="kotlinEapReleaseDate" value="2026 年 11 月 25 日"/>
 
     <!-- Libraries and Frameworks -->
-    <var name="coroutinesVersion" value="1.10.2"/>
-    <var name="coroutinesEapVersion" value="1.10.2"/>
+    <var name="coroutinesVersion" value="1.11.0"/>
+    <var name="coroutinesEapVersion" value="1.11.0"/>
 
-    <var name="serializationVersion" value="1.9.0"/>
+    <var name="serializationVersion" value="1.13.0"/>
 
-    <var name="dateTimeVersion" value="0.7.1"/>
+    <var name="dateTimeVersion" value="0.8.0"/>
 
-    <var name="lincheckVersion" value="3.3"/>
+    <var name="lincheckVersion" value="4.0"/>
 
-    <var name="ktorVersion" value="3.3.3"/>
+    <var name="ktorVersion" value="3.6.2"/>
 
-    <var name="lombokVersion" value="8.14.2"/>
+    <var name="lombokVersion" value="9.8.3"/>
 
-    <var name="sqlDelightVersion" value="2.1.0"/>
+    <var name="kotlinxBrowserVersion" value="0.6.0"/>
+
+    <var name="kotlinxHtmlVersion" value="0.12.0"/>
+
+    <var name="sqlDelightVersion" value="2.4.1"/>
+
+    <var name="kotlinxIoVersion" value="0.9.3"/>
+    <var name="okioVersion" value="3.18.2"/>
 
     <!-- Gradle, KGP, AGP -->
-    <var name="minGradleVersion" value="7.6.3"/>
-    <var name="maxGradleVersion" value="8.14"/>
+    <var name="minGradleVersion" value="8.14" type="string"/>
+    <var name="maxGradleVersion" value="9.8.1" type="string"/>
 
-    <var name="minAndroidGradleVersion" value="7.3.1"/>
-    <var name="maxAndroidGradleVersion" value="8.11.1"/>
+    <var name="minAndroidGradleVersion" value="8.8.2" type="string"/>
+    <var name="maxAndroidGradleVersion" value="9.4.1" type="string"/>
 
-    <var name="gradleVersion" value="8.14"/>
-    <var name="gradleLanguageVersion" value="KOTLIN_2_1"/>
-    <var name="gradleApiVersion" value="KOTLIN_2_1"/>
+    <var name="gradleVersion" value="9.8.1" type="string"/>
+    <var name="gradleLanguageVersion" value="KOTLIN_2_5" type="string"/>
+    <var name="gradleApiVersion" value="KOTLIN_2_5" type="string"/>
+
+    <!-- Maven -->
+    <var name="mavenPluginVersion" value="3.15.0" type="string"/>
+    <var name="mavenExtensionsVersion" value="3.10.1" type="string"/>
 
     <!-- KSP -->
-    <var name="kspSupportedKotlinVersion" value="2.2.10"/>
-    <var name="kspVersion" value="2.0.2"/>
+    <var name="kspVersion" value="2.3.15"/>
 
     <!-- Spring -->
-    <var name="springBootSupportedKotlinVersion" value="1.9.25"/>
-    <var name="springBootVersion" value="3.4.5"/>
+    <var name="springBootSupportedKotlinVersion" value="2.4.21"/>
+    <var name="springBootVersion" value="4.2.0"/>
 
     <!-- Other -->
     <var name="defaultJvmTargetVersion" value="1.8"/>
+    <var name="defaultNodeJsVersion" value="24.22.1"/>
 
     <var name="jvmLTSVersionSupportedByKotlin" value="17"/>
 
     <var name="webpackMajorVersion" value="5"/>
     <var name="webpackPreviousMajorVersion" value="4"/>
 
-    <var name="foojayResolver" value="0.9.0"/>
-    <var name="jctoolsVersion" value="3.3.0"/>
+    <var name="foojayResolver" value="1.0.0"/>
+    <var name="jctoolsVersion" value="4.0.7"/>
 
-    <var name="dokkaVersion"
-         value="2.1.0"
-        />
+    <var name="dokkaVersion" value="2.3.1"/>
+    <var name="dokkaKotlinVersion" value="2.3.21"/>
 
-    <var name="xcode" value="26"/>
+    <var name="xcode" value="27"/>
 
 </vars>

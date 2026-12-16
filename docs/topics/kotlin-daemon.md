@@ -1,26 +1,20 @@
-[//]: # (title: Kotlin daemon)
+[//]: # (title: Kotlin 守护进程)
 
-The Kotlin daemon is a background process that build systems can use to improve build times by keeping the compiler 
-and its environment ready to compile. This approach avoids starting a new Java Virtual Machine (JVM)
-instance and reinitializing the compiler for every compilation, leading to reduced build times for incremental builds 
-or frequent small changes.
+Kotlin 守护进程在后台运行，让编译器及其运行环境随时可以执行编译。借助它，构建系统无需每次编译都启动新的 Java 虚拟机（JVM）实例并重新初始化编译器，从而缩短增量构建或频繁小幅修改后的构建时间。
 
-Some build systems have their own daemons that help reduce startup costs, such as the [Gradle daemon](https://docs.gradle.org/current/userguide/gradle_daemon.html) and the [Maven daemon](https://maven.apache.org/tools/mvnd.html).
-Using the Kotlin daemon instead reduces startup costs while also completely isolating the build system process from the compiler.
-This separation is useful in dynamic environments where system settings might change at runtime.
+有些构建系统有自己的守护进程，例如 [Gradle 守护进程](https://docs.gradle.org/current/userguide/gradle_daemon.html)和 [Maven 守护进程](https://maven.apache.org/tools/mvnd.html)，可以降低启动开销。使用 Kotlin 守护进程还能将构建系统进程与编译器完全隔离。在系统设置可能于运行时发生变化的动态环境中，这种隔离尤其有用。
 
-Although the Kotlin daemon has no direct user-facing interface, you can use it through build systems or the [build tools API](build-tools-api.md).
+Kotlin 守护进程没有直接面向用户的界面，你可以通过构建系统或[构建工具 API](build-tools-api.md) 使用它。
 
-## Kotlin daemon configuration
+## 配置 Kotlin 守护进程 {id=kotlin-daemon-configuration}
 
-There are ways to configure some settings for the Kotlin daemon for Gradle or Maven.
+使用 Gradle 或 Maven 时，可以调整 Kotlin 守护进程的部分设置。
 
-### Memory management
+### 内存管理 {id=memory-management}
 
-The Kotlin daemon is a separate process that has its own memory space, isolated from the client.
-By default, the Kotlin daemon tries to inherit the heap size (`-Xmx`) of the launching JVM process.
+Kotlin 守护进程是独立的进程，拥有与客户端隔离的内存空间。默认情况下，它会尝试沿用启动它的 JVM 进程的最大堆大小（`-Xmx`）。
 
-To configure specific memory limits, like `-Xmx` and `-XX:MaxMetaspaceSize`, use the following property:
+要设置 `-Xmx` 和 `-XX:MaxMetaspaceSize` 等内存限制，请使用以下属性：
 
 <tabs group="build-system">
 <tab title="Gradle" group-key="gradle">
@@ -29,7 +23,7 @@ To configure specific memory limits, like `-Xmx` and `-XX:MaxMetaspaceSize`, use
 kotlin.daemon.jvmargs=-Xmx1500m
 ```
 
-For more information, see [`kotlin.daemon.jvmargs` property](gradle-compilation-and-caches.md#kotlin-daemon-jvmargs-property).
+详情请参阅 [`kotlin.daemon.jvmargs` 属性](gradle-compilation-and-caches.md#kotlin-daemon-jvmargs-property)。
 
 </tab>
 <tab title="Maven" group-key="maven">
@@ -41,27 +35,27 @@ For more information, see [`kotlin.daemon.jvmargs` property](gradle-compilation-
 </tab>
 </tabs>
 
-### Lifetime
+### 生命周期 {id=lifetime}
 
-There are two common lifetime strategies for the Kotlin daemon:
+Kotlin 守护进程有两种常见的生命周期管理策略：
 
-* **Attached daemon**: Shut down the daemon shortly after the client process shuts down or the daemon hasn't been used for a while. Use when the client is long-running. 
-* **Detached daemon**: Keep the daemon alive longer to await potential follow-up requests. Use when the client is short-lived. 
+* **附着式守护进程**。客户端进程退出后不久，或守护进程闲置一段时间后，守护进程就会关闭。适用于长时间运行的客户端。
+* **分离式守护进程**。守护进程会继续运行较长时间，等待可能到来的后续请求。适用于运行时间短的客户端。
 
-To configure the lifetime strategy, you can use the following options:
+可以使用以下选项配置生命周期策略：
 
-| Option                      | Description                                                                                        | Default value |
+| 选项 | 说明 | 默认值 |
 |-----------------------------|----------------------------------------------------------------------------------------------------|---------------|
-| `autoshutdownIdleSeconds`   | How long the daemon should stay alive after the last compilation when a client is still connected. | 2 hours       |
-| `autoshutdownUnusedSeconds` | How long a newly started daemon waits for a first client before shutting down if unused.           | 1 minute      |
-| `shutdownDelayMilliseconds` | How long the daemon waits to shut down after all clients disconnect.                               | 1 second      |
+| `autoshutdownIdleSeconds` | 仍有客户端连接时，守护进程自上次编译结束起继续运行的时间。 | 2 小时 |
+| `autoshutdownUnusedSeconds` | 新启动的守护进程等待首个客户端连接的时间。超时仍未使用就会关闭。 | 1 分钟 |
+| `shutdownDelayMilliseconds` | 所有客户端断开连接后，守护进程在关闭前等待的时间。 | 1 秒 |
 
-To configure an attached daemon lifetime strategy, set `autoshutdownIdleSeconds` to a **high** value and `shutdownDelayMilliseconds` to a **low** value.
+要使用附着式策略，请将 `autoshutdownIdleSeconds` 设为**较大的值**，将 `shutdownDelayMilliseconds` 设为**较小的值**。
 
 <tabs group="build-system">
 <tab title="Gradle" group-key="gradle">
 
-Add the following to your `gradle.properties` file:
+在 `gradle.properties` 文件中添加以下配置：
 
 ```none
 org.gradle.jvmargs=-Dkotlin.daemon.jvm.options=autoshutdownIdleSeconds=7200,shutdownDelayMilliseconds=1000
@@ -70,7 +64,7 @@ org.gradle.jvmargs=-Dkotlin.daemon.jvm.options=autoshutdownIdleSeconds=7200,shut
 </tab>
 <tab title="Maven" group-key="maven">
 
-Use the following command:
+使用以下命令：
 
 ```bash
  mvn package -Dkotlin.daemon.options=autoshutdownIdleSeconds=7200,shutdownDelayMilliseconds=1000
@@ -79,12 +73,12 @@ Use the following command:
 </tab>
 </tabs>
 
-To configure a detached daemon lifetime strategy, set `shutdownDelayMilliseconds` to a **high** value.
+要使用分离式策略，请将 `shutdownDelayMilliseconds` 设为**较大的值**。
 
 <tabs group="build-system">
 <tab title="Gradle" group-key="gradle">
 
-Add the following to your `gradle.properties` file:
+在 `gradle.properties` 文件中添加以下配置：
 
 ```none
 org.gradle.jvmargs=-Dkotlin.daemon.jvm.options=shutdownDelayMilliseconds=7200
@@ -93,7 +87,7 @@ org.gradle.jvmargs=-Dkotlin.daemon.jvm.options=shutdownDelayMilliseconds=7200
 </tab>
 <tab title="Maven" group-key="maven">
 
-Add the following property to your `pom.xml` file:
+在 `pom.xml` 文件中添加以下属性：
 
 ```xml
 <kotlin.compiler.daemon.shutdownDelayMs>7200</kotlin.compiler.daemon.shutdownDelayMs>

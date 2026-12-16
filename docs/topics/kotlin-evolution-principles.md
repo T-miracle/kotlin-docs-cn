@@ -1,257 +1,174 @@
-[//]: # (title: Kotlin evolution principles)
+[//]: # (title: Kotlin 演进原则)
 
-## Principles of pragmatic evolution
+## 务实的演进原则 {id=principles-of-pragmatic-evolution}
 
-> _Language design is cast in stone,_
+> _语言设计如同刻在石头上的字，_
 >
-> _but this stone is reasonably soft,_
+> _好在这块石头还算柔软，_
 >
-> _and with some effort we can reshape it later._
+> _日后花些功夫，仍能重新雕琢。_
 >                        
-> _Kotlin Design Team_
-
-Kotlin is designed to be a pragmatic tool for programmers. When it comes to language evolution, its pragmatic nature is captured by the following principles:
+> _Kotlin 设计团队_
 
-*   Keep the language modern over time.
-*   Maintain a continuous feedback loop with users.
-*   Make updating to new versions easy and comfortable for the users.
+Kotlin 旨在成为程序员手中实用的工具。在语言演进方面，这种务实的理念体现在以下原则中：
 
-As this is key to understanding how Kotlin is moving forward, let's expand on these principles.
+* 让语言与时俱进。
+* 与用户保持持续的反馈循环。
+* 让用户能够轻松、平稳地升级到新版本。
 
-**Keeping the Language Modern**. We recognize that systems accumulate legacy over time. What was once been cutting-edge
-technology can become hopelessly outdated today. We have to evolve the language to keep it relevant to the needs of our users
-and up-to-date with their expectations. This includes not only adding new features, but also phasing out old ones that are
-no longer recommended for production use and have become legacy.
+要理解 Kotlin 的发展方向，关键在于了解这些原则。
 
-**Comfortable Updates**. Incompatible changes, such as removing things from a language, may lead to painful migration from
-one version to the next if carried out without proper care. We will always announce such changes well in advance, mark things
-as deprecated and provide automated migration tools _before the change happens_. By the time the language changes we
-want most of the code in the world to be already updated and thus have no issues migrating to the new version.
+**让语言与时俱进**。我们知道，系统会随着时间的推移积累历史包袱。曾经最前沿的技术，今天可能已经严重过时。为了持续满足用户的需求和期望，语言必须不断演进。除了增加新功能，还需要逐步淘汰那些已经过时、不再推荐用于生产环境的旧功能。
 
-**Feedback Loop**. Going through deprecation cycles requires significant effort, so we want to minimize the number of
-incompatible changes we'll be making in the future. Apart from using our best judgement, we believe that trying things out
-in real life is the best way to validate a design. Before casting things in stone we want them battle-tested. This is why
-we use every opportunity to make early versions of our designs available in production versions of the language, but in one
-of the _pre-stable_ statuses: [Experimental, Alpha, or Beta](components-stability.md). Such features are not stable,
-they can be changed at any time, and the users that opt into using them do so explicitly to indicate that they are ready
-to deal with the future migration issues. These users provide invaluable feedback that we gather to iterate on the design
-and make it rock-solid.
+**平稳升级**。移除语言特性等不兼容变更如果处理不当，可能会让版本迁移变得非常困难。我们会提前充分预告这些变更，将相关内容标记为已弃用，并在_变更生效之前_提供自动迁移工具。我们希望在语言真正发生变化时，绝大多数现有代码都已更新，可以顺利迁移到新版本。
 
-## Incompatible changes
+**反馈循环**。走完一个弃用周期需要投入大量精力，因此我们希望尽可能减少未来的不兼容变更。除了运用自身的专业判断，我们相信验证设计的最佳方式是在实际场景中试用。设计定型前，应当经过充分的实践检验。因此，我们会尽可能在语言的正式版本中提供早期设计，并标注其所处的_稳定前阶段_：[实验性、Alpha 或 Beta](components-stability.md)。这些功能尚未稳定，随时可能调整。用户需要显式选择加入，表明自己愿意处理未来可能出现的迁移问题。我们会收集这些用户的宝贵反馈，反复改进设计，使其更加可靠。
 
-If, upon updating from one version to another, some code that used to work doesn't work anymore,
-it is an _incompatible change_ in the language (sometimes referred to as a "breaking change").
-There can be debates as to what "doesn't work anymore" means precisely in some cases, but it definitely includes the following:
+## 不兼容变更 {id=incompatible-changes}
 
-* Code that compiled and ran fine is now rejected with an error (at compile or link time). 
-    This includes removing language constructs and adding new restrictions.
-* Code that executed normally is now throwing an exception.
-
-The less obvious cases that belong to the "gray area" include handling corner cases differently, throwing an exception of a different type than before,
-changing behavior observable only through reflection, modifying undocumented or undefined behavior, renaming binary artifacts, and others.
-Sometimes such changes are crucial and affect migration experience dramatically, sometimes they are insignificant.
-
-Some examples of what definitely isn't an incompatible change include:
+如果升级版本后，原本正常工作的代码不再正常工作，就说明语言发生了_不兼容变更_，有时也称为“破坏性变更”。在某些情况下，人们对“不再正常工作”的具体含义可能有不同理解，但以下情况显然属于不兼容变更：
 
-*   Adding new warnings.
-*   Enabling new language constructs or relaxing limitations for existing ones.
-*   Changing private/internal APIs and other implementation details.
+* 原本能正常编译和运行的代码现在在编译或链接时报错。例如，移除了某种语法结构或增加了新的限制。
+* 原本能正常执行的代码现在会抛出异常。
 
-The principles of Keeping the Language Modern and Comfortable Updates suggest that incompatible changes are sometimes necessary,
-but they should be introduced carefully. Our goal is to make users aware of upcoming changes well in advance to let them migrate their code comfortably. 
+还有一些情况较难界定，例如改变边界情况的处理方式、抛出不同类型的异常、改变只有通过反射才能观察到的行为、修改未记录在文档中或尚未定义的行为，以及重命名二进制制品等。有时这类变更会严重影响迁移体验，有时则无关紧要。
 
-Ideally, every incompatible change should be announced through a compile-time warning reported in the problematic code
-(usually referred to as a _deprecation warning_) and accompanied by automated migration aids. 
-So, the ideal migration workflow is as follows:
+以下情况明确不属于不兼容变更：
 
-*   Update to version A (where the change is announced) 
-    *   See warnings about the upcoming change
-    *   Migrate the code with help from tools
-*   Update to version B (where the change happens)
-    *   See no issues at all
+* 新增警告。
+* 启用新的语言结构，或放宽现有语言结构的限制。
+* 更改私有或内部 API 等实现细节。
 
-In practice, some changes can't be accurately detected at compile time, so no warnings can be reported,
-but at least the users will be notified through the release notes of version A that a change is coming in version B.
+按照“让语言与时俱进”和“平稳升级”两项原则，有时必须引入不兼容变更，但需要谨慎处理。我们的目标是尽早告知用户即将发生的变化，让他们有充足的时间迁移代码。
 
-### Dealing with compiler bugs
+理想情况下，每项不兼容变更都应通过编译期警告（通常称为_弃用警告_）在受影响的代码处提前告知用户，并配套提供自动迁移工具。理想的迁移流程如下：
 
-Compilers are complicated software, and despite the best efforts of their developers, they have bugs.
-The bugs that cause the compiler itself to fail or report spurious errors or generate obviously failing code,
-though annoying and often embarrassing, are easy to fix, because the fixes do not constitute incompatible changes.
-Other bugs may cause the compiler to generate incorrect code that does not fail:
-for example, by missing some errors in the source or simply generating the wrong instructions.
-Fixes for such bugs are technically incompatible changes (some code used to compile fine, but now it won't anymore),
-but we are inclined to fix them as soon as possible to prevent the bad code patterns from spreading across user code.
-In our opinion, this supports the principle of Comfortable Updates,
-because fewer users have a chance of encountering the issue.
-Of course, this applies only to bugs that are found soon after appearing in a released version.
+* 升级到版本 A（预告变更的版本）。
+  * 看到有关即将发生的变更的警告。
+  * 借助工具迁移代码。
+* 升级到版本 B（变更生效的版本）。
+  * 顺利完成升级，不再遇到相关问题。
 
-## Decision making
+实际上，有些变更无法在编译期准确检测，也就无法发出警告。即便如此，我们至少会在版本 A 的发布说明中告知用户，版本 B 将引入这项变更。
 
-[JetBrains](https://jetbrains.com), the original creator of Kotlin, 
-is driving its progress with the help of the community and in collaboration with the [Kotlin Foundation](https://kotlinfoundation.org/).
+### 处理编译器缺陷 {id=dealing-with-compiler-bugs}
 
-All changes to the Kotlin Programming Language are overseen by the [Lead Language Designer](https://kotlinfoundation.org/structure/) (currently Michail Zarečenskij).
-The Lead Designer has the final say in all matters related to language evolution.
-Additionally, incompatible changes to fully stable components have to be approved by the [Language Committee](https://kotlinfoundation.org/structure/), designated 
-under the [Kotlin Foundation](https://kotlinfoundation.org/structure/) (currently comprising Jeffrey van Gogh, Werner Dietl, and Michail Zarečenskij).
+编译器是复杂的软件，即使开发者尽了最大努力，也难免存在缺陷。有些缺陷会导致编译器自身崩溃、误报错误，或生成明显无法正常运行的代码。这些问题虽然令人困扰，有时也让开发者尴尬，但比较容易处理，因为修复它们不会引入不兼容变更。
+另一些缺陷可能导致编译器生成有误却仍能运行的代码。例如，编译器可能漏报源码中的错误，或生成了错误的指令。严格来说，修复这类缺陷会引入不兼容变更，因为某些原本能编译的代码现在无法通过编译。但我们倾向于尽快修复，以免错误的写法在用户代码中扩散。这样做能减少受影响的用户数量，也符合平稳升级的原则。当然，这种处理方式只适用于在正式版本中出现后不久就被发现的缺陷。
 
-The Language Committee makes final decisions on which incompatible changes will be made and 
-what exact measures should be taken to make user updates as seamless as possible.
-In doing so, it relies on a set of [Language committee guidelines](https://kotlinfoundation.org/language-committee-guidelines/).
+## 决策机制 {id=decision-making}
 
-## Language and tooling releases
+Kotlin 的最初创建者 [JetBrains](https://jetbrains.com) 在社区的帮助下，与 [Kotlin 基金会](https://kotlinfoundation.org/)合作推动 Kotlin 的发展。
 
-Stable releases with versions, such as 2.0.0, are usually considered to be _language releases_ bringing major changes in the language.
-Normally, we publish _tooling releases_, numbered x.x.**20** in between language releases. 
+[首席语言设计师](https://kotlinfoundation.org/structure/)（现任 Michail Zarečenskij）负责监督 Kotlin 编程语言的所有变更，对语言演进相关事务拥有最终决定权。此外，完全稳定的组件如需引入不兼容变更，还必须得到[语言委员会](https://kotlinfoundation.org/structure/)的批准。该委员会由 [Kotlin 基金会](https://kotlinfoundation.org/structure/)指定，目前由 Jeffrey van Gogh、Werner Dietl 和 Michail Zarečenskij 组成。
 
-Tooling releases bring updates in the tooling (often including features), performance improvements, and bug fixes.
-We try to keep such versions compatible with each other,
-so changes to the compiler are mostly optimizations and warning additions/removals.
-Pre-stable features may be added, removed, or changed at any time.
+语言委员会依据[语言委员会指南](https://kotlinfoundation.org/language-committee-guidelines/)，最终决定引入哪些不兼容变更，以及应采取哪些具体措施来尽量确保用户顺利升级。
 
-Language releases often add new features and may remove or change previously deprecated ones. 
-Feature graduation from pre-stable to stable also happens in language releases.
+## 语言特性的发布 {id=language-feature-delivery}
 
-### EAP builds
+如 [Kotlin 发布流程](releases.md)所述，语言特性随_语言版本_（2._x_._0_）或后续的_工具版本_（2._x_._20_）发布。
 
-Before releasing stable versions of language and tooling releases, 
-we publish a number of preview builds dubbed EAP (for "Early Access Preview") that let us iterate faster and gather feedback from the community.
-EAPs of language releases usually produce binaries that will be later rejected by the stable compiler
-to make sure that possible bugs in the binary format survive no longer than the preview period.
-Final Release Candidates normally do not bear this limitation.
+我们尽量让语言版本与工具版本相互兼容，因此编译器的变化主要是性能优化以及增删警告。尚未稳定的功能则可能随时添加、移除或修改。
 
-### Pre-stable features
+语言版本通常会引入新特性，让部分尚未稳定的特性进入稳定阶段，也可能移除或更改先前已弃用的特性。
 
-According to the Feedback Loop principle described above, we iterate on our designs in the open and 
-release versions of the language where some features have one of the _pre-stable_ statuses and _are supposed to change_. 
-Such features can be added, changed or removed at any point and without warning. 
-We do our best to ensure that pre-stable features can't be used accidentally by an unsuspecting user. 
-Such features usually require some sort of explicit opt-in either in the code or in the project configuration.
+### EAP 构建版本 {id=eap-builds}
 
-A Kotlin language feature can have one of the following statuses:
+在语言版本和工具版本正式发布之前，我们会提供多个抢先体验预览版（Early Access Preview，简称 _EAP_），以便加快迭代并收集社区反馈。
+语言版本的 EAP 构建所生成的二进制文件，通常会被后续的稳定版编译器拒绝。这样就能将二进制格式中潜在缺陷的影响限制在预览期内。最后几个候选发布版（例如 RC2 或 RC3）通常不受这一限制。详情请参阅[参与 Kotlin 抢先体验计划](eap.md)。
 
-* **Exploration and design**. We are considering the introduction of a new feature to the language.
-  This involves discussing how it would integrate with existing features, gathering use cases,
-  and assessing its potential impact.
-  We need feedback from users on the problems this feature would solve and the use cases it addresses.
-  Whenever possible, we try to estimate how often these use cases and problems occur would also be beneficial.
-  Typically, ideas are documented as YouTrack issues, where the discussion continues.
+### 尚未稳定的特性 {id=pre-stable-features}
 
-* **KEEP discussion**. We are fairly certain that the feature should be added to the language.
-  We aim to provide a motivation, use-cases, design, and other important details in a document called a _KEEP_.
-  We expect feedback from users to focus on discussing all the information provided in the KEEP.
+按照前文所述的反馈循环原则，我们公开迭代语言设计。发布的语言版本中，有些特性仍处于_稳定前阶段_，_预计还会发生变化_。这些特性可能随时添加、修改或移除，恕不另行通知。我们尽力避免用户在不知情的情况下使用这些特性，通常要求用户在代码或项目配置中显式选择加入。
 
-* **In preview**. A feature prototype is ready, and you can enable it using a feature-specific compiler option.
-  We seek feedback on your experience with the feature, including how easily it integrates into your codebase,
-  how it interacts with existing code, and any IDE support issues or suggestions.
-  The feature's design may change significantly, or it could be completely revoked based on feedback. When a feature is
-  _in preview_, it has either Experimental or Beta [stability levels](components-stability.md#stability-levels-explained).
+Kotlin 语言特性可以处于以下状态之一：
 
-* **Stable**. The language feature is now a first-class citizen in the Kotlin language.
-  We guarantee its backward compatibility and that we'll provide tooling support.
+* **探索与设计**。我们正在考虑是否为语言增加一项新特性。此时需要讨论它如何与现有特性结合，收集使用场景并评估潜在影响。我们希望用户反馈该特性可以解决哪些问题、适用于哪些场景。条件允许时，我们还会估计这些场景和问题出现的频率。通常，我们会将想法记录在 YouTrack 工单中，并在那里继续讨论。
 
-* **Revoked**. We have revoked the proposal and will not implement the feature in the Kotlin language.
-  We may revoke a feature that is _in preview_ if it is not a good fit for Kotlin.
+* **KEEP 讨论**。我们已基本确定应该引入这项特性，并会在 Kotlin 演进与改进流程（Kotlin Evolution and Enhancement Process，简称 KEEP）的提案文档中说明动机、使用场景、设计和其他重要细节。这个阶段希望用户围绕 KEEP 中的内容展开讨论。
 
-[See the full list of Kotlin language proposals and their statuses](kotlin-language-features-and-proposals.md).
+* **预览中**。特性原型已就绪，可以通过专用的编译器选项启用。我们希望了解你的试用体验，包括将它集成到现有代码库是否容易、它与现有代码如何交互，以及 IDE 支持方面的问题和建议。根据反馈，我们可能大幅调整设计，甚至撤回整项提案。处于_预览中_的特性，其[稳定性级别](components-stability.md#stability-levels-explained)为实验性或 Beta。
 
-### Status of different components
+* **稳定**。该特性已正式成为 Kotlin 语言的一部分。我们保证向后兼容，并提供工具支持。
 
-Learn more about the [stability status of different components in Kotlin](components-stability.md), 
-such as Kotlin/JVM, JS, and Native compilers, and various libraries.
+* **已撤回**。我们已撤回提案，不会在 Kotlin 语言中实现该特性。如果发现_预览中_的特性不适合 Kotlin，也可能将其撤回。
 
-## Libraries
+[查看 Kotlin 语言提案的完整列表及其状态](kotlin-language-features-and-proposals.md)。
 
-A language is nothing without its ecosystem, so we pay extra attention to enable smooth library evolution.
+### 各组件的状态 {id=status-of-different-components}
 
-Ideally, a new version of a library can be used as a "drop-in replacement" for an older version. 
-This means that upgrading a binary dependency should not break anything, 
-even if the application is not recompiled (this is possible under dynamic linking). 
+了解 [Kotlin 各组件的稳定性状态](components-stability.md)，包括 Kotlin/JVM、Kotlin/JS 和 Kotlin/Native 编译器以及各种库。
 
-On the one hand, to achieve this, the compiler has to provide certain _Application Binary Interface_ (ABI) 
-stability guarantees under the constraints of separate compilation.
-This is why every change in the language is examined from a binary compatibility standpoint.
+## 库 {id=libraries}
 
-On the other hand, a lot depends on the library authors being careful about which changes are safe to make. 
-Thus, it's crucial that library authors understand how source changes affect compatibility
-and follow certain best practices to keep both APIs and ABIs of their libraries stable.
-Here are some assumptions that we make when considering language changes from the library evolution standpoint:
+语言离不开生态系统，因此我们特别重视让库能够平稳演进。
 
-* Library code should always specify return types of public/protected functions and properties explicitly,
-    thus never relying on type inference for public API. Subtle changes in type inference may cause return types to change inadvertently,
-    leading to binary compatibility issues.
-* Overloaded functions and properties provided by the same library should do essentially the same thing. 
-    Changes in type inference may result in more precise static types to be known at call sites,
-    causing changes in overload resolution.
+理想情况下，新版库应该可以直接替换旧版库。也就是说，升级二进制依赖不应破坏现有功能，即使应用没有重新编译也应如此。动态链接使这种升级方式成为可能。
 
-Library authors can use the `@Deprecated` and [`@RequiresOptIn`](opt-in-requirements.md) annotations
-to control the evolution of their API surface. Note that `@Deprecated(level=HIDDEN)`
-can be used to preserve binary compatibility even for declarations removed from the API.
+为此，一方面，编译器必须在各模块分别编译的条件下，为_应用二进制接口_（ABI）提供一定的稳定性保障。因此，我们会从二进制兼容性的角度审查每一项语言变更。
 
-Also, by convention, packages named "internal" are not considered public API. 
-All API residing in packages named "experimental" is considered pre-stable and can change at any moment.
+另一方面，库作者也需要谨慎判断哪些修改可以安全进行。因此，库作者必须了解源码变更对兼容性的影响，并遵循相应的最佳实践，保持库的 API 和 ABI 稳定。从库演进的角度评估语言变更时，我们基于以下假设：
 
-We evolve the Kotlin Standard Library (`kotlin-stdlib`) for stable platforms according to the principles stated above.
-Changes to the contracts for its API undergo the same procedures as changes in the language itself.
+* 库代码应始终显式声明 `public` 和 `protected` 函数的返回类型及属性的类型，公开 API 不应依赖类型推断。类型推断规则的细微调整可能无意间改变返回类型，导致二进制兼容性问题。
+* 同一个库提供的各个重载函数或属性应具有基本一致的功能。类型推断发生变化后，编译器可能在调用处推断出更精确的静态类型，进而改变重载决议的结果。
 
-## Compiler options
+库作者可以使用 `@Deprecated` 和 [`@RequiresOptIn`](opt-in-requirements.md) 注解管理对外 API 的演进。即使某个声明已从源码可见的 API 中移除，也可以用 `@Deprecated(level=HIDDEN)` 保留二进制兼容性。
 
-Command line options accepted by the compiler are also a kind of public API, and they are subject to the same considerations.
-Supported options (those that don't have the "-X" or "-XX" prefix) can be added only in language releases and should be properly deprecated before removing them.
-The "-X" and "-XX" options are experimental and can be added and removed at any time.
+按照惯例，名为 `internal` 的包不属于公开 API。名为 `experimental` 的包中所有 API 都视为尚未稳定，随时可能变化。
 
-## Compatibility tools
+在已稳定的平台上，Kotlin 标准库（`kotlin-stdlib`）遵循上述原则演进。修改标准库的 API 契约与修改语言本身遵循相同的流程。
 
-As legacy features get removed and bugs fixed, the source language changes, and old code that has not been properly migrated may not compile anymore.
-The normal deprecation cycle allows a comfortable period of time for migration, 
-and even when it's over and the change ships in a stable version, there's still a way to compile non-migrated code. 
+## 编译器选项 {id=compiler-options}
 
-### Compatibility options
+编译器接受的命令行选项也是公开 API 的一种，因此同样适用上述原则。正式支持的选项（没有 `-X` 或 `-XX` 前缀的选项）只能在语言版本中新增，移除前应按规定完成弃用流程。以 `-X` 或 `-XX` 开头的实验性选项随时可能添加或移除。
 
-We provide compatiblity options that make a new Kotlin version emulate the behavior of an old one for compatibility purposes:
+## 兼容性工具 {id=compatibility-tools}
 
-* `-language-version X.Y` - compatibility mode for Kotlin language version X.Y, reports errors for all language features
-  that came out later.
-* `-api-version X.Y` - compatibility mode for Kotlin API version X.Y, reports errors for all code using newer APIs from
-  the Kotlin Standard Library (including the code generated by the compiler).
+随着旧特性被移除、缺陷得到修复，语言规则会发生变化，没有正确迁移的旧代码可能无法再通过编译。常规弃用周期会为迁移留出充足的时间。即便弃用周期结束、变更已随稳定版发布，仍然有办法编译尚未迁移的代码。
 
-To give you more time for migration, we support the development for at least three previous language and API versions
-in addition to the latest stable one.
+### 兼容性选项 {id=compatibility-options}
 
-Actively maintained code bases can benefit from getting bug fixes as soon as possible, without waiting for a full deprecation cycle to complete.
-Currently, such projects can enable the `-progressive` option and get such fixes enabled even in tooling releases.
+通过以下兼容性选项，可以让新版 Kotlin 模拟旧版的行为：
 
-All options are available in the IDE, command line, as well as in [Gradle](gradle-compiler-options.md) and in [Maven](maven.md#specify-compiler-options).
+* `-language-version X.Y` 启用 Kotlin 语言版本 X.Y 的兼容模式。如果代码使用了更晚版本才引入的语言特性，编译器就会报错。
+* `-api-version X.Y` 启用 Kotlin API 版本 X.Y 的兼容模式。编译器会忽略更晚版本才引入的 Kotlin 标准库 API 声明，这项限制同样适用于编译器生成的代码所引用的 API。
 
-### Evolving the binary format
+为了给迁移留出更多时间，在 JVM 上，除了最新稳定版外，我们还至少支持之前三个版本的语言和 API。这样，库作者可以使用较新的编译器，同时保持与仍在使用较旧编译器的库用户的兼容性。在其他平台上也可以配置较旧的语言和 API 版本，但库用户仍需使用最新版编译器。
 
-Unlike sources that can be fixed by hand in the worst case, binaries are a lot harder to migrate, 
-and this makes backwards compatibility crucial in the case of binaries.
-Incompatible changes to binaries can make updates very uncomfortable and thus should be introduced with even more care than those in the source language syntax. 
+在上述支持范围内，最新的 Kotlin 编译器仍能使用较旧的语言版本。不过，受支持的最早语言版本通常已被弃用。编译器会发出弃用警告，提示未来版本将移除对该版本的支持。例如，Kotlin 2.5.0 支持语言版本 2.2、2.3、2.4 和 2.5，但使用语言版本 2.2 时会收到弃用警告。
 
-For fully stable versions of the compiler, the default binary compatibility protocol is the following:
+> 如果项目使用 [`-Werror`](compiler-reference.md#werror) 选项，这条警告就会被视为错误，导致构建失败。要单独停用这条警告，同时继续将其他警告视为错误，请使用 [`-Xwarning-level=DEPRECATED_LANGUAGE_VERSION:disabled`](compiler-reference.md#xwarning-level) 编译器选项。
+>
+{style="note"}
 
-* All binaries are backwards compatible; that means a newer compiler can read older binaries (for example, 1.3 understands 1.0 through 1.2).
-* Older compilers reject binaries that rely on new features (for example, the 1.0 compiler rejects binaries that use coroutines).
-* Preferably (but we can't guarantee it), the binary format is mostly forwards compatible with the next language release, but not later ones 
-  (in the cases when new features are not used, for example, 1.9 can understand most binaries from 2.0, but not 2.1).
+大多数项目应将两个选项设为同一版本。主要在需要兼容旧版 Kotlin 标准库时，才有必要设置更低的 API 版本。
 
-This protocol is designed for comfortable updates as no project can be blocked from updating its dependencies even if it's using a slightly outdated compiler.
+对于持续维护的代码库，尽早采用缺陷修复可能更有利，无需等到整个弃用周期结束。这些项目可以启用 [`-progressive` 选项](compiler-reference.md#progressive)，在工具版本中提前采用尚未成为默认行为的变更。
 
-Note that not all target platforms have reached this level of stability, but Kotlin/JVM has.
+可以通过[命令行](compiler-reference.md#common-options)或 [Gradle](gradle-compiler-options.md#common-attributes)、[Maven](maven-kotlin-compiler.md#specify-compiler-options) 等构建工具配置这些选项。
 
-#### Kotlin klib binaries
+### 二进制格式的演进 {id=evolving-the-binary-format}
 
-Kotlin klib binaries have reached the [Stable](components-stability.md#stability-levels-explained) level in Kotlin 1.9.20.
-However, there are some compatibility details you need to keep in mind:
+源码在最坏的情况下还可以手动修改，二进制文件的迁移则困难得多，因此二进制向后兼容性至关重要。二进制格式的不兼容变更会给升级带来很大困难，引入此类变更时应比修改源语言语法更加谨慎。
 
-* klib binaries are backwards compatible starting with Kotlin 1.9.20. For example, the 2.0.x compiler can read binaries
-  produced by the 1.9.2x compiler.
-* Forward compatibility is _not_ guaranteed. For example, the 2.0.x compiler is _not_ guaranteed to read binaries produced
-  by the 2.1.x compiler.
+对于完全稳定的编译器版本，默认遵循以下二进制兼容性规则：
 
-> The Kotlin cinterop klib binaries are still in [Beta](components-stability.md#stability-levels-explained).
-> Currently, we cannot give specific compatibility guarantees between different Kotlin versions for cinterop klib binaries.
+* 所有二进制文件都向后兼容，即新版编译器可以读取旧版编译器生成的二进制文件。例如，1.3 可以读取 1.0 至 1.2 生成的文件。
+* 旧版编译器会拒绝依赖新特性的二进制文件。例如，1.0 编译器会拒绝使用协程的二进制文件。
+* 我们力求让二进制格式在大多数情况下向前兼容下一个语言版本，但不作保证，也不涵盖更晚的版本。例如，在未使用新特性时，1.9 可以读取 2.0 生成的大多数二进制文件，但不能读取 2.1 生成的文件。
+
+这些规则旨在让升级过程更顺利，避免项目仅因编译器版本稍旧就无法更新依赖。
+
+目前并非所有目标平台都达到了这种稳定程度，Kotlin/JVM 已达到。
+
+#### Kotlin klib 二进制文件 {id=kotlin-klib-binaries}
+
+从 Kotlin 1.9.20 起，Kotlin klib 二进制文件已达到[稳定版](components-stability.md#stability-levels-explained)级别。仍需注意以下兼容性细节：
+
+* 从 Kotlin 1.9.20 起，klib 二进制文件向后兼容。例如，2.0.x 编译器可以读取 1.9.2x 编译器生成的二进制文件。
+* _不保证_向前兼容。例如，2.0.x 编译器_不一定_能读取 2.1.x 编译器生成的二进制文件。
+
+> Kotlin cinterop klib 二进制文件仍处于 [Beta 阶段](components-stability.md#stability-levels-explained)。
+> 目前，我们无法对不同 Kotlin 版本之间 cinterop klib 二进制文件的兼容性作出具体保证。
 > 
 {style="note"}

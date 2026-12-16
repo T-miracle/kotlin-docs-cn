@@ -1,2 +1,4 @@
 /.idea
 /scp.md
+/build/
+/tools/__pycache__/

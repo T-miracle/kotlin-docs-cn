@@ -1,33 +1,33 @@
-[//]: # (title: Compatibility guide for Kotlin 2.0.x)
+[//]: # (title: Kotlin 2.0.x 兼容性指南)
 
-_[Keeping the Language Modern](kotlin-evolution-principles.md)_ and _[Comfortable Updates](kotlin-evolution-principles.md)_ are among the fundamental principles in
-Kotlin Language Design. The former says that constructs which obstruct language evolution should be removed, and the
-latter says that this removal should be well-communicated beforehand to make code migration as smooth as possible.
+_[保持语言的现代性](kotlin-evolution-principles.md)_ 和 _[轻松升级](kotlin-evolution-principles.md)_ 是 Kotlin 语言设计的两项基本原则。
+前者要求移除阻碍语言演进的语法结构，
+后者要求提前充分说明这些移除计划，让代码迁移尽可能顺利。
 
-While most of the language changes were already announced through other channels, like updated changelogs or compiler
-warnings, this document provides a complete reference for migration from Kotlin 1.9 to Kotlin 2.0.
+大多数语言变更此前已通过版本更新日志或编译器警告等渠道公布。
+本文汇总了这些变更，供从 Kotlin 1.9 迁移到 Kotlin 2.0 时参考。
 
-> The Kotlin K2 compiler is introduced as part of Kotlin 2.0. For information on the benefits of the new compiler, changes
-> you might encounter during migration, and how to roll back to the previous compiler, see [K2 compiler migration guide](k2-compiler-migration-guide.md).
+> Kotlin 2.0 引入了 Kotlin K2 编译器。有关新编译器的优势、迁移期间可能遇到的变化
+> 以及如何回退到旧编译器，请参阅 [K2 编译器迁移指南](k2-compiler-migration-guide.md)。
 >
 {style="note"}
 
-## Basic terms
+## 基本术语 {id=basic-terms}
 
-In this document we introduce several kinds of compatibility:
+本文从以下几个方面讨论兼容性。
 
-- _source_: source-incompatible change stops code that used to compile fine (without errors or warnings) from compiling
-  anymore
-- _binary_: two binary artifacts are said to be binary-compatible if interchanging them doesn't lead to loading or
-  linkage errors
-- _behavioral_: a change is said to be behavioral-incompatible if the same program demonstrates different behavior
-  before and after applying the change
+- _源码兼容性_。如果某项变更使原本能顺利编译（没有错误或警告）的代码无法再通过编译，
+  就破坏了源码兼容性。
+- _二进制兼容性_。如果两个二进制构件可以相互替换而不会导致加载或链接错误，
+  就称它们具有二进制兼容性。
+- _行为兼容性_。如果同一程序在某项变更前后表现出不同的行为，
+  该变更就破坏了行为兼容性。
 
-Remember that those definitions are given only for pure Kotlin. Compatibility of Kotlin code from the other languages
-perspective
-(for example, from Java) is out of the scope of this document.
+以上定义仅适用于纯 Kotlin 代码。
+从其他语言（例如 Java）调用 Kotlin 代码时的兼容性问题
+不在本文讨论范围内。
 
-## Language
+## 语言 {id=language}
 
 <!--
 ### Title
@@ -46,638 +46,639 @@ perspective
 > - 1.8.0: raise the warning to an error
 -->
 
-### Deprecate use of a synthetic setter on a projected receiver
+### 弃用在投影类型的接收者上使用合成 setter 的方式 {id=deprecate-use-of-a-synthetic-setter-on-a-projected-receiver}
 
-> **Issue**: [KT-54309](https://youtrack.jetbrains.com/issue/KT-54309)
+> **问题** [KT-54309](https://youtrack.jetbrains.com/issue/KT-54309)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: If you use the synthetic setter of a Java class to assign a type that conflicts with the class's
-> projected type, an error is triggered.
+> **摘要** 如果通过 Java 类的合成 setter 赋值，而值的类型与该类
+> 投影后的类型冲突，就会报错。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.8.20: report a warning when a synthetic property setter has a projected parameter type in contravariant position
->   making call-site argument types incompatible
-> - 2.0.0: raise the warning to an error
+> - 1.8.20 如果合成属性的 setter 在逆变位置使用了投影参数类型，
+>   导致调用处的实参类型不兼容，则发出警告。
+> - 2.0.0 将此警告升级为错误。
 
-### Correct mangling when calling functions with inline class parameters that are overloaded in a Java subclass
+### 修正调用在 Java 子类中重载且具有内联类参数的函数时的名称修饰 {id=correct-mangling-when-calling-functions-with-inline-class-parameters-that-are-overloaded-in-a-java-subclass}
 
-> **Issue**: [KT-56545](https://youtrack.jetbrains.com/issue/KT-56545)
+> **问题** [KT-56545](https://youtrack.jetbrains.com/issue/KT-56545)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: use the correct mangling behavior in function invocations; to revert to the previous behaviour,
->   use the `-XXLanguage:-MangleCallsToJavaMethodsWithValueClasses` compiler option.
+> - 2.0.0 在调用函数时使用正确的名称修饰方式。要恢复旧行为，
+>   请使用 `-XXLanguage:-MangleCallsToJavaMethodsWithValueClasses` 编译器选项。
 
-### Correct type approximation algorithm for contravariant captured types
+### 修正逆变捕获类型的类型近似算法 {id=correct-type-approximation-algorithm-for-contravariant-captured-types}
 
-> **Issue**: [KT-49404](https://youtrack.jetbrains.com/issue/KT-49404)
+> **问题** [KT-49404](https://youtrack.jetbrains.com/issue/KT-49404)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.8.20: report a warning on problematic calls
-> - 2.0.0: raise the warning to an error
+> - 1.8.20 对有问题的调用发出警告。
+> - 2.0.0 将此警告升级为错误。
 
-### Prohibit accessing property value before property initialization
+### 禁止在属性初始化之前访问其值 {id=prohibit-accessing-property-value-before-property-initialization}
 
-> **Issue**: [KT-56408](https://youtrack.jetbrains.com/issue/KT-56408)
+> **问题** [KT-56408](https://youtrack.jetbrains.com/issue/KT-56408)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report an error when a property is accessed before initialization in the affected contexts 
+> - 2.0.0 在受影响的上下文中，如果在属性初始化之前访问它，则报错。
 
-### Report error when there's ambiguity in imported classes with the same name
+### 导入同名类导致歧义时报错 {id=report-error-when-there-s-ambiguity-in-imported-classes-with-the-same-name}
 
-> **Issue**: [KT-57750](https://youtrack.jetbrains.com/issue/KT-57750)
+> **问题** [KT-57750](https://youtrack.jetbrains.com/issue/KT-57750)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report an error when resolving a class name that is present in several packages imported with a star import
+> - 2.0.0 如果多个通过星号导入的包都包含同名类，则在解析该类名时报错。
 
-### Generate Kotlin lambdas via invokedynamic and LambdaMetafactory by default
+### 默认通过 invokedynamic 和 LambdaMetafactory 生成 Kotlin lambda 表达式 {id=generate-kotlin-lambdas-via-invokedynamic-and-lambdametafactory-by-default}
 
-> **Issue**: [KT-45375](https://youtrack.jetbrains.com/issue/KT-45375)
+> **问题** [KT-45375](https://youtrack.jetbrains.com/issue/KT-45375)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: implement new behavior; lambdas are generated using `invokedynamic` and `LambdaMetafactory` by default
+> - 2.0.0 默认使用 `invokedynamic` 和 `LambdaMetafactory` 生成 lambda 表达式。
 
-### Forbid if condition with one branch when an expression is required
+### 禁止在需要表达式的位置使用只有一个分支的 if {id=forbid-if-condition-with-one-branch-when-an-expression-is-required}
 
-> **Issue**: [KT-57871](https://youtrack.jetbrains.com/issue/KT-57871)
+> **问题** [KT-57871](https://youtrack.jetbrains.com/issue/KT-57871)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report an error in case the `if` condition has only one branch
+> - 2.0.0 如果用作表达式的 `if` 只有一个分支，则报错。
 
-### Prohibit violation of self upper bounds by passing a star-projection of a generic type
+### 禁止通过传入泛型类型的星投影违反自引用上界约束 {id=prohibit-violation-of-self-upper-bounds-by-passing-a-star-projection-of-a-generic-type}
 
-> **Issue**: [KT-61718](https://youtrack.jetbrains.com/issue/KT-61718)
+> **问题** [KT-61718](https://youtrack.jetbrains.com/issue/KT-61718)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report an error when self upper bounds are violated by passing a star-projection of a generic type
+> - 2.0.0 如果传入泛型类型的星投影导致违反自引用上界约束，则报错。
 
-### Approximate anonymous types in private inline functions return type
+### 在私有内联函数的返回类型中近似表示匿名类型 {id=approximate-anonymous-types-in-private-inline-functions-return-type}
 
-> **Issue**: [KT-54862](https://youtrack.jetbrains.com/issue/KT-54862)
+> **问题** [KT-54862](https://youtrack.jetbrains.com/issue/KT-54862)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.9.0: report a warning on private inline functions if the inferred return type contains an anonymous type
-> - 2.0.0: approximate return type of such private inline functions to a supertype
+> - 1.9.0 如果私有内联函数推断出的返回类型包含匿名类型，则发出警告。
+> - 2.0.0 将此类私有内联函数的返回类型近似为父类型。
 
-### Change overload resolution behavior to prioritize local extension function calls over invoke conventions of local functional type properties
+### 更改重载解析行为，优先调用局部扩展函数，再考虑局部函数类型属性的 invoke 约定 {id=change-overload-resolution-behavior-to-prioritize-local-extension-function-calls-over-invoke-conventions-of-local-functional-type-properties}
 
-> **Issue**: [KT-37592](https://youtrack.jetbrains.com/issue/KT-37592)
+> **问题** [KT-37592](https://youtrack.jetbrains.com/issue/KT-37592)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: new overload resolution behavior; function calls are consistently prioritized over invoke conventions
+> - 2.0.0 采用新的重载解析规则，统一优先考虑函数调用，再考虑 invoke 约定。
 
-### Report error when an inherited member conflict occurs due to a change in a supertype from binary dependency
+### 二进制依赖项中的父类型变更导致继承成员冲突时报错 {id=report-error-when-an-inherited-member-conflict-occurs-due-to-a-change-in-a-supertype-from-binary-dependency}
 
-> **Issue**: [KT-51194](https://youtrack.jetbrains.com/issue/KT-51194)
+> **问题** [KT-51194](https://youtrack.jetbrains.com/issue/KT-51194)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.7.0: report a warning CONFLICTING_INHERITED_MEMBERS_WARNING on declarations where inherited member conflict has
->   occurred in the supertype from binary dependency
-> - 2.0.0: raise the warning to an error: CONFLICTING_INHERITED_MEMBERS
+> - 1.7.0 如果二进制依赖项中的父类型出现继承成员冲突，
+>   则对相关声明发出 CONFLICTING_INHERITED_MEMBERS_WARNING 警告。
+> - 2.0.0 将该警告升级为 CONFLICTING_INHERITED_MEMBERS 错误。
 
-### Ignore @UnsafeVariance annotations on parameters in invariant types
+### 忽略不变类型中参数上的 @UnsafeVariance 注解 {id=ignore-unsafevariance-annotations-on-parameters-in-invariant-types}
 
-> **Issue**: [KT-57609](https://youtrack.jetbrains.com/issue/KT-57609)
+> **问题** [KT-57609](https://youtrack.jetbrains.com/issue/KT-57609)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: implement new behavior; the `@UnsafeVariance` annotation is ignored when reporting errors about type mismatch
->   in contravariant parameters
+> - 2.0.0 报告逆变参数的类型不匹配错误时，
+>   忽略 `@UnsafeVariance` 注解。
 
-### Change type for out-of-call references to a companion object's member
+### 更改调用之外对伴生对象成员的引用类型 {id=change-type-for-out-of-call-references-to-a-companion-object-s-member}
 
-> **Issue**: [KT-54316](https://youtrack.jetbrains.com/issue/KT-54316)
+> **问题** [KT-54316](https://youtrack.jetbrains.com/issue/KT-54316)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.8.20: report a warning on a companion object function reference type inferred as an unbound reference
-> - 2.0.0: change the behavior so that companion object function references are inferred as bound references in all usage contexts
+> - 1.8.20 如果对伴生对象函数的引用被推断为未绑定引用，则发出警告。
+> - 2.0.0 在所有使用场景中都将伴生对象函数引用推断为绑定引用。
 
-### Prohibit exposure of anonymous types from private inline functions
+### 禁止私有内联函数暴露匿名类型 {id=prohibit-exposure-of-anonymous-types-from-private-inline-functions}
 
-> **Issue**: [KT-33917](https://youtrack.jetbrains.com/issue/KT-33917)
+> **问题** [KT-33917](https://youtrack.jetbrains.com/issue/KT-33917)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.3.0: report a warning on calls to own members of anonymous objects, returned from private inline functions
-> - 2.0.0: approximate return type of such private inline functions to a supertype and don't resolve calls to anonymous object members
+> - 1.3.0 对调用私有内联函数所返回匿名对象自身成员的代码发出警告。
+> - 2.0.0 将此类私有内联函数的返回类型近似为父类型，不再解析对匿名对象自身成员的调用。
 
-### Report error for an unsound smart cast after a while-loop break
+### 对跳出 while 循环后的不安全智能转换报错 {id=report-error-for-an-unsound-smart-cast-after-a-while-loop-break}
 
-> **Issue**: [KT-22379](https://youtrack.jetbrains.com/issue/KT-22379)
+> **问题** [KT-22379](https://youtrack.jetbrains.com/issue/KT-22379)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: implement new behavior; the old behavior can be restored by switching to language version 1.9
+> - 2.0.0 采用新行为。可以切换到语言版本 1.9 来恢复旧行为。
 
-### Report error when a variable of an intersection type is assigned a value that is not a subtype of that intersection type
+### 为交集类型变量赋值时，如果值的类型不是该交集类型的子类型，则报错 {id=report-error-when-a-variable-of-an-intersection-type-is-assigned-a-value-that-is-not-a-subtype-of-that-intersection-type}
 
-> **Issue**: [KT-53752](https://youtrack.jetbrains.com/issue/KT-53752)
+> **问题** [KT-53752](https://youtrack.jetbrains.com/issue/KT-53752)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report an error when a variable having an intersection type is assigned a value that is not a subtype of that
->   intersection type
+> - 2.0.0 为交集类型变量赋值时，如果所赋值的类型不是该交集类型的
+>   子类型，则报错。
 
-### Require opt-in when an interface constructed with a SAM constructor contains a method that requires an opt-in
+### 如果接口中含有要求选择加入的方法，则使用 SAM 构造函数创建实例时也必须选择加入 {id=require-opt-in-when-an-interface-constructed-with-a-sam-constructor-contains-a-method-that-requires-an-opt-in}
 
-> **Issue**: [KT-52628](https://youtrack.jetbrains.com/issue/KT-52628)
+> **问题** [KT-52628](https://youtrack.jetbrains.com/issue/KT-52628)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.7.20: report a warning for `OptIn` usages via SAM constructor
-> - 2.0.0: raise the warning to an error for `OptIn` usages via SAM constructor (or keep reporting the warning if `OptIn`
->   marker severity is a warning)
+> - 1.7.20 对通过 SAM 构造函数使用需要 `OptIn` 的 API 发出警告。
+> - 2.0.0 将此警告升级为错误。如果 `OptIn`
+>   标记的严重级别为警告，则仍发出警告。
 
-### Prohibit upper bound violation in typealias constructors
+### 禁止在类型别名的构造函数中违反上界约束 {id=prohibit-upper-bound-violation-in-typealias-constructors}
 
-> **Issue**: [KT-54066](https://youtrack.jetbrains.com/issue/KT-54066)
+> **问题** [KT-54066](https://youtrack.jetbrains.com/issue/KT-54066)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.8.0: introduce a warning for cases when the upper bound is violated in typealias constructors
-> - 2.0.0: raise the warning to an error in the K2 compiler
+> - 1.8.0 在类型别名的构造函数中违反上界约束时发出警告。
+> - 2.0.0 在 K2 编译器中将此警告升级为错误。
 
-### Make the real type of a destructuring variable consistent with the explicit type when specified
+### 确保解构变量的实际类型与显式指定的类型一致 {id=make-the-real-type-of-a-destructuring-variable-consistent-with-the-explicit-type-when-specified}
 
-> **Issue**: [KT-57011](https://youtrack.jetbrains.com/issue/KT-57011)
+> **问题** [KT-57011](https://youtrack.jetbrains.com/issue/KT-57011)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: implement new behavior; the real type of destructuring variable is now consistent with the explicit type
->   when specified
+> - 2.0.0 如果显式指定了解构变量的类型，
+>   其实际类型就与指定的类型一致。
 
-### Require opt-in when calling a constructor that has parameter types with default values that require an opt-in
+### 调用构造函数时，带默认值的参数类型要求选择加入也需满足该要求 {id=require-opt-in-when-calling-a-constructor-that-has-parameter-types-with-default-values-that-require-an-opt-in}
 
-> **Issue**: [KT-55111](https://youtrack.jetbrains.com/issue/KT-55111)
+> **问题** [KT-55111](https://youtrack.jetbrains.com/issue/KT-55111)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.8.20: report a warning on constructor calls that has parameter types which require opt-in
-> - 2.0.0: raise the warning to an error (or keep reporting a warning if the `OptIn` marker severity is a warning)
+> - 1.8.20 调用含有需要选择加入的参数类型的构造函数时发出警告。
+> - 2.0.0 将此警告升级为错误。如果 `OptIn` 标记的严重级别为警告，则仍发出警告。
 
-### Report ambiguity between a property and an enum entry with the same name at the same scope level
+### 报告同一作用域层级中同名属性与枚举项之间的歧义 {id=report-ambiguity-between-a-property-and-an-enum-entry-with-the-same-name-at-the-same-scope-level}
 
-> **Issue**: [KT-52802](https://youtrack.jetbrains.com/issue/KT-52802)
+> **问题** [KT-52802](https://youtrack.jetbrains.com/issue/KT-52802)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.7.20: report a warning when the compiler resolves to a property instead of an enum entry at the same scope level
-> - 2.0.0: report ambiguity when the compiler encounters both a property and an enum entry with the same name at the same
->   scope level in the K2 compiler (leaving the warning as is in the old compiler)
+> - 1.7.20 当编译器将名称解析为属性而非同层级的枚举项时，发出警告。
+> - 2.0.0 当同一作用域层级中同时存在同名属性和枚举项时，K2 编译器
+>   会报告歧义，旧编译器仍发出警告。
 
-### Change qualifier resolution behavior to prefer companion property over enum entry
+### 更改限定符解析规则，优先选择伴生对象属性，再考虑枚举项 {id=change-qualifier-resolution-behavior-to-prefer-companion-property-over-enum-entry}
 
-> **Issue**: [KT-47310](https://youtrack.jetbrains.com/issue/KT-47310)
+> **问题** [KT-47310](https://youtrack.jetbrains.com/issue/KT-47310)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: implement new resolution behavior; companion property is preferred over enum entry
+> - 2.0.0 采用新解析规则，伴生对象属性优先于枚举项。
 
-### Resolve invoke call receiver type and the invoke function type as if written in desugared form
+### 按照去除语法糖后的形式解析 invoke 调用的接收者类型和 invoke 函数类型 {id=resolve-invoke-call-receiver-type-and-the-invoke-function-type-as-if-written-in-desugared-form}
 
-> **Issue**: [KT-58260](https://youtrack.jetbrains.com/issue/KT-58260)
+> **问题** [KT-58260](https://youtrack.jetbrains.com/issue/KT-58260)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: resolve invoke call receiver type and the invoke function type independently as if they were written in a
->   desugared form
+> - 2.0.0 分别解析 invoke 调用的接收者类型和 invoke 函数类型，
+>   如同显式写出了去除语法糖后的形式。
 
-### Prohibit exposing private class members through non-private inline functions
+### 禁止通过非私有内联函数暴露私有类的成员 {id=prohibit-exposing-private-class-members-through-non-private-inline-functions}
 
-> **Issue**: [KT-55179](https://youtrack.jetbrains.com/issue/KT-55179)
+> **问题** [KT-55179](https://youtrack.jetbrains.com/issue/KT-55179)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.9.0: report the `PRIVATE_CLASS_MEMBER_FROM_INLINE_WARNING` warning when calling private class companion object
->   member from internal inline functions
-> - 2.0.0: raise this warning to the `PRIVATE_CLASS_MEMBER_FROM_INLINE` error
+> - 1.9.0 从 internal 内联函数调用私有类的伴生对象成员时，
+>   发出 `PRIVATE_CLASS_MEMBER_FROM_INLINE_WARNING` 警告。
+> - 2.0.0 将此警告升级为 `PRIVATE_CLASS_MEMBER_FROM_INLINE` 错误。
 
-### Correct nullability of definitely non-null types in projected generic types
+### 修正泛型投影类型中明确非空类型的可空性 {id=correct-nullability-of-definitely-non-null-types-in-projected-generic-types}
 
-> **Issue**: [KT-54663](https://youtrack.jetbrains.com/issue/KT-54663)
+> **问题** [KT-54663](https://youtrack.jetbrains.com/issue/KT-54663)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: implement new behavior; projected types take into account all in-place not-null types
+> - 2.0.0 投影类型会考虑所有在使用处指定的非空类型。
 
-### Change inferred type of prefix increment to match getter's return type instead of inc() operator's return type
+### 前缀自增表达式的推断类型改为与 getter 的返回类型一致 {id=change-inferred-type-of-prefix-increment-to-match-getter-s-return-type-instead-of-inc-operator-s-return-type}
 
-> **Issue**: [KT-57178](https://youtrack.jetbrains.com/issue/KT-57178)
+> **问题** [KT-57178](https://youtrack.jetbrains.com/issue/KT-57178)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: implement new behavior; inferred type of prefix increment is changed to match getter's return type instead of
->   the `inc()` operator's return type
+> - 2.0.0 前缀自增表达式的推断类型改为与 getter 的返回类型一致，
+>   不再采用 `inc()` 运算符的返回类型。
 
-### Enforce bound checks when inheriting inner classes from generic inner classes declared in superclasses
+### 内部类继承父类中声明的泛型内部类时强制检查类型边界 {id=enforce-bound-checks-when-inheriting-inner-classes-from-generic-inner-classes-declared-in-superclasses}
 
-> **Issue**: [KT-61749](https://youtrack.jetbrains.com/issue/KT-61749)
+> **问题** [KT-61749](https://youtrack.jetbrains.com/issue/KT-61749)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report an error when upper bound of the type parameter of a generic inner superclass is violated
+> - 2.0.0 如果违反泛型内部父类的类型形参上界约束，则报错。
 
-### Forbid assigning callable references with SAM types when the expected type is a function type with a function type parameter
+### 预期类型为带函数类型形参的函数类型时，禁止赋予具有 SAM 类型的可调用引用 {id=forbid-assigning-callable-references-with-sam-types-when-the-expected-type-is-a-function-type-with-a-function-type-parameter}
 
-> **Issue**: [KT-64342](https://youtrack.jetbrains.com/issue/KT-64342)
+> **问题** [KT-64342](https://youtrack.jetbrains.com/issue/KT-64342)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report a compilation error on callable references with SAM types when the expected type is a function type
->   with a function type parameter
+> - 2.0.0 当预期类型为一个函数类型且其参数也是函数类型时，
+>   对具有 SAM 类型的可调用引用报告编译错误。
 
-### Consider companion object scope for annotation resolution on companion objects
+### 解析伴生对象上的注解时考虑伴生对象的作用域 {id=consider-companion-object-scope-for-annotation-resolution-on-companion-objects}
 
-> **Issue**: [KT-64299](https://youtrack.jetbrains.com/issue/KT-64299)
+> **问题** [KT-64299](https://youtrack.jetbrains.com/issue/KT-64299)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: implement new behavior; the companion object scope is now not ignored during annotation resolution on companion objects
+> - 2.0.0 解析伴生对象上的注解时不再忽略伴生对象的作用域。
 
-### Change evaluation semantics for combination of safe calls and convention operators
+### 更改安全调用与约定运算符组合使用时的求值语义 {id=change-evaluation-semantics-for-combination-of-safe-calls-and-convention-operators}
 
-> **Issue**: [KT-41034](https://youtrack.jetbrains.com/issue/KT-41034)
+> **问题** [KT-41034](https://youtrack.jetbrains.com/issue/KT-41034)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.4.0: report warnings on each incorrect call
-> - 2.0.0: implement new resolution behavior
+> - 1.4.0 对每个错误调用发出警告。
+> - 2.0.0 采用新的解析行为。
 
-### Require properties with backing field and a custom setter to be immediately initialized
+### 要求立即初始化同时具有幕后字段和自定义 setter 的属性 {id=require-properties-with-backing-field-and-a-custom-setter-to-be-immediately-initialized}
 
-> **Issue**: [KT-58589](https://youtrack.jetbrains.com/issue/KT-58589)
-> 
-> **Component**: Core language
+> **问题** [KT-58589](https://youtrack.jetbrains.com/issue/KT-58589)
 >
-> **Incompatible change type**: behavioral
+> **组件** 核心语言
 >
-> **Deprecation cycle**:
+> **不兼容变更类型** 行为
 >
-> - 1.9.20: introduce the `MUST_BE_INITIALIZED` warning for cases where there is no primary constructor
-> - 2.0.0: raise the warning to an error
+> **弃用过程**
+>
+> - 1.9.20 如果没有主构造函数，则发出 `MUST_BE_INITIALIZED` 警告。
+> - 2.0.0 将此警告升级为错误。
 
-### Prohibit Unit conversion on arbitrary expressions in invoke operator convention call
+### 禁止在按 invoke 运算符约定进行的调用中对任意表达式应用 Unit 转换 {id=prohibit-unit-conversion-on-arbitrary-expressions-in-invoke-operator-convention-call}
 
-> **Issue**: [KT-61182](https://youtrack.jetbrains.com/issue/KT-61182)
+> **问题** [KT-61182](https://youtrack.jetbrains.com/issue/KT-61182)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report an error when Unit conversion is applied to an arbitrary expression on variable and invoke resolution;
-> use the `-XXLanguage:+UnitConversionsOnArbitraryExpressions` compiler option to keep the previous behavior with affected
-> expressions.
+> - 2.0.0 在解析变量和 invoke 调用时，如果对任意表达式应用 Unit 转换，则报错。
+> 要让受影响的表达式保持原有行为，请使用编译器选项
+> `-XXLanguage:+UnitConversionsOnArbitraryExpressions`。
 
-### Forbid nullable assignment to non-null Java field when the field is accessed with a safe call
+### 禁止通过安全调用向非空 Java 字段赋予可空值 {id=forbid-nullable-assignment-to-non-null-java-field-when-the-field-is-accessed-with-a-safe-call}
 
-> **Issue**: [KT-62998](https://youtrack.jetbrains.com/issue/KT-62998)
+> **问题** [KT-62998](https://youtrack.jetbrains.com/issue/KT-62998)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report to an error in case a nullable is assigned to a non-null Java field
+> - 2.0.0 如果将可空值赋给非空 Java 字段，则报错。
 
-### Require star-projected type when overriding a Java method containing a raw-type parameter
+### 重写含有原生类型形参的 Java 方法时要求使用星投影类型 {id=require-star-projected-type-when-overriding-a-java-method-containing-a-raw-type-parameter}
 
-> **Issue**: [KT-57600](https://youtrack.jetbrains.com/issue/KT-57600)
+> **问题** [KT-57600](https://youtrack.jetbrains.com/issue/KT-57600)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: implement new behavior; overriding is forbidden for raw type parameters
+> - 2.0.0 不再允许使用原生类型（raw type）作为参数类型进行重写。
 
-### Change (V)::foo reference resolution when V has a companion
+### 更改 V 具有伴生对象时对 (V)::foo 引用的解析方式 {id=change-v-foo-reference-resolution-when-v-has-a-companion}
 
-> **Issue**: [KT-47313](https://youtrack.jetbrains.com/issue/KT-47313)
+> **问题** [KT-47313](https://youtrack.jetbrains.com/issue/KT-47313)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.6.0: report a warning on callable references currently bound to companion object instances
-> - 2.0.0: implement new behavior; adding parentheses around a type no longer makes it a reference to the type's companion
->   object instance
+> - 1.6.0 对当前绑定到伴生对象实例的可调用引用发出警告。
+> - 2.0.0 在类型两侧加上圆括号，不再使其成为对该类型
+>   伴生对象实例的引用。
 
-### Forbid implicit non-public API access in effectively public inline functions
+### 禁止在实际可见性为公有的内联函数中隐式访问非公开 API {id=forbid-implicit-non-public-api-access-in-effectively-public-inline-functions}
 
-> **Issue**: [KT-54997](https://youtrack.jetbrains.com/issue/KT-54997)
+> **问题** [KT-54997](https://youtrack.jetbrains.com/issue/KT-54997)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.8.20: report a compilation warning when implicit non-public API is accessed in public inline functions
-> - 2.0.0: raise the warning to an error
+> - 1.8.20 在公有内联函数中隐式访问非公开 API 时发出编译警告。
+> - 2.0.0 将此警告升级为错误。
 
-### Prohibit use-site get annotations on property getters
+### 禁止在属性 getter 上使用以 get 为使用处目标的注解 {id=prohibit-use-site-get-annotations-on-property-getters}
 
-> **Issue**: [KT-57422](https://youtrack.jetbrains.com/issue/KT-57422)
+> **问题** [KT-57422](https://youtrack.jetbrains.com/issue/KT-57422)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.9.0: report a warning (an error in the progressive mode) on use-site `get` annotations on getters
-> - 2.0.0: raise the warning to the `INAPPLICABLE_TARGET_ON_PROPERTY` error;
->   use `-XXLanguage:-ProhibitUseSiteGetTargetAnnotations` to revert to a warning
+> - 1.9.0 在 getter 上使用以 `get` 为使用处目标的注解时发出警告，在渐进模式下报错。
+> - 2.0.0 将此警告升级为 `INAPPLICABLE_TARGET_ON_PROPERTY` 错误。
+>   可使用 `-XXLanguage:-ProhibitUseSiteGetTargetAnnotations` 将其恢复为警告。
 
-### Prevent implicit inference of type parameters into upper bounds in builder inference lambda functions
+### 防止在构建器推断的 lambda 表达式中隐式将类型形参推断为上界 {id=prevent-implicit-inference-of-type-parameters-into-upper-bounds-in-builder-inference-lambda-functions}
 
-> **Issue**: [KT-47986](https://youtrack.jetbrains.com/issue/KT-47986)
+> **问题** [KT-47986](https://youtrack.jetbrains.com/issue/KT-47986)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.7.20: report a warning (or an error in the progressive mode) when the type parameter for a type argument
->   cannot be inferred into declared upper bounds
-> - 2.0.0: raise the warning to an error
+> - 1.7.20 如果无法将类型实参对应的类型形参
+>   推断为声明的上界，则发出警告，在渐进模式下报错。
+> - 2.0.0 将此警告升级为错误。
 
-### Keep nullability when approximating local types in public signatures
+### 在公开签名中近似表示局部类型时保留可空性 {id=keep-nullability-when-approximating-local-types-in-public-signatures}
 
-> **Issue**: [KT-53982](https://youtrack.jetbrains.com/issue/KT-53982)
+> **问题** [KT-53982](https://youtrack.jetbrains.com/issue/KT-53982)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.8.0: flexible types are approximated by flexible supertypes; report a warning when a declaration is inferred to have
->   a non-nullable type that should be nullable, prompting to specify the type explicitly to avoid NPEs
-> - 2.0.0: nullable types are approximated by nullable supertypes
+> - 1.8.0 使用灵活的父类型近似表示灵活类型。如果本应为可空类型的声明被推断为
+>   非空类型，则发出警告，提示显式指定类型以避免空指针异常。
+> - 2.0.0 使用可空的父类型近似表示可空类型。
 
-### Remove special handling for false && ... and false || ... for the purposes of smart-casting
+### 不再为智能转换特殊处理 false && ... 和 false || ... {id=remove-special-handling-for-false-and-false-for-the-purposes-of-smart-casting}
 
-> **Issue**: [KT-65776](https://youtrack.jetbrains.com/issue/KT-65776)
+> **问题** [KT-65776](https://youtrack.jetbrains.com/issue/KT-65776)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: implement new behavior; no special handling for `false && ...` and `false || ...`
+> - 2.0.0 不再对 `false && ...` 和 `false || ...` 进行特殊处理。
 
-### Forbid inline open functions in enums
+### 禁止在枚举中声明可重写的内联函数 {id=forbid-inline-open-functions-in-enums}
 
-> **Issue**: [KT-34372](https://youtrack.jetbrains.com/issue/KT-34372)
+> **问题** [KT-34372](https://youtrack.jetbrains.com/issue/KT-34372)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.8.0: report a warning on inline open functions in enums
-> - 2.0.0: raise the warning to an error
+> - 1.8.0 对枚举中同时标有 inline 和 open 的函数发出警告。
+> - 2.0.0 将此警告升级为错误。
 
-## Tools
+## 工具 {id=tools}
 
-### Visibility changes in Gradle
+### Gradle 中的可见性变化 {id=visibility-changes-in-gradle}
 
-> **Issue**: [KT-64653](https://youtrack.jetbrains.com/issue/KT-64653)
+> **问题** [KT-64653](https://youtrack.jetbrains.com/issue/KT-64653)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: Previously, certain Kotlin DSL functions and properties intended for a specific DSL context would 
-> inadvertently leak into other DSL contexts. We've added the `@KotlinGradlePluginDsl` annotation,
-> which prevents the exposure of the Kotlin Gradle plugin DSL functions and properties to levels where they are not intended
-> to be available. The following levels are separated from each other:
-> * Kotlin extension
-> * Kotlin target
-> * Kotlin compilation
-> * Kotlin compilation task
+> **摘要** 过去，某些只适用于特定 DSL 上下文的 Kotlin DSL 函数和属性
+> 在其他 DSL 上下文中也意外可见。为此，我们添加了 `@KotlinGradlePluginDsl` 注解，
+> 防止 Kotlin Gradle 插件的 DSL 函数和属性暴露给不应使用它们的
+> 层级。以下层级彼此隔离。
+> * Kotlin 扩展
+> * Kotlin 目标平台
+> * Kotlin 编译单元
+> * Kotlin 编译任务
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: for most popular cases, the compiler reports warnings with suggestions on how to fix them if your build script
->   is configured incorrectly; otherwise, the compiler reports an error
+> - 2.0.0 如果构建脚本配置错误，编译器会在最常见的情况下发出警告并给出修复建议，
+>   其他情况下则会报错。
 
-### Deprecate kotlinOptions DSL
+### 弃用 kotlinOptions DSL {id=deprecate-kotlinoptions-dsl}
 
-> **Issue**: [KT-63419](https://youtrack.jetbrains.com/issue/KT-63419)
+> **问题** [KT-63419](https://youtrack.jetbrains.com/issue/KT-63419)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The ability to configure compiler options through the `kotlinOptions` DSL and the related
-> `KotlinCompile<KotlinOptions>` task interface have been deprecated.
+> **摘要** 通过 `kotlinOptions` DSL 配置编译器选项的方式及相关的
+> `KotlinCompile<KotlinOptions>` 任务接口均已弃用。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report a warning
+> - 2.0.0 发出警告。
 
-### Deprecate compilerOptions in KotlinCompilation DSL
+### 弃用 KotlinCompilation DSL 中的 compilerOptions {id=deprecate-compileroptions-in-kotlincompilation-dsl}
 
-> **Issue**: [KT-65568](https://youtrack.jetbrains.com/issue/KT-65568)
+> **问题** [KT-65568](https://youtrack.jetbrains.com/issue/KT-65568)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The ability to configure the `compilerOptions` property in the `KotlinCompilation` DSL has been deprecated.
+> **摘要** 在 `KotlinCompilation` DSL 中配置 `compilerOptions` 属性的方式已弃用。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: report a warning
+> - 2.0.0 发出警告。
 
-### Deprecate old ways of CInteropProcess handling
+### 弃用处理 CInteropProcess 的旧方式 {id=deprecate-old-ways-of-cinteropprocess-handling}
 
-> **Issue**: [KT-62795](https://youtrack.jetbrains.com/issue/KT-62795)
+> **问题** [KT-62795](https://youtrack.jetbrains.com/issue/KT-62795)
+>
+> **组件** Gradle
+>
+> **不兼容变更类型** 源码
 >
-> **Component**: Gradle
+> **摘要** `CInteropProcess` 任务和 `CInteropSettings` 类现在使用 `definitionFile` 属性
+> 替代 `defFile` 和 `defFileProperty`。
 >
-> **Incompatible change type**: source
+> 这样，动态生成 `defFile` 时，就无需在 `CInteropProcess` 任务和
+> 生成 `defFile` 的任务之间额外添加 `dependsOn` 关系。
 >
-> **Short summary**: the `CInteropProcess` task and the `CInteropSettings` class now use the `definitionFile` property
-> instead of `defFile` and `defFileProperty`.
-> 
-> This eliminates the need to add extra `dependsOn` relations between the `CInteropProcess` task and the task that
-> generates `defFile` when the `defFile` is dynamically generated.
-> 
-> In Kotlin/Native projects, Gradle now lazily verifies the presence of the `definitionFile` property after the connected
-> task has run later in the build process.
+> 在 Kotlin/Native 项目中，Gradle 现在会延迟检查 `definitionFile` 属性是否存在，
+> 直到构建过程中关联的任务运行完毕。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 2.0.0: `defFile` and `defFileProperty` parameters are deprecated
+> - 2.0.0 弃用 `defFile` 和 `defFileProperty` 参数。
+> - 2.4.0 [使用已弃用的 `defFile` 属性时报错](compatibility-guide-24.md#report-errors-for-obsolete-kotlin-native-gradle-task-apis)。
 
-### Remove kotlin.useK2 Gradle property
+### 移除 kotlin.useK2 Gradle 属性 {id=remove-kotlinusek2-gradle-property}
 
-> **Issue**: [KT-64379](https://youtrack.jetbrains.com/issue/KT-64379)
+> **问题** [KT-64379](https://youtrack.jetbrains.com/issue/KT-64379)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Short summary**: The `kotlin.useK2` Gradle property has been removed. In Kotlin 1.9.*, it could be used to enable the
-> K2 compiler. In Kotlin 2.0.0 and later, the K2 compiler is enabled by default, so the property has no effect
-> and cannot be used to switch back to the previous compiler.
+> **摘要** 移除 Gradle 属性 `kotlin.useK2`。在 Kotlin 1.9.* 中，可以用它启用
+> K2 编译器。从 Kotlin 2.0.0 开始，默认启用 K2 编译器，因此该属性不再生效，
+> 也不能用它切换回旧编译器。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.8.20: the `kotlin.useK2` Gradle property is deprecated
-> - 2.0.0: the `kotlin.useK2` Gradle property is removed
+> - 1.8.20 弃用 Gradle 属性 `kotlin.useK2`。
+> - 2.0.0 移除 Gradle 属性 `kotlin.useK2`。
 
-### Remove deprecated platform plugin IDs
+### 移除已弃用的平台插件 ID {id=remove-deprecated-platform-plugin-ids}
 
-> **Issue**: [KT-65187](https://youtrack.jetbrains.com/issue/KT-65187)
+> **问题** [KT-65187](https://youtrack.jetbrains.com/issue/KT-65187)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: support for these platform plugin IDs have been removed:
+> **摘要** 不再支持以下平台插件 ID。
 > * `kotlin-platform-android`
 > * `kotlin-platform-jvm`
 > * `kotlin-platform-js`
@@ -685,24 +686,24 @@ perspective
 > * `org.jetbrains.kotlin.platform.jvm`
 > * `org.jetbrains.kotlin.platform.js`
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.3: the platform plugin IDs are deprecated
-> - 2.0.0: the platform plugin IDs are no longer supported
+> - 1.3 弃用这些平台插件 ID。
+> - 2.0.0 不再支持这些平台插件 ID。
 
-### Remove outputFile JavaScript compiler option
+### 移除 JavaScript 编译器选项 outputFile {id=remove-outputfile-javascript-compiler-option}
 
-> **Issue**: [KT-61116](https://youtrack.jetbrains.com/issue/KT-61116)
+> **问题** [KT-61116](https://youtrack.jetbrains.com/issue/KT-61116)
 >
-> **Component**: Gradle
+> **组件** Gradle
 >
-> **Incompatible change type**: source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: The `outputFile` JavaScript compiler option has been removed. Instead, you can use the `destinationDirectory`
-> property of the `Kotlin2JsCompile` task to specify the directory where the compiled JavaScript output files
-> are written.
+> **摘要** JavaScript 编译器选项 `outputFile` 已移除。现在可以使用
+> `Kotlin2JsCompile` 任务的 `destinationDirectory` 属性指定编译生成的 JavaScript 文件
+> 的输出目录。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.9.25: the `outputFile` compiler option is deprecated
-> - 2.0.0: the `outputFile` compiler option is removed
+> - 1.9.25 弃用 `outputFile` 编译器选项。
+> - 2.0.0 移除 `outputFile` 编译器选项。

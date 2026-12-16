@@ -1,121 +1,137 @@
 [//]: # (title: 类型别名)
 
-类型别名为现有类型提供了替代名称。
-如果类型名称太长，你可以引入一个更短的不同名称，并使用新名称代替。
+类型别名为现有类型提供另一个名称。对于冗长或经常用到的类型表达式，使用别名可以让代码更易读。
 
-这对缩短长泛型类型很有用。
-例如，缩短集合类型经常是一种诱人的选择：
+例如，你可以为泛型类型、函数类型、嵌套类或内部类创建别名。
 
 ```kotlin
-typealias NodeSet = Set<Network.Node>
-
+// Generic types
+typealias UserIndex = Map<Long, User>
 typealias FileTable<K> = MutableMap<K, MutableList<File>>
-```
 
-您可以为函数类型提供不同的别名：
-
-```kotlin
-typealias MyHandler = (Int, String, Any) -> Unit
-
+// Function types
+typealias RequestHandler = (Request) -> Response
 typealias Predicate<T> = (T) -> Boolean
+
+// Inner and nested classes
+class Database {
+    inner class Transaction
+}
+typealias DatabaseTransaction = Database.Transaction
 ```
 
-您可以为内部类和嵌套类使用新名称：
-
-```kotlin
-class A {
-    inner class Inner
-}
-class B {
-    inner class Inner
-}
-
-typealias AInner = A.Inner
-typealias BInner = B.Inner
-```
-
-类型别名不引入新类型。
-它们等同于相应的基础类型。
-当你添加 `typealias Predicate<T>` 并在代码中使用 `Predicate<Int>` 时，Kotlin 编译器总是将其展开为 `(Int) -> Boolean`。
-因此，你可以在需要一般函数类型的任何地方传递你的类型的变量，反之亦然：
+类型别名不会创建新类型，别名与它所代表的类型可以互换。例如，按上例声明 `typealias Predicate<T>` 后，编译器会将 `Predicate<Int>` 展开为 `(Int) -> Boolean`。凡是需要原类型的地方，都可以使用以别名声明的值，反之亦然。
 
 ```kotlin
 typealias Predicate<T> = (T) -> Boolean
 
-fun foo(p: Predicate<Int>) = p(42)
+fun evaluate(predicate: Predicate<Int>) = predicate(42)
 
 fun main() {
-    val f: (Int) -> Boolean = { it > 0 }
-    println(foo(f)) // 打印 "true"
+    val isPositive: (Int) -> Boolean = { it > 0 }
+    println(evaluate(isPositive))
+    // true
 
-    val p: Predicate<Int> = { it > 0 }
-    println(listOf(1, -2).filter(p)) // 打印 "[1]"
+    val isValid: Predicate<Int> = { it > 0 }
+    println(listOf(1, -2).filter(isValid))
+    // [1]
 }
 ```
 {kotlin-runnable="true"}
 
-## Nested type aliases
+## 声明类型别名 {id=declare-type-aliases}
 
-<primary-label ref="beta"/>
+类型别名可以在以下两个位置声明。
 
-In Kotlin, you can define type aliases inside other declarations, as long as they
-don't capture type parameters from their outer class:
+* 在 Kotlin 文件的顶层声明，称为[顶层类型别名](#top-level-type-aliases)。
+* 在类、接口或对象内部声明，称为[嵌套类型别名](#nested-type-aliases)。
+
+不能在局部作用域中声明类型别名，例如在函数或 [Lambda 表达式](lambdas.md#lambda-expressions-and-anonymous-functions)内部。
+
+类型别名的声明位置决定了它的作用域，可见性则决定了哪些代码可以访问它。类型别名的默认可见性为 `public`。要访问[嵌套类型别名](#nested-type-aliases)，必须能访问它所在的类、接口或对象。例如，在 `internal` 类中声明的 `public` 别名在模块外部不可见。
+
+类型别名不能暴露[可见性](visibility-modifiers.md)比自身更受限的类型。例如，`public` 类型别名不能指向 `private` 类。
+
+### 顶层类型别名 {id=top-level-type-aliases}
+
+顶层类型别名是包级声明。在同一个包中，可以直接使用别名，无需加上限定符。在其他包中，可以先导入别名，也可以使用它的限定名。
 
 ```kotlin
-class Dijkstra {
-    typealias VisitedNodes = Set<Node>
+// UserId.kt
+package org.example.users
 
-    private fun step(visited: VisitedNodes, ...) = ...
+typealias UserId = Long
+
+// Refers to the alias within the same package by its unqualified name
+fun createUser(id: UserId) {
+    // ...
+}
+
+// UserService.kt
+package org.example.services
+
+import org.example.users.UserId
+
+// Uses the imported alias by its unqualified name
+fun findUser(id: UserId) {
+    // ...
+}
+
+// Uses the fully qualified name
+fun deleteUser(id: org.example.users.UserId) {
+    // ...
 }
 ```
 
-Capturing means that the type alias refers to a type parameter defined in the outer class:
+### 嵌套类型别名 {id=nested-type-aliases}
+
+嵌套类型别名可以加强封装，减少包级作用域中的名称，简化内部实现，从而让代码更简洁、更易维护。嵌套类型别名与[嵌套类](nested-classes.md)遵循相同的作用域规则和名称解析规则。
+
+如果某个别名只在特定的类、接口或对象中才有意义，可以在其内部声明这个别名。这样，别名就紧邻使用它的代码，也不会占用包级作用域中的名称。
+
+在声明别名的类、接口或对象内部，可以直接使用别名。在外部，则需要在别名前加上外层类、接口或对象的名称作为限定符。
 
 ```kotlin
-class Graph<Node> {
-    // Incorrect because captures Node
-    typealias Path = List<Node>
-}
-```
+class UserRepository {
+    typealias UserIndex = Map<UserId, User>
 
-To fix this issue, declare the type parameter directly in the type alias:
-
-```kotlin
-class Graph<Node> {
-    // Correct because Node is a type alias parameter
-    typealias Path<Node> = List<Node>
-}
-```
-
-Nested type aliases allow for cleaner, more maintainable code by improving encapsulation, reducing package-level clutter,
-and simplifying internal implementations.
-
-### Rules for nested type aliases
-
-Nested type aliases follow specific rules to ensure clear and consistent behavior:
-
-* Nested type aliases must follow all existing type alias rules.
-* In terms of visibility, the alias can't expose more than its referenced types allow.
-* Their scope is the same as [nested classes](nested-classes.md). You can define them inside classes,
-  and they hide any parent type aliases with the same name as they don't override.
-* Nested type aliases can be marked as `internal` or `private` to limit their visibility.
-* Nested type aliases are not supported in Kotlin Multiplatform's [`expect/actual` declarations](https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html).
-
-### How to enable nested type aliases
-
-To enable nested type aliases in your project, use the following compiler option in the command line:
-
-```bash
--Xnested-type-aliases
-```
-
-Or add it to the `compilerOptions {}` block of your Gradle build file:
-
-```kotlin
-// build.gradle.kts
-kotlin {
-    compilerOptions {
-        freeCompilerArgs.add("-Xnested-type-aliases")
+    // Refers to the alias by its unqualified name inside UserRepository
+    fun saveAll(users: UserIndex) {
+        // ...
     }
 }
+
+// Refers to the alias by its qualified name outside UserRepository
+fun synchronizeUsers(users: UserRepository.UserIndex) {
+    // ...
+}
 ```
+
+> Kotlin 多平台项目中的 [`expect/actual` 声明](https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html)不支持嵌套类型别名。
+>
+{style="note"}
+
+#### 类型参数 {id=type-parameters}
+
+要在嵌套类型别名中使用类型参数，请在别名声明中添加相应的类型参数。
+
+```kotlin
+class Graph<Node> {
+    typealias Path<T> = List<T>
+}
+
+val cityPath: Graph.Path<String> = listOf("London", "Berlin")
+```
+
+在这个例子中，`Path` 声明了自己的类型参数 `T`。在 `Graph.Path<String>` 中，`String` 是传给 `T` 的类型实参，与 `Graph` 声明的类型参数 `Node` 无关。
+
+如果在别名中引用外层类或接口声明的类型参数，编译器就会报错。
+
+```kotlin
+class Graph<Node> {
+    typealias Path = List<Node>
+    // Unresolved reference 'Node'.
+}
+```
+
+这里的 `Path` 直接引用了 `Graph` 的类型参数 `Node`，没有声明自己的类型参数。

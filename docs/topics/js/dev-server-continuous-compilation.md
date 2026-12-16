@@ -1,8 +1,6 @@
-[//]: # (title: Development server and continuous compilation)
+[//]: # (title: 开发服务器与持续编译)
 
-Instead of manually compiling and running your Kotlin/JS project each time you want to see the changes you made,
-you can use the _continuous compilation_ mode. Rather than using the regular `jsBrowserDevelopmentRun` (for `browser`) and `jsNodeDevelopmentRun` (for `nodejs`) command, invoke the Gradle wrapper
-in continuous mode:
+使用 _持续编译_ 模式，就不必在每次查看代码改动的效果前手动编译和运行 Kotlin/JS 项目。通过 Gradle Wrapper 执行 `jsBrowserDevelopmentRun`（适用于 `browser`）或 `jsNodeDevelopmentRun`（适用于 `nodejs`）任务时，请启用持续模式。
 
 ```bash
  # For `browser` project
@@ -12,21 +10,16 @@ in continuous mode:
 ./gradlew jsNodeDevelopmentRun --continuous
 ```
 
-If you are working in IntelliJ IDEA, you can pass the same flag via the list of run configurations. After running the 
-`jsBrowserDevelopmentRun` Gradle task for the first time from the IDE, IntelliJ IDEA automatically generates a run configuration for it,
-which you can edit at the top toolbar:
+如果使用 IntelliJ IDEA，也可以通过运行配置传入同一个选项。首次在 IDE 中执行 Gradle 的 `jsBrowserDevelopmentRun` 任务后，IntelliJ IDEA 会自动为该任务生成运行配置。可以从顶部工具栏打开并编辑它。
 
-![Editing run configurations in IntelliJ IDEA](edit-configurations.png){width=700}
+![在 IntelliJ IDEA 中编辑运行配置](edit-configurations.png){width=700}
 
-Enable continuous mode via the **Run/Debug Configurations** dialog by adding the `--continuous` flag to the
-arguments for the run configuration:
+在 **Run/Debug Configurations** 对话框中，将 `--continuous` 添加到运行配置的参数中，启用持续模式。
 
-![Adding the continuous flag to a run configuration in IntelliJ IDEA](run-debug-configurations.png){width=700}
+![在 IntelliJ IDEA 运行配置中添加持续模式选项](run-debug-configurations.png){width=700}
 
-When executing this run configuration, you can note that the Gradle process continues watching for changes to the program:
+使用这个配置运行时，可以看到 Gradle 进程一直在监视程序的变化。
 
-![Gradle waiting for changes](waiting-for-changes.png){width=700}
+![Gradle 正在等待代码发生变化](waiting-for-changes.png){width=700}
 
-Once a change has been detected, the program is recompiled automatically. If you still have the web page open in the browser,
-the development server triggers an automatic reload of the page, and the changes become visible.
-This is thanks to the integrated [`webpack-dev-server`](https://webpack.js.org/configuration/dev-server/) that is managed by the [Kotlin Multiplatform Gradle plugin](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html).
+检测到变化后，程序会自动重新编译。如果浏览器仍然打开着该页面，开发服务器会触发页面自动重新加载，让你看到改动的效果。这项功能由内置的 [`webpack-dev-server`](https://webpack.js.org/configuration/dev-server/) 提供，该服务器由 [Kotlin Multiplatform Gradle plugin](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html) 管理。

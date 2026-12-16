@@ -1,82 +1,82 @@
-[//]: # (title: Kotlin tips)
+[//]: # (title: Kotlin 技巧)
 
-Kotlin Tips is a series of short videos where members of the Kotlin team show how to use Kotlin in a more efficient and idiomatic way to have more fun when writing code.
+Kotlin Tips 是 Kotlin 团队制作的系列短视频。团队成员会在视频中演示更高效、更地道的 Kotlin 写法，让编程变得更有趣。
 
-[Subscribe to our YouTube channel](https://www.youtube.com/channel/UCP7uiEZIqci43m22KDl0sNw) to not miss new Kotlin Tips videos.
+[订阅我们的 YouTube 频道](https://www.youtube.com/channel/UCP7uiEZIqci43m22KDl0sNw)，及时观看最新的 Kotlin Tips 视频。
 
-## null + null in Kotlin
+## Kotlin 中的 null + null {id=null-null-in-kotlin}
 
-What happens when you add `null + null` in Kotlin, and what does it return? Sebastian Aigner addresses this mystery in our latest quick tip. Along the way, he also shows why there's no reason to be scared of nullables: 
+在 Kotlin 中执行 `null + null` 会发生什么？结果是什么？Sebastian Aigner 会在这段短视频中揭晓答案，并说明为什么可空类型并不可怕：
 
-<video width="560" height="315" src="https://www.youtube.com/v/wwplVknTza4" title="Kotlin Tips: null + null in Kotlin"/>
+<video width="560" height="315" src="https://www.youtube.com/v/wwplVknTza4" title="Kotlin 技巧：Kotlin 中的 null + null"/>
 
-## Deduplicating collection items
+## 去除集合中的重复元素 {id=deduplicating-collection-items}
 
-Got a Kotlin collection that contains duplicates? Need a collection with only unique items? Let Sebastian Aigner show you how to remove duplicates from your lists, or turn them into sets in this Kotlin tip: 
+Kotlin 集合中有重复元素，怎样才能只保留不重复的元素？Sebastian Aigner 会演示如何为列表去重，或将列表转换为 Set：
 
-<video width="560" height="315" src="https://www.youtube.com/v/ECOf0PeSANw" title="Kotlin Tips: Deduplicating Collection Items"/>
+<video width="560" height="315" src="https://www.youtube.com/v/ECOf0PeSANw" title="Kotlin 技巧：集合元素去重"/>
 
-## The suspend and inline mystery
+## suspend 与 inline 的关系 {id=the-suspend-and-inline-mystery}
 
-How come functions like [`repeat()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/repeat.html), [`map()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/map.html) and [`filter()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/filter.html) accept suspending functions in their lambdas, even though their signatures aren't coroutines-aware? In this episode of Kotlin Tips Sebastian Aigner solves the riddle: it has something to do with the inline modifier:
+[`repeat()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/repeat.html)、[`map()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/map.html) 和 [`filter()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/filter.html) 等函数的签名中没有协程相关的声明，为什么传给它们的 Lambda 表达式却能调用挂起函数？Sebastian Aigner 将揭示其中的奥秘，答案与 `inline` 修饰符有关：
 
-<video width="560" height="315" src="https://www.youtube.com/v/R2395u7SdcI" title="Kotlin Tips: The Suspend and Inline Mystery"/>
+<video width="560" height="315" src="https://www.youtube.com/v/R2395u7SdcI" title="Kotlin 技巧：挂起与内联的奥秘"/>
 
-## Unshadowing declarations with their fully qualified name
+## 用完全限定名访问被遮蔽的声明 {id=unshadowing-declarations-with-their-fully-qualified-name}
 
-Shadowing means having two declarations in a scope have the same name. So, how do you pick? In this episode of Kotlin Tips Sebastian Aigner shows you a simple Kotlin trick to call exactly the function that you need, using the power of fully qualified names:
+同一个作用域中出现两个同名声明时，其中一个可能会遮蔽另一个。怎样才能选中需要的那个？Sebastian Aigner 将演示如何使用完全限定名准确调用目标函数：
 
-<video width="560" height="315" src="https://www.youtube.com/v/mJRzF9WtCpU" title="Kotlin Tips: Unshadowing Declarations"/>
+<video width="560" height="315" src="https://www.youtube.com/v/mJRzF9WtCpU" title="Kotlin 技巧：访问被遮蔽的声明"/>
 
-## Return and throw with the Elvis operator
+## 配合 Elvis 运算符使用 return 和 throw {id=return-and-throw-with-the-elvis-operator}
 
-[Elvis](null-safety.md#elvis-operator) has entered the building once more! Sebastian Aigner explains why the operator is named after the famous singer, and how you can use `?:` in Kotlin to return or throw. The magic behind the scenes? [The Nothing type](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-nothing.html).
+[Elvis 运算符](null-safety.md#elvis-operator)又登场了！Sebastian Aigner 将解释为什么这个运算符以一位著名歌手命名，并演示如何在 Kotlin 中配合 `?:` 提前返回或抛出异常。背后的关键是 [`Nothing` 类型](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-nothing.html)。
 
-<video width="560" height="315" src="https://www.youtube.com/v/L8aFK7QrbA8" title="Kotlin Tips: Return and Throw with the Elvis Operator"/>
+<video width="560" height="315" src="https://www.youtube.com/v/L8aFK7QrbA8" title="Kotlin 技巧：用 Elvis 运算符返回值或抛出异常"/>
 
-## Destructuring declarations
+## 解构声明 {id=destructuring-declarations}
 
-With [destructuring declarations](destructuring-declarations.md) in Kotlin, you can create multiple variables from a single object, all at once. In this video Sebastian Aigner shows you a selection of things that can be destructured – pairs, lists, maps, and more. And what about your own objects? Kotlin's component functions provide an answer for those as well:
+借助 Kotlin 的[解构声明](destructuring-declarations.md)，你可以从一个对象一次性创建多个变量。Sebastian Aigner 将演示如何解构序对、列表、映射等。至于如何解构自己定义的对象，答案就在 Kotlin 的 `componentN()` 函数中：
 
-<video width="560" height="315" src="https://www.youtube.com/v/zu1PUAvk_Lw" title="Kotlin Tips: Destructuring Declarations"/>
+<video width="560" height="315" src="https://www.youtube.com/v/zu1PUAvk_Lw" title="Kotlin 技巧：解构声明"/>
 
-## Operator functions with nullable values
+## 处理可空值的运算符函数 {id=operator-functions-with-nullable-values}
 
-In Kotlin, you can override operators like addition and subtraction for your classes and supply your own logic. But what if you want to allow null values, both on their left and right sides? In this video, Sebastian Aigner answers this question:
+在 Kotlin 中，你可以为自己的类重载加减等运算符，实现自定义逻辑。如果希望运算符左右两边都允许出现空值，该怎么做？Sebastian Aigner 将在视频中解答：
 
-<video width="560" height="315" src="https://www.youtube.com/v/x2bZJv8i0vw" title="Kotlin Tips: Operator Functions With Nullable Values"/>
+<video width="560" height="315" src="https://www.youtube.com/v/x2bZJv8i0vw" title="Kotlin 技巧：处理可空值的运算符函数"/>
 
-## Timing code
+## 测量代码执行时间 {id=timing-code}
 
-Watch Sebastian Aigner give a quick overview of the [`measureTimedValue()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/measure-timed-value.html) function, and learn how you can time your code:
+Sebastian Aigner 将简要介绍 [`measureTimedValue()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.time/measure-timed-value.html) 函数，演示如何测量代码的执行时间：
 
-<video width="560" height="315" src="https://www.youtube.com/v/j_LEcry7Pms" title="Kotlin Tips: Timing Code"/>
+<video width="560" height="315" src="https://www.youtube.com/v/j_LEcry7Pms" title="Kotlin 技巧：测量代码执行时间"/>
 
-## Improving loops
+## 改进循环 {id=improving-loops}
 
-In this video, Sebastian Aigner will demonstrate how to improve [loops](control-flow.md#for-loops) to make your code more readable, understandable, and concise:
+Sebastian Aigner 将演示如何改写[循环](control-flow.md#for-loops)，让代码更简洁、更易读懂：
 
-<video width="560" height="315" src="https://www.youtube.com/v/i-kyPp1qFBA" title="Kotlin Tips: Improving Loops"/>
+<video width="560" height="315" src="https://www.youtube.com/v/i-kyPp1qFBA" title="Kotlin 技巧：改进循环"/>
 
-## Strings
+## 字符串 {id=strings}
 
-In this episode, Kate Petrova shows three tips to help you work with [Strings](strings.md) in Kotlin:
+本期视频中，Kate Petrova 将介绍在 Kotlin 中处理[字符串](strings.md)的三个技巧：
 
-<video width="560" height="315" src="https://www.youtube.com/v/IL3RLKvWJF4" title="Kotlin Tips: Strings"/>
+<video width="560" height="315" src="https://www.youtube.com/v/IL3RLKvWJF4" title="Kotlin 技巧：字符串"/>
 
-## Doing more with the Elvis operator
+## Elvis 运算符的更多用法 {id=doing-more-with-the-elvis-operator}
 
-In this video, Sebastian Aigner will show how to add more logic to the [Elvis operator](null-safety.md#elvis-operator), such as logging to the right part of the operator:
+Sebastian Aigner 将演示如何为 [Elvis 运算符](null-safety.md#elvis-operator)添加更多逻辑，例如在运算符右侧记录日志：
 
-<video width="560" height="315" src="https://www.youtube.com/v/L9wqYQ-fXaM" title="Kotlin Tips: The Elvis Operator"/>
+<video width="560" height="315" src="https://www.youtube.com/v/L9wqYQ-fXaM" title="Kotlin 技巧：Elvis 运算符"/>
 
-## Kotlin collections
+## Kotlin 集合 {id=kotlin-collections}
 
-In this episode, Kate Petrova shows three tips to help you work with [Kotlin Collections](collections-overview.md):
+本期视频中，Kate Petrova 将分享使用 [Kotlin 集合](collections-overview.md)的三个技巧：
 
-<video width="560" height="315" src="https://www.youtube.com/v/ApXbm1T_eI4" title="Kotlin Tips: Kotlin Collections"/>
+<video width="560" height="315" src="https://www.youtube.com/v/ApXbm1T_eI4" title="Kotlin 技巧：Kotlin 集合"/>
 
-## What's next?
+## 下一步 {id=what-s-next}
 
-* See the complete list of Kotlin Tips in our [YouTube playlist](https://youtube.com/playlist?list=PLlFc5cFwUnmyDrc-mwwAL9cYFkSHoHHz7)
-* Learn how to write [idiomatic Kotlin code for popular cases](idioms.md)
+* 在 [YouTube 播放列表](https://youtube.com/playlist?list=PLlFc5cFwUnmyDrc-mwwAL9cYFkSHoHHz7)中查看 Kotlin Tips 的全部视频。
+* 学习[常见场景下的 Kotlin 惯用写法](idioms.md)。

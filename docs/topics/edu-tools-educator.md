@@ -1,9 +1,7 @@
-[//]: # (title: Teaching Kotlin with JetBrains Academy plugin)
+[//]: # (title: 使用 JetBrains Academy 插件教授 Kotlin)
 
-With the [JetBrains Academy plugin](https://plugins.jetbrains.com/plugin/10081-jetbrains-academy), available both in 
-[Android Studio](https://developer.android.com/studio) and [IntelliJ IDEA](https://www.jetbrains.com/idea/), you can teach Kotlin through code practicing tasks.
+在 [Android Studio](https://developer.android.com/studio) 或 [IntelliJ IDEA](https://www.jetbrains.com/idea/) 中安装 [JetBrains Academy 插件](https://plugins.jetbrains.com/plugin/10081-jetbrains-academy)后，你就可以通过编程练习教授 Kotlin。
 
-Take a look at the [Educator Start Guide](https://plugins.jetbrains.com/plugin/10081-jetbrains-academy/docs/educator-start-guide.html?section=Kotlin)
-to learn how to create a simple Kotlin course that includes a set of programming tasks and integrated tests.
+[教师入门指南](https://plugins.jetbrains.com/plugin/10081-jetbrains-academy/docs/educator-start-guide.html?section=Kotlin)介绍了如何创建一门简单的 Kotlin 课程，为课程设计编程练习并配套编写测试。
 
-If you want to use the JetBrains Academy plugin to learn Kotlin, read [Learning Kotlin with JetBrains Academy plugin](edu-tools-learner.md).
+如果你想用这款插件学习 Kotlin，请参阅[使用 JetBrains Academy 插件学习 Kotlin](edu-tools-learner.md)。

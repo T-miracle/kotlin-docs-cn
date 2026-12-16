@@ -2,40 +2,23 @@
 
 <no-index/>
 
-<tldr>
-    <p><img src="icon-1.svg" width="20" alt="第一步" /> <strong>扩展函数</strong><br />
-        <img src="icon-2-todo.svg" width="20" alt="第二步" /> <a href="kotlin-tour-intermediate-scope-functions.md">作用域函数</a><br />
-        <img src="icon-3-todo.svg" width="20" alt="第三步" /> <a href="kotlin-tour-intermediate-lambdas-receiver.md">带接收者的 Lambda 表达式</a><br />
-        <img src="icon-4-todo.svg" width="20" alt="第四步" /> <a href="kotlin-tour-intermediate-classes-interfaces.md">类和接口</a><br />
-        <img src="icon-5-todo.svg" width="20" alt="第五步" /> <a href="kotlin-tour-intermediate-objects.md">对象</a><br />
-        <img src="icon-6-todo.svg" width="20" alt="第六步" /> <a href="kotlin-tour-intermediate-open-special-classes.md">开放类和特殊类</a><br />
-        <img src="icon-7-todo.svg" width="20" alt="第七步" /> <a href="kotlin-tour-intermediate-properties.md">属性</a><br />
-        <img src="icon-8-todo.svg" width="20" alt="第八步" /> <a href="kotlin-tour-intermediate-null-safety.md">空安全</a><br />
-        <img src="icon-9-todo.svg" width="20" alt="第九步" /> <a href="kotlin-tour-intermediate-libraries-and-apis.md">库和 API</a></p>
-</tldr>
 
-在本章中，你将探索一些特殊的 Kotlin 函数，它们可以让你的代码更加简洁、可读性更强。
-学习这些函数如何帮助你使用高效的设计模式，将你的项目提升到新的层次。
+本章介绍如何使用扩展函数简化代码，以及如何通过面向扩展的设计，让核心功能与可选功能各自独立。
 
 ## 扩展函数 {id=extension-functions}
 
-在软件开发中，你经常需要在不修改原始源代码的情况下改变程序的行为。
-例如，你可能希望为来自第三方库的某个类添加额外的功能。
+开发软件时，你可能需要在不改动源码的情况下为现有类增加功能。例如，这个类可能来自第三方库。
 
-你可以通过添加 *扩展函数* 来扩展一个类。调用扩展函数的方式与调用类的成员函数完全相同，都是使用点号 `.`。
+你可以为类定义 _扩展函数_。调用扩展函数时，和调用成员函数一样，使用点号 `.` 即可。
 
-在介绍扩展函数的完整语法之前，你需要先理解什么是 **接收者**。
-接收者是函数被调用的对象。换句话说，接收者就是信息所依附或共享的对象。
+要理解扩展函数的语法，先来认识**接收者**。你在哪个对象上调用函数，哪个对象就是这次调用的接收者。
 
 
-![An example of sender and receiver](receiver-highlight.png){width="500"}
+![发送者与接收者示例](receiver-highlight.png){width="500"}
 
-在这个示例中，`main()` 函数调用了 [`.first()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/first.html)
-函数，用于返回列表中的第一个元素。
-`.first()` 函数是 **在** `readOnlyShapes` 变量上调用的，因此 `readOnlyShapes` 变量就是接收者。
+在这个例子中，`main()` 函数调用 [`.first()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/first.html) 获取列表的第一个元素。由于调用写作 `readOnlyShapes.first()`，`readOnlyShapes` 引用的列表就是接收者。
 
-要创建一个扩展函数，需要先写出你想要扩展的类名，然后接一个 `.`，再写上你的函数名。
-接着补全函数声明的其余部分，包括它的参数和返回类型。
+声明扩展函数时，在 `fun` 后写出要扩展的类名，再写点号 `.` 和函数名。之后像声明普通函数一样写出参数列表、返回类型和函数体。
 
 例如：
 
@@ -48,7 +31,7 @@ fun main() {
     // <b>hello</b>
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-extension-function"}
+{kotlin-runnable="true" id="kotlin-tour-extension-function"}
 
 在这个示例中：
 
@@ -56,17 +39,15 @@ fun main() {
 * `bold` 是扩展函数的名称。
 * `.bold()` 扩展函数的返回类型是 `String`。
 * `"hello"` 是 `String` 的一个实例，作为接收者。
-* 接收者在函数体内部通过 [关键字](keyword-reference.md) `this` 来访问。
-* 使用了字符串模板（`$`）来访问 `this` 的值。
-* `.bold()` 扩展函数接收一个字符串，并将其包裹在 `<b>` HTML 元素中，以实现加粗文本效果。
+* 在函数体内，可以通过 [`this` 关键字](keyword-reference.md)访问接收者。
+* 字符串模板（`$`）将 `this` 的值插入字符串中。
+* `.bold()` 扩展函数用 HTML 的 `<b>` 元素包裹接收者字符串，使文本以粗体显示。
 
 ## 面向扩展的设计 {id=extension-oriented-design}
 
-你可以在任何地方定义 扩展函数，这使你能够创建 面向扩展的设计。
-这类设计将 核心功能 与 有用但非必需的特性 分离开来，从而让你的代码更易读、也更容易维护。
+扩展函数可以在类的外部定义。利用这一点，你可以采用**面向扩展的设计**，将核心功能与实用但非必需的功能分开，让代码更易读、更易维护。
 
-一个很好的例子是 Ktor 库中的 [`HttpClient`](https://api.ktor.io/ktor-client/ktor-client-core/io.ktor.client/-http-client/index.html)
-类，它用于执行 网络请求。它的核心功能集中在一个名为 `request()` 的函数中，该函数接收 发起一次 HTTP 请求 所需的全部信息：
+以 Ktor 库中负责发起网络请求的 [`HttpClient`](https://api.ktor.io/ktor-client-core/io.ktor.client/-http-client/index.html) 类为例。它的核心功能集中在 `request()` 函数中，该函数接收发起 HTTP 请求所需的全部信息：
 
 ```kotlin
 class HttpClient {
@@ -77,9 +58,7 @@ class HttpClient {
 ```
 {validate="false"}
 
-在实践中，最常见的 HTTP 请求是 GET 或 POST 请求。为这些常见使用场景提供更短的名称是很合理的。
-不过，它们并不需要编写新的网络代码，只是一次特定形式的 request 调用。
-换句话说，它们非常适合被定义为独立的 `.get()` 和 `.post()` 扩展函数：
+最常见的 HTTP 请求是 GET 和 POST。为这两种操作提供简短的调用方式会更方便。它们只是以特定方式调用 `request()`，无需编写新的网络通信代码，因此很适合分别定义为 `.get()` 和 `.post()` 扩展函数：
 
 ```kotlin
 fun HttpClient.get(url: String): HttpResponse = request("GET", url, emptyMap())
@@ -87,9 +66,7 @@ fun HttpClient.post(url: String): HttpResponse = request("POST", url, emptyMap()
 ```
 {validate="false"}
 
-这些 `.get()` 和 `.post()` 函数扩展了 `HttpClient` 类。
-由于它们是以 `HttpClient` 类的实例作为 接收者 来调用的，因此可以直接使用 `HttpClient` 类中的 `request()` 函数。
-你可以通过这些扩展函数，使用合适的 HTTP 方法来调用 `request()` 函数，从而简化代码并提升可读性：
+`.get()` 和 `.post()` 都扩展了 `HttpClient` 类。它们以 `HttpClient` 实例为接收者，因此可以直接调用该实例的 `request()` 函数，并传入对应的 HTTP 方法。这样，调用方的代码就简洁多了：
 
 ```kotlin
 class HttpClient {
@@ -114,19 +91,17 @@ fun main() {
 ```
 {validate="false"}
 
-这种 面向扩展 的方式在 Kotlin 的 [标准库](https://kotlinlang.org/api/latest/jvm/stdlib/) 以及其他库中被广泛使用。
-例如，`String` 类就提供了大量的 [扩展函数](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-string/#extension-functions)，
-用于帮助你更方便地处理字符串。
+Kotlin [标准库](https://kotlinlang.org/api/latest/jvm/stdlib/)和其他库广泛采用面向扩展的设计。例如，标准库为 `String` 类提供了大量[扩展函数](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-string/#extension-functions)，让字符串处理更加方便。
 
-有关 扩展函数 的更多信息，请参阅 [扩展](extensions.md)。
+详情请参阅[扩展](extensions.md)。
 
-## 练习 {id=practice}
+## 练习 {id=practice completion-point="true"}
 
-### 练习 1 {initial-collapse-state="collapsed" collapsible="true" id="extension-functions-exercise-1"}
+<deflist appearance="clear" collapsible="true" numbered="true">
+<def title="判断整数是否为正数" id="extension-functions-exercise-1">
 
-编写一个名为 `isPositive` 的扩展函数，它接收一个整数，并检查该整数是否为正数。
+为整数类型编写一个名为 `isPositive` 的扩展函数，检查接收者是否为正数。
 
-|---|---|
 ```kotlin
 fun Int.// 在这里编写你的代码
 
@@ -135,9 +110,8 @@ fun main() {
     // true
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-extension-functions-exercise-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/IsPositiveTest.kt" validate="false" id="kotlin-tour-extension-functions-exercise-1"}
 
-|---|---|
 ```kotlin
 fun Int.isPositive(): Boolean = this > 0
 
@@ -146,11 +120,12 @@ fun main() {
     // true
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-extension-functions-solution-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/IsPositiveTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-extension-functions-solution-1"}
 
-### 练习 2 {initial-collapse-state="collapsed" collapsible="true" id="extension-functions-exercise-2"}
+</def>
+<def title="将字符串转换为小写" id="extension-functions-exercise-2">
 
-编写一个名为 `toLowercaseString` 的扩展函数，它接收一个字符串并返回其小写形式。
+为字符串编写一个名为 `toLowercaseString` 的扩展函数，返回接收者的小写形式。
 
 <deflist collapsible="true">
     <def title="提示">
@@ -159,7 +134,6 @@ fun main() {
     </def>
 </deflist>
 
-|---|---|
 ```kotlin
 fun // 在这里编写你的代码
 
@@ -168,9 +142,8 @@ fun main() {
     // hello world!
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-extension-functions-exercise-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/ToLowercaseStringTest.kt" validate="false" id="kotlin-tour-extension-functions-exercise-2"}
 
-|---|---|
 ```kotlin
 fun String.toLowercaseString(): String = this.lowercase()
 
@@ -179,8 +152,18 @@ fun main() {
     // hello world!
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="示例解决方案" id="kotlin-tour-extension-functions-solution-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/ToLowercaseStringTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-extension-functions-solution-2"}
 
-## 下一步 {id=next-step}
+</def>
+</deflist>
 
-[中级：作用域函数](kotlin-tour-intermediate-scope-functions.md)
+<seealso></seealso>
+
+<list columns="2" id="tour-nav">
+  <li>
+    <a as="button" href="kotlin-tour-null-safety.md" mode="outline" icon="arrow-left" icon-position="left">上一步</a>
+  </li>
+  <li>
+    <a as="button" href="kotlin-tour-intermediate-scope-functions.md" mode="classic" icon="arrow-right" icon-position="right">下一步</a>
+  </li>
+</list>

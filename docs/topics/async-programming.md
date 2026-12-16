@@ -1,156 +1,1448 @@
-[//]: # (title: 异步编程技术)
+[//]: # (title: 异步控制流与挂起函数)
 
-几十年来，作为开发者，我们一直面临一个需要解决的问题——如何防止我们的应用程序发生阻塞。
-无论我们是在开发桌面、移动还是服务器端应用程序，我们都希望避免让用户等待，或者更糟的是，造成瓶颈，限制了应用程序的扩展。
+如果应用必须等一个操作完成才能处理其他工作，就可能失去响应。
 
-有许多方法可以解决这个问题，包括：
+在 JVM 上，代码在线程中运行。如果负责处理事件的线程必须等待某个操作完成，等待期间就无法处理其他工作。使线程等待的操作称为_阻塞操作_。
 
-* [线程](#threading)
-* [回调](#callbacks)
-* [Futures、promises 和其他](#futures-promises-and-others)
-* [响应式扩展](#reactive-extensions)
-* [协程](#coroutines)
+为了保持响应，应用需要让互不依赖的工作在某项操作进行期间继续执行。_异步控制流_决定哪些工作可以继续，哪些必须等到该操作结束。
 
-在解释什么是协程之前，我们先简要回顾一下其他一些解决方案。
+> 下文以一个小型[提醒应用](https://github.com/kotlin-hands-on/suspending-functions-intro)为例，介绍管理异步控制流的不同方法，以及挂起函数如何简化异步控制流的表达。
+>
+> 这些实现仅供教学使用，不适合直接用于生产环境。
+> 要学习如何用 Kotlin 编写适用于生产环境的异步代码，请参阅[协程基础](coroutines-basics.md)。
+>
+{style="note"}
 
-## 线程 {id=threading}
+## 并发计算 {id=concurrent-computations}
 
-线程无疑是避免应用程序阻塞最为人熟知的方法。
+最简单的异步控制流是并发执行两个操作。如果一个操作可以在另一个操作完成前开始，这两个操作就可以并发执行。
+
+JVM 应用启动时，JVM 在_主线程_上调用 `main()` 函数。你可以使用 [`Thread`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html) 类在另一个线程上启动一项操作，同时让主线程继续运行其他代码。
+
+在提醒应用的 [`src/main/kotlin/Example1.kt`](https://github.com/kotlin-hands-on/suspending-functions-intro/blob/main/src/main/kotlin/Example1.kt) 中，每个提醒都会启动一个新线程，主线程则继续处理用户输入：
 
 ```kotlin
-fun postItem(item: Item) {
-    val token = preparePost()
-    val post = submitPost(token, item)
-    processPost(post)
+// Starts a new thread that waits for the specified duration before printing the reminder
+fun scheduleReminder(remindIn: Duration, reminderText: List<String>) {
+    Thread {
+        // Waits for the specified duration on a separate thread
+        Thread.sleep(remindIn.inWholeMilliseconds)
+
+        println(/* reminder text */)
+    }.apply {
+        // Keeps the JVM running until the reminder thread finishes
+        isDaemon = false
+
+        // Starts the thread
+        start()
+    }
 }
 
-fun preparePost(): Token {
-    // 发起请求，从而阻塞主线程
-    return token
+fun main() {
+    while (true) {
+        // The main thread continues accepting commands
+        println("Please enter your input:")
+        val input = readlnOrNull() ?: return
+
+        when (/* parsed command */) {
+            "remind" -> {
+                // The reminder starts on a new thread
+                scheduleReminder(remindInParsed, command)
+            }
+        }
+    }
 }
 ```
 
-假设上面的代码中 `preparePost` 是一个耗时的过程，因此会阻塞用户界面。
-我们可以将其启动在一个单独的线程中。这样就可以避免阻塞 UI。这是一种非常常见的技术，但也有一系列的缺点：
+在这个例子中，等待提醒触发时，你仍然可以与应用交互。[`start()`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html#start()) 方法启动各个提醒线程，将 `isDaemon` 属性设为 `false` 可以让 JVM 一直运行到所有提醒线程都结束。提醒触发时，提醒线程会将文本打印到主线程也在使用的控制台。
 
-* 线程并不低廉。线程需要上下文切换，代价较高。
-* 线程不是无限的。可以启动的线程数量受限于底层操作系统。在服务器端应用程序中，这可能会导致重大瓶颈。
-* 线程并不总是可用的。有些平台，如 JavaScript，甚至不支持线程。
-* 线程并不容易。调试线程和避免竞态条件是多线程编程中常见的问题。 
+应用还提供了 `fun_animation` 命令，用于在主线程上依次打印动画的各帧：
+
+```kotlin
+"fun_animation" -> {
+    for (frame in funAnimationFrames) {
+        // The main thread prints each animation frame
+        println(frame)
+
+        // The main thread waits 200 milliseconds before printing the next frame
+        Thread.sleep(200)
+    }
+}
+```
+
+提醒与动画并发运行，因此打印动画的过程中也可能触发提醒。这样，提醒文本就可能出现在动画中间：
+
+```none
+==============================
+
+
+
+
+       _---_
+*** REMINDER (SCHEDULED 2m AGO): Turn off the stove! ***
+     / o o o \
+    <=========>
+     /       \
+    /         \
+   /           \
+
+
+==============================
+```
+
+这种交错输出暴露了并发访问共享资源时的一个问题：即使各项操作能独立运行，它们仍可能互相干扰。
+
+在实际应用中，并发操作更新共享状态时也可能出现类似问题。例如，一个操作重新计算 UI 布局，另一个操作更改显示内容。如果缺乏协调，最终结果可能取决于哪个操作先完成，导致 UI 状态不一致。这种结果取决于执行时序、难以预测的现象称为_竞态条件_。
+
+以下是这一版提醒应用的完整实现：
+
+```kotlin
+import kotlin.time.Clock
+import kotlin.time.Duration
+
+fun scheduleReminder(remindIn: Duration, reminderText: List<String>) {
+    Thread {
+        Thread.sleep(remindIn.inWholeMilliseconds)
+        println(buildString {
+            append("*** REMINDER (SCHEDULED $remindIn AGO)")
+            if (reminderText.isNotEmpty()) {
+                append(": ")
+                for (word in reminderText) {
+                    append(word)
+                    append(' ')
+                }
+            } else {
+                append(' ')
+            }
+            append("***")
+        })
+    }.apply {
+        isDaemon = false
+        start()
+    }
+}
+
+fun main() {
+    while (true) {
+        println("Please enter your input:")
+        val input = readlnOrNull() ?: return
+        val command = input
+            .trim().split("\\s".toRegex())
+            .toMutableList()
+        val operation = command.removeFirstOrNull() ?: continue
+        when (val operationInLowerCase = operation.lowercase()) {
+            "remind" -> {
+                val remindIn = command.removeFirstOrNull()
+                val remindInParsed = remindIn?.let(Duration::parseOrNull)
+                if (remindInParsed == null) {
+                    println(buildString {
+                        append("The 'remind' command requires a 'Duration' argument")
+                        if (remindIn != null) {
+                            append(", got '$remindIn'")
+                        }
+                    })
+                    println()
+                    printRemindSyntax()
+                } else {
+                    scheduleReminder(remindInParsed, command)
+                    println("Scheduled a reminder in $remindInParsed")
+                    println("    (fires at ${Clock.System.now() + remindInParsed})")
+                }
+            }
+            "help" -> printHelp()
+            "fun_animation" -> {
+                for (frame in funAnimationFrames) {
+                    println(frame)
+                    Thread.sleep(200) // 200 milliseconds
+                }
+            }
+            "quit" -> break
+            else -> {
+                println("Unknown command '$operationInLowerCase'")
+                println()
+                printHelp()
+            }
+        }
+    }
+    println("All done! The program will exit once all pending reminders fire.")
+}
+
+private fun printHelp() {
+    println("Usage:")
+    printRemindSyntax()
+    printFunAnimationSyntax()
+    printHelpSyntax()
+    printQuitSyntax()
+    println()
+}
+
+private fun printRemindSyntax() {
+    println("remind duration [message] - remind about something")
+    println("\texample: remind 10m Turn off stove")
+}
+
+private fun printFunAnimationSyntax() {
+    println("fun_animation - show a fun animation to pass the time")
+}
+
+private fun printHelpSyntax() {
+    println("help - show a list of available commands")
+}
+
+private fun printQuitSyntax() {
+    println("quit - exit this program")
+}
+
+private val funAnimationFrames = (
+    "#       _---_#     / o o o \\#    <=========>####       o#    " +
+    "  /|\\#      / \\#~@##       _---_#     / o o o \\#    <=======" +
+    "==>###       o#      /|\\#      / \\#~@###       _---_#     / " +
+    "o o o \\#    <=========>##       o#      /|\\#      / \\#~@## " +
+    "      _---_#     / o o o \\#    <=========>#     /       \\# " +
+    "   /         \\#   /    o      \\#       /|\\#       / \\#~@## " +
+    "      _---_#     / o o o \\#    <=========>#     /       \\# " +
+    "   /   o     \\#   /   /|\\     \\#       / \\##~@##       _---" +
+    "_#     / o o o \\#    <=========>#     /  o    \\#    /  /|\\" +
+    "    \\#   /   / \\     \\###~@##       _---_#     / o o o \\#  " +
+    "  <=========>#     /       \\#    /         \\#   /          " +
+    " \\###~@##       _---_#     / - - - \\#    <=========>######~" +
+    "@#       _---_#     / - - - \\#    <=========>#       * * *#" +
+    "#####~@       * * *#         *#########~"
+).replace("~", "==============================")
+    .replace("#", "\n")
+    .split("@")
+```
+{collapsible="true" collapsed-title="完整的 Example1.kt 文件"}
+
+## 使用 Actor 协调共享资源的访问 {id=actor-based-shared-resource-coordination}
+
+并发操作使用同一资源时，需要协调各自的访问方式。
+
+一种方法是采用 _Actor 模型_，让单个组件控制对共享资源的访问，每次只处理一个请求。如果组件正在处理请求，新请求就在队列中等待。
+
+> 许多 UI 框架采用类似的方式，使用专门的 _UI 线程_。
+> UI 线程逐个处理更新 UI 元素的请求。
+>
+{style="tip"}
+
+在 [`src/main/kotlin/Example2.kt`](https://github.com/kotlin-hands-on/suspending-functions-intro/blob/main/src/main/kotlin/Example2.kt) 中，提醒应用使用 `SimpleActor` 类协调对控制台的访问。Actor 在专用线程上按照收到请求的顺序逐一执行：
+
+```kotlin
+// Coordinates access to a shared resource by processing requests one at a time
+class SimpleActor {
+    private val requests = mutableListOf<() -> Unit>()
+
+    init {
+        Thread {
+            while (true) {
+                // Gets the next request from the queue when available
+                val request = /* ... */
+
+                // Executes one request at a time
+                request()
+            }
+        }.apply {
+            // Allows the JVM to exit while the actor thread is still running
+            isDaemon = true
+
+            // Starts the actor thread
+            start()
+        }
+    }
+
+    fun sendRequest(request: () -> Unit) {
+        // Adds the request to the queue
+        /* ... */
+    }
+}
+```
+
+各项操作统一向同一个 Actor 发送请求，无需再直接调用 `println()`。例如，提醒在指定的等待时间结束后，将输出请求发送给 Actor：
+
+```kotlin
+fun scheduleReminder(
+    printlnActor: SimpleActor,
+    remindIn: Duration,
+    reminderText: List<String>
+) {
+    Thread {
+        Thread.sleep(remindIn.inWholeMilliseconds)
+
+        val stringToPrint = /* Creates the reminder text */
+
+        // Sends the reminder output to the actor
+        printlnActor.sendRequest {
+            println(stringToPrint)
+        }
+    }.apply {
+        isDaemon = false
+        start()
+    }
+}
+```
+
+`fun_animation` 命令也把输出交给 Actor，并将所有动画帧合并到一个请求中：
+
+```kotlin
+// Sends the animation output to the actor as a single request
+"fun_animation" -> printlnActor.sendRequest {
+    for (frame in funAnimationFrames) {
+        println(frame)
+        Thread.sleep(200)
+    }
+}
+```
+
+这里，`sendRequest()` 函数向 Actor 提交请求后立即返回，无需等待请求处理完毕。
+
+Actor 每次只处理一个请求。如果在处理其他请求时触发了提醒，提醒的打印请求就会在队列中等待，直到当前请求处理完毕。这样可以避免输出交错，提醒文本就不会再出现在动画中间。
+
+不过，Actor 只能协调自己处理的请求，无法决定主线程何时继续执行。即使 Actor 还在处理先前的请求，主线程也能继续接收用户输入。如果主线程的后续工作依赖该请求的完成，这就成了问题。
+
+以下是这一版提醒应用的完整实现：
+
+```kotlin
+import kotlin.time.Clock
+import kotlin.time.Duration
+
+@Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+class SimpleActor {
+    private val requests = mutableListOf<() -> Unit>()
+
+    init {
+        Thread {
+            while (true) {
+                val request = synchronized(requests) {
+                    val request = requests.removeFirstOrNull()
+                    if (request == null) {
+                        (requests as Object).wait()
+                        continue
+                    }
+                    request
+                }
+                request()
+            }
+        }.apply {
+            isDaemon = true
+            start()
+        }
+    }
+
+    /**
+     * Sends a request that will execute on the thread of this actor.
+     *
+     * Requests to any given actor execute one-by-one,
+     * never in parallel.
+     */
+    fun sendRequest(
+        request: () -> Unit,
+    ) {
+        synchronized(requests) {
+            requests.add(request)
+            (requests as Object).notify()
+        }
+    }
+}
+
+fun scheduleReminder(
+    printlnActor: SimpleActor,
+    remindIn: Duration,
+    reminderText: List<String>
+) {
+    Thread {
+        Thread.sleep(remindIn.inWholeMilliseconds)
+        val stringToPrint = buildString {
+            append("*** REMINDER (SCHEDULED $remindIn AGO)")
+            if (reminderText.isNotEmpty()) {
+                append(": ")
+                for (word in reminderText) {
+                    append(word)
+                    append(' ')
+                }
+            } else {
+                append(' ')
+            }
+            append("***")
+        }
+        printlnActor.sendRequest {
+            println(stringToPrint)
+        }
+    }.apply {
+        isDaemon = false
+        start()
+    }
+}
+
+fun main() {
+    val printlnActor = SimpleActor()
+    while (true) {
+        printlnActor.sendRequest {
+            println("Please enter your input:")
+        }
+        val input = readlnOrNull() ?: return
+        val command = input
+            .trim().split("\\s".toRegex())
+            .toMutableList()
+        val operation = command.removeFirstOrNull() ?: continue
+        when (val operationInLowerCase = operation.lowercase()) {
+            "remind" -> {
+                val remindIn = command.removeFirstOrNull()
+                val remindInParsed = remindIn?.let(Duration::parseOrNull)
+                if (remindInParsed == null) {
+                    printlnActor.sendRequest {
+                        println(buildString {
+                            append("The 'remind' command requires a 'Duration' argument")
+                            if (remindIn != null) {
+                                append(", got '$remindIn'")
+                            }
+                        })
+                        println()
+                        printRemindSyntax()
+                    }
+                } else {
+                    scheduleReminder(printlnActor, remindInParsed, command)
+                    printlnActor.sendRequest {
+                        println("Scheduled a reminder in $remindInParsed")
+                        println("    (fires at ${Clock.System.now() + remindInParsed})")
+                    }
+                }
+            }
+            "help" -> printlnActor.sendRequest {
+                printHelp()
+            }
+            "fun_animation" -> printlnActor.sendRequest {
+                for (frame in funAnimationFrames) {
+                    println(frame)
+                    Thread.sleep(200) // 200 milliseconds
+                }
+            }
+            "quit" -> break
+            else -> printlnActor.sendRequest {
+                println("Unknown command '$operationInLowerCase'")
+                println()
+                printHelp()
+            }
+        }
+    }
+    printlnActor.sendRequest {
+        println("All done! The program will exit once all pending reminders fire.")
+    }
+}
+
+private fun printHelp() {
+    println("Usage:")
+    printRemindSyntax()
+    printFunAnimationSyntax()
+    printHelpSyntax()
+    printQuitSyntax()
+    println()
+}
+
+private fun printRemindSyntax() {
+    println("remind duration [message] - remind about something")
+    println("\texample: remind 10m Turn off stove")
+}
+
+private fun printFunAnimationSyntax() {
+    println("fun_animation - show a fun animation to pass the time")
+}
+
+private fun printHelpSyntax() {
+    println("help - show a list of available commands")
+}
+
+private fun printQuitSyntax() {
+    println("quit - exit this program")
+}
+
+private val funAnimationFrames = (
+    "#       _---_#     / o o o \\#    <=========>####       o#    " +
+    "  /|\\#      / \\#~@##       _---_#     / o o o \\#    <=======" +
+    "==>###       o#      /|\\#      / \\#~@###       _---_#     / " +
+    "o o o \\#    <=========>##       o#      /|\\#      / \\#~@## " +
+    "      _---_#     / o o o \\#    <=========>#     /       \\# " +
+    "   /         \\#   /    o      \\#       /|\\#       / \\#~@## " +
+    "      _---_#     / o o o \\#    <=========>#     /       \\# " +
+    "   /   o     \\#   /   /|\\     \\#       / \\##~@##       _---" +
+    "_#     / o o o \\#    <=========>#     /  o    \\#    /  /|\\" +
+    "    \\#   /   / \\     \\###~@##       _---_#     / o o o \\#  " +
+    "  <=========>#     /       \\#    /         \\#   /          " +
+    " \\###~@##       _---_#     / - - - \\#    <=========>######~" +
+    "@#       _---_#     / - - - \\#    <=========>#       * * *#" +
+    "#####~@       * * *#         *#########~"
+).replace("~", "==============================")
+    .replace("#", "\n")
+    .split("@")
+```
+{collapsible="true" collapsed-title="完整的 Example2.kt 文件"}
 
 ## 回调 {id=callbacks}
 
-使用回调，思想是将一个函数作为参数传递给另一个函数，并在进程完成后调用它。
+如果某项工作必须等异步操作完成后才能开始，应用就需要控制后续工作的执行时机。你可以把后续工作写在_回调_中。回调是传给另一个函数的函数，供后者在满足指定条件（例如某项操作完成）时调用。
+
+在 [`src/main/kotlin/Example3.kt`](https://github.com/kotlin-hands-on/suspending-functions-intro/blob/main/src/main/kotlin/Example3.kt) 中，提醒应用通过回调确保动画结束后才恢复处理用户输入。为此，示例添加了第二个 `SimpleActor`，专门处理用户输入：
 
 ```kotlin
-fun postItem(item: Item) {
-    preparePostAsync { token -> 
-        submitPostAsync(token, item) { post -> 
-            processPost(post)
+fun main() {
+    val printlnActor = SimpleActor()
+    val userInputActor = SimpleActor()
+
+    // Passes a callback that starts processing user input
+    userInputActor.sendRequest {
+        processUserInput(
+            printlnActor,
+            userInputActor,
+            // Runs after input processing stops
+            doLast = {
+                printlnActor.sendRequest {
+                    println("All done! The program will exit once all pending reminders fire.")
+                }
+            }
+        )
+    }
+
+    // Keeps the main thread running until the application can terminate
+    while (!shouldTerminate.load()) {
+        Thread.sleep(100)
+    }
+}
+```
+
+`userInputActor` 在自己的专用线程上调用 `processUserInput()`。与[使用 Actor 协调共享资源的访问](#actor-based-shared-resource-coordination)一节中的 `while` 循环不同，每次调用 `processUserInput()` 都只读取并处理一条命令。
+
+处理完 `remind`、`help` 或无法识别的命令后，函数会再向 `userInputActor` 发送一个请求：
+
+```kotlin
+fun processUserInput(
+    printlnActor: SimpleActor,
+    userInputActor: SimpleActor,
+    doLast: () -> Unit
+) {
+    // Processes the current command
+    /* ... */
+
+    // Schedules processing of the next command
+    userInputActor.sendRequest {
+        processUserInput(printlnActor, userInputActor, doLast)
+    }
+}
+```
+
+`userInputActor` 会将回调加入队列，等当前的 `processUserInput()` 调用返回后，再处理下一个请求。这就启动了新一轮输入处理，类似于开始循环的下一次迭代。
+
+对于 `fun_animation` 命令，应用会将下一次输入请求推迟到动画结束后。发送给 `printlnActor` 的请求会先打印所有动画帧，然后才请求处理下一条命令：
+
+```kotlin
+"fun_animation" -> {
+    // Sends a request to print the animation
+    printlnActor.sendRequest {
+        for (frame in funAnimationFrames) {
+            println(frame)
+            Thread.sleep(200)
+        }
+
+        // Passes a callback that processes the next command
+        // after the animation finishes
+        userInputActor.sendRequest {
+            processUserInput(printlnActor, userInputActor, doLast)
+        }
+    }
+
+    // Prevents processUserInput() from scheduling another input request
+    // before the animation finishes
+    return
+}
+```
+
+对于 `quit` 命令，函数会调用 `doLast` 回调，不再安排新的输入请求：
+
+```kotlin
+"quit" -> {
+    // Invokes the callback that runs after input processing stops
+    doLast()
+    return
+}
+```
+
+使用回调时，每条执行路径都必须显式安排后续工作。应用需要选择直接安排下一次输入处理、启动一个在结束后安排输入处理的异步操作，或调用最后的回调。
+
+随着控制流变得复杂，漏掉某个操作、重复执行某个操作或在错误的路径上执行它，都可能改变应用的行为。这使代码更难维护，也更容易出错。
+
+以下是这一版提醒应用的完整实现：
+
+```kotlin
+@file:OptIn(kotlin.concurrent.atomics.ExperimentalAtomicApi::class)
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.time.Clock
+import kotlin.time.Duration
+
+@Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+class SimpleActor {
+    private val requests = mutableListOf<() -> Unit>()
+
+    init {
+        Thread {
+            while (true) {
+                val request = synchronized(requests) {
+                    val request = requests.removeFirstOrNull()
+                    if (request == null) {
+                        (requests as Object).wait()
+                        continue
+                    }
+                    request
+                }
+                request()
+            }
+        }.apply {
+            isDaemon = true
+            start()
+        }
+    }
+
+    /**
+     * Sends a request that will execute on the thread of this actor.
+     *
+     * Requests to any given actor execute one-by-one,
+     * never in parallel.
+     */
+    fun sendRequest(
+        request: () -> Unit,
+    ) {
+        synchronized(requests) {
+            requests.add(request)
+            (requests as Object).notify()
         }
     }
 }
 
-fun preparePostAsync(callback: (Token) -> Unit) {
-    // 发起请求并立即返回
-    // 安排稍后调用回调
-}
-```
-
-这从原则上看是一个更优雅的解决方案，但同样也存在一些问题：
-
-- 嵌套回调的复杂性。通常被用作回调的方法，最终往往也需要自己的回调。这会导致一连串嵌套的回调，从而形成难以理解的代码。这种模式通常被称为回调地狱（callback hell），或称为
-[厄运金字塔](https://en.wikipedia.org/wiki/Pyramid_of_doom_(programming))，因为这些深度嵌套的回调所产生的缩进呈现出三角形结构。
-- 错误处理变得复杂。嵌套模型使得错误处理和错误传播变得更加复杂。 
-
-在事件循环架构中，如 JavaScript，回调非常常见。然而，即便在这种情况下，人们也越来越倾向于使用其他方法，如 promises 或 响应式编程。
-
-## Future、Promise 和 其他 {id=futures-promises-and-others}
-
-Futures 或 Promises（具体术语可能依编程语言或平台而异）背后的理念是，当我们发起一次调用时，
-我们会被“承诺”这个调用在某个时刻会返回一个 `Promise` 对象，我们随后就可以对这个对象进行操作。
-
-```kotlin
-fun postItem(item: Item) {
-    preparePostAsync() 
-        .thenCompose { token -> 
-            submitPostAsync(token, item)
+fun scheduleReminder(
+    printlnActor: SimpleActor,
+    remindIn: Duration,
+    reminderText: List<String>
+) {
+    Thread {
+        Thread.sleep(remindIn.inWholeMilliseconds)
+        val stringToPrint = buildString {
+            append("*** REMINDER (SCHEDULED $remindIn AGO)")
+            if (reminderText.isNotEmpty()) {
+                append(": ")
+                for (word in reminderText) {
+                    append(word)
+                    append(' ')
+                }
+            } else {
+                append(' ')
+            }
+            append("***")
         }
-        .thenAccept { post -> 
-            processPost(post)
+        printlnActor.sendRequest {
+            println(stringToPrint)
         }
-         
-}
-
-fun preparePostAsync(): Promise<Token> {
-    // 发起请求并返回一个稍后完成的 promise
-    return promise 
-}
-```
-
-这种方法需要在编程方式上做一系列的改变，特别是：
-
-* 不同的编程模型。类似于回调，编程模型从一个自上而下的命令式方法转向一个由链式调用组成的组合模型。
-在这个模型中，传统的程序结构，如循环、异常处理等，通常已经无效。
-* 不同的 API。通常需要学习一个全新的 API，如 `thenCompose` 或 `thenAccept`，这些用法或写法在不同的平台之间可能有一定的差异。
-* 特定的返回类型。返回类型从我们需要的实际数据转向一个新的类型 `Promise`，需要进行内省。
-* 错误处理可能变得复杂。错误的传播和链式调用通常不会很直观。
-
-## 响应式扩展 {id=reactive-extensions}
-
-响应式扩展（Rx）由 [Erik Meijer](https://en.wikipedia.org/wiki/Erik_Meijer_(computer_scientist)) 引入到 C# 中。
-尽管它在 .NET 平台上确实使用过，但直到 Netflix 将其移植到 Java 并命名为 RxJava 后，它才真正获得了主流的接受。
-从那时起，许多平台都提供了 Rx 的移植版，包括 JavaScript（RxJS）。
-
-Rx 背后的理念是转向所谓的 `可观察流`，在这种模型中，我们将数据视为流（无限量的数据），这些流可以被观察。
-从实际应用来看，Rx 实质上是带有一系列扩展的 [观察者模式](https://en.wikipedia.org/wiki/Observer_pattern)，这些扩展允许我们对数据进行操作。
-
-在方法上，它与 Future 类似，但可以将 Future 视为返回一个离散的元素，而 Rx 返回一个流。
-然而，与之前的方法类似，它也引入了一种全新的编程模型思维方式，如下名言：
-
-    "一切都是流，且可以被观察"
-    
-这意味着在解决问题时采用不同的方法，与我们在编写同步代码时的习惯有明显的变化。
-与 Future 相比的一个好处是，由于它被移植到许多平台，我们通常可以在使用 C#、Java、JavaScript 或任何其他支持 Rx 的语言时找到一致的 API 体验。
-
-此外，Rx 也引入了一种更友好的错误处理方式。
-
-## 协程 {id=coroutines}
-
-Kotlin 处理异步代码的方法是使用协程，协程的核心理念是可挂起的计算，即函数可以在某个时间点挂起执行，并在之后某个时间点恢复。
-
-然而，协程有一个优势，对于开发者而言，编写非阻塞代码与编写阻塞代码几乎没有区别。
-编程模型本身并没有发生什么改变。
-
-例如，以下代码：
-
-```kotlin
-fun postItem(item: Item) {
-    launch {
-        val token = preparePost()
-        val post = submitPost(token, item)
-        processPost(post)
+    }.apply {
+        isDaemon = false
+        start()
     }
 }
 
-suspend fun preparePost(): Token {
-    // 发起请求并挂起协程
-    return suspendCoroutine { /* ... */ } 
+val shouldTerminate = AtomicBoolean(false)
+
+fun processUserInput(
+    printlnActor: SimpleActor,
+    userInputActor: SimpleActor,
+    doLast: () -> Unit
+) {
+    printlnActor.sendRequest {
+        println("Please enter your input:")
+    }
+    val input = readlnOrNull() ?: return
+    val command = input
+        .trim().split("\\s".toRegex())
+        .toMutableList()
+    val operation = command.removeFirstOrNull()
+    if (operation == null) {
+        /* We emulate the `continue` from the earlier versions */
+        userInputActor.sendRequest {
+            processUserInput(printlnActor, userInputActor, doLast)
+        }
+        return
+    }
+    when (val operationInLowerCase = operation.lowercase()) {
+        "remind" -> {
+            val remindIn = command.removeFirstOrNull()
+            val remindInParsed = remindIn?.let(Duration::parseOrNull)
+            if (remindInParsed == null) {
+                printlnActor.sendRequest {
+                    println(buildString {
+                        append("The 'remind' command requires a 'Duration' argument")
+                        if (remindIn != null) {
+                            append(", got '$remindIn'")
+                        }
+                    })
+                    println()
+                    printRemindSyntax()
+                }
+            } else {
+                scheduleReminder(printlnActor, remindInParsed, command)
+                printlnActor.sendRequest {
+                    println("Scheduled a reminder in $remindInParsed")
+                    println("    (fires at ${Clock.System.now() + remindInParsed})")
+                }
+            }
+        }
+        "help" -> printlnActor.sendRequest {
+            printHelp()
+        }
+        "fun_animation" -> {
+            printlnActor.sendRequest {
+                for (frame in funAnimationFrames) {
+                    println(frame)
+                    Thread.sleep(200) // 200 milliseconds
+                }
+                userInputActor.sendRequest {
+                    processUserInput(printlnActor, userInputActor, doLast)
+                }
+            }
+            /* We don't need to reschedule reading user input, because the
+            println actor will do that on its own once it finishes. */
+            return
+        }
+        "quit" -> {
+            /* We emulate the `break` from the earlier versions by exiting the
+            current iteration without rescheduling a new one, instead scheduling
+            the code that comes *after* the loop. */
+            doLast()
+            return
+        }
+        else -> printlnActor.sendRequest {
+            println("Unknown command '$operationInLowerCase'")
+            println()
+            printHelp()
+        }
+    }
+    // Scheduling the next iteration of the loop
+    userInputActor.sendRequest {
+        processUserInput(printlnActor, userInputActor, doLast)
+    }
+}
+
+fun main() {
+    val printlnActor = SimpleActor()
+    val userInputActor = SimpleActor()
+    userInputActor.sendRequest {
+        processUserInput(printlnActor, userInputActor, doLast = {
+            printlnActor.sendRequest {
+                println("All done! The program will exit once all pending reminders fire.")
+                // Allow the main thread to exit
+                shouldTerminate.store(true)
+            }
+        })
+    }
+    // Keep the program alive: if we simply exit the main thread,
+    // everything will terminate.
+    while (!shouldTerminate.load()) {
+        Thread.sleep(100)
+    }
+}
+
+private fun printHelp() {
+    println("Usage:")
+    printRemindSyntax()
+    printFunAnimationSyntax()
+    printHelpSyntax()
+    printQuitSyntax()
+    println()
+}
+
+private fun printRemindSyntax() {
+    println("remind duration [message] - remind about something")
+    println("\texample: remind 10m Turn off stove")
+}
+
+private fun printFunAnimationSyntax() {
+    println("fun_animation - show a fun animation to pass the time")
+}
+
+private fun printHelpSyntax() {
+    println("help - show a list of available commands")
+}
+
+private fun printQuitSyntax() {
+    println("quit - exit this program")
+}
+
+private val funAnimationFrames = (
+    "#       _---_#     / o o o \\#    <=========>####       o#    " +
+    "  /|\\#      / \\#~@##       _---_#     / o o o \\#    <=======" +
+    "==>###       o#      /|\\#      / \\#~@###       _---_#     / " +
+    "o o o \\#    <=========>##       o#      /|\\#      / \\#~@## " +
+    "      _---_#     / o o o \\#    <=========>#     /       \\# " +
+    "   /         \\#   /    o      \\#       /|\\#       / \\#~@## " +
+    "      _---_#     / o o o \\#    <=========>#     /       \\# " +
+    "   /   o     \\#   /   /|\\     \\#       / \\##~@##       _---" +
+    "_#     / o o o \\#    <=========>#     /  o    \\#    /  /|\\" +
+    "    \\#   /   / \\     \\###~@##       _---_#     / o o o \\#  " +
+    "  <=========>#     /       \\#    /         \\#   /          " +
+    " \\###~@##       _---_#     / - - - \\#    <=========>######~" +
+    "@#       _---_#     / - - - \\#    <=========>#       * * *#" +
+    "#####~@       * * *#         *#########~"
+).replace("~", "==============================")
+    .replace("#", "\n")
+    .split("@")
+```
+{collapsible="true" collapsed-title="完整的 Example3.kt 文件"}
+
+## 控制流抽象 {id=control-flow-abstractions}
+
+为了让基于回调的控制流更容易理解，可以把重复的调度逻辑提取到辅助函数中，让这些函数表示循环等熟悉的控制流结构。
+
+在 [`src/main/kotlin/Example4.kt`](https://github.com/kotlin-hands-on/suspending-functions-intro/blob/main/src/main/kotlin/Example4.kt) 中，提醒应用使用 `runInfiniteLoop()` 函数异步处理用户输入。每次循环迭代都会返回一个 `LoopIterationResult` 枚举值，决定循环是继续、退出，还是等待异步操作完成后再恢复：
+
+```kotlin
+enum class LoopIterationResult {
+    BREAK,
+    CONTINUE,
+    WILL_BE_RESUMED_ASYNCHRONOUSLY
 }
 ```
 
-这段代码将在不阻塞主线程的情况下启动一个长期运行的操作。
-`preparePost` 是所谓的 `挂起函数`，因此在其前面有 `suspend` 关键字。
-这意味着如前所述，该函数会先开始执行，然后暂停执行，并在某个时间点又恢复执行。
+`runInfiniteLoop()` 函数处理每次迭代的结果，并在需要时安排下一次迭代：
 
-* 函数签名保持完全不变。唯一的区别是添加了 `suspend` 关键字。但返回类型仍然是我们希望返回的类型。
-* 代码仍然以编写同步代码的方式编写，自上而下，不需要任何特殊的语法，除了调用一个名为 `launch` 的函数，它本质上启动协程（在其他教程中会介绍）。
-* 编程模型和 API 保持不变。我们可以继续使用循环、异常处理等，无需学习一整套新的 API。
-* 它是平台无关的。无论我们是针对 JVM、JavaScript 还是其他平台，所编写的代码都是相同的。在后台，编译器负责将其适配到每个平台。
+```kotlin
+// Runs the input-processing loop asynchronously
+fun runInfiniteLoop(
+    schedule: (RequestType) -> Unit,
+    iteration: (scheduleNextIteration: () -> Unit) -> LoopIterationResult,
+    actionOnLoopExit: () -> Unit,
+) {
+    fun helper() {
+        when (iteration { schedule(::helper) }) {
+            LoopIterationResult.BREAK -> {
+                // Runs the action that follows the loop
+                actionOnLoopExit()
+            }
 
-协程并不是一个新概念，更不是 Kotlin 发明的。它们已经存在了几十年，并在其他一些编程语言中（如 Go）很受欢迎。
-值得注意的是，Kotlin 中的协程实现方式是将大部分功能委托给库。
-实际上，除了 `suspend` 关键字外，语言中没有添加其他关键字。
-这与 C# 等语言有所不同，C# 的语法中有 `async` 和 `await`。在 Kotlin 中，这些只是库函数。
+            LoopIterationResult.CONTINUE -> {
+                // Schedules the next loop iteration
+                schedule(::helper)
+            }
 
-有关更多信息，请参见 [协程参考](coroutines-overview.md)。
+            LoopIterationResult.WILL_BE_RESUMED_ASYNCHRONOUSLY -> {
+                // Another operation schedules the next iteration
+            }
+        }
+    }
+
+    // Schedules the first loop iteration
+    schedule(::helper)
+}
+```
+
+提醒应用将处理输入的逻辑传给 `runInfiniteLoop()`。如果当前执行路径允许立即继续，迭代就返回 `CONTINUE`，效果类似于在循环中使用 `continue`：
+
+```kotlin
+val operation = command.removeFirstOrNull()
+    ?: return@iteration LoopIterationResult.CONTINUE
+```
+
+如果需要稍后恢复执行，迭代就返回 `WILL_BE_RESUMED_ASYNCHRONOUSLY`。例如，`fun_animation` 命令会在动画结束后安排下一次迭代：
+
+```kotlin
+"fun_animation" -> {
+    printlnActor.sendRequest {
+        for (frame in funAnimationFrames) {
+            println(frame)
+            Thread.sleep(200)
+        }
+
+        // Schedules the next iteration after the animation finishes
+        userInputActor.sendRequest {
+            scheduleNextIteration()
+        }
+    }
+
+    return@iteration LoopIterationResult.WILL_BE_RESUMED_ASYNCHRONOUSLY
+}
+```
+
+最后，如果要停止处理用户输入，迭代就返回 `BREAK`：
+
+```kotlin
+"quit" -> {
+    return@iteration LoopIterationResult.BREAK
+}
+```
+
+这样，`runInfiniteLoop()` 就能集中处理继续循环和退出循环的逻辑，各条执行路径无需再直接安排下一项操作。
+
+不过，用 `runInfiniteLoop()` 这样的函数正确实现控制流抽象并不容易。例如，上面的实现没有处理循环迭代、调度回调或 `actionOnLoopExit` 回调抛出的异常。
+
+以下是这一版提醒应用的完整实现：
+
+```kotlin
+@file:OptIn(kotlin.concurrent.atomics.ExperimentalAtomicApi::class)
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.time.Clock
+import kotlin.time.Duration
+
+typealias RequestType = () -> Unit
+
+@Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+class SimpleActor {
+    private val requests = mutableListOf<RequestType>()
+
+    init {
+        Thread {
+            while (true) {
+                val request = synchronized(requests) {
+                    val request = requests.removeFirstOrNull()
+                    if (request == null) {
+                        (requests as Object).wait()
+                        continue
+                    }
+                    request
+                }
+                request()
+            }
+        }.apply {
+            isDaemon = true
+            start()
+        }
+    }
+
+    /**
+     * Sends a request that will execute on the thread of this actor.
+     *
+     * Requests to any given actor execute one-by-one,
+     * never in parallel.
+     */
+    fun sendRequest(
+        request: RequestType,
+    ) {
+        synchronized(requests) {
+            requests.add(request)
+            (requests as Object).notify()
+        }
+    }
+}
+
+fun scheduleReminder(
+    printlnActor: SimpleActor,
+    remindIn: Duration,
+    reminderText: List<String>
+) {
+    Thread {
+        Thread.sleep(remindIn.inWholeMilliseconds)
+        val stringToPrint = buildString {
+            append("*** REMINDER (SCHEDULED $remindIn AGO)")
+            if (reminderText.isNotEmpty()) {
+                append(": ")
+                for (word in reminderText) {
+                    append(word)
+                    append(' ')
+                }
+            } else {
+                append(' ')
+            }
+            append("***")
+        }
+        printlnActor.sendRequest {
+            println(stringToPrint)
+        }
+    }.apply {
+        isDaemon = false
+        start()
+    }
+}
+
+// NEW APIS ///////////////////////////////////////////////////////////////////
+
+enum class LoopIterationResult {
+    BREAK,
+    CONTINUE,
+    WILL_BE_RESUMED_ASYNCHRONOUSLY
+}
+
+/**
+ * Runs an infinite loop asynchronously.
+ *
+ * [schedule] is the command that will be invoked to schedule
+ * the next loop iteration.
+ *
+ * [iteration] is the loop body.
+ * It accepts a value of type `() -> Unit` invoking which will cause
+ * the next iteration to be scheduled.
+ * Use this in conjunction with
+ * [LoopIterationResult.WILL_BE_RESUMED_ASYNCHRONOUSLY].
+ *
+ * [actionOnLoopExit] will be run once the loop exits.
+ *
+ * This function returns immediately after scheduling the first iteration.
+ */
+fun runInfiniteLoop(
+    schedule: (RequestType) -> Unit,
+    iteration: (scheduleNextIteration: () -> Unit) -> LoopIterationResult,
+    actionOnLoopExit: () -> Unit,
+) {
+    fun helper() {
+        when (iteration { schedule(::helper) }) {
+            LoopIterationResult.BREAK -> {
+                /* We exited the loop. No need to reschedule anything. */
+                actionOnLoopExit()
+            }
+            LoopIterationResult.CONTINUE -> {
+                /* Schedule the next loop iteration */
+                schedule(::helper)
+            }
+            LoopIterationResult.WILL_BE_RESUMED_ASYNCHRONOUSLY -> {
+                /* No need to do anything, someone else will resume the loop. */
+            }
+        }
+    }
+    schedule(::helper)
+}
+
+// NEW API USAGE //////////////////////////////////////////////////////////////
+
+val shouldTerminate = AtomicBoolean(false)
+
+fun main() {
+    val printlnActor = SimpleActor()
+    val userInputActor = SimpleActor()
+
+    runInfiniteLoop(
+        schedule = userInputActor::sendRequest,
+        iteration = iteration@{ scheduleNextIteration ->
+            printlnActor.sendRequest {
+                println("Please enter your input:")
+            }
+            val input = readlnOrNull()
+                ?: return@iteration LoopIterationResult.BREAK
+            val command = input
+                .trim().split("\\s".toRegex())
+                .toMutableList()
+            val operation = command.removeFirstOrNull()
+                ?: return@iteration LoopIterationResult.CONTINUE
+            when (val operationInLowerCase = operation.lowercase()) {
+                "remind" -> {
+                    val remindIn = command.removeFirstOrNull()
+                    val remindInParsed = remindIn?.let(Duration::parseOrNull)
+                    if (remindInParsed == null) {
+                        printlnActor.sendRequest {
+                            println(buildString {
+                                append("The 'remind' command requires a 'Duration' argument")
+                                if (remindIn != null) {
+                                    append(", got '$remindIn'")
+                                }
+                            })
+                            println()
+                            printRemindSyntax()
+                        }
+                    } else {
+                        scheduleReminder(printlnActor, remindInParsed, command)
+                        printlnActor.sendRequest {
+                            println("Scheduled a reminder in $remindInParsed")
+                            println("    (fires at ${Clock.System.now() + remindInParsed})")
+                        }
+                    }
+                }
+                "help" -> printlnActor.sendRequest {
+                    printHelp()
+                }
+                "fun_animation" -> {
+                    printlnActor.sendRequest {
+                        for (frame in funAnimationFrames) {
+                            println(frame)
+                            Thread.sleep(200) // 200 milliseconds
+                        }
+                        userInputActor.sendRequest {
+                            scheduleNextIteration()
+                        }
+                    }
+                    return@iteration LoopIterationResult.WILL_BE_RESUMED_ASYNCHRONOUSLY
+                }
+                "quit" -> {
+                    return@iteration LoopIterationResult.BREAK
+                }
+                else -> printlnActor.sendRequest {
+                    println("Unknown command '$operationInLowerCase'")
+                    println()
+                    printHelp()
+                }
+            }
+            LoopIterationResult.CONTINUE
+        },
+        actionOnLoopExit = {
+            printlnActor.sendRequest {
+                println("All done! The program will exit once all pending reminders fire.")
+                // Allow the main thread to exit
+                shouldTerminate.store(true)
+            }
+        }
+    )
+    // Keep the program alive: if we simply exit the main thread,
+    // everything will terminate.
+    while (!shouldTerminate.load()) {
+        Thread.sleep(100)
+    }
+}
+
+private fun printHelp() {
+    println("Usage:")
+    printRemindSyntax()
+    printFunAnimationSyntax()
+    printHelpSyntax()
+    printQuitSyntax()
+    println()
+}
+
+private fun printRemindSyntax() {
+    println("remind duration [message] - remind about something")
+    println("\texample: remind 10m Turn off stove")
+}
+
+private fun printFunAnimationSyntax() {
+    println("fun_animation - show a fun animation to pass the time")
+}
+
+private fun printHelpSyntax() {
+    println("help - show a list of available commands")
+}
+
+private fun printQuitSyntax() {
+    println("quit - exit this program")
+}
+
+private val funAnimationFrames = (
+    "#       _---_#     / o o o \\#    <=========>####       o#    " +
+    "  /|\\#      / \\#~@##       _---_#     / o o o \\#    <=======" +
+    "==>###       o#      /|\\#      / \\#~@###       _---_#     / " +
+    "o o o \\#    <=========>##       o#      /|\\#      / \\#~@## " +
+    "      _---_#     / o o o \\#    <=========>#     /       \\# " +
+    "   /         \\#   /    o      \\#       /|\\#       / \\#~@## " +
+    "      _---_#     / o o o \\#    <=========>#     /       \\# " +
+    "   /   o     \\#   /   /|\\     \\#       / \\##~@##       _---" +
+    "_#     / o o o \\#    <=========>#     /  o    \\#    /  /|\\" +
+    "    \\#   /   / \\     \\###~@##       _---_#     / o o o \\#  " +
+    "  <=========>#     /       \\#    /         \\#   /          " +
+    " \\###~@##       _---_#     / - - - \\#    <=========>######~" +
+    "@#       _---_#     / - - - \\#    <=========>#       * * *#" +
+    "#####~@       * * *#         *#########~"
+).replace("~", "==============================")
+    .replace("#", "\n")
+    .split("@")
+```
+{collapsible="true" collapsed-title="完整的 Example4.kt 文件"}
+
+## 挂起函数 {id=suspending-functions}
+
+随着相互依赖的操作增多，[基于回调的控制流](#callbacks)可能变得难以维护。Kotlin 提供了_挂起函数_，让你可以用清晰的顺序代码表达异步控制流。
+
+使用回调时，需要单独定义异步操作之后的工作，并将其作为回调进行调度。挂起函数可以在_挂起点_暂停，稍后再从该处继续执行。这样就能保留熟悉的控制流结构，无需将后续每一步都写成单独调度的回调。
+
+使用 `suspend` 关键字声明挂起函数。
+
+在 [`src/main/kotlin/Example5.kt`](https://github.com/kotlin-hands-on/suspending-functions-intro/blob/main/src/main/kotlin/Example5.kt) 中，提醒应用在 `suspendMain()` 函数内使用挂起函数处理用户输入：
+
+```kotlin
+// Processes user input in a suspending function
+suspend fun suspendMain(
+    printlnActor: SimpleActor,
+    userInputActor: SimpleActor
+) {
+    while (true) {
+        printlnActor.sendRequest {
+            println("Please enter your input:")
+        }
+
+        val input = readlnOrNull() ?: break
+        val command = input
+            .trim().split("\\s".toRegex())
+            .toMutableList()
+        val operation = command.removeFirstOrNull() ?: continue
+
+        when (val operationInLowerCase = operation.lowercase()) {
+            // Handles other commands
+            /* ... */
+
+            "quit" -> break
+        }
+    }
+
+    printlnActor.sendRequest {
+        println("All done! The program will exit once all pending reminders fire.")
+        shouldTerminate.store(true)
+    }
+}
+```
+
+`suspendMain()` 可以直接使用 `while` 循环、`continue` 和 `break`，无需通过回调手动协调每条执行路径。挂起函数还可以使用 `return`、`try`、`catch` 和 `finally` 等熟悉的语法结构，也可以调用其他挂起函数。
+
+> 如果使用 `runInfiniteLoop()` 等辅助函数提供的[控制流抽象](#control-flow-abstractions)实现同样的行为，调度逻辑就会越来越复杂。
+>
+{style="note"}
+
+对于 `fun_animation` 命令，`suspendCoroutine()` 会创建一个挂起点。协程在动画运行期间挂起，动画结束后恢复执行：
+
+```kotlin
+"fun_animation" -> {
+    // Suspends execution until another operation resumes it
+    suspendCoroutine { continuation ->
+        printlnActor.sendRequest {
+            for (frame in funAnimationFrames) {
+                println(frame)
+                Thread.sleep(200)
+            }
+
+            userInputActor.sendRequest {
+                // Resumes execution after the animation finishes
+                continuation.resumeWith(Result.success(Unit))
+            }
+        }
+    }
+}
+```
+
+这里，[`suspendCoroutine()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.coroutines/suspend-coroutine.html) 函数挂起当前协程，并提供一个实现了 [`Continuation`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.coroutines/-continuation/) 接口的对象，表示挂起点之后尚待执行的计算。这与[控制流抽象](#control-flow-abstractions)一节中 `runInfiniteLoop()` 用 `helper()` 表示待调度的下一次循环迭代类似。
+
+使用挂起函数时，无需像使用回调那样单独定义后续工作。编译器会生成一个续体（continuation），表示挂起点之后的计算。
+
+动画结束后，[`Continuation.resumeWith()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.coroutines/-continuation/resume-with.html) 函数会传入结果并恢复计算。随后，`suspendMain()` 从挂起点之后继续执行，开始下一次循环迭代。
+
+> 这里使用 `suspendCoroutine()` 只是为了演示挂起机制。
+> 在需要支持[取消](coroutines-cancellation.md)的生产代码中，请勿使用该函数。
+>
+{style="warning"}
+
+为了从 `main()` 调用挂起函数 `suspendMain()`，应用会启动一个[协程](coroutines-overview.md)，即一段可以挂起并恢复执行的计算。`main()` 将对 `suspendMain()` 的调用包装在一个挂起 Lambda 表达式中，再通过 [`startCoroutineUninterceptedOrReturn()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.coroutines.intrinsics/start-coroutine-unintercepted-or-return.html) 函数启动协程：
+
+```kotlin
+userInputActor.sendRequest {
+    suspend {
+        suspendMain(printlnActor, userInputActor)
+    }.startCoroutineUninterceptedOrReturn(
+        Continuation<Unit>(EmptyCoroutineContext) {
+        }
+    )
+}
+```
+
+借助挂起函数，应用能够直接表达异步操作之间的依赖关系，无需手动调度每条执行路径。这样，代码清楚地展示了操作顺序，需要维护的控制流逻辑也更少。
+
+以下是这一版提醒应用的完整实现：
+
+```kotlin
+@file:OptIn(kotlin.concurrent.atomics.ExperimentalAtomicApi::class)
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.coroutines.*
+import kotlin.coroutines.intrinsics.startCoroutineUninterceptedOrReturn
+
+typealias RequestType = () -> Unit
+
+@Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+class SimpleActor {
+    private val requests = mutableListOf<RequestType>()
+
+    init {
+        Thread {
+            while (true) {
+                val request = synchronized(requests) {
+                    val request = requests.removeFirstOrNull()
+                    if (request == null) {
+                        (requests as Object).wait()
+                        continue
+                    }
+                    request
+                }
+                request()
+            }
+        }.apply {
+            isDaemon = true
+            start()
+        }
+    }
+
+    /**
+     * Sends a request that will execute on the thread of this actor.
+     *
+     * Requests to any given actor execute one-by-one,
+     * never in parallel.
+     */
+    fun sendRequest(
+        request: RequestType,
+    ) {
+        synchronized(requests) {
+            requests.add(request)
+            (requests as Object).notify()
+        }
+    }
+}
+
+fun scheduleReminder(
+    printlnActor: SimpleActor,
+    remindIn: Duration,
+    reminderText: List<String>
+) {
+    Thread {
+        Thread.sleep(remindIn.inWholeMilliseconds)
+        val stringToPrint = buildString {
+            append("*** REMINDER (SCHEDULED $remindIn AGO)")
+            if (reminderText.isNotEmpty()) {
+                append(": ")
+                for (word in reminderText) {
+                    append(word)
+                    append(' ')
+                }
+            } else {
+                append(' ')
+            }
+            append("***")
+        }
+        printlnActor.sendRequest {
+            println(stringToPrint)
+        }
+    }.apply {
+        isDaemon = false
+        start()
+    }
+}
+
+val shouldTerminate = AtomicBoolean(false)
+
+suspend fun suspendMain(printlnActor: SimpleActor, userInputActor: SimpleActor) {
+    while (true) {
+        printlnActor.sendRequest {
+            println("Please enter your input:")
+        }
+        val input = readlnOrNull() ?: break
+        val command = input
+            .trim().split("\\s".toRegex())
+            .toMutableList()
+        val operation = command.removeFirstOrNull() ?: continue
+        when (val operationInLowerCase = operation.lowercase()) {
+            "remind" -> {
+                val remindIn = command.removeFirstOrNull()
+                val remindInParsed = remindIn?.let(Duration::parseOrNull)
+                if (remindInParsed == null) {
+                    printlnActor.sendRequest {
+                        println(buildString {
+                            append("The 'remind' command requires a 'Duration' argument")
+                            if (remindIn != null) {
+                                append(", got '$remindIn'")
+                            }
+                        })
+                        println()
+                        printRemindSyntax()
+                    }
+                } else {
+                    scheduleReminder(printlnActor, remindInParsed, command)
+                    printlnActor.sendRequest {
+                        println("Scheduled a reminder in $remindInParsed")
+                        println("    (fires at ${Clock.System.now() + remindInParsed})")
+                    }
+                }
+            }
+            "help" -> printlnActor.sendRequest {
+                printHelp()
+            }
+            "fun_animation" -> {
+                suspendCoroutine { cont ->
+                    printlnActor.sendRequest {
+                        for (frame in funAnimationFrames) {
+                            println(frame)
+                            Thread.sleep(200) // 200 milliseconds
+                        }
+                        userInputActor.sendRequest {
+                            cont.resumeWith(Result.success(Unit))
+                        }
+                    }
+                }
+            }
+            "quit" -> {
+                break
+            }
+            else -> printlnActor.sendRequest {
+                println("Unknown command '$operationInLowerCase'")
+                println()
+                printHelp()
+            }
+        }
+    }
+    printlnActor.sendRequest {
+        println("All done! The program will exit once all pending reminders fire.")
+        // Allow the main thread to exit
+        shouldTerminate.store(true)
+    }
+}
+
+fun main() {
+    val printlnActor = SimpleActor()
+    val userInputActor = SimpleActor()
+
+    userInputActor.sendRequest {
+        suspend {
+            suspendMain(printlnActor, userInputActor)
+        }.startCoroutineUninterceptedOrReturn(
+            Continuation<Unit>(EmptyCoroutineContext) {
+            }
+        )
+    }
+
+    // Keep the program alive: if we simply exit the main thread,
+    // everything will terminate.
+    while (!shouldTerminate.load()) {
+        Thread.sleep(100)
+    }
+}
+
+private fun printHelp() {
+    println("Usage:")
+    printRemindSyntax()
+    printFunAnimationSyntax()
+    printHelpSyntax()
+    printQuitSyntax()
+    println()
+}
+
+private fun printRemindSyntax() {
+    println("remind duration [message] - remind about something")
+    println("\texample: remind 10m Turn off stove")
+}
+
+private fun printFunAnimationSyntax() {
+    println("fun_animation - show a fun animation to pass the time")
+}
+
+private fun printHelpSyntax() {
+    println("help - show a list of available commands")
+}
+
+private fun printQuitSyntax() {
+    println("quit - exit this program")
+}
+
+private val funAnimationFrames = (
+    "#       _---_#     / o o o \\#    <=========>####       o#    " +
+    "  /|\\#      / \\#~@##       _---_#     / o o o \\#    <=======" +
+    "==>###       o#      /|\\#      / \\#~@###       _---_#     / " +
+    "o o o \\#    <=========>##       o#      /|\\#      / \\#~@## " +
+    "      _---_#     / o o o \\#    <=========>#     /       \\# " +
+    "   /         \\#   /    o      \\#       /|\\#       / \\#~@## " +
+    "      _---_#     / o o o \\#    <=========>#     /       \\# " +
+    "   /   o     \\#   /   /|\\     \\#       / \\##~@##       _---" +
+    "_#     / o o o \\#    <=========>#     /  o    \\#    /  /|\\" +
+    "    \\#   /   / \\     \\###~@##       _---_#     / o o o \\#  " +
+    "  <=========>#     /       \\#    /         \\#   /          " +
+    " \\###~@##       _---_#     / - - - \\#    <=========>######~" +
+    "@#       _---_#     / - - - \\#    <=========>#       * * *#" +
+    "#####~@       * * *#         *#########~"
+).replace("~", "==============================")
+    .replace("#", "\n")
+    .split("@")
+```
+{collapsible="true" collapsed-title="完整的 Example5.kt 文件"}
+
+## 下一步 {id=what-s-next}
+
+要了解协程如何支持异步编程和并发编程，请参阅[协程](coroutines-overview.md)。

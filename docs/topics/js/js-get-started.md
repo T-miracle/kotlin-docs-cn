@@ -1,46 +1,42 @@
-[//]: # (title: Get started with Kotlin/JS)
+[//]: # (title: Kotlin/JS 入门)
 
-This tutorial shows how to create a web application for the browser using Kotlin/JavaScript (Kotlin/JS).
-To create your app, choose the tool that best fits your workflow:
+本教程介绍如何使用 Kotlin/JavaScript（Kotlin/JS）创建在浏览器中运行的 Web 应用。请选择适合自己工作流程的工具。
 
-* **[IntelliJ IDEA](#create-your-application-in-intellij-idea)**: clone the project template from version control and work on it in IntelliJ IDEA.
-* **[Gradle build system](#create-your-application-using-gradle)**: create build files for your project manually to better understand how the setup works under the hood.
+* **[IntelliJ IDEA](#create-your-application-in-intellij-idea)**：从版本控制系统克隆项目模板，在 IntelliJ IDEA 中开发。
+* **[Gradle 构建系统](#create-your-application-using-gradle)**：手动创建项目构建文件，深入了解配置的工作原理。
 
-> Besides targeting the browser, with Kotlin/JS you can compile for other environments. 
-> For more information, see [Execution environments](js-project-setup.md#execution-environments).
+> 除了浏览器，Kotlin/JS 还能面向其他环境编译。详情请参阅[执行环境](js-project-setup.md#execution-environments)。
 > 
 {style="tip"}
 
 
 
-## Create your application in IntelliJ IDEA 
+## 在 IntelliJ IDEA 中创建应用 {id="create-your-application-in-intellij-idea"}
 
-To create your Kotlin/JS web application, you can use either the
-Community or Ultimate edition of [IntelliJ IDEA](https://www.jetbrains.com/idea/download/?section=mac).
+可以使用 [IntelliJ IDEA](https://www.jetbrains.com/idea/download/) 创建 Kotlin/JS Web 应用。
 
-### Set up the environment
+### 设置环境 {id="set-up-the-environment"}
 
-1. Download and install the latest version of [IntelliJ IDEA](https://www.jetbrains.com/idea/).
-2. [Set up your environment for Kotlin Multiplatform development](https://kotlinlang.org/docs/multiplatform/quickstart.html#set-up-the-environment).
+1. 下载并安装最新版 [IntelliJ IDEA](https://www.jetbrains.com/idea/)。
+2. 安装 [Kotlin Multiplatform IDE 插件](https://plugins.jetbrains.com/plugin/14936-kotlin-multiplatform)（注意与 Kotlin Multiplatform Gradle 插件区分）。
 
-### Create your project
+### 创建项目 {id="create-your-project"}
 
-1. In IntelliJ IDEA, select **File** | **New** | **Project from Version Control**.
-2. Enter the URL of the [Kotlin/JS template project](https://github.com/Kotlin/kmp-js-wizard):
+1. 在 IntelliJ IDEA 中选择 **File** | **New** | **Project from Version Control**。
+2. 输入[Kotlin/JS 模板项目](https://github.com/Kotlin/kmp-js-wizard)的 URL。
 
    ```text
    https://github.com/Kotlin/kmp-js-wizard
    ```   
    
-3. Click **Clone**.
+3. 单击 **Clone**。
 
-### Configure your project
+### 配置项目 {id="configure-your-project"}
 
-1. Open the `kmp-js-wizard/gradle/libs.versions.toml` file. It contains the version catalog for project dependencies. 
-2. Make sure the Kotlin version matches the version of the Kotlin Multiplatform Gradle plugin, which is required 
-   to create a web application targeting Kotlin/JS:
+1. 打开 `kmp-js-wizard/gradle/libs.versions.toml` 文件，其中包含项目依赖项的版本目录。
+2. 确保 Kotlin 版本与 Kotlin Multiplatform Gradle 插件的版本一致。创建面向 Kotlin/JS 的 Web 应用需要用到此插件。
 
-   ```text
+   ```toml
    [versions]
    kotlin = "%kotlinVersion%"
    
@@ -48,77 +44,66 @@ Community or Ultimate edition of [IntelliJ IDEA](https://www.jetbrains.com/idea/
    kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
    ```
 
-3. Synchronize the Gradle files (if you updated the `libs.versions.toml` file). Click the **Load Gradle Changes** icon that appears in your build file.
+3. 如果修改过 `libs.versions.toml` 文件，请单击构建文件中出现的 **Load Gradle Changes** 图标，同步 Gradle 文件。
 
-   ![Load the Gradle changes button](load-gradle-changes.png){width=300}
+   ![加载 Gradle 更改按钮](load-gradle-changes.png){width=300}
 
-   Alternatively, click the refresh button in the Gradle tool window.
+   也可以单击 Gradle 工具窗口中的刷新按钮。
 
-For more information about the Gradle configuration for multiplatform projects,
-see the [Multiplatform Gradle DSL reference](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html).
+有关多平台项目 Gradle 配置的更多信息，请参阅[多平台 Gradle DSL 参考](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html)。
 
-### Build and run the application
+### 构建并运行应用 {id="build-and-run-the-application"}
 
-1. Open the `src/jsMain/kotlin/Main.kt` file.
+1. 打开 `src/jsMain/kotlin/Main.kt` 文件。
 
-   * The `src/jsMain/kotlin/` directory contains the main Kotlin source files for the JavaScript target of your project.
-   * The `Main.kt` file includes code that uses the [`kotlinx.browser`](https://github.com/Kotlin/kotlinx-browser) API to render "Hello, Kotlin/JS!" on the browser page.
+   * `src/jsMain/kotlin/` 目录存放项目中面向 JavaScript 的主要 Kotlin 源文件。
+   * `Main.kt` 文件中的代码使用 [`kotlinx.browser`](https://github.com/Kotlin/kotlinx-browser) API 在浏览器页面上显示“Hello, Kotlin/JS!”。
 
-2. Click the **Run** icon in the `main()` function to run the code.
+2. 单击 `main()` 函数旁的 **Run** 图标运行代码。
 
-   ![Run the application](js-run-gutter.png){width=500}
+   ![运行应用](js-run-gutter.png){width=500}
 
-The web application opens automatically in your browser.
-Alternatively, you can open the following URL in your browser when the run is finished:
+浏览器会自动打开 Web 应用。也可以在运行完成后手动在浏览器中打开以下 URL。
 
 ```text
    http://localhost:8080/
 ```
 
-You can see the web application:
+应用界面如下。
 
-![Application output](js-output-gutter-1.png){width=600}
+![应用输出](js-output-gutter-1.png){width=600}
 
-After you run the application for the first time, IntelliJ IDEA creates its corresponding run configuration 
-(**jsMain [js]**) at the top bar:
+首次运行应用后，IntelliJ IDEA 会在顶部工具栏中创建对应的运行配置（**jsMain [js]**）。
 
-![Gradle run configuration](js-run-config.png){width=500}
+![Gradle 运行配置](js-run-config.png){width=500}
 
-> In IntelliJ IDEA Ultimate,
-> you can use the [JS Debugger](https://www.jetbrains.com/help/idea/configuring-javascript-debugger.html)
-> to debug code directly from the IDE.
+> 如果订阅了 IntelliJ IDEA Ultimate，可以使用[JS 调试器](https://www.jetbrains.com/help/idea/configuring-javascript-debugger.html)直接在 IDE 中调试代码。
 > 
 > {style="tip"}
 
-### Enable continuous build
+### 启用持续构建 {id="enable-continuous-build"}
 
-Gradle can automatically rebuild your project whenever you make changes:
+可以让 Gradle 在你每次修改代码后自动重新构建项目。
 
-1. Select **jsMain [js]** in the list of run configurations and click **More Actions** | **Edit**.
+1. 在运行配置列表中选择 **jsMain [js]**，然后单击 **More Actions** | **Edit**。
 
-    ![Gradle edit run configuration](js-edit-run-config.png){width=500}
+    ![编辑 Gradle 运行配置](js-edit-run-config.png){width=500}
 
-2. In the **Run/Debug Configurations**
-   dialog, enter `jsBrowserDevelopmentRun --continuous` within the **Run** field.
+2. 在 **Run/Debug Configurations** 对话框的 **Run** 字段中输入 `jsBrowserDevelopmentRun --continuous`。
 
-    ![Continuous run configuration](js-continuous-run-config.png){width=500}
+    ![持续运行配置](js-continuous-run-config.png){width=500}
 
-3. Click **OK**.
+3. 单击 **OK**。
 
-Now, when you run the application and make any changes,
-Gradle automatically performs incremental builds for the project 
-and hot-reloads the 
-browser whenever you save (<shortcut>Ctrl + S</shortcut>/<shortcut>Cmd + S</shortcut>) or change a class file. 
+此后，在应用运行期间，每当你保存更改（<shortcut>Ctrl + S</shortcut>/<shortcut>Cmd + S</shortcut>）或修改类文件，Gradle 都会自动对项目执行增量构建，并在浏览器中热重载页面。
 
-### Modify the application
+### 修改应用 {id="modify-the-application"}
 
-Modify the application to add a feature that counts the number of letters in a word.
+接下来，为应用添加统计单词中字母数量的功能。
 
-#### Add an input element
+#### 添加输入元素 {id="add-an-input-element"}
 
-1. In the `src/jsMain/kotlin/Main.kt` file,
-   add an [HTML input element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input)
-   through an [extension function](extensions.md#extension-functions) to read user input:
+1. 在 `src/jsMain/kotlin/Main.kt` 文件中添加一个[HTML 输入元素](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input)，通过[扩展函数](extensions.md#extension-functions)创建该元素，用于读取用户输入。
 
    ```kotlin
    // Replace the Element.appendMessage() function
@@ -128,7 +113,7 @@ Modify the application to add a feature that counts the number of letters in a w
    }
    ```
 
-2. Call the `appendInput()` function in `main()`. It displays an input element on the page:
+2. 在 `main()` 中调用 `appendInput()` 函数，在页面上显示输入元素。
 
    ```kotlin
    fun main() {
@@ -137,15 +122,15 @@ Modify the application to add a feature that counts the number of letters in a w
    }
    ```
 
-3. [Run the application again](#build-and-run-the-application).
+3. [重新运行应用](#build-and-run-the-application)。
 
-    Your application looks like this:
+    应用界面如下。
 
-   ![Application with an input element](js-added-input-element.png){width=600}
+   ![添加输入元素后的应用](js-added-input-element.png){width=600}
 
-#### Add an input event handling
+#### 处理输入事件 {id="add-an-input-event-handling"}
 
-1. Add a listener inside the `appendInput()` function to read the input value and react to changes:
+1. 在 `appendInput()` 函数中添加监听器，读取输入值并响应其变化。
 
     ```kotlin
    // Replace the current appendInput() function
@@ -159,11 +144,11 @@ Modify the application to add a feature that counts the number of letters in a w
     }
     ```
 
-2. Follow the IDE's suggestions to import the `HTMLInputElement` dependency.
+2. 按照 IDE 的提示导入 `HTMLInputElement`。
 
-   ![Import dependencies](js-import-dependency.png){width=600}
+   ![导入依赖项](js-import-dependency.png){width=600}
 
-3. Call the `onChange` callback in `main()`. It reads and handles the input value:
+3. 在 `main()` 中为 `onChange` 提供回调，用于读取并处理输入值。
 
     ```kotlin
     fun main() {
@@ -172,10 +157,9 @@ Modify the application to add a feature that counts the number of letters in a w
     }
    ```
 
-#### Add an output element
+#### 添加输出元素 {id="add-an-output-element"}
 
-1. Add a text element to display the output by defining an [extension function](extensions.md#extension-functions)
-   that creates a paragraph:
+1. 定义一个创建段落的[扩展函数](extensions.md#extension-functions)，添加用于显示结果的文本元素。
 
    ```kotlin
     fun Element.appendTextContainer(): Element {
@@ -183,7 +167,7 @@ Modify the application to add a feature that counts the number of letters in a w
     }
    ```
    
-2. Call the `appendTextContainer()` function in `main()`. It creates the output element:
+2. 在 `main()` 中调用 `appendTextContainer()` 函数创建输出元素。
 
    ```kotlin
     fun main() {
@@ -196,11 +180,11 @@ Modify the application to add a feature that counts the number of letters in a w
     }
    ```
    
-#### Process the input to count the letters
+#### 处理输入并统计字母数量 {id="process-the-input-to-count-the-letters"}
 
-Process the input by removing whitespace and displaying the output with the number of letters.
+去除输入中的空白字符，再显示字母数量。
 
-Add the following code to the `appendInput()` function within the `main()` function:
+在 `main()` 函数中为 `appendInput()` 的回调添加以下代码。
 
 ```kotlin
 fun main() {
@@ -217,44 +201,40 @@ fun main() {
 }
 ```
 
-From the code above:
+上述代码的工作原理如下。
 
-* The [`replace()` function](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/replace.html) removes the empty spaces in the name.
-* The [`let{}` scope function](scope-functions.md#let) runs the function within the object context.
-* The [string template](strings.md#string-templates) (`${it.length}`)
-  inserts the word's length into the string by prefixing it with 
-  a dollar sign (`$`) and enclosing it in curly braces (`{}`).
-  Whereas `it` is the default name of a [lambda parameter](coding-conventions.md#lambda-parameters).
+* [`replace()` 函数](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/replace.html)去除姓名中的空格。
+* [`let {}` 作用域函数](scope-functions.md#let)在对象的上下文中执行函数。
+* [字符串模板](strings.md#string-templates)（`${it.length}`）使用美元符号（`$`）作为前缀，并用花括号（`{}`）括起表达式，将单词长度插入字符串。其中 `it` 是[Lambda 形参](coding-conventions.md#lambda-parameters)的默认名称。
 
-#### Run the application
+#### 运行应用 {id="run-the-application"}
 
-1. [Run the application](#build-and-run-the-application).
-2. Enter your name.
-3. Press <shortcut>Enter</shortcut>. 
+1. [运行应用](#build-and-run-the-application)。
+2. 输入你的姓名。
+3. 按 <shortcut>Enter</shortcut>。
 
-You can see the result:
+结果如下。
 
-![Application output](js-output-gutter-2.png){width=600}
+![应用输出](js-output-gutter-2.png){width=600}
 
-#### Process the input to count unique letters
+#### 处理输入并统计不同字母的数量 {id="process-the-input-to-count-unique-letters"}
 
-As an additional exercise, let's process the input to calculate and display the number of unique letters in the word:
+作为补充练习，接下来处理输入，计算并显示单词中不同字母的数量。
 
-1. In the `src/jsMain/kotlin/Main.kt` file, add the `.countDistinctCharacters()` [extension function](extensions.md#extension-functions)
-   for `String`:
+1. 在 `src/jsMain/kotlin/Main.kt` 文件中，为 `String` 添加 `.countDistinctCharacters()` [扩展函数](extensions.md#extension-functions)。
 
    ```kotlin
    fun String.countDistinctCharacters() = lowercase().toList().distinct().count()
    ```
 
-   From the code above:
+   上述代码的工作原理如下。
 
-   * The [`.lowercase()` function](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/lowercase.html) converts the name to lowercase.
-   * The [`toList()` function](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/to-list.html) converts the input string to a list of characters.
-   * The [`distinct()` function](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/distinct.html) selects only the distinct characters from the word.
-   * The [`count()` function](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/count.html) counts the distinct characters.
+   * [`.lowercase()` 函数](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/lowercase.html)将姓名转换为小写。
+   * [`toList()` 函数](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/to-list.html)将输入字符串转换为字符列表。
+   * [`distinct()` 函数](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/distinct.html)去除单词中重复的字符。
+   * [`count()` 函数](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/count.html)统计不同字符的数量。
 
-2. Call the `.countDistinctCharacters()` function in `main()`. It counts the unique letters in your name:
+2. 在 `main()` 中调用 `.countDistinctCharacters()` 函数，统计姓名中不同字母的数量。
 
    ```kotlin
     fun main() {
@@ -272,26 +252,23 @@ As an additional exercise, let's process the input to calculate and display the 
    }
    ```
 
-3. Follow the steps to [run the application and enter your name](#run-the-application).
+3. 按照前面的步骤[运行应用并输入姓名](#run-the-application)。
 
-You can see the result:
+结果如下。
 
-![Application output](js-output-gutter-3.png){width=600}
+![应用输出](js-output-gutter-3.png){width=600}
 
-## Create your application using Gradle
+## 使用 Gradle 创建应用 {id="create-your-application-using-gradle"}
 
-In this section, you can learn how to manually create a Kotlin/JS application using [Gradle](https://gradle.org).
+本节介绍如何使用 [Gradle](https://gradle.org) 手动创建 Kotlin/JS 应用。
 
-Gradle is the default build system for Kotlin/JS and Kotlin Multiplatform projects.
-It is also commonly used in Java,
-Android, and other ecosystems.
+Gradle 是 Kotlin/JS 和 Kotlin Multiplatform 项目的默认构建系统，在 Java、Android 等生态系统中也广泛使用。
 
-### Create project files
+### 创建项目文件 {id="create-project-files"}
 
-1. Make sure you use a Gradle version that is compatible with the Kotlin Gradle plugin (KGP). 
-   See the [compatibility table](gradle-configure-project.md#apply-the-plugin) for more details.
-2. Create an empty directory for your project using your file explorer, the command line, or any tool you prefer. 
-3. Inside the project directory, create a `build.gradle.kts` file with the following content:
+1. 确保 Gradle 版本与 Kotlin Gradle 插件（KGP）兼容。详情请参阅[兼容性表](gradle-configure-project.md#apply-the-plugin)。
+2. 使用文件管理器、命令行或你喜欢的其他工具创建空的项目目录。
+3. 在项目目录中创建 `build.gradle.kts` 文件，并写入以下内容。
 
    <tabs group="build-script">
    <tab title="Kotlin" group-key="kotlin">
@@ -340,15 +317,13 @@ Android, and other ecosystems.
    </tab>
    </tabs>
 
-   > You can use different [execution environments](js-project-setup.md#execution-environments),
-   > such as `browser()` or `nodejs()`. 
-   > Each environment defines where your code runs and determines how Gradle generates task names in the project.
+   > 可以使用不同的[执行环境](js-project-setup.md#execution-environments)，如 `browser()` 或 `nodejs()`。执行环境指定代码的运行位置，也决定了 Gradle 如何在项目中生成任务名称。
    >
    > {style="note"}
 
-4. Within the project directory, create an empty `settings.gradle.kts` file.
-5. Within the project directory, create a `src/jsMain/kotlin` directory.
-6. Inside the `src/jsMain/kotlin` directory, add a `hello.kt` file with the following content:
+4. 在项目目录中创建空的 `settings.gradle.kts` 文件。
+5. 在项目目录中创建 `src/jsMain/kotlin` 目录。
+6. 在 `src/jsMain/kotlin` 目录中添加 `hello.kt` 文件，并写入以下内容。
 
    ```kotlin
    fun main() {
@@ -356,21 +331,19 @@ Android, and other ecosystems.
    }
    ```
 
-   By convention, all sources are located in the `src/<target name>[Main|Test]/kotlin` directory: 
-   * `Main` is the location for the source code.
-   * `Test` is the location for tests. 
-   * `<target name>` corresponds to the target platform (`js` in this case).
+   按照约定，所有源文件都存放在 `src/<target name>[Main|Test]/kotlin` 目录中。
+   * `Main` 表示应用源码所在的位置。
+   * `Test` 表示测试代码所在的位置。
+   * `<target name>` 对应目标平台（本例为 `js`）。
 
-**For the `browser` environment**
+**配置 `browser` 环境**
 
-> Follow the next steps if you are working with the `browser` environment. 
-> If you are working with the `nodejs` environment,
-> go to the [Build and run the project](#build-and-run-the-project) section.
+> 如果使用 `browser` 环境，请继续执行以下步骤。如果使用 `nodejs` 环境，请跳至[构建并运行项目](#build-and-run-the-project)。
 > 
 > {style="note"}
 
-1. Within the project directory, create a `src/jsMain/resources` directory.
-2. Inside the `src/jsMain/resources` directory, create an `index.html` file with the following content:
+1. 在项目目录中创建 `src/jsMain/resources` 目录。
+2. 在 `src/jsMain/resources` 目录中创建 `index.html` 文件，并写入以下内容。
 
    ```html
    <!DOCTYPE html>
@@ -385,11 +358,11 @@ Android, and other ecosystems.
    </html>
    ```
 
-3. Replace the `<$NAME_OF_YOUR_PROJECT_DIRECTORY>` placeholder with the name of your project directory.
+3. 将占位符 `<$NAME_OF_YOUR_PROJECT_DIRECTORY>` 替换为你的项目目录名。
 
-### Build and run the project
+### 构建并运行项目 {id="build-and-run-the-project"}
 
-To build the project, run the following command from the root project directory:
+要构建项目，请在项目根目录中运行以下命令。
 
 ```bash
 # For browser
@@ -401,37 +374,33 @@ gradle jsBrowserDevelopmentRun
 gradle jsNodeDevelopmentRun 
 ```
 
-If you are using the `browser` environment, 
-you can see that the browser opens the `index.html` file and prints `"Hello, Kotlin/JS!"` to the browser console.
-You can open the console using the <shortcut>Ctrl + Shift + J</shortcut>/<shortcut>Cmd + Option + J</shortcut> commands.
+如果使用 `browser` 环境，浏览器会打开 `index.html` 文件，并在控制台中输出 `"Hello, Kotlin/JS!"`。按 <shortcut>Ctrl + Shift + J</shortcut>/<shortcut>Cmd + Option + J</shortcut> 可打开控制台。
 
-![Application output](js-output-gutter-4.png){width=600}
+![应用输出](js-output-gutter-4.png){width=600}
 
-If you are using the `nodejs` environment, you can see that the terminal prints `"Hello, Kotlin/JS!"`.
+如果使用 `nodejs` 环境，终端会输出 `"Hello, Kotlin/JS!"`。
 
-![Application output](js-output-gutter-5.png){width=500}
+![应用输出](js-output-gutter-5.png){width=500}
 
-### Open the project in an IDE
+### 在 IDE 中打开项目 {id="open-the-project-in-an-ide"}
 
-You can open your project in any IDE that supports Gradle. 
+可以在任何支持 Gradle 的 IDE 中打开此项目。
 
-If you use IntelliJ IDEA:
+在 IntelliJ IDEA 中，步骤如下。
 
-1. Select **File** | **Open**.
-2. Find the project directory.
-3. Click **Open**.
+1. 选择 **File** | **Open**。
+2. 找到项目目录。
+3. 单击 **Open**。
 
-IntelliJ IDEA automatically detects if it's a Kotlin/JS project.
-If you encounter a problem with the project, 
-IntelliJ IDEA displays the error message in the **Build** pane.
+IntelliJ IDEA 会自动判断项目是否为 Kotlin/JS 项目。如果项目出现问题，IntelliJ IDEA 会在 **Build** 窗格中显示错误消息。
 
-## What's next?
+## 后续步骤 {id="what-s-next"}
 
 <!-- * Complete the [Create a multiplatform app targeting Web](native-app-with-c-and-libcurl.md) tutorial that explains how
   to share your Kotlin code with a JavaScript/TypeScript application.]: -->
 
-* [Set up your Kotlin/JS project](js-project-setup.md).
-* Learn how to [debug Kotlin/JS applications](js-debugging.md).
-* Learn how to [write and run tests with Kotlin/JS](js-running-tests.md).
-* Learn how to [write Gradle build scripts for real-life Kotlin/JS projects](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html).
-* Read more about the [Gradle build system](gradle.md).
+* [配置 Kotlin/JS 项目](js-project-setup.md)。
+* 了解如何[调试 Kotlin/JS 应用](js-debugging.md)。
+* 了解如何[使用 Kotlin/JS 编写并运行测试](js-running-tests.md)。
+* 了解如何[为实际的 Kotlin/JS 项目编写 Gradle 构建脚本](https://kotlinlang.org/docs/multiplatform/multiplatform-dsl-reference.html)。
+* 深入了解[Gradle 构建系统](gradle.md)。

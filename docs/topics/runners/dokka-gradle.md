@@ -1,62 +1,36 @@
-[//]: # (title: Gradle)
+[//]: # (title: Dokka Gradle 插件)
 
-> These instructions reflect Dokka Gradle plugin v1 configuration and tasks. Starting from Dokka 2.0.0, several configuration options, Gradle tasks, and steps to generate your documentation have been updated, including:
->
-> * [Adjust configuration options](dokka-migration.md#adjust-configuration-options)
-> * [Work with multi-module projects](dokka-migration.md#share-dokka-configuration-across-modules)
-> * [Generate documentation with the updated tasks](dokka-migration.md#generate-documentation-with-the-updated-task)
-> * [Specify an output directory](dokka-migration.md#output-directory)
->
-> For more details and the full list of changes in Dokka Gradle Plugin v2, see the [Migration guide](dokka-migration.md).
+> 本指南适用于 Dokka Gradle 插件（DGP）的 v2 模式。DGP 已停止支持 v1 模式。
+> 如需从 v1 模式升级到 v2 模式，请参阅[迁移指南](dokka-migration.md)。
 >
 {style="note"}
 
+对于使用 Gradle 构建的项目，可以用 [Dokka Gradle 插件](https://plugins.gradle.org/plugin/org.jetbrains.dokka)生成文档。
 
-To generate documentation for a Gradle-based project, you can use the 
-[Gradle plugin for Dokka](https://plugins.gradle.org/plugin/org.jetbrains.dokka).
+Dokka Gradle 插件（DGP）会自动完成项目的基本配置，提供生成文档的 [Gradle 任务](#generate-documentation)，并允许你通过[配置选项](dokka-gradle-configuration-options.md)自定义输出。
 
-It comes with basic autoconfiguration for your project, has convenient [Gradle tasks](#generate-documentation) for 
-generating documentation, and provides a great deal of [configuration options](#configuration-options) to 
-customize the output.
+你可以在 [Gradle 示例项目](https://github.com/Kotlin/dokka/tree/2.0.0/examples/gradle-v2)中试用 Dokka，了解如何为不同类型的项目配置它。
 
-You can play around with Dokka and see how it can be configured for various projects by visiting our
-[Gradle example projects](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/examples/gradle).
+## 支持的版本 {id=supported-versions}
 
-## Apply Dokka
+请确保项目满足以下最低版本要求。
 
-The recommended way of applying the Gradle plugin for Dokka is with the 
-[plugins DSL](https://docs.gradle.org/current/userguide/plugins.html#sec:plugins_block):
+| **工具** | **版本** |
+|-----------------------------------------------------------------------------------|---------------|
+| [Gradle](https://docs.gradle.org/current/userguide/upgrading_version_8.html) | 7.6 或更高版本 |
+| [Android Gradle 插件](https://developer.android.com/build/agp-upgrade-assistant) | 7.0 或更高版本 |
+| [Kotlin Gradle 插件](https://kotlinlang.org/docs/gradle-configure-project.html) | 1.9 或更高版本 |
 
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
+## 应用 Dokka {id=apply-dokka}
 
-```kotlin
-plugins {
-    id("org.jetbrains.dokka") version "%dokkaVersion%"
-}
-```
-
-</tab>
-<tab title="Groovy" group-key="groovy">
-
-```groovy
-plugins {
-    id 'org.jetbrains.dokka' version '%dokkaVersion%'
-}
-```
-
-</tab>
-</tabs>
-
-When documenting [multi-project](#multi-project-builds) builds, you need to apply the Gradle plugin for Dokka 
-within subprojects as well. You can use `allprojects {}` or `subprojects {}` Gradle configurations to achieve that:
+建议通过[插件块](https://docs.gradle.org/current/userguide/plugins.html#sec:plugins_block)应用 Dokka Gradle 插件。在项目的 `build.gradle.kts` 文件中，将插件添加到 `plugins {}` 块中。
 
 <tabs group="build-script">
 <tab title="Gradle Kotlin DSL" group-key="kotlin">
 
 ```kotlin
-subprojects {
-    apply(plugin = "org.jetbrains.dokka")
+plugins {
+    id("org.jetbrains.dokka") version "%dokkaVersion%"
 }
 ```
 
@@ -64,247 +38,212 @@ subprojects {
 <tab title="Gradle Groovy DSL" group-key="groovy">
 
 ```groovy
-subprojects {
-    apply plugin: 'org.jetbrains.dokka'
+plugins {
+    id 'org.jetbrains.dokka' version '%dokkaVersion%'
 }
 ```
 
 </tab>
 </tabs>
 
-See [Configuration examples](#configuration-examples) if you are not sure where to apply Dokka.
+在多项目构建中，需要为每个要生成文档的子项目显式应用该插件。可以在各个子项目中直接配置 Dokka，也可以使用约定插件在子项目之间共享配置。详见[单项目构建](#single-project-configuration)和[多项目构建](#multi-project-configuration)的配置说明。
 
-> Under the hood, Dokka uses the [Kotlin Gradle plugin](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin) 
-> to perform autoconfiguration of [source sets](https://kotlinlang.org/docs/multiplatform-discover-project.html#source-sets) 
-> for which documentation is to be generated. Make sure to apply the Kotlin Gradle Plugin or
-> [configure source sets](#source-set-configuration) manually.
+> * Dokka 在内部使用 [Kotlin Gradle 插件](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin)自动配置要生成文档的[源码集](https://kotlinlang.org/docs/multiplatform-discover-project.html#source-sets)。请确保已应用 Kotlin Gradle 插件，或[手动配置源码集](dokka-gradle-configuration-options.md#source-set-configuration)。
 >
-{style="note"}
-
-> If you are using Dokka in a
-> [precompiled script plugin](https://docs.gradle.org/current/userguide/custom_plugins.html#sec:precompiled_plugins),
-> you need to add the [Kotlin Gradle plugin](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin) 
-> as a dependency for it to work properly.
->
-{style="note"}
-
-If you cannot use the plugins DSL for some reason, you can use
-[the legacy method](https://docs.gradle.org/current/userguide/plugins.html#sec:old_plugin_application) of applying
-plugins.
-
-## Generate documentation
-
-The Gradle plugin for Dokka comes with [HTML](dokka-html.md), [Markdown](dokka-markdown.md) and [Javadoc](dokka-javadoc.md) output formats 
-built in. It adds a number of tasks for generating documentation, both for [single](#single-project-builds)
-and [multi-project](#multi-project-builds) builds.
-
-### Single-project builds
-
-Use the following tasks to build documentation for simple, single-project applications and libraries:
-
-| **Task**    | **Description**                                          |
-|-------------|----------------------------------------------------------|
-| `dokkaHtml` | Generates documentation in [HTML](dokka-html.md) format. |
-
-#### Experimental formats
-
-| **Task**       | **Description**                                                                           |
-|----------------|-------------------------------------------------------------------------------------------|
-| `dokkaGfm`     | Generates documentation in [GitHub Flavored Markdown](dokka-markdown.md#gfm) format.      |
-| `dokkaJavadoc` | Generates documentation in [Javadoc](dokka-javadoc.md) format.                            |
-| `dokkaJekyll`  | Generates documentation in [Jekyll compatible Markdown](dokka-markdown.md#jekyll) format. |
-
-By default, generated documentation is located in the `build/dokka/{format}` directory of your project.
-The output location, among other things, can be [configured](#configuration-examples).
-
-### Multi-project builds
-
-For documenting [multi-project builds](https://docs.gradle.org/current/userguide/multi_project_builds.html), make sure
-that you [apply the Gradle plugin for Dokka](#apply-dokka) within subprojects that you want to generate documentation
-for, as well as in their parent project.
-
-#### MultiModule tasks
-
-`MultiModule` tasks generate documentation for each subproject individually via [`Partial`](#partial-tasks) tasks,
-collect and process all outputs, and produce complete documentation with a common table of contents and resolved
-cross-project references.
-
-Dokka creates the following tasks for **parent** projects automatically:
-
-| **Task**               | **Description**                                                              |
-|------------------------|------------------------------------------------------------------------------|
-| `dokkaHtmlMultiModule` | Generates multi-module documentation in [HTML](dokka-html.md) output format. |
-
-#### Experimental formats (multi-module)
-
-| **Task**                 | **Description**                                                                                               |
-|--------------------------|---------------------------------------------------------------------------------------------------------------|
-| `dokkaGfmMultiModule`    | Generates multi-module documentation in [GitHub Flavored Markdown](dokka-markdown.md#gfm) output format.      |
-| `dokkaJekyllMultiModule` | Generates multi-module documentation in [Jekyll compatible Markdown](dokka-markdown.md#jekyll) output format. |
-
-> The [Javadoc](dokka-javadoc.md) output format does not have a `MultiModule` task, but a [`Collector`](#collector-tasks) task can
-> be used instead.
->
-{style="note"}
-
-By default, you can find ready-to-use documentation under `{parentProject}/build/dokka/{format}MultiModule` directory.
-
-#### MultiModule results
-
-Given a project with the following structure:
-
-```text
-.
-└── parentProject/
-    ├── childProjectA/
-    │   └── demo/
-    │       └── ChildProjectAClass
-    └── childProjectB/
-        └── demo/
-            └── ChildProjectBClass
-```
-
-These pages are generated after running `dokkaHtmlMultiModule`:
-
-![Screenshot for output of dokkaHtmlMultiModule task](dokkaHtmlMultiModule-example.png){width=600}
-
-See our [multi-module project example](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/examples/gradle/dokka-multimodule-example)
-for more details.
-
-#### Collector tasks
-
-Similar to `MultiModule` tasks, `Collector` tasks are created for each parent project: `dokkaHtmlCollector`,
-`dokkaGfmCollector`, `dokkaJavadocCollector` and `dokkaJekyllCollector`.
-
-A `Collector` task executes the corresponding [single-project task](#single-project-builds) for each subproject (for
-example,
-`dokkaHtml`), and merges all outputs into a single virtual project.
-
-The resulting documentation looks as if you have a single-project
-build that contains all declarations from the subprojects.
-
-> Use the `dokkaJavadocCollector` task if you need to create Javadoc documentation for your multi-project build.
+> * 如果在[预编译脚本插件](https://docs.gradle.org/current/userguide/custom_plugins.html#sec:precompiled_plugins)中使用 Dokka，请将 [Kotlin Gradle 插件](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin)添加为依赖项，以确保 Dokka 正常工作。
 >
 {style="tip"}
 
-#### Collector results
+## 启用构建缓存和配置缓存 {id=enable-build-cache-and-configuration-cache}
 
-Given a project with the following structure:
+DGP 支持 Gradle 的构建缓存和配置缓存，可提高构建性能。
 
-```text
-.
-└── parentProject/
-    ├── childProjectA/
-    │   └── demo/
-    │       └── ChildProjectAClass
-    └── childProjectB/
-        └── demo/
-            └── ChildProjectBClass
+* 要启用构建缓存，请按照 [Gradle 构建缓存文档](https://docs.gradle.org/current/userguide/build_cache.html#sec:build_cache_enable)中的说明操作。
+* 要启用配置缓存，请按照 [Gradle 配置缓存文档](https://docs.gradle.org/current/userguide/configuration_cache.html#config_cache:usage:enable)中的说明操作。
+
+## 生成文档 {id=generate-documentation}
+
+Dokka Gradle 插件内置了对 [HTML](dokka-html.md) 和 [Javadoc](dokka-javadoc.md) 输出格式的支持。
+
+运行以下 Gradle 任务生成文档。
+
+```shell
+./gradlew :dokkaGenerate
 ```
 
-These pages are generated after running `dokkaHtmlCollector`:
+Gradle 任务 `dokkaGenerate` 的主要行为如下。
 
-![Screenshot for output of dokkaHtmlCollector task](dokkaHtmlCollector-example.png){width=706}
+* 支持为[单项目构建](#single-project-configuration)和[多项目构建](#multi-project-configuration)生成文档。
+* 默认生成 HTML 文档。通过[添加相应的插件](#configure-documentation-output-format)，你也可以生成 Javadoc 文档，或同时生成 HTML 和 Javadoc 文档。
+* 单项目构建和多项目构建生成的 HTML 文档默认都保存在 `build/dokka/html` 目录中。你可以[通过 `outputDirectory` 更改输出目录](dokka-gradle-configuration-options.md#general-configuration)。
 
-See our [multi-module project example](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/examples/gradle/dokka-multimodule-example)
-for more details.
+### 配置文档输出格式 {id=configure-documentation-output-format}
 
-#### Partial tasks
-
-Each subproject has `Partial` tasks created for it: `dokkaHtmlPartial`,`dokkaGfmPartial`,
-and `dokkaJekyllPartial`.
-
-These tasks are not intended to be run independently, they are called by the parent's 
-[MultiModule](#multimodule-tasks) task.
-
-However, you can [configure](#subproject-configuration) `Partial` tasks to customize Dokka for your subprojects.
-
-> Output generated by `Partial` tasks contains unresolved HTML templates and references, so it cannot be used
-> on its own without post-processing done by the parent's [`MultiModule`](#multimodule-tasks) task.
-> 
+> Javadoc 输出格式处于 [Alpha 阶段](https://kotlinlang.org/docs/components-stability.html#stability-levels-explained)。使用时可能遇到缺陷或迁移问题。Dokka 无法保证生成的文档能与接收 Javadoc 作为输入的工具顺利集成。请自行评估使用风险。
+>
 {style="warning"}
 
-> If you want to generate documentation for a single subproject only, use
-> [single-project tasks](#single-project-builds). For example, `:subprojectName:dokkaHtml`.
->
-{style="note"}
+你可以选择生成 HTML 或 Javadoc 格式的 API 文档，也可以同时生成两种格式。
 
-## Build javadoc.jar {id=build-javadoc-jar}
+1. 在项目的 `build.gradle.kts` 文件中，将相应的插件 `id` 添加到 `plugins {}` 块中。
 
-If you want to publish your library to a repository, you may need to provide a `javadoc.jar` file that contains 
-API reference documentation of your library. 
+   ```kotlin
+   plugins {
+       // Generates HTML documentation
+       id("org.jetbrains.dokka") version "%dokkaVersion%"
 
-For example, if you want to publish to [Maven Central](https://central.sonatype.org/), you 
-[must](https://central.sonatype.org/publish/requirements/) supply a `javadoc.jar` alongside your project. However,
-not all repositories have that rule.
+       // Generates Javadoc documentation
+       id("org.jetbrains.dokka-javadoc") version "%dokkaVersion%"
 
-The Gradle plugin for Dokka does not provide any way to do this out of the box, but it can be achieved with custom Gradle
-tasks. One for generating documentation in [HTML](dokka-html.md) format and another one for [Javadoc](dokka-javadoc.md) format:
+       // Keeping both plugin IDs generates both formats
+   }
+   ```
 
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
+2. 运行相应的 Gradle 任务。
+
+   下表列出了各输出格式对应的插件 `id` 和 Gradle 任务。
+
+   | | **HTML** | **Javadoc** | **两种格式** |
+   |-------------|-------------------------------------------|----------------------------------------------|-----------------------------------|
+   | 插件 `id` | `id("org.jetbrains.dokka")` | `id("org.jetbrains.dokka-javadoc")` | 同时应用 HTML 和 Javadoc 插件 |
+   | Gradle 任务 | `./gradlew :dokkaGeneratePublicationHtml` | `./gradlew :dokkaGeneratePublicationJavadoc` | `./gradlew :dokkaGenerate` |
+
+   > `dokkaGenerate` 会根据已应用的插件生成所有可用格式的文档。同时应用 HTML 和 Javadoc 插件时，仍可运行 `dokkaGeneratePublicationHtml` 只生成 HTML 文档，或运行 `dokkaGeneratePublicationJavadoc` 只生成 Javadoc 文档。
+    >
+    {style="tip"}
+
+在 IntelliJ IDEA 中，你可能还会看到名为 `dokkaGenerateHtml` 的 Gradle 任务。它是 `dokkaGeneratePublicationHtml` 的别名，两者执行的操作完全相同。
+
+### 在多项目构建中汇总文档 {id=aggregate-documentation-output-in-multi-project-builds}
+
+Dokka 可以将多个子项目的文档汇总成一份输出或一个发布物。
+
+汇总之前，必须为所有要生成文档的子项目[应用 Dokka 插件](#apply-the-convention-plugin-to-your-subprojects)。
+
+要汇总多个子项目的文档，请在根项目的 `build.gradle.kts` 文件中添加以下 `dependencies {}` 块。
 
 ```kotlin
-tasks.register<Jar>("dokkaHtmlJar") {
-    dependsOn(tasks.dokkaHtml)
-    from(tasks.dokkaHtml.flatMap { it.outputDirectory })
-    archiveClassifier.set("html-docs")
+dependencies {
+    dokka(project(":childProjectA:"))
+    dokka(project(":childProjectB:"))
+}
+```
+
+假设项目结构如下。
+
+```text
+.
+└── parentProject/
+    ├── childProjectA/
+    │   └── demo/
+    │       └── ChildProjectAClass.kt
+    └── childProjectB/
+        └── demo/
+            └── ChildProjectBClass.kt
+```
+
+生成的文档会按下图所示的方式汇总。
+
+![汇总多个子项目后的文档页面](dokkaHtmlMultiModule-example.png){width=600}
+
+详见[多项目示例](https://github.com/Kotlin/dokka/tree/2.0.0/examples/gradle-v2/multimodule-example)。
+
+#### 汇总文档的目录结构 {id=directory-of-aggregated-documentation}
+
+DGP 汇总文档时会保留完整的项目结构，确保每个子项目在汇总后的文档中都有独立的子目录。
+
+例如，在 `:turbo-lib` 项目中汇总文档时，嵌套子项目 `:turbo-lib:maths` 的文档会生成到以下目录。
+
+```text
+turbo-lib/build/dokka/html/turbo-lib/maths/
+```
+
+你也可以手动指定子项目目录来改变这一行为。在每个子项目的 `build.gradle.kts` 文件中添加以下配置。
+
+```kotlin
+// /turbo-lib/maths/build.gradle.kts
+
+plugins {
+    id("org.jetbrains.dokka")
 }
 
-tasks.register<Jar>("dokkaJavadocJar") {
-    dependsOn(tasks.dokkaJavadoc)
-    from(tasks.dokkaJavadoc.flatMap { it.outputDirectory })
+dokka {
+    // Overrides the subproject directory
+    modulePath.set("maths")
+}
+```
+
+应用这项配置后，`:turbo-lib:maths` 模块的文档将生成到 `turbo-lib/build/dokka/html/maths/`。
+
+## 构建 `javadoc.jar` {id=build-javadoc-jar}
+
+将库发布到制品仓库时，可能需要提供一个包含库的 API 参考文档的 `javadoc.jar` 文件。
+
+例如，将项目发布到 [Maven Central](https://central.sonatype.org/) 时，[必须](https://central.sonatype.org/publish/requirements/)随项目一起提供 `javadoc.jar`。其他仓库未必有这项要求。
+
+Dokka Gradle 插件没有内置打包任务，但可以通过自定义 Gradle 任务来实现。以下两个任务分别用于打包 [HTML](dokka-html.md) 和 [Javadoc](dokka-javadoc.md) 格式的文档。
+
+<tabs group="build-script">
+<tab title="Gradle Kotlin DSL" group-key="kotlin">
+
+```kotlin
+// To generate documentation in HTML
+val dokkaHtmlJar by tasks.registering(Jar::class) {
+    description = "A HTML Documentation JAR containing Dokka HTML"
+    from(tasks.dokkaGeneratePublicationHtml.flatMap { it.outputDirectory })
+    archiveClassifier.set("html-doc")
+}
+
+// To generate documentation in Javadoc
+val dokkaJavadocJar by tasks.registering(Jar::class) {
+    description = "A Javadoc JAR containing Dokka Javadoc"
+    from(tasks.dokkaGeneratePublicationJavadoc.flatMap { it.outputDirectory })
     archiveClassifier.set("javadoc")
 }
 ```
 
 </tab>
-<tab title="Groovy" group-key="groovy">
+<tab title="Gradle Groovy DSL" group-key="groovy">
 
 ```groovy
-tasks.register('dokkaHtmlJar', Jar.class) {
-    dependsOn(dokkaHtml)
-    from(dokkaHtml)
-    archiveClassifier.set("html-docs")
+// To generate documentation in HTML
+tasks.register('dokkaHtmlJar', Jar) {
+    description = 'A HTML Documentation JAR containing Dokka HTML'
+    from(tasks.named('dokkaGeneratePublicationHtml').flatMap { it.outputDirectory })
+    archiveClassifier.set('html-doc')
 }
 
-tasks.register('dokkaJavadocJar', Jar.class) {
-    dependsOn(dokkaJavadoc)
-    from(dokkaJavadoc)
-    archiveClassifier.set("javadoc")
+// To generate documentation in Javadoc
+tasks.register('dokkaJavadocJar', Jar) {
+    description = 'A Javadoc JAR containing Dokka Javadoc'
+    from(tasks.named('dokkaGeneratePublicationJavadoc').flatMap { it.outputDirectory })
+    archiveClassifier.set('javadoc')
 }
 ```
 
 </tab>
 </tabs>
 
-> If you publish your library to Maven Central, you can use services like [javadoc.io](https://javadoc.io/) to
-> host your library's API documentation for free and without any setup. It takes documentation pages straight
-> from the `javadoc.jar`. It works well with the HTML format as demonstrated in
-> [this example](https://javadoc.io/doc/com.trib3/server/latest/index.html).
+> 如果你将库发布到 Maven Central，可以使用 [javadoc.io](https://javadoc.io/) 等服务免费托管库的 API 文档，无需额外配置。这些服务直接从 `javadoc.jar` 中读取文档页面。[这个示例](https://javadoc.io/doc/com.trib3/server/latest/index.html)展示了托管 HTML 格式文档的效果。
 >
 {style="tip"}
 
-## Configuration examples
+## 配置示例 {id=configuration-examples}
 
-Depending on the type of project that you have, the way you apply and configure Dokka differs slightly. However,
-[configuration options](#configuration-options) themselves are the same, regardless of the type of your project.
+不同类型的项目在应用和配置 Dokka 时略有差异，但可用的[配置选项](dokka-gradle-configuration-options.md)相同。
 
-For simple and flat projects with a single `build.gradle.kts` or `build.gradle` file found in the root of your project,
-see [Single-project configuration](#single-project-configuration).
+如果项目结构简单，只有根目录中的一个 `build.gradle.kts` 或 `build.gradle` 文件，请参阅[单项目配置](#single-project-configuration)。
 
-For a more complex build with subprojects and multiple nested `build.gradle.kts` or `build.gradle` files,
-see [Multi-project configuration](#multi-project-configuration).
+如果构建包含多个子项目，不同层级的目录中都有 `build.gradle.kts` 或 `build.gradle` 文件，请参阅[多项目配置](#multi-project-configuration)。
 
-### Single-project configuration
+### 单项目配置 {id=single-project-configuration}
 
-Single-project builds usually have only one `build.gradle.kts` or `build.gradle` file in the root of the project,
-and typically have the following structure:
+单项目构建通常只有根目录中的一个 `build.gradle.kts` 或 `build.gradle` 文件。项目既可以面向单个平台，也可以面向多个平台。典型结构如下。
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
 
-Single platform:
+单平台项目：
 
 ```text
 .
@@ -315,7 +254,7 @@ Single platform:
             └── HelloWorld.kt
 ```
 
-Multiplatform:
+多平台项目：
 
 ```text
 .
@@ -335,7 +274,7 @@ Multiplatform:
 </tab>
 <tab title="Groovy" group-key="groovy">
 
-Single platform:
+单平台项目：
 
 ```text
 .
@@ -346,7 +285,7 @@ Single platform:
             └── HelloWorld.kt
 ```
 
-Multiplatform:
+多平台项目：
 
 ```text
 .
@@ -366,112 +305,59 @@ Multiplatform:
 </tab>
 </tabs>
 
-In such projects, you need to apply Dokka and its configuration in the root `build.gradle.kts` or `build.gradle` file.
-
-You can configure tasks and output formats individually:
+在根目录的 `build.gradle.kts` 文件中应用 Dokka Gradle 插件，并通过顶层 `dokka {}` DSL 进行配置。
 
 <tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
-
-Inside `./build.gradle.kts`:
+<tab title="Gradle Kotlin DSL" group-key="kotlin">
 
 ```kotlin
 plugins {
     id("org.jetbrains.dokka") version "%dokkaVersion%"
 }
 
-tasks.dokkaHtml {
-    outputDirectory.set(layout.buildDirectory.dir("documentation/html"))
-}
+dokka {
+    dokkaPublications.html {
+        moduleName.set("MyProject")
+        outputDirectory.set(layout.buildDirectory.dir("documentation/html"))
+        includes.from("README.md")
+   }
 
-tasks.dokkaGfm {
-    outputDirectory.set(layout.buildDirectory.dir("documentation/markdown"))
-}
-```
-
-</tab>
-<tab title="Groovy" group-key="groovy">
-
-Inside `./build.gradle`:
-
-```groovy
-plugins {
-    id 'org.jetbrains.dokka' version '%dokkaVersion%'
-}
-
-dokkaHtml {
-    outputDirectory.set(file("build/documentation/html"))
-}
-
-dokkaGfm {
-    outputDirectory.set(file("build/documentation/markdown"))
-}
-```
-
-</tab>
-</tabs>
-
-Or you can configure all tasks and output formats at the same time: 
-
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
-
-Inside `./build.gradle.kts`:
-
-```kotlin
-import org.jetbrains.dokka.gradle.DokkaTask
-import org.jetbrains.dokka.gradle.DokkaTaskPartial
-import org.jetbrains.dokka.DokkaConfiguration.Visibility
-
-plugins {
-    id("org.jetbrains.dokka") version "%dokkaVersion%"
-}
-
-// Configure all single-project Dokka tasks at the same time, 
-// such as dokkaHtml, dokkaJavadoc and dokkaGfm.
-tasks.withType<DokkaTask>().configureEach {
-    dokkaSourceSets.configureEach {
-        documentedVisibilities.set(
-            setOf(
-                Visibility.PUBLIC,
-                Visibility.PROTECTED,
-            )
-        )
-
-        perPackageOption {
-            matchingRegex.set(".*internal.*")
-            suppress.set(true)
+    dokkaSourceSets.main {
+        sourceLink {
+            localDirectory.set(file("src/main/kotlin"))
+            remoteUrl.set(URI("https://github.com/your-repo"))
+            remoteLineSuffix.set("#L")
         }
     }
 }
 ```
 
 </tab>
-<tab title="Groovy" group-key="groovy">
+<tab title="Gradle Groovy DSL" group-key="groovy">
 
-Inside `./build.gradle`:
+在 `./build.gradle` 中添加以下内容。
 
 ```groovy
-import org.jetbrains.dokka.gradle.DokkaTask
-import org.jetbrains.dokka.gradle.DokkaTaskPartial
-import org.jetbrains.dokka.DokkaConfiguration.Visibility
-
 plugins {
     id 'org.jetbrains.dokka' version '%dokkaVersion%'
 }
 
-// Configure all single-project Dokka tasks at the same time, 
-// such as dokkaHtml, dokkaJavadoc and dokkaGfm.
-tasks.withType(DokkaTask.class) {
-    dokkaSourceSets.configureEach {
-        documentedVisibilities.set([
-                Visibility.PUBLIC,
-                Visibility.PROTECTED
-        ])
+dokka {
+    dokkaPublications {
+        html {
+            moduleName.set("MyProject")
+            outputDirectory.set(layout.buildDirectory.dir("documentation/html"))
+            includes.from("README.md")
+        }
+    }
 
-        perPackageOption {
-            matchingRegex.set(".*internal.*")
-            suppress.set(true)
+    dokkaSourceSets {
+        named("main") {
+            sourceLink {
+                localDirectory.set(file("src/main/kotlin"))
+                remoteUrl.set(new URI("https://github.com/your-repo"))
+                remoteLineSuffix.set("#L")
+            }
         }
     }
 }
@@ -480,11 +366,11 @@ tasks.withType(DokkaTask.class) {
 </tab>
 </tabs>
 
-### Multi-project configuration
+此配置会为项目应用 Dokka，设置文档输出目录并定义主源码集。你还可以在同一个 `dokka {}` 块中添加自定义资源、可见性过滤规则或插件配置。详见[配置选项](dokka-gradle-configuration-options.md)。
 
-Gradle's [multi-project builds](https://docs.gradle.org/current/userguide/multi_project_builds.html) are more complex
-in structure and configuration. They usually have multiple nested `build.gradle.kts` or `build.gradle` files, and
-typically have the following structure:
+### 多项目配置 {id=multi-project-configuration}
+
+[多项目构建](https://docs.gradle.org/current/userguide/multi_project_builds.html)通常在不同层级的目录中包含多个 `build.gradle.kts` 文件，结构类似于下面的示例。
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -531,1021 +417,138 @@ typically have the following structure:
 </tab>
 </tabs>
 
-In this case, there are multiple ways of applying and configuring Dokka.
+单项目构建和多项目构建采用相同的[配置模型，都使用顶层 `dokka {}` DSL](#single-project-configuration)。
 
-#### Subproject configuration
+在多项目构建中，有两种方式可以配置 Dokka。
 
-To configure subprojects in a multi-project build, you need to configure [`Partial`](#partial-tasks) tasks.
+* **[通过约定插件共享配置](#shared-configuration-via-a-convention-plugin)（推荐）**。定义一个约定插件并将它应用于所有子项目，以便集中管理 Dokka 设置。
 
-You can configure all subprojects at the same time in the root `build.gradle.kts` or `build.gradle` file,
-using Gradle's `allprojects {}` or `subprojects {}` configuration blocks:
+* **[手动配置](#manual-configuration)**。在每个子项目中应用 Dokka 插件并重复编写相同的 `dokka {}` 块。此方法无需使用约定插件。
 
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
+配置好各个子项目后，可以将多个子项目的文档汇总成一份输出。详见[在多项目构建中汇总文档](#aggregate-documentation-output-in-multi-project-builds)。
 
-In the root `./build.gradle.kts`:
+> 如需查看多项目示例，请访问 [Dokka 的 GitHub 仓库](https://github.com/Kotlin/dokka/tree/master/examples/gradle-v2/multimodule-example)。
+>
+{style="tip"}
+
+#### 通过约定插件共享配置 {id=shared-configuration-via-a-convention-plugin}
+
+按以下步骤设置约定插件，并将它应用于各个子项目。
+
+##### 设置 `buildSrc` 目录 {id=set-up-the-buildsrc-directory}
+
+1. 在项目根目录下创建 `buildSrc` 目录，并在其中创建两个文件。
+
+    * `settings.gradle.kts`
+    * `build.gradle.kts`
+
+2. 在 `buildSrc/settings.gradle.kts` 文件中添加以下代码。
+
+   ```kotlin
+   rootProject.name = "buildSrc"
+   ```
+
+3. 在 `buildSrc/build.gradle.kts` 文件中添加以下代码。
+
+    ```kotlin
+    plugins {
+        `kotlin-dsl`
+    }
+
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    
+    dependencies {
+        implementation("org.jetbrains.dokka:dokka-gradle-plugin:%dokkaVersion%")
+    }
+    ```
+
+##### 设置 Dokka 约定插件 {id=set-up-the-dokka-convention-plugin}
+
+设置好 `buildSrc` 目录后，就可以设置 Dokka 约定插件了。
+
+1. 创建 `buildSrc/src/main/kotlin/dokka-convention.gradle.kts` 文件，用于定义[约定插件](https://docs.gradle.org/current/userguide/custom_plugins.html#sec:convention_plugins)。
+2. 在 `dokka-convention.gradle.kts` 文件中添加以下代码。
+
+    ```kotlin
+    plugins {
+        id("org.jetbrains.dokka")
+    }
+
+    dokka {
+        // The shared configuration goes here
+    }
+    ```
+
+   在 `dokka {}` 块中添加所有子项目共用的 Dokka [配置](dokka-gradle-configuration-options.md)。这里无需指定 Dokka 版本，因为已经在 `buildSrc/build.gradle.kts` 文件中设置了版本。
+
+##### 将约定插件应用于子项目 {id=apply-the-convention-plugin-to-your-subprojects}
+
+将以下内容添加到每个子项目的 `build.gradle.kts` 文件中，应用 Dokka 约定插件。
 
 ```kotlin
-import org.jetbrains.dokka.gradle.DokkaTaskPartial
-
 plugins {
-    id("org.jetbrains.dokka") version "%dokkaVersion%"
-}
-
-subprojects {
-    apply(plugin = "org.jetbrains.dokka")
-
-    // configure only the HTML task
-    tasks.dokkaHtmlPartial {
-        outputDirectory.set(layout.buildDirectory.dir("docs/partial"))
-    }
-
-    // configure all format tasks at once
-    tasks.withType<DokkaTaskPartial>().configureEach {
-        dokkaSourceSets.configureEach {
-            includes.from("README.md")
-        }
-    }
+    id("dokka-convention")
 }
 ```
 
-</tab>
-<tab title="Groovy" group-key="groovy">
+#### 手动配置 {id=manual-configuration}
 
-In the root `./build.gradle`:
+如果项目没有使用约定插件，可以手动将同一个 `dokka {}` 块复制到各个子项目中，复用相同的 Dokka 配置。
 
-```groovy
-import org.jetbrains.dokka.gradle.DokkaTaskPartial
+1. 在每个子项目的 `build.gradle.kts` 文件中应用 Dokka 插件。
 
-plugins {
-    id 'org.jetbrains.dokka' version '%dokkaVersion%'
-}
+   ```kotlin
+   plugins {
+       id("org.jetbrains.dokka") version "%dokkaVersion%"
+   }
+   ```
 
-subprojects {
-    apply plugin: 'org.jetbrains.dokka'
+2. 在每个子项目的 `dokka {}` 块中声明共享配置。由于没有约定插件集中管理配置，需要在各个子项目中重复填写所有共用的选项。详见[配置选项](dokka-gradle-configuration-options.md)。
 
-    // configure only the HTML task
-    dokkaHtmlPartial {
-        outputDirectory.set(file("build/docs/partial"))
-    }
+#### 父项目配置 {id=parent-project-configuration}
 
-    // configure all format tasks at once
-    tasks.withType(DokkaTaskPartial.class) {
-        dokkaSourceSets.configureEach {
-            includes.from("README.md")
-        }
-    }
-}
-```
-
-</tab>
-</tabs>
-
-Alternatively, you can apply and configure Dokka within subprojects individually.
-
-For example, to have specific settings for the `subproject-A` subproject only, you need to apply the following code 
-inside `./subproject-A/build.gradle.kts`:
-
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
-
-Inside `./subproject-A/build.gradle.kts`:
-
-```kotlin
-apply(plugin = "org.jetbrains.dokka")
-
-// configuration for subproject-A only.
-tasks.dokkaHtmlPartial {
-    outputDirectory.set(layout.buildDirectory.dir("docs/partial"))
-}
-```
-
-</tab>
-<tab title="Groovy" group-key="groovy">
-
-Inside `./subproject-A/build.gradle`:
-
-```groovy
-apply plugin: 'org.jetbrains.dokka'
-
-// configuration for subproject-A only.
-dokkaHtmlPartial {
-    outputDirectory.set(file("build/docs/partial"))
-}
-```
-
-</tab>
-</tabs>
-
-#### Parent project configuration
-
-If you want to configure something which is universal across all documentation and does not belong to the 
-subprojects - in other words, it's a property of the parent project - you need to configure the 
-[`MultiModule`](#multimodule-tasks) tasks.
-
-For example, if you want to change the name of your project which is used in the header of the HTML documentation,
-you need to apply the following inside the root `build.gradle.kts` or `build.gradle` file:
-
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
-
-In the root `./build.gradle.kts` file:
+在多项目构建中，可以在根项目中统一设置适用于整份文档的选项，包括输出格式、输出目录、文档中的子项目名称、如何汇总所有子项目的文档以及其他[配置选项](dokka-gradle-configuration-options.md)。
 
 ```kotlin
 plugins {
     id("org.jetbrains.dokka") version "%dokkaVersion%"
 }
 
-tasks.dokkaHtmlMultiModule {
-    moduleName.set("WHOLE PROJECT NAME USED IN THE HEADER")
+dokka {
+    // Sets properties for the whole project
+    dokkaPublications.html {
+        moduleName.set("My Project")
+        outputDirectory.set(layout.buildDirectory.dir("docs/html"))
+        includes.from("README.md")
+    }
+
+    dokkaSourceSets.configureEach {
+        documentedVisibilities.set(setOf(VisibilityModifier.Public)) // OR documentedVisibilities(VisibilityModifier.Public)
+    }
+}
+
+// Aggregates subproject documentation
+dependencies {
+    dokka(project(":childProjectA"))
+    dokka(project(":childProjectB"))
 }
 ```
 
-</tab>
-<tab title="Groovy" group-key="groovy">
+此外，需要自定义配置的子项目可以有自己的 `dokka {}` 块。下面的子项目应用了 Dokka 插件，自定义了子项目名称，还引入了自身 `README.md` 文件中的补充文档。
 
-In the root `./build.gradle` file:
-
-```groovy
+```kotlin
+// subproject/build.gradle.kts
 plugins {
-    id 'org.jetbrains.dokka' version '%dokkaVersion%'
+    id("org.jetbrains.dokka")
 }
 
-dokkaHtmlMultiModule {
-    moduleName.set("WHOLE PROJECT NAME USED IN THE HEADER")
-}
-```
-
-</tab>
-</tabs>
-
-## Configuration options
-
-Dokka has many configuration options to tailor your and your reader's experience. 
-
-Below are some examples and detailed descriptions for each configuration section. You can also find an example
-with [all configuration options](#complete-configuration) applied at the bottom of the page.
-
-See [Configuration examples](#configuration-examples) for more details on where to apply configuration blocks and how.
-
-### General configuration
-
-Here is an example of general configuration of any Dokka task, regardless of source set or package:
-
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
-
-```kotlin
-import org.jetbrains.dokka.gradle.DokkaTask
-
-// Note: To configure multi-project builds, you need 
-//       to configure Partial tasks of the subprojects. 
-//       See "Configuration example" section of documentation. 
-tasks.withType<DokkaTask>().configureEach {
-    moduleName.set(project.name)
-    moduleVersion.set(project.version.toString())
-    outputDirectory.set(layout.buildDirectory.dir("dokka/$name"))
-    failOnWarning.set(false)
-    suppressObviousFunctions.set(true)
-    suppressInheritedMembers.set(false)
-    offlineMode.set(false)
-    
-    // ..
-    // source set configuration section
-    // ..
-}
-```
-
-</tab>
-<tab title="Groovy" group-key="groovy">
-
-```groovy
-import org.jetbrains.dokka.gradle.DokkaTask
-
-// Note: To configure multi-project builds, you need 
-//       to configure Partial tasks of the subprojects. 
-//       See "Configuration example" section of documentation. 
-tasks.withType(DokkaTask.class) {
-    moduleName.set(project.name)
-    moduleVersion.set(project.version.toString())
-    outputDirectory.set(file("build/dokka/$name"))
-    failOnWarning.set(false)
-    suppressObviousFunctions.set(true)
-    suppressInheritedMembers.set(false)
-    offlineMode.set(false)
-
-    // ..
-    // source set configuration section
-    // ..
-}
-```
-
-</tab>
-</tabs>
-
-<deflist collapsible="true">
-    <def title="moduleName">
-        <p>The display name used to refer to the module. It is used for the table of contents, navigation, logging, etc.</p>
-        <p>If set for a single-project build or a <code>MultiModule</code> task, it is used as the project name.</p>
-        <p>Default: Gradle project name</p>
-    </def>
-    <def title="moduleVersion">
-        <p>
-            The module version. If set for a single-project build or a <code>MultiModule</code> task, it is used as the 
-            project version.
-        </p>
-        <p>Default: Gradle project version</p>
-    </def>
-    <def title="outputDirectory">
-        <p>The directory to where documentation is generated, regardless of format. It can be set on a per-task basis.</p>
-        <p>
-            The default is <code>{project}/{buildDir}/{format}</code>, where <code>{format}</code> is the task name with
-            the "dokka" prefix removed. For the <code>dokkaHtmlMultiModule</code> task, it is 
-            <code>project/buildDir/htmlMultiModule</code>.
-        </p>
-    </def>
-    <def title="failOnWarning">
-        <p>
-            Whether to fail documentation generation if Dokka has emitted a warning or an error.
-            The process waits until all errors and warnings have been emitted first.
-        </p>
-        <p>This setting works well with <code>reportUndocumented</code>.</p>
-        <p>Default: <code>false</code></p>
-    </def>
-    <def title="suppressObviousFunctions">
-        <p>Whether to suppress obvious functions.</p>
-        <p>
-            A function is considered to be obvious if it is:</p>
-            <list>
-                <li>
-                    Inherited from <code>kotlin.Any</code>, <code>Kotlin.Enum</code>, <code>java.lang.Object</code> or
-                    <code>java.lang.Enum</code>, such as <code>equals</code>, <code>hashCode</code>, <code>toString</code>.
-                </li>
-                <li>
-                    Synthetic (generated by the compiler) and does not have any documentation, such as
-                    <code>dataClass.componentN</code> or <code>dataClass.copy</code>.
-                </li>
-            </list>
-        <p>Default: <code>true</code></p>
-    </def>
-    <def title="suppressInheritedMembers">
-        <p>Whether to suppress inherited members that aren't explicitly overridden in a given class.</p>
-        <p>
-            Note: This can suppress functions such as <code>equals</code> / <code>hashCode</code> / <code>toString</code>, 
-            but cannot suppress synthetic functions such as <code>dataClass.componentN</code> and 
-            <code>dataClass.copy</code>. Use <code>suppressObviousFunctions</code>
-            for that.
-        </p>
-        <p>Default: <code>false</code></p>
-    </def>
-    <def title="offlineMode">
-        <p>Whether to resolve remote files/links over your network.</p>
-        <p>
-            This includes package-lists used for generating external documentation links. 
-            For example, to make classes from the standard library clickable. 
-        </p>
-        <p>
-            Setting this to <code>true</code> can significantly speed up build times in certain cases,
-            but can also worsen documentation quality and user experience. For example, by
-            not resolving class/member links from your dependencies, including the standard library.
-        </p>
-        <p>
-            Note: You can cache fetched files locally and provide them to
-            Dokka as local paths. See <code>externalDocumentationLinks</code> section.
-        </p>
-        <p>Default: <code>false</code></p>
-    </def>
-</deflist>
-
-### Source set configuration
-
-Dokka allows configuring some options for 
-[Kotlin source sets](https://kotlinlang.org/docs/multiplatform-discover-project.html#source-sets):
-
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
-
-```kotlin
-import org.jetbrains.dokka.DokkaConfiguration.Visibility
-import org.jetbrains.dokka.gradle.DokkaTask
-import org.jetbrains.dokka.Platform
-import java.net.URL
-
-// Note: To configure multi-project builds, you need 
-//       to configure Partial tasks of the subprojects. 
-//       See "Configuration example" section of documentation. 
-tasks.withType<DokkaTask>().configureEach {
-    // ..
-    // general configuration section
-    // ..
-
-    dokkaSourceSets {
-        // configuration exclusive to the 'linux' source set
-        named("linux") {
-            dependsOn("native")
-            sourceRoots.from(file("linux/src"))
-        }
-        configureEach {
-            suppress.set(false)
-            displayName.set(name)
-            documentedVisibilities.set(setOf(Visibility.PUBLIC))
-            reportUndocumented.set(false)
-            skipEmptyPackages.set(true)
-            skipDeprecated.set(false)
-            suppressGeneratedFiles.set(true)
-            jdkVersion.set(8)
-            languageVersion.set("1.7")
-            apiVersion.set("1.7")
-            noStdlibLink.set(false)
-            noJdkLink.set(false)
-            noAndroidSdkLink.set(false)
-            includes.from(project.files(), "packages.md", "extra.md")
-            platform.set(Platform.DEFAULT)
-            sourceRoots.from(file("src"))
-            classpath.from(project.files(), file("libs/dependency.jar"))
-            samples.from(project.files(), "samples/Basic.kt", "samples/Advanced.kt")
-
-            sourceLink {
-                // Source link section
-            }
-            externalDocumentationLink {
-                // External documentation link section
-            }
-            perPackageOption {
-                // Package options section
-            }
-        }
+dokka {
+    dokkaPublications.html {
+        moduleName.set("Child Project A")
+        includes.from("README.md")
     }
 }
 ```
-
-</tab>
-<tab title="Groovy" group-key="groovy">
-
-```groovy
-import org.jetbrains.dokka.DokkaConfiguration.Visibility
-import org.jetbrains.dokka.gradle.DokkaTask
-import org.jetbrains.dokka.Platform
-import java.net.URL
-
-// Note: To configure multi-project builds, you need 
-//       to configure Partial tasks of the subprojects. 
-//       See "Configuration example" section of documentation. 
-tasks.withType(DokkaTask.class) {
-    // ..
-    // general configuration section
-    // ..
-    
-    dokkaSourceSets {
-        // configuration exclusive to the 'linux' source set 
-        named("linux") {
-            dependsOn("native")
-            sourceRoots.from(file("linux/src"))
-        }
-        configureEach {
-            suppress.set(false)
-            displayName.set(name)
-            documentedVisibilities.set([Visibility.PUBLIC])
-            reportUndocumented.set(false)
-            skipEmptyPackages.set(true)
-            skipDeprecated.set(false)
-            suppressGeneratedFiles.set(true)
-            jdkVersion.set(8)
-            languageVersion.set("1.7")
-            apiVersion.set("1.7")
-            noStdlibLink.set(false)
-            noJdkLink.set(false)
-            noAndroidSdkLink.set(false)
-            includes.from(project.files(), "packages.md", "extra.md")
-            platform.set(Platform.DEFAULT)
-            sourceRoots.from(file("src"))
-            classpath.from(project.files(), file("libs/dependency.jar"))
-            samples.from(project.files(), "samples/Basic.kt", "samples/Advanced.kt")
-
-            sourceLink {
-                // Source link section
-            }
-            externalDocumentationLink {
-                // External documentation link section
-            }
-            perPackageOption {
-                // Package options section
-            }
-        }
-    }
-}
-```
-
-</tab>
-</tabs>
-
-<deflist collapsible="true">
-    <def title="suppress">
-        <p>Whether this source set should be skipped when generating documentation.</p>
-        <p>Default: <code>false</code></p>
-    </def>
-    <def title="displayName">
-        <p>The display name used to refer to this source set.</p>
-        <p>
-            The name is used both externally (for example, as source set name visible to documentation readers) and 
-            internally (for example, for logging messages of <code>reportUndocumented</code>).
-        </p>
-        <p>By default, the value is deduced from information provided by the Kotlin Gradle plugin.</p>
-    </def>
-    <def title="documentedVisibilities">
-        <p>The set of visibility modifiers that should be documented.</p>
-        <p>
-            This can be used if you want to document <code>protected</code>/<code>internal</code>/<code>private</code> declarations,
-            as well as if you want to exclude <code>public</code> declarations and only document internal API.
-        </p>
-        <p>This can be configured on per-package basis.</p>
-        <p>Default: <code>DokkaConfiguration.Visibility.PUBLIC</code></p>
-    </def>
-    <def title="reportUndocumented">
-        <p>
-            Whether to emit warnings about visible undocumented declarations, that is declarations without KDocs
-            after they have been filtered by <code>documentedVisibilities</code> and other filters.
-        </p>
-        <p>This setting works well with <code>failOnWarning</code>.</p>
-        <p>This can be configured on per-package basis.</p>
-        <p>Default: <code>false</code></p>
-    </def>
-    <def title="skipEmptyPackages">
-        <p>
-            Whether to skip packages that contain no visible declarations after
-            various filters have been applied.
-        </p>
-        <p>
-            For example, if <code>skipDeprecated</code> is set to <code>true</code> and your package contains only
-            deprecated declarations, it is considered to be empty.
-        </p>
-        <p>Default: <code>true</code></p>
-    </def>
-    <def title="skipDeprecated">
-        <p>Whether to document declarations annotated with <code>@Deprecated</code>.</p>
-        <p>This can be configured on per-package basis.</p>
-        <p>Default: <code>false</code></p>
-    </def>
-    <def title="suppressGeneratedFiles">
-        <p>Whether to document/analyze generated files.</p>
-        <p>
-            Generated files are expected to be present under the <code>{project}/{buildDir}/generated</code> directory.
-        </p>
-        <p>
-            If set to <code>true</code>, it effectively adds all files from that directory to the
-            <code>suppressedFiles</code> option, so you can configure it manually.
-        </p>
-        <p>Default: <code>true</code></p>
-    </def>
-    <def title="jdkVersion">
-        <p>The JDK version to use when generating external documentation links for Java types.</p>
-        <p>
-            For example, if you use <code>java.util.UUID</code> in some public declaration signature,
-            and this option is set to <code>8</code>, Dokka generates an external documentation link
-            to <a href="https://docs.oracle.com/javase/8/docs/api/java/util/UUID.html">JDK 8 Javadocs</a> for it.
-        </p>
-        <p>Default: JDK 8</p>
-    </def>
-    <def title="languageVersion">
-        <p>
-            <a href="https://kotlinlang.org/docs/compatibility-modes.html">The Kotlin language version</a>
-            used for setting up analysis and <a href="https://kotlinlang.org/docs/kotlin-doc.html#sample-identifier">@sample</a>
-            environment.
-        </p>
-        <p>By default, the latest language version available to Dokka's embedded compiler is used.</p>
-    </def>
-    <def title="apiVersion">
-        <p>
-            <a href="https://kotlinlang.org/docs/compatibility-modes.html">The Kotlin API version</a>
-            used for setting up analysis and <a href="https://kotlinlang.org/docs/kotlin-doc.html#sample-identifier">@sample</a>
-            environment.
-        </p>
-        <p>By default, it is deduced from <code>languageVersion</code>.</p>
-    </def>
-    <def title="noStdlibLink">
-        <p>
-            Whether to generate external documentation links that lead to the API reference
-            documentation of Kotlin's standard library.
-        </p>
-        <p>Note: Links <b>are</b> generated when <code>noStdLibLink</code> is set to <code>false</code>.</p>
-        <p>Default: <code>false</code></p>
-    </def>
-    <def title="noJdkLink">
-        <p>Whether to generate external documentation links to JDK's Javadocs.</p>
-        <p>The version of JDK Javadocs is determined by the <code>jdkVersion</code> option.</p>
-        <p>Note: Links <b>are</b> generated when <code>noJdkLink</code> is set to <code>false</code>.</p>
-        <p>Default: <code>false</code></p>
-    </def>
-    <def title="noAndroidSdkLink">
-        <anchor name="includes"/>
-        <p>Whether to generate external documentation links to the Android SDK API reference.</p>
-        <p>This is only relevant in Android projects, ignored otherwise.</p>
-        <p>Note: Links <b>are</b> generated when <code>noAndroidSdkLink</code> is set to <code>false</code>.</p>
-        <p>Default: <code>false</code></p>
-    </def>
-    <def title="includes">
-        <p>
-            A list of Markdown files that contain
-            <a href="dokka-module-and-package-docs.md">module and package documentation</a>.
-        </p>
-        <p>The contents of the specified files are parsed and embedded into documentation as module and package descriptions.</p>
-        <p>
-            See <a href="https://github.com/Kotlin/dokka/tree/master/examples/gradle/dokka-gradle-example">Dokka gradle example</a>
-            for an example of what it looks like and how to use it.
-        </p>
-    </def>
-    <def title="platform">
-        <p>
-            The platform to be used for setting up code analysis and 
-            <a href="https://kotlinlang.org/docs/kotlin-doc.html#sample-identifier">@sample</a> environment.
-        </p>
-        <p>The default value is deduced from information provided by the Kotlin Gradle plugin.</p>
-    </def>
-    <def title="sourceRoots">
-        <p>
-            The source code roots to be analyzed and documented.
-            Acceptable inputs are directories and individual <code>.kt</code> / <code>.java</code> files.
-        </p>
-        <p>By default, source roots are deduced from information provided by the Kotlin Gradle plugin.</p>
-    </def>
-    <def title="classpath">
-        <p>The classpath for analysis and interactive samples.</p>
-        <p>This is useful if some types that come from dependencies are not resolved/picked up automatically.</p>
-        <p>This option accepts both <code>.jar</code> and <code>.klib</code> files.</p>
-        <p>By default, classpath is deduced from information provided by the Kotlin Gradle plugin.</p>
-    </def>
-    <def title="samples">
-        <p>
-            A list of directories or files that contain sample functions which are referenced via the
-            <a href="https://kotlinlang.org/docs/kotlin-doc.html#sample-identifier">@sample</a> KDoc tag.
-        </p>
-    </def>
-</deflist>
-
-### Source link configuration
-
-The `sourceLinks` configuration block allows you to add a `source` link to each signature
-that leads to the `remoteUrl` with a specific line number. (The line number is configurable by setting `remoteLineSuffix`).
-
-This helps readers to find the source code for each declaration.
-
-For an example, see the documentation for the
-[`count()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/count.html)
-function in `kotlinx.coroutines`.
-
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
-
-```kotlin
-import org.jetbrains.dokka.gradle.DokkaTask
-import java.net.URL
-
-// Note: To configure multi-project builds, you need 
-//       to configure Partial tasks of the subprojects. 
-//       See "Configuration example" section of documentation. 
-tasks.withType<DokkaTask>().configureEach {
-    // ..
-    // general configuration section
-    // ..
-    
-    dokkaSourceSets.configureEach {
-        // ..
-        // source set configuration section
-        // ..
-        
-        sourceLink {
-            localDirectory.set(projectDir.resolve("src"))
-            remoteUrl.set(URL("https://github.com/kotlin/dokka/tree/master/src"))
-            remoteLineSuffix.set("#L")
-        }
-    }
-}
-```
-
-</tab>
-<tab title="Groovy" group-key="groovy">
-
-```groovy
-import org.jetbrains.dokka.gradle.DokkaTask
-import java.net.URL
-
-// Note: To configure multi-project builds, you need 
-//       to configure Partial tasks of the subprojects. 
-//       See "Configuration example" section of documentation. 
-tasks.withType(DokkaTask.class) {
-    // ..
-    // general configuration section
-    // ..
-    
-    dokkaSourceSets.configureEach {
-        // ..
-        // source set configuration section
-        // ..
-        
-        sourceLink {
-            localDirectory.set(file("src"))
-            remoteUrl.set(new URL("https://github.com/kotlin/dokka/tree/master/src"))
-            remoteLineSuffix.set("#L")
-        }
-    }
-}
-```
-
-</tab>
-</tabs>
-
-<deflist collapsible="true">
-    <def title="localDirectory">
-        <p>
-            The path to the local source directory. The path must be relative to the root of 
-            the current project.
-        </p>
-    </def>
-    <def title="remoteUrl">
-        <p>
-            The URL of the source code hosting service that can be accessed by documentation readers,
-            like GitHub, GitLab, Bitbucket, etc. This URL is used to generate
-            source code links of declarations.
-        </p>
-    </def>
-    <def title="remoteLineSuffix">
-        <p>
-            The suffix used to append the source code line number to the URL. This helps readers navigate
-            not only to the file, but to the specific line number of the declaration.
-        </p>
-        <p>
-            The number itself is appended to the specified suffix. For example,
-            if this option is set to <code>#L</code> and the line number is 10, the resulting URL suffix
-            is <code>#L10</code>.
-        </p>
-        <p>
-            Suffixes used by popular services:</p>
-            <list>
-                <li>GitHub: <code>#L</code></li>
-                <li>GitLab: <code>#L</code></li>
-                <li>Bitbucket: <code>#lines-</code></li>
-            </list>
-        <p>Default: <code>#L</code></p>
-    </def>
-</deflist>
-
-### Package options
-
-The `perPackageOption` configuration block allows setting some options for specific packages matched by `matchingRegex`.
-
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
-
-```kotlin
-import org.jetbrains.dokka.DokkaConfiguration.Visibility
-import org.jetbrains.dokka.gradle.DokkaTask
-
-// Note: To configure multi-project builds, you need 
-//       to configure Partial tasks of the subprojects. 
-//       See "Configuration example" section of documentation. 
-tasks.withType<DokkaTask>().configureEach {
-    // ..
-    // general configuration section
-    // ..
-    
-    dokkaSourceSets.configureEach {
-        // ..
-        // source set configuration section
-        // ..
-        
-        perPackageOption {
-            matchingRegex.set(".*api.*")
-            suppress.set(false)
-            skipDeprecated.set(false)
-            reportUndocumented.set(false)
-            documentedVisibilities.set(setOf(Visibility.PUBLIC))
-        }
-    }
-}
-```
-
-</tab>
-<tab title="Groovy" group-key="groovy">
-
-```groovy
-import org.jetbrains.dokka.DokkaConfiguration.Visibility
-import org.jetbrains.dokka.gradle.DokkaTask
-
-// Note: To configure multi-project builds, you need 
-//       to configure Partial tasks of the subprojects. 
-//       See "Configuration example" section of documentation.
-tasks.withType(DokkaTask.class) {
-    // ..
-    // general configuration section
-    // ..
-    
-    dokkaSourceSets.configureEach {
-        // ..
-        // Source set configuration section
-        // ..
-        
-        perPackageOption {
-            matchingRegex.set(".*api.*")
-            suppress.set(false)
-            skipDeprecated.set(false)
-            reportUndocumented.set(false)
-            documentedVisibilities.set([Visibility.PUBLIC])
-        }
-    }
-}
-```
-
-</tab>
-</tabs>
-
-<deflist collapsible="true">
-    <def title="matchingRegex">
-        <p>The regular expression that is used to match the package.</p>
-        <p>Default: <code>.*</code></p>
-    </def>
-    <def title="suppress">
-        <p>Whether this package should be skipped when generating documentation.</p>
-        <p>Default: <code>false</code></p>
-    </def>
-    <def title="skipDeprecated">
-        <p>Whether to document declarations annotated with <code>@Deprecated</code>.</p>
-        <p>This can be configured on source set level.</p>
-        <p>Default: <code>false</code></p>
-    </def>
-    <def title="reportUndocumented">
-        <p>
-            Whether to emit warnings about visible undocumented declarations, that is declarations without KDocs
-            after they have been filtered by <code>documentedVisibilities</code> and other filters.
-        </p>
-        <p>This setting works well with <code>failOnWarning</code>.</p>
-        <p>This can be configured on source set level.</p>
-        <p>Default: <code>false</code></p>
-    </def>
-    <def title="documentedVisibilities">
-        <p>The set of visibility modifiers that should be documented.</p>
-        <p>
-            This can be used if you want to document <code>protected</code>/<code>internal</code>/<code>private</code> declarations within this package,
-            as well as if you want to exclude <code>public</code> declarations and only document internal API.
-        </p>
-        <p>This can be configured on source set level.</p>
-        <p>Default: <code>DokkaConfiguration.Visibility.PUBLIC</code></p>
-    </def>
-</deflist>
-
-### External documentation links configuration
-
-The `externalDocumentationLink` block allows the creation of links that lead to the externally hosted documentation of 
-your dependencies.
-
-For example, if you are using types from `kotlinx.serialization`, by default they are unclickable in your
-documentation, as if they are unresolved. However, since the API reference documentation for `kotlinx.serialization` 
-is built by Dokka and is [published on kotlinlang.org](https://kotlinlang.org/api/kotlinx.serialization/), you can 
-configure external documentation links for it. Thus allowing Dokka to generate links for types from the library, making 
-them resolve successfully and clickable.
-
-By default, external documentation links for Kotlin standard library, JDK, Android SDK and AndroidX are configured.
-
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
-
-```kotlin
-import org.jetbrains.dokka.gradle.DokkaTask
-import java.net.URL
-
-// Note: To configure multi-project builds, you need 
-//       to configure Partial tasks of the subprojects. 
-//       See "Configuration example" section of documentation. 
-tasks.withType<DokkaTask>().configureEach {
-    // ..
-    // general configuration section
-    // ..
-    
-    dokkaSourceSets.configureEach {
-        // ..
-        // source set configuration section
-        // ..
-        
-        externalDocumentationLink {
-            url.set(URL("https://kotlinlang.org/api/kotlinx.serialization/"))
-            packageListUrl.set(
-                rootProject.projectDir.resolve("serialization.package.list").toURL()
-            )
-        }
-    }
-}
-```
-
-</tab>
-<tab title="Groovy" group-key="groovy">
-
-```groovy
-import org.jetbrains.dokka.gradle.DokkaTask
-import java.net.URL
-
-// Note: To configure multi-project builds, you need 
-//       to configure Partial tasks of the subprojects. 
-//       See "Configuration example" section of documentation. 
-tasks.withType(DokkaTask.class) {
-    // ..
-    // general configuration section
-    // ..
-    
-    dokkaSourceSets.configureEach {
-        // ..
-        // source set configuration section
-        // ..
-        
-        externalDocumentationLink {
-            url.set(new URL("https://kotlinlang.org/api/kotlinx.serialization/"))
-            packageListUrl.set(
-                file("serialization.package.list").toURL()
-            )
-        }
-    }
-}
-```
-
-</tab>
-</tabs>
-
-<deflist collapsible="true">
-    <def title="url">
-        <p>The root URL of documentation to link to. It <b>must</b> contain a trailing slash.</p>
-        <p>
-            Dokka does its best to automatically find <code>package-list</code> for the given URL, 
-            and link declarations together.
-        </p>
-        <p>
-            If automatic resolution fails or if you want to use locally cached files instead, 
-            consider setting the <code>packageListUrl</code> option.
-        </p>
-    </def>
-    <def title="packageListUrl">
-        <p>
-            The exact location of a <code>package-list</code>. This is an alternative to relying on Dokka
-            automatically resolving it.
-        </p>
-        <p>
-            Package lists contain information about the documentation and the project itself, 
-            such as module and package names.
-        </p>
-        <p>This can also be a locally cached file to avoid network calls.</p>
-    </def>
-</deflist>
-
-### Complete configuration
-
-Below you can see all possible configuration options applied at the same time.
-
-<tabs group="build-script">
-<tab title="Kotlin" group-key="kotlin">
-
-```kotlin
-import org.jetbrains.dokka.DokkaConfiguration.Visibility
-import org.jetbrains.dokka.gradle.DokkaTask
-import org.jetbrains.dokka.Platform
-import java.net.URL
-
-// Note: To configure multi-project builds, you need 
-//       to configure Partial tasks of the subprojects. 
-//       See "Configuration example" section of documentation. 
-tasks.withType<DokkaTask>().configureEach {
-    moduleName.set(project.name)
-    moduleVersion.set(project.version.toString())
-    outputDirectory.set(layout.buildDirectory.dir("dokka/$name"))
-    failOnWarning.set(false)
-    suppressObviousFunctions.set(true)
-    suppressInheritedMembers.set(false)
-    offlineMode.set(false)
-
-    dokkaSourceSets {
-        named("linux") {
-            dependsOn("native")
-            sourceRoots.from(file("linux/src"))
-        }
-        configureEach {
-            suppress.set(false)
-            displayName.set(name)
-            documentedVisibilities.set(setOf(Visibility.PUBLIC))
-            reportUndocumented.set(false)
-            skipEmptyPackages.set(true)
-            skipDeprecated.set(false)
-            suppressGeneratedFiles.set(true)
-            jdkVersion.set(8)
-            languageVersion.set("1.7")
-            apiVersion.set("1.7")
-            noStdlibLink.set(false)
-            noJdkLink.set(false)
-            noAndroidSdkLink.set(false)
-            includes.from(project.files(), "packages.md", "extra.md")
-            platform.set(Platform.DEFAULT)
-            sourceRoots.from(file("src"))
-            classpath.from(project.files(), file("libs/dependency.jar"))
-            samples.from(project.files(), "samples/Basic.kt", "samples/Advanced.kt")
-            
-            sourceLink {
-                localDirectory.set(projectDir.resolve("src"))
-                remoteUrl.set(URL("https://github.com/kotlin/dokka/tree/master/src"))
-                remoteLineSuffix.set("#L")
-            }
-
-            externalDocumentationLink {
-                url.set(URL("https://kotlinlang.org/api/core/kotlin-stdlib/"))
-                packageListUrl.set(
-                    rootProject.projectDir.resolve("stdlib.package.list").toURL()
-                )
-            }
-
-            perPackageOption {
-                matchingRegex.set(".*api.*")
-                suppress.set(false)
-                skipDeprecated.set(false)
-                reportUndocumented.set(false)
-                documentedVisibilities.set(
-                    setOf(
-                        Visibility.PUBLIC,
-                        Visibility.PRIVATE,
-                        Visibility.PROTECTED,
-                        Visibility.INTERNAL,
-                        Visibility.PACKAGE
-                    )
-                )
-            }
-        }
-    }
-}
-```
-
-</tab>
-<tab title="Groovy" group-key="groovy">
-
-```groovy
-import org.jetbrains.dokka.DokkaConfiguration.Visibility
-import org.jetbrains.dokka.gradle.DokkaTask
-import org.jetbrains.dokka.Platform
-import java.net.URL
-
-// Note: To configure multi-project builds, you need 
-//       to configure Partial tasks of the subprojects. 
-//       See "Configuration example" section of documentation. 
-tasks.withType(DokkaTask.class) {
-    moduleName.set(project.name)
-    moduleVersion.set(project.version.toString())
-    outputDirectory.set(file("build/dokka/$name"))
-    failOnWarning.set(false)
-    suppressObviousFunctions.set(true)
-    suppressInheritedMembers.set(false)
-    offlineMode.set(false)
-
-    dokkaSourceSets {
-        named("linux") {
-            dependsOn("native")
-            sourceRoots.from(file("linux/src"))
-        }
-        configureEach {
-            suppress.set(false)
-            displayName.set(name)
-            documentedVisibilities.set([Visibility.PUBLIC])
-            reportUndocumented.set(false)
-            skipEmptyPackages.set(true)
-            skipDeprecated.set(false)
-            suppressGeneratedFiles.set(true)
-            jdkVersion.set(8)
-            languageVersion.set("1.7")
-            apiVersion.set("1.7")
-            noStdlibLink.set(false)
-            noJdkLink.set(false)
-            noAndroidSdkLink.set(false)
-            includes.from(project.files(), "packages.md", "extra.md")
-            platform.set(Platform.DEFAULT)
-            sourceRoots.from(file("src"))
-            classpath.from(project.files(), file("libs/dependency.jar"))
-            samples.from(project.files(), "samples/Basic.kt", "samples/Advanced.kt")
-
-            sourceLink {
-                localDirectory.set(file("src"))
-                remoteUrl.set(new URL("https://github.com/kotlin/dokka/tree/master/src"))
-                remoteLineSuffix.set("#L")
-            }
-
-            externalDocumentationLink {
-                url.set(new URL("https://kotlinlang.org/api/core/kotlin-stdlib/"))
-                packageListUrl.set(
-                        file("stdlib.package.list").toURL()
-                )
-            }
-
-            perPackageOption {
-                matchingRegex.set(".*api.*")
-                suppress.set(false)
-                skipDeprecated.set(false)
-                reportUndocumented.set(false)
-                documentedVisibilities.set([Visibility.PUBLIC])
-            }
-        }
-    }
-}
-```
-
-</tab>
-</tabs>

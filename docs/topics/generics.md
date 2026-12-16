@@ -1,8 +1,6 @@
 [//]: # (title: 泛型：in、out、where)
 
-[//]: # (TODO 校验)
-
-在 Kotlin 中，类可以具有类型形参，就像在 Java 中一样：
+与 Java 一样，Kotlin 允许在类声明中定义类型形参。
 
 ```kotlin
 class Box<T>(t: T) {
@@ -10,13 +8,13 @@ class Box<T>(t: T) {
 }
 ```
 
-要创建这样一个类的实例，只需提供类型实参：
+创建泛型类的实例时，可以显式指定类型实参。
 
 ```kotlin
 val box: Box<Int> = Box<Int>(1)
 ```
 
-但是如果参数可以被推断，例如从构造函数的参数中，那么你可以省略类型实参：
+如果编译器能根据上下文（例如传给构造函数的实参）推断出类型实参，就可以省略它们。
 
 ```kotlin
 val box = Box(1) // 1 的类型是 Int，因此编译器会推断它是 Box<Int>
@@ -24,15 +22,13 @@ val box = Box(1) // 1 的类型是 Int，因此编译器会推断它是 Box<Int>
 
 ## 型变 {id=型变}
 
-Java类型系统中最棘手的部分之一是通配符类型（参见[Java泛型FAQ](http://www.angelikalanger.com/GenericsFAQ/JavaGenericsFAQ.html)）。
-而Kotlin则没有这种类型。相反，Kotlin 拥有声明处型变和类型投影。
-
+Java 类型系统中，通配符常常让人困惑（参见 [Java 泛型常见问题](http://www.angelikalanger.com/GenericsFAQ/JavaGenericsFAQ.html)）。Kotlin 使用声明处型变和类型投影来解决同类问题。
 
 ### 型变与 Java 中的通配符 {id=variance-and-wildcards-in-java}
 
-让我们思考一下为什么 Java 需要这些神秘的通配符。
-首先，Java 中的泛型类型是**不可变**的，意思是 `List<String>` **不是** `List<Object>` 的子类型。
-如果 `List` 不是**不可变**的，它就不会比 Java 的数组更有优势，因为下面的代码会编译成功但在运行时导致异常：
+要理解 Java 为什么需要通配符，先看看泛型的**不变性**。虽然 `String` 是 `Object` 的子类型，但 `List<String>` 并不是 `List<Object>` 的子类型。这里的不变性描述的是类型之间的关系，与列表的内容能否修改无关。
+
+假如 Java 的泛型列表也像数组一样协变，下面的赋值就能通过编译。这样一来，程序就可以把整数放进字符串列表，直到读取元素时才会抛出异常。
 
 ```java
 // Java
@@ -50,9 +46,7 @@ objs.add(1);
 String s = strs.get(0); 
 ```
 
-Java 禁止这种情况以保证运行时的安全性。 但这也带来了影响。
-例如，考虑 `Collection` 接口中的 `addAll()` 方法。
-这个方法的签名是什么？根据直觉，你会这样写：
+为了保证类型安全，Java 在编译时就禁止这种赋值。不过，这也会限制某些本来安全的用法。以 `Collection` 接口中的 `addAll()` 为例，你可能会想到下面的签名。
 
 ```java
 // Java
@@ -61,7 +55,7 @@ interface Collection<E> ... {
 }
 ```
 
-但是之后你将无法执行以下操作（这是完全安全的）：
+但如果这样声明，下面这个完全安全的调用也无法通过编译。
 
 ```java
 // Java
@@ -73,7 +67,7 @@ void copyAll(Collection<Object> to, Collection<String> from) {
 }
 ```
 
-这就是为什么`addAll()`的实际签名如下：
+因此，`addAll()` 实际采用的是以下签名。
 
 ```java
 // Java
@@ -82,33 +76,25 @@ interface Collection<E> ... {
 }
 ```
 
-`? extends E` 的 _通配符类型实参_ 表示该方法接受的是 `E` 的对象集合，_或者是_ `E` 的子类型，而不仅仅是 `E` 本身。这意味着你可以安全地从集合中读取 `E` 类型的元素（这些元素是 `E` 的子类的实例），但是无法写入其中，因为你不知道符合该未知子类型的对象是什么。
-作为这种限制的回报，你得到了期望的行为：`Collection<String>` _是_ `Collection<? extends Object>` 的一个子类型。
-换句话说，带有 _extends_ 约束（_上_界限）的通配符使得该类型变得 _协变_。
+通配符类型实参 `? extends E` 表示元素类型是 `E` 或它的某个子类型。你可以把读出的元素当作 `E` 使用，但由于具体的元素类型未知，不能随意写入 `E` 的实例。
 
-理解为什么这样能够工作的关键相当简单：
-如果你只能从集合中**取出**东西，那么你可以从包含`String`的集合中读取`Object`。
-反之亦然，如果你只能**放入**东西到集合中，那么你可以往包含`Object`的集合中放入`String`：
-在 Java 中还有 `List<? super String>`，它可以接受 `String` 或任何其超类型。
+这样，`Collection<String>` 就是 `Collection<? extends Object>` 的子类型。带上界的通配符 `extends` 让我们可以在使用处实现**协变**。例如，从字符串集合中取出的每个字符串都可以当作 `Object` 使用。
 
-后者被称为**逆变性（contravariance）**。在 `List<? super String>` 上，你只能调用那些接受 `String` 作为参数的方法（比如 `add(String)` 或 `set(int, String)`）。
-如果你调用返回类型是 `T` 的 `List<T>` 中的某些方法，你将得到的结果不是 `String`，而是 `Object`。
+反过来，如果只需要写入字符串，那么存放 `Object` 的列表也能满足要求。Java 用 `List<? super String>` 表示元素类型为 `String` 或其某个超类型的列表。这就是**逆变**（contravariance）。
 
-Joshua Bloch 在他的书 [Effective Java, 3rd Edition](http://www.oracle.com/technetwork/java/effectivejava-136174.html)
-中很好地解释了这个问题（第31条：“使用有界通配符来增加 API 的灵活性”）。
-他把只**读取**的对象称为**生产者**，而把只**写入**的对象称为**消费者**。他建议：
+你可以调用 `add()` 或 `set()` 写入字符串。调用 `get()` 时，编译器只能保证读出的值是 `Object`，因为列表中可能还存有其他类型的对象。
 
->"为了最大限度的灵活性，对代表生产者或消费者的输入参数使用通配符类型。"
+Joshua Bloch 在 [Effective Java 第三版](http://www.oracle.com/technetwork/java/effectivejava-136174.html)第 31 条“使用有界通配符提升 API 的灵活性”中解释了这个问题。他将只供调用方读取值的对象称为**生产者**，将只供调用方写入值的对象称为**消费者**，并给出了以下建议。
 
-然后他提出了以下助记符：**PECS** 代表 **Producer-Extends, Consumer-Super（生产者用 Extends, 消费者用 Super）**。
+> 为了尽可能提高灵活性，对于充当生产者或消费者的输入参数，请使用通配符类型。
 
-> 如果你使用生产者对象，例如 [`List<? extends Foo>`，则不能在该对象上调用 `add()` 或 `set()` 方法](why-producer-cant-use-set-and-add-function.md)。
-> 然而，这并不表示它是**不可变的**：
+可以用 **PECS** 记住这条规则。Producer Extends 表示生产者用 `extends`，Consumer Super 表示消费者用 `super`。
+
+> 如果把列表当作生产者使用，就[不能通过 `add()` 或 `set()` 向 `List<? extends Foo>` 写入任意 `Foo` 实例](why-producer-cant-use-set-and-add-function.md)。但你仍然可以调用 `clear()` 删除所有元素，只要列表实现支持这项操作。
 >
-> The only thing guaranteed by wildcards (or other types of variance) is _type safety_. Immutability is a completely different story.
+> 通配符和其他型变机制保证的是**类型安全**。它们无法保证集合不可变。
 >
-> 通配符（或其他类型的变体）唯一保证的是**类型安全**。不可变性是一个完全不同的问题。
->
+
 {style="note"}
 
 ### 声明处型变 {id=declaration-site-variance}
@@ -122,8 +108,7 @@ interface Source<T> {
 }
 ```
 
-那么，将 `Source<String>` 的实例引用存储在类型为 `Source<Object>` 的变量中是完全安全的 —— 因为没有使用 `T` 作为参数的方法。
-但是 Java 不知道这一点，仍然禁止这样做：
+如果一个 `Source` 只能产生 `T`，就可以安全地把产生 `String` 的对象当作产生 `Object` 的对象来使用。但 Java 的泛型默认具有不变性，因此下面的赋值仍然无法通过编译。
 
 ```java
 // Java
@@ -133,13 +118,9 @@ void demo(Source<String> strs) {
 }
 ```
 
-为了解决这个问题，您应该声明类型为 `Source<? extends Object>` 的变量。
-尽管这样做是毫无意义的，因为您仍可以在这样的变量上调用与以前相同的所有方法，所以更复杂的类型并没有给我们带来任何价值。
-然而，编译器并不知道这一点。
+在 Java 中，可以将变量声明为 `Source<? extends Object>` 来解决这个问题。由于 `Source` 的方法只返回 `T`，加上通配符并没有减少可调用的方法，却需要在使用处反复写出更复杂的类型。
 
-在 Kotlin 中，有一种向编译器解释这种情况的方法。这被称为**声明处型变**：
-你可以标注 `Source` 的**类型形参** `T`，以确保它只能从 `Source<T>` 的成员中被**返回**（产生），而不能被消费。
-为了实现这一点，使用 `out` 修饰符：
+在 Kotlin 中，可以直接在声明 `Source` 时用 `out` 修饰类型形参 `T`，告诉编译器 `Source<T>` 只产生 `T` 类型的值。这称为**声明处型变**。
 
 ```kotlin
 interface Source<out T> {
@@ -152,20 +133,13 @@ fun demo(strs: Source<String>) {
 }
 ```
 
-一般规则是这样的：
-当类 `C` 的类型形参 `T` 被声明为 `out` 时，那么它就只能出现在 `C` 成员 **out（输出）** 的位置。
-但回报是 `C<Base>（基类）` 可以安全地作为 `C<Derived>（派生类）` 的超类型。
+如果将类 `C` 的类型形参 `T` 声明为 `out T`，那么在对外公开的成员中，`T` 通常只能出现在输出位置。你可以把 `C` 看作 `T` 的**生产者**。如果 `Derived` 是 `Base` 的子类型，就可以安全地把 `C<Derived>` 当作 `C<Base>` 使用。
 
-换句话说，您可以说类 `C` 在参数 `T` 上是 [**协变**](type-covariant.md) 的，或者 `T` 是一个 [**协变**类型](type-covariant.md) 参数。
-您可以将 `C` 视为 `T` 的 **生产者**，而不是 `T` 的 **消费者**。
+换句话说，类 `C` 对类型形参 `T` 是[**协变**](type-covariant.md)的，也可以说 `T` 是[**协变**](type-covariant.md)类型形参。
 
-[//]: # (TODO 继续校对)
+`out` 是型变修饰符。它写在类型形参的声明中，因此这种方式称为**声明处型变**。Java 则在使用泛型类型时通过通配符表达[协变](type-covariant.md)，这种方式称为**使用处型变**。
 
-`out` 修饰符被称为 **型变注解**，由于它是在类型形参声明处提供的，因此提供了 **声明处型变**。
-这与 Java 的 **使用处型变** 形成对比，在那里，通配符在类型使用中使得类型是[协变](type-covariant.md)的。
-
-除了 `out` 之外，Kotlin 还提供了一个互补的型变注解：`in`。它使得类型参数**逆变**，意味着它只能被消费而不能被产生。
-一个很好的逆变类型的例子是 `Comparable`：
+与 `out` 对应的是 `in`。它让类型形参**逆变**，表示这个类型的值供对象消费。以 `Comparable` 为例，能够与任意 `Number` 比较的对象，自然也能与 `Double` 比较。
 
 ```kotlin
 interface Comparable<in T> {
@@ -174,21 +148,20 @@ interface Comparable<in T> {
 
 fun demo(x: Comparable<Number>) {
     x.compareTo(1.0) // 1.0 具有类型 Double，它是 Number 的子类型
-    // 因此，您可以将 x 分配给类型为 Comparable<Double> 的变量
+    // 因此，你可以将 x 分配给类型为 Comparable<Double> 的变量
     val y: Comparable<Double> = x // OK!
 }
 ```
 
-单词 **in** 和 **out** 似乎是不言自明的（因为它们在 C# 中已经成功使用了相当长的时间），因此上面提到的助记法实际上并不是真正需要的。
-实际上，它可以以更高层次的抽象重新表达：
+`in` 和 `out` 直观地表示值的流向。C# 也使用这两个关键字。在 Kotlin 中，可以把前面的 PECS 规则概括得更简单。
 
-**[存在主义](https://en.wikipedia.org/wiki/Existentialism) 转换：消费者逆变，生产者协变！** :-)
+借用一下[存在主义](https://en.wikipedia.org/wiki/Existentialism)的说法，把注意力放在对象扮演的角色上。**消费者逆变，生产者协变。**
 
 ## 类型投影 {id=type-projections}
 
 ### 使用处型变：类型投影 {id=use-site-variance-type-projections}
 
-将类型形参 `T` 声明为 `out` 并在使用处避免子类型问题非常容易，但有些类实际上**不能**仅限于返回 `T`！一个很好的例子是 `Array`：
+如果一个类只产生 `T`，在声明时使用 `out` 就能表达协变。但有些类既要产生 `T`，又要消费 `T`，例如 `Array`。
 
 ```kotlin
 class Array<T>(val size: Int) {
@@ -197,7 +170,7 @@ class Array<T>(val size: Int) {
 }
 ```
 
-这个类既不能是协变也不能是逆变于 `T`。这带来了一定的不灵活性。考虑以下函数：
+由于 `Array` 既读取又写入 `T` 类型的值，它对 `T` 是不变的。看看这给下面的函数带来了什么限制。
 
 ```kotlin
 fun copy(from: Array<Any>, to: Array<Any>) {
@@ -207,7 +180,7 @@ fun copy(from: Array<Any>, to: Array<Any>) {
 }
 ```
 
-这个函数应该从一个数组复制项目到另一个数组。让我们尝试在实践中应用它：
+这个函数将元素从一个数组复制到另一个数组。试着用它复制下面的数组。
 
 ```kotlin
 val ints: Array<Int> = arrayOf(1, 2, 3)
@@ -216,41 +189,35 @@ copy(ints, any)
 //   ^ 类型为 Array<Int>，但期望的是 Array<Any>
 ```
 
-在这里，您遇到了同样熟悉的问题：`Array<T>` 在 `T` 上是**不变的**，因此 `Array<Int>` 和 `Array<Any>` 都不是对方的子类型。
-为什么呢？
-同样，这是因为 `copy` 可能有意外的行为，例如，它可能尝试将 `String` 写入 `from`，如果您实际上传递了一个 `Int` 数组，稍后会抛出 `ClassCastException`。
+`Array<T>` 对 `T` 是不变的，因此 `Array<Int>` 和 `Array<Any>` 互相都不是对方的子类型。只看签名，`copy` 完全可以向 `from` 写入一个字符串。如果允许把整数数组当作 `Array<Any>` 传入，这种写入就会破坏类型安全。
 
-为了禁止 `copy` 函数对 `from` 进行**写操作**，您可以进行如下操作：
+要在函数签名中明确限制 `copy` 向 `from` 写入元素，可以这样声明：
 
 ```kotlin
 fun copy(from: Array<out Any>, to: Array<Any>) { ... }
 ```
 
-这就是**类型投影**，这意味着 `from` 不是一个简单的数组，而是一个受限制的（**投影的**）数组。
-您只能调用返回类型形参 `T` 的方法，这在这种情况下意味着您只能调用 `get()`。
-这是我们对**使用处型变**的方法，它对应于 Java 的 `Array<? extends Object>`，但稍微简单一些。
+这就是**类型投影**。通过 `Array<out Any>` 访问 `from` 时，可以用 `get()` 读取元素并将结果当作 `Any`，但不能用 `set()` 写入任意值。投影只限制通过这个引用能执行的操作。这里的**使用处型变**与 Java 泛型中的 `? extends Object` 类似。
 
-您也可以使用 `in` 进行类型投影：
+你也可以使用 `in` 进行类型投影：
 
 ```kotlin
 fun fill(dest: Array<in String>, value: String) { ... }
 ```
 
-`Array<in String>` 对应 Java 中的 `Array<? super String>`。这意味着你可以向
-`fill()` 方法传递 `String`、`CharSequence` 或 `Object` 类型的数组。
+`Array<in String>` 的含义类似于 Java 泛型中的 `? super String`。可以把 `Array<String>`、`Array<CharSequence>` 或 `Array<Any>` 传给 `fill()`，因为这三种数组都能安全地接收字符串。
 
-### 星投影（`*`投影）{id=星投影}
+### 星投影（`*` 投影） {id=星投影}
 
-有时候你想表达你对类型实参一无所知，但仍然希望以安全的方式使用它。
-在这里，安全的方式是定义泛型类型的这种投影，使得该泛型类型的每个具体实例都是该投影的子类型。
+有时你不知道具体的类型实参，却仍然需要安全地操作泛型对象。可以使用一种投影，让这个泛型类型的所有具体实例化类型都是该投影的子类型。
 
-Kotlin 提供了所谓的**星投影**语法：
+Kotlin 为此提供了**星投影**语法。它的含义取决于类型形参的型变方式。
 
 - 对于 `Foo<out T : TUpper>`，其中 `T` 是具有上界 `TUpper` 的协变类型参数，`Foo<*>` 相当于 `Foo<out TUpper>`。
-  这意味着当 `T` 是未知的时候，您可以安全地从 `Foo<*>` 中_读取_ `TUpper` 的值。
+  这意味着当 `T` 是未知的时候，你可以安全地从 `Foo<*>` 中_读取_ `TUpper` 的值。
 - 对于 `Foo<in T>`，其中 `T` 是逆变类型参数，`Foo<*>` 相当于 `Foo<in Nothing>`。
   这意味着在 `T` 未知的情况下，没有安全的方式可以_写入_ `Foo<*>`。
-- 对于 `Foo<T : TUpper>`，其中 `T` 是具有上界 `TUpper` 的不变类型参数，`Foo<*>` 相当于对于读取值是 `Foo<out TUpper>`，对于写入值是 `Foo<in Nothing>`。
+- 对于 `Foo<T : TUpper>`，`T` 是上界为 `TUpper` 的不变类型形参。读取时，`Foo<*>` 相当于 `Foo<out TUpper>`。写入时，它相当于 `Foo<in Nothing>`。
 
 如果泛型类型有多个类型参数，则每个参数都可以独立投影。
 例如，如果该类型声明为 `interface Function<in T, out U>`，则可以使用以下星投影：
@@ -259,13 +226,47 @@ Kotlin 提供了所谓的**星投影**语法：
 * `Function<Int, *>` 意味着 `Function<Int, out Any?>`。
 * `Function<*, *>` 意味着 `Function<in Nothing, out Any?>`。
 
-> 星投影非常类似于 Java 的原始类型，但是更安全。
+> 星投影的用法类似于 Java 中省略类型实参的原始类型（raw type），但保留了类型安全检查。
 >
 {style="note"}
 
+### 捕获类型 {id=captured-types}
+
+使用 `out T` 或 `in T` 等类型投影时，编译器在内部用[*捕获类型*](https://kotlinlang.org/spec/type-system.html#type-capturing)表示具体类型未知、上下界已知的类型。
+
+你无法在 Kotlin 源代码中直接写出捕获类型，但经常能在编译器的诊断信息中看到它，例如 `CapturedType(out X)`。下面这条类型不匹配的诊断信息就包含捕获类型。
+
+```kotlin
+val array: Array<out CharSequence> = arrayOf("str")
+val item: Int = array.get(0)
+// Initializer type mismatch: expected 'Int', actual 'CapturedType(out CharSequence)'
+```
+
+编译器根据捕获类型的上界确定读取结果的类型，根据下界判断哪些值可以安全写入。
+
+```kotlin
+// The projected type is Array<out CharSequence>
+val array: Array<out CharSequence> = arrayOf("Kotlin")
+
+// The get() read operation uses the captured type's upper bound, CharSequence
+val item = array.get(0)
+
+// The set() write operation uses the captured type's lower bound, Nothing,
+// which results in an error
+array.set(0, "New value")
+// Receiver type 'Array<out CharSequence>' contains out projection
+// which prohibits the use of 'fun set(index: Int, value: T): Unit'
+```
+
+在这个例子中，读写操作受到不同的限制。
+
+* `array` 的类型是 `Array<out CharSequence>`。编译器用一个上界为 `CharSequence`、下界为 `Nothing` 的捕获类型表示投影后的类型实参 `out CharSequence`。
+* 调用 `get()` 时，编译器用上界 `CharSequence` 近似表示捕获类型，因此将 `item` 的类型推断为 `CharSequence`。
+* 调用 `set()` 时，编译器需要确保写入的值符合下界 `Nothing`。由于 `Nothing` 没有实例，编译器无法保证写入操作安全，因此会报错。
+
 ## 泛型函数 {id=泛型函数}
 
-不仅类可以拥有类型形参，函数也可以。类型形参被放置在函数名之前：
+函数也可以声明类型形参。类型形参列表写在函数名之前。
 
 ```kotlin
 fun <T> singletonList(item: T): List<T> {
@@ -283,7 +284,7 @@ fun <T> T.basicToString(): String { // 扩展函数
 val l = singletonList<Int>(1)
 ```
 
-如果可以从上下文中推断出类型实参，可以省略类型实参，因此以下示例同样有效：
+如果编译器能够从上下文推断出类型实参，就可以省略它们。下面的写法同样有效。
 
 ```kotlin
 val l = singletonList(1)
@@ -291,7 +292,7 @@ val l = singletonList(1)
 
 ## 泛型约束 {id=泛型约束}
 
-对于给定的类型形参，可以替代的所有可能类型的集合可以通过**泛型约束**进行限制。
+**泛型约束**可以限制哪些类型可以用作某个类型形参的实参。
 
 ### 上界 {id=上界}
 
@@ -301,15 +302,14 @@ val l = singletonList(1)
 fun <T : Comparable<T>> sort(list: List<T>) {  ... }
 ```
 
-冒号后指定的类型是**上界**，表示只有 `Comparable<T>` 的子类型可以替代 `T`。例如：
+冒号后面的类型是上界。在这里，作为 `T` 传入的类型必须满足 `T` 是 `Comparable<T>` 的子类型这一条件。例如：
 
 ```kotlin
 sort(listOf(1, 2, 3)) // OK。Int 是 Comparable<Int> 的子类型
 sort(listOf(HashMap<Int, String>())) // 错误：HashMap<Int, String> 不是 Comparable<HashMap<Int, String>> 的子类型
 ```
 
-默认的上界（如果没有指定）是 `Any?`。在尖括号内只能指定一个上界。
-如果相同的类型参数需要多个上界，则需要单独的 _where_ 子句：
+如果没有显式指定，上界默认为 `Any?`。尖括号内只能为每个类型形参指定一个上界。如果同一个类型形参需要满足多个上界约束，请使用单独的 `where` 子句。
 
 ```kotlin
 fun <T> copyWhenGreater(list: List<T>, threshold: T): List<String>
@@ -319,17 +319,15 @@ fun <T> copyWhenGreater(list: List<T>, threshold: T): List<String>
 }
 ```
 
-传递的类型必须同时满足 **where** 子句的所有条件。在上面的例子中，`T` 类型必须同时实现 **CharSequence** 和 **Comparable**。
+类型实参必须同时满足 `where` 子句中的所有约束。上例中的 `T` 必须同时实现 `CharSequence` 和 `Comparable<T>`。
 
 ## 绝对非空类型 {id=definitely-non-nullable-types}
 
-为了更容易与泛型 Java 类和接口进行交互，Kotlin 支持将泛型类型形参声明为**绝对非空类型**。
+为了方便与 Java 泛型类和接口互操作，Kotlin 支持用 `T & Any` 表示类型形参 `T` 的**绝对非空类型**。即使 `T` 的实际类型实参可空，`T & Any` 也不接受 `null`。
 
-要将泛型类型 `T` 声明为绝对非空类型，请使用 `& Any` 声明类型，例如：`T & Any`。
+这种写法要求类型形参具有可空的[上界](#上界)。
 
-绝对非空类型必须具有可为空的[上界](#上界)。
-
-声明绝对非空类型的最常见用例是当你想要覆盖包含 `@NotNull` 作为参数的 Java 方法时。例如，考虑 `load()` 方法：
+一个常见场景是重写 Java 方法，其中的泛型参数或返回值带有 `@NotNull` 注解。例如，考虑下面的 `load()` 方法。
 
 ```java
 import org.jetbrains.annotations.*;
@@ -341,7 +339,7 @@ public interface Game<T> {
 }
 ```
 
-要成功覆盖 Kotlin 中的 `load()` 方法，您需要将 `T1` 声明为绝对非空类型：
+在 Kotlin 中重写 `load()` 时，使用 `T1 & Any` 表示绝对非空的参数和返回值类型。
 
 ```kotlin
 interface ArcadeGame<T1> : Game<T1> {
@@ -355,14 +353,11 @@ interface ArcadeGame<T1> : Game<T1> {
 
 ## 类型擦除 {id=类型擦除}
 
-Kotlin 对泛型声明用法进行的类型安全检查是在编译时进行的。
-在运行时，泛型类型的实例不包含有关其实际类型实参的任何信息。
-这种类型信息被说成是**擦除**的。例如，`Foo<Bar>` 和 `Foo<Baz?>` 的实例在运行时被擦除为 `Foo<*>`。
+Kotlin 在编译时检查泛型代码的类型安全。运行时，泛型实例通常不保留实际的类型实参信息，这称为**类型擦除**。例如，仅凭运行时类型无法区分 `Foo<Bar>` 和 `Foo<Baz?>` 的实例，只能确定它们都是 `Foo<*>`。
 
 ### 泛型类型检查和转换 {id=泛型类型检查和转换}
 
-由于类型擦除，没有一般的方法可以在运行时检查泛型类型的实例是否使用了特定的类型实参，而且编译器禁止这样的 `is` 检查，例如 `ints is List<Int>` 或 `list is T`（类型形参）。
-但是，您可以将实例与星投影类型进行检查：
+受类型擦除的限制，运行时通常无法检查某个实例是否具有指定的类型实参。因此，当类型实参在编译时未知时，编译器不允许 `ints is List<Int>` 这样的检查，也不允许用普通类型形参进行 `list is T` 检查。可以改用星投影类型来检查对象。
 
 ```kotlin
 if (something is List<*>) {
@@ -370,8 +365,7 @@ if (something is List<*>) {
 }
 ```
 
-类似地，当您已经在静态（编译时）检查实例的类型实参时，可以进行涉及类型的非泛型部分的 `is` 检查或转换。
-请注意，在这种情况下，尖括号被省略：
+如果类型实参在编译时已经确定，就可以只检查或转换类型中不涉及泛型的部分。这种情况下可以省略尖括号。
 
 ```kotlin
 fun handleStrings(list: MutableList<String>) {
@@ -381,14 +375,11 @@ fun handleStrings(list: MutableList<String>) {
 }
 ```
 
-相同的语法，但省略了类型实参，也可以用于不考虑类型实参的转换：`list as ArrayList`。
+类型转换也可以使用这种省略类型实参的写法，例如 `list as ArrayList`。
 
-泛型函数调用的类型实参也只在编译时进行检查。在函数体内，类型形参不能用于类型检查，对类型形参的类型转换（`foo as T`）是未检查的。
-唯一的例外是具有
-[具体化的类型形参](https://kotlinlang.org/docs/inline-functions.html#reified-type-parameters)
-的内联函数，在每个调用点都会内联其实际类型实参。这样可以实现类型形参的类型检查和转换。
-然而，仍然适用于在检查或转换中使用的泛型类型的实例的上述限制。
-例如，在类型检查 `arg is T` 中，如果 `arg` 本身是泛型类型的实例，其类型实参仍然会被擦除。
+泛型函数调用的类型实参通常也只在编译时检查。在函数体内，不能直接用普通类型形参做 `is` 检查，`foo as T` 也属于未经检查的转换。
+
+带有[具化类型参数](https://kotlinlang.org/docs/inline-functions.html#reified-type-parameters)的内联函数是个例外。编译器在各个调用处内联实际的类型实参，从而支持针对该类型的检查和转换。不过，如果 `T` 本身是泛型类型，`arg is T` 也无法恢复 `arg` 实例内部已被擦除的类型实参。
 
 ```kotlin
 //sampleStart
@@ -416,12 +407,11 @@ fun main() {
     //println(stringToStringList?.second?.forEach() {it.length}) // 这会抛出ClassCastException，因为列表项不是String类型。
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
 ### 未经检查的强制类型转换 {id=未经检查的强制类型转换}
 
-对于具有具体类型参数的泛型类型的类型转换，如 `foo as List<String>`，无法在运行时进行检查。  
-这些未经检查的强制类型转换可在高级程序逻辑隐含类型安全的情况下使用，但编译器无法直接推断。请参阅下面的示例。
+像 `foo as List<String>` 这样的转换无法在运行时完整验证。有时，程序的整体逻辑能够保证转换安全，但编译器无法推断出这一点。这时可能需要使用未经检查的强制类型转换。
 
 ```kotlin
 fun readDictionary(file: File): Map<String, *> = file.inputStream().use { 
@@ -434,16 +424,15 @@ val intsFile = File("ints.dictionary")
 // 警告：未经检查的强制类型转换：`Map<String, *>` 到 `Map<String, Int>`
 val intsDictionary: Map<String, Int> = readDictionary(intsFile) as Map<String, Int>
 ```
-在最后一行的强制类型转换会产生一个警告。编译器无法在运行时完全检查它，并且无法保证映射中的值为 `Int`。
+最后一行的强制类型转换会触发警告。运行时无法完整验证这次转换，编译器也无法保证映射中的值都是 `Int`。
 
 为了避免未经检查的强制类型转换，你可以重新设计程序结构。
 在上面的示例中，你可以使用 `DictionaryReader<T>` 和 `DictionaryWriter<T>` 接口，为不同类型提供类型安全的实现。
 你可以引入合理的抽象，将未经检查的强制类型转换从调用点移动到实现细节。合理使用 [泛型型变](#型变) 也能有所帮助。
 
-对于泛型函数，使用 [具体化的类型参数](inline-functions.md#reified-type-parameters)
-使得像 `arg as T` 这样的强制类型转换得到检查，除非 `arg` 的类型具有 *自己的* 被擦除的类型参数。
+在泛型函数中，[具化类型参数](inline-functions.md#reified-type-parameters)可以让 `arg as T` 这样的转换得到运行时检查，但如果目标类型本身还包含被擦除的类型实参，检查就无法覆盖这些实参。
 
-通过在出现未经检查的强制类型转换的语句或声明上添加 `@Suppress("UNCHECKED_CAST")` 注解，可以抑制未经检查的强制类型转换警告：
+确认转换安全后，可以在相应的语句或声明上添加 `@Suppress("UNCHECKED_CAST")` 注解，抑制警告。
 
 ```kotlin
 inline fun <reified T> List<*>.asListOfType(): List<T>? =
@@ -453,15 +442,13 @@ inline fun <reified T> List<*>.asListOfType(): List<T>? =
         null
 ```
 
-> **在 JVM 上**: [数组类型](arrays.md) (`Array<Foo>`) 保留了关于其元素被擦除类型的信息，对数组类型的类型转换是部分检查的：
-> 元素类型的可为 null 属性和实际类型参数仍然被擦除。例如，
-> 如果 `foo` 是包含任何 `List<*>` 的数组，无论它是否可为 null，转换 `foo as Array<List<String>?>` 将成功。
+> **在 JVM 上**，[数组类型](arrays.md)（`Array<Foo>`）会保留元素擦除后的运行时类型，因此可以对数组转换进行部分检查。元素类型的可空性和实际类型实参仍会被擦除。例如，只要 `foo` 在运行时是元素类型为 `List` 的数组，`foo as Array<List<String>?>` 就可能成功。这个检查无法确认列表元素都是字符串。
 >
 {style="note"}
 
 ## 用于类型实参的下划线运算符 {id=用于类型实参的下划线运算符}
 
-下划线运算符 `_` 可以用于类型实参。在其他类型被明确指定时，可以使用它来自动推断参数的类型：
+显式指定一部分类型实参时，可以用下划线 `_` 占据其他类型实参的位置，让编译器推断它们。
 
 ```kotlin
 abstract class SomeClass<T> {

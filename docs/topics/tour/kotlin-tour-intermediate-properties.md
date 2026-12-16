@@ -1,40 +1,24 @@
-[//]: # (title: Intermediate: Properties)
+[//]: # (title: 中级：属性)
 
 <no-index/>
 
-<tldr>
-    <p><img src="icon-1-done.svg" width="20" alt="First step" /> <a href="kotlin-tour-intermediate-extension-functions.md">Extension functions</a><br />
-        <img src="icon-2-done.svg" width="20" alt="Second step" /> <a href="kotlin-tour-intermediate-scope-functions.md">Scope functions</a><br />
-        <img src="icon-3-done.svg" width="20" alt="Third step" /> <a href="kotlin-tour-intermediate-lambdas-receiver.md">Lambda expressions with receiver</a><br />
-        <img src="icon-4-done.svg" width="20" alt="Fourth step" /> <a href="kotlin-tour-intermediate-classes-interfaces.md">Classes and interfaces</a><br />
-        <img src="icon-5-done.svg" width="20" alt="Fifth step" /> <a href="kotlin-tour-intermediate-objects.md">Objects</a><br />
-        <img src="icon-6-done.svg" width="20" alt="Sixth step" /> <a href="kotlin-tour-intermediate-open-special-classes.md">Open and special classes</a><br />
-        <img src="icon-7.svg" width="20" alt="Seventh step" /> <strong>Properties</strong><br />
-        <img src="icon-8-todo.svg" width="20" alt="Eighth step" /> <a href="kotlin-tour-intermediate-null-safety.md">Null safety</a><br />
-        <img src="icon-9-todo.svg" width="20" alt="Ninth step" /> <a href="kotlin-tour-intermediate-libraries-and-apis.md">Libraries and APIs</a></p>
-</tldr>
 
-In the beginner tour, you learned how properties are used to declare characteristics of class instances and how to access
-them. This chapter digs deeper into how properties work in Kotlin and explores other ways that you can use them in your code.
+在初级之旅中，你学习了如何使用属性描述类实例的特征，以及如何访问这些属性。本章将深入介绍 Kotlin 中属性的工作原理和更多用法。
 
-## Backing fields
+## 幕后字段 {id=backing-fields}
 
-In Kotlin, properties have default `get()` and `set()` functions, known as property accessors, which handle retrieving 
-and modifying their values. While these default functions are not explicitly visible in the code, the compiler automatically
-generates them to manage property access behind the scenes. These accessors use a **backing field** to store 
-the actual property value.
+在 Kotlin 中，属性默认通过 `get()` 函数读取值，可变属性还通过 `set()` 函数修改值。这些函数称为属性访问器。即使代码中没有显式写出默认访问器，编译器也会自动生成它们。默认访问器使用**幕后字段**来存储属性的实际值。
 
-Backing fields exist if either of the following is true:
+只要满足以下任一条件，普通属性就会有幕后字段：
 
-* You use the default `get()` or `set()` functions for the property.
-* You try to access the property value in code by using the `field` keyword.
+* 属性使用了默认的 `get()` 或 `set()` 函数。
+* 在访问器中使用 `field` 关键字访问属性的值。
 
-> `get()` and `set()` functions are also called getters and setters.
+> `get()` 和 `set()` 函数也分别称为 getter 和 setter。
 >
 {style="tip"}
 
-For example, this code has the `category` property that has no custom `get()` or `set()` functions and therefore uses the
-default implementations:
+例如，下面的 `category` 属性没有自定义 `get()` 或 `set()` 函数，因此会使用默认实现：
 
 ```kotlin
 class Contact(val id: Int, var email: String) {
@@ -42,7 +26,7 @@ class Contact(val id: Int, var email: String) {
 }
 ```
 
-Under the hood, this is equivalent to this pseudocode:
+其工作原理相当于下面的伪代码：
 
 ```kotlin
 class Contact(val id: Int, var email: String) {
@@ -55,13 +39,12 @@ class Contact(val id: Int, var email: String) {
 ```
 {validate="false"}
 
-In this example:
+在这个例子中：
 
-* The `get()` function retrieves the property value from the field: `""`.
-* The `set()` function accepts `value` as a parameter and assigns it to the field, where `value` is `""`. 
+* `get()` 函数从幕后字段读取属性值，初始值为 `""`。
+* `set()` 函数接收参数 `value`，并将其值赋给幕后字段。
 
-Access to the backing field is useful when you want to add extra logic in your `get()` or `set()` functions 
-without causing an infinite loop. For example, you have a `Person` class with a `name` property:
+如果要在 `get()` 或 `set()` 函数中添加额外逻辑，直接访问幕后字段可以避免无限递归。例如，假设 `Person` 类有一个 `name` 属性：
 
 
 ```kotlin
@@ -70,11 +53,7 @@ class Person {
 }
 ```
 
-You want to ensure that the first letter of the `name` property is capitalized, so you create a custom `set()` function
-that uses the [`.replaceFirstChar()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/replace-first-char.html) 
-and [`.uppercase()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/uppercase-char.html) extension functions. 
-However, if you refer to the property directly in your `set()` function, you create an infinite loop and see a `StackOverflowError`
-at runtime:
+为了让 `name` 的首字母始终大写，你编写了一个自定义 `set()` 函数，在其中使用 [`.replaceFirstChar()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/replace-first-char.html) 和 [`.uppercase()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/uppercase-char.html) 扩展函数。但如果在 `set()` 函数中直接给属性本身赋值，就会反复调用同一个 `set()` 函数，导致无限递归，并在运行时抛出 `StackOverflowError`：
 
 ```kotlin
 class Person {
@@ -92,9 +71,9 @@ fun main() {
     // Exception in thread "main" java.lang.StackOverflowError
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-properties-stackoverflow"}
+{validate="false" kotlin-runnable="true" id="kotlin-tour-properties-stackoverflow"}
 
-To fix this, you can use the backing field in your `set()` function instead by referencing it with the `field` keyword:
+要解决这个问题，可以在 `set()` 函数中使用 `field` 关键字直接给幕后字段赋值：
 
 ```kotlin
 class Person {
@@ -111,40 +90,32 @@ fun main() {
     // Kodee
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-properties-backingfield"}
+{kotlin-runnable="true" id="kotlin-tour-properties-backingfield"}
 
-Backing fields are also useful when you want to add logging, send notifications when a property value changes,
-or use additional logic that compares the old and new property values.
+如果希望在属性值发生变化时记录日志、发送通知，或比较新旧值并执行相应操作，也可以使用幕后字段。
 
-For more information, see [Backing fields](properties.md#backing-fields).
+详情请参阅[幕后字段](properties.md#backing-fields)。
 
-## Extension properties
+## 扩展属性 {id=extension-properties}
 
-Just like extension functions, there are also extension properties. Extension properties allow you to add new properties
-to existing classes without modifying their source code. However, extension properties in Kotlin do **not** have backing
-fields. This means that you need to write the `get()` and `set()` functions yourself. Additionally, the lack of a backing
-field means that they can't hold any state.
+与扩展函数类似，扩展属性让你无需修改已有类的源码就能为它添加新属性。不过，Kotlin 的扩展属性**没有幕后字段**，因此自身无法存储状态。你需要自行实现 `get()` 函数。如果属性可变，还要实现 `set()` 函数。
 
-To declare an extension property, write the name of the class that you want to extend followed by a `.` and the name of
-your property. Just like with normal class properties, you need to declare a type for your property. 
-For example:
+声明扩展属性时，先写出要扩展的类名，再写点号 `.` 和属性名。与普通类属性一样，还需要指定属性类型。例如：
 
 ```kotlin
 val String.lastChar: Char
 ```
 {validate="false"}
 
-Extension properties are most useful when you want a property to contain a computed value without using inheritance.
-You can think of extension properties working like a function with only one parameter: the receiver.
+如果想通过属性访问计算结果，又不想使用继承，扩展属性就很有用。可以把扩展属性的 getter 看成一个只有一个参数的函数，这个参数就是接收者。
 
-For example, let's say that you have a data class called `Person` with two properties: `firstName` and `lastName`.
+例如，假设有一个名为 `Person` 的数据类，包含 `firstName` 和 `lastName` 两个属性：
 
 ```kotlin
 data class Person(val firstName: String, val lastName: String)
 ```
 
-You want to be able to access the person's full name without modifying the `Person` data class or inheriting from it.
-You can do this by creating an extension property with a custom `get()` function:
+如果想获取某个人的全名，同时不修改或继承 `Person` 数据类，可以为它定义一个扩展属性，并自定义 `get()` 函数：
 
 ```kotlin
 data class Person(val firstName: String, val lastName: String)
@@ -161,36 +132,29 @@ fun main() {
     // John Doe
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-properties-extension"}
+{kotlin-runnable="true" id="kotlin-tour-properties-extension"}
 
-> Extension properties can't override existing properties of a class.
+> 扩展属性无法重写类中已有的属性。
 > 
 {style="note"}
 
-Just like with extension functions, the Kotlin standard library uses extension properties widely. For example,
-see the [`lastIndex` property](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/last-index.html) for a `CharSequence`.
+和扩展函数一样，扩展属性在 Kotlin 标准库中也很常见。例如，`CharSequence` 就有一个 [`lastIndex` 扩展属性](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/last-index.html)。
 
-## Delegated properties
+## 委托属性 {id=delegated-properties}
 
-You already learned about delegation in the [Classes and interfaces](kotlin-tour-intermediate-classes-interfaces.md#delegation) chapter. You can
-also use delegation with properties to delegate their property accessors to another object. This is useful
-when you have more complex requirements for storing properties that a simple backing field can't handle, such as storing
-values in a database table, browser session, or map. Using delegated properties also reduces boilerplate code because the
-logic for getting and setting your properties is contained only in the object that you delegate to.
+你已经在[类和接口](kotlin-tour-intermediate-classes-interfaces.md#delegation)一章中学习了委托。属性也可以使用委托，将读写操作交给另一个对象处理。如果简单的幕后字段无法满足存储需求，例如需要将值保存在数据库表、浏览器会话或映射中，就可以考虑这种方式。读写逻辑集中在委托对象中，还能减少样板代码。
 
-The syntax is similar to using delegation with classes but operates on a different level. Declare your property, followed by
-the `by` keyword and the object you want to delegate to. For example:
+属性委托和类委托的语法相似，只是委托的对象不同。在属性声明后写上 `by` 关键字和委托对象即可。例如：
 
 ```kotlin
 val displayName: String by Delegate
 ```
 
-Here, the delegated property `displayName` refers to the `Delegate` object for its property accessors.
+这里，委托属性 `displayName` 将访问器的工作交给了 `Delegate` 对象。
 
-Every object you delegate to **must** have a `getValue()` operator function, which Kotlin uses to retrieve the value of 
-the delegated property. If the property is mutable, it must also have a `setValue()` operator function for Kotlin to set its value.
+每个委托对象都**必须**提供运算符函数 `getValue()`，供 Kotlin 读取委托属性的值。如果属性可变，还必须提供运算符函数 `setValue()`，供 Kotlin 设置属性的值。
 
-By default, the `getValue()` and `setValue()` functions have the following construction:
+`getValue()` 和 `setValue()` 函数的典型声明如下：
 
 ```kotlin
 operator fun getValue(thisRef: Any?, property: KProperty<*>): String {}
@@ -199,23 +163,19 @@ operator fun setValue(thisRef: Any?, property: KProperty<*>, value: String) {}
 ```
 {validate="false"}
 
-In these functions:
+在这两个函数中：
 
-* The `operator` keyword marks these functions as operator functions, enabling them to overload the `get()` and `set()` functions.
-* The `thisRef` parameter refers to the object **containing** the delegated property. By default, the type is set to `Any?`, but you may need to declare a more specific type.
-* The `property` parameter refers to the property whose value is accessed or changed. You can use this parameter to access information
-like the property's name or type. By default, the type is set to `KProperty<*>` but you can also use `Any?`. You don't need to worry about changing this in your code.
+* `operator` 关键字将函数标记为运算符函数，使 Kotlin 可以在属性的 `get()` 和 `set()` 访问器中调用它们。
+* 参数 `thisRef` 指向**声明委托属性的对象**。这里使用了 `Any?` 类型，你也可以根据需要指定更具体的类型。
+* 参数 `property` 表示正在读取或修改的属性。通过它可以获取属性名、属性类型等信息。通常使用 `KProperty<*>` 作为参数类型，也可以使用 `Any?`。一般无需调整这个参数的类型。
 
-The `getValue()` function has a return type of `String` by default, but you can adjust this if you want.
+本例中，`getValue()` 的返回类型为 `String`。你可以根据所委托的属性类型进行调整。
 
-The `setValue()` function has an additional parameter `value`, which is used to hold the new value that's assigned to the
-property.
+`setValue()` 函数还有一个参数 `value`，表示要赋给属性的新值。
 
-So, how does this look in practice? Suppose you want to have a computed property, like a user's display name, that is calculated
-only once because the operation is expensive and your application is performance-sensitive. You can use a delegated property
-to cache the display name so that it is only computed once but can be accessed anytime without performance impact.
+实际上该如何使用委托属性呢？假设应用对性能十分敏感，而计算用户的显示名称又很耗时，你希望只计算一次。可以用委托属性缓存显示名称，这样以后每次访问它时都无需重新计算。
 
-First, you need to create the object to delegate to. In this case, the object will be an instance of the `CachedStringDelegate` class:
+首先创建委托对象。本例使用 `CachedStringDelegate` 类的实例：
 
 ```kotlin
 class CachedStringDelegate {
@@ -223,8 +183,7 @@ class CachedStringDelegate {
 }
 ```
 
-The `cachedValue` property contains the cached value. Within the `CachedStringDelegate` class, add the behavior that you
-want from the `get()` function of the delegated property to the `getValue()` operator function body:
+`cachedValue` 属性用于保存缓存值。在 `CachedStringDelegate` 类中，将委托属性的 `get()` 访问器需要执行的逻辑写入运算符函数 `getValue()` 的函数体：
 
 ```kotlin
 class CachedStringDelegate {
@@ -242,12 +201,9 @@ class CachedStringDelegate {
 }
 ```
 
-The `getValue()` function checks whether the `cachedValue` property is `null`. If it is, the function assigns the
-`"Default value"` and prints a string for logging purposes. If the `cachedValue` property has already been computed, the
-property isn't `null`. In this case, another string is printed for logging purposes. Finally, the function uses the Elvis
-operator to return the cached value or `"Unknown"` if the value is `null`.
+`getValue()` 函数先检查 `cachedValue` 是否为 `null`。如果是，就将其设为 `"Default value"` 并输出一条日志。如果之前已经计算过，`cachedValue` 就不为 `null`，这时会输出另一条日志。最后，函数通过 Elvis 运算符返回缓存值，如果值为 `null` 则返回 `"Unknown"`。
 
-Now you can delegate the property that you want to cache (`val displayName`) to an instance of the `CachedStringDelegate` class:
+现在可以将需要缓存的属性（`val displayName`）委托给 `CachedStringDelegate` 类的实例：
 
 ```kotlin
 class CachedStringDelegate {
@@ -282,36 +238,28 @@ fun main() {
     // John Doe
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-properties-delegated"}
+{kotlin-runnable="true" id="kotlin-tour-properties-delegated"}
 
-This example:
+这个示例执行以下操作：
 
-* Creates a `User` class that has two properties in the header, `firstName`, and `lastName`, and one property in the
-class body, `displayName`.
-* Delegates the `displayName` property to an instance of the `CachedStringDelegate` class.
-* Creates an instance of the `User` class called `user`.
-* Prints the result of accessing the `displayName` property on the `user` instance.
+* 声明 `User` 类，在类头中定义 `firstName` 和 `lastName` 两个属性，在类体中定义 `displayName` 属性。
+* 将 `displayName` 属性委托给 `CachedStringDelegate` 类的实例。
+* 创建名为 `user` 的 `User` 实例。
+* 读取并输出 `user` 实例的 `displayName` 属性值。
 
-Note that in the `getValue()` function, the type for the `thisRef` parameter is narrowed from `Any?` type to the object
-type: `User`. This is so that the compiler can access the `firstName` and `lastName` properties of the `User` class.
+注意，`getValue()` 函数中 `thisRef` 参数的类型已从 `Any?` 缩小到 `User`。这样就可以直接访问 `User` 类的 `firstName` 和 `lastName` 属性。
 
-### Standard delegates
+### 标准委托 {id=standard-delegates}
 
-The Kotlin standard library provides some useful delegates for you so you don't have to always create yours from scratch.
-If you use one of these delegates, you don't need to define `getValue()` and `setValue()` functions because the standard
-library automatically provides them.
+Kotlin 标准库提供了一些实用的委托，无需每次都从头编写。使用这些委托时，标准库会提供相应的 `getValue()` 和 `setValue()` 函数，无需自行定义。
 
-#### Lazy properties
+#### 延迟初始化属性 {id=lazy-properties}
 
-To initialize a property only when it's first accessed, use a lazy property. The standard library provides the `Lazy`
-interface for delegation. 
+如果希望在首次访问属性时才初始化它，可以使用延迟初始化属性。标准库为此提供了 `Lazy` 接口。
 
-To create an instance of the `Lazy` interface, use the `lazy()` function by providing it
-with a lambda expression to execute when the `get()` function is called for the first time. Any further calls of the `get()`
-function return the same result that was provided on the first call. Lazy properties use the [trailing lambda](kotlin-tour-functions.md#trailing-lambdas) syntax
-to pass the lambda expression.
+调用 `lazy()` 函数并传入一个 Lambda 表达式，即可创建实现了 `Lazy` 接口的实例。首次调用属性的 `get()` 函数时，会执行这个 Lambda 表达式。初始化成功后，再次调用 `get()` 都会返回同一个结果。这里使用[尾随 Lambda 表达式](kotlin-tour-functions.md#trailing-lambdas)语法传入初始化逻辑。
 
-For example:
+例如：
 
 ```kotlin
 class Database {
@@ -346,41 +294,34 @@ fun main() {
     // Data: [Data1, Data2, Data3]
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-properties-lazy"}
+{kotlin-runnable="true" id="kotlin-tour-properties-lazy"}
 
-In this example:
+在这个例子中：
 
-* There is a `Database` class with `connect()` and `query()` member functions. 
-* The `connect()` function prints a string to the console, and the `query()` function accepts an SQL query and returns a list.
-* There is a `databaseConnection` property that is a lazy property.
-* The lambda expression provided to the `lazy()` function:
-  * Creates an instance of the `Database` class.
-  * Calls the `connect()` member function on this instance (`db`).
-  * Returns the instance.
-* There is a `fetchData()` function that:
-  * Creates an SQL query by calling the `query()` function on the `databaseConnection` property.
-  * Assigns the SQL query to the `data` variable.
-  * Prints the `data` variable to the console.
-* The `main()` function calls the `fetchData()` function. The first time it is called, the lazy property is initialized.
-The second time, the same result is returned as the first call.
+* `Database` 类有两个成员函数，分别是 `connect()` 和 `query()`。
+* `connect()` 向控制台输出一个字符串，`query()` 接收一条 SQL 查询语句并返回一个列表。
+* `databaseConnection` 是一个延迟初始化属性。
+* 传给 `lazy()` 函数的 Lambda 表达式执行以下操作：
+  * 创建一个 `Database` 实例。
+  * 在该实例（`db`）上调用成员函数 `connect()`。
+  * 返回该实例。
+* `fetchData()` 函数执行以下操作：
+  * 在 `databaseConnection` 上调用 `query()` 函数，执行 SQL 查询。
+  * 将查询结果赋给变量 `data`。
+  * 将 `data` 的值输出到控制台。
+* `main()` 函数调用了两次 `fetchData()`。第一次调用时，延迟初始化属性完成初始化。第二次调用时，直接复用第一次创建的数据库实例。
 
-Lazy properties are useful not only when initialization is resource-intensive but also when a property might not be used
-in your code. Additionally, lazy properties are thread-safe by default, which is particularly beneficial if you are working
-in a concurrent environment.
+当初始化开销很大，或者程序可能根本不会用到某个属性时，延迟初始化特别有用。此外，默认情况下，延迟初始化过程是线程安全的，这对于并发编程尤其有利。
 
-For more information, see [Lazy properties](delegated-properties.md#lazy-properties).
+详情请参阅[延迟初始化属性](delegated-properties.md#lazy-properties)。
 
-#### Observable properties
+#### 可观察属性 {id=observable-properties}
 
-To monitor whether the value of a property changes, use an observable property. An observable property is useful when
-you want to detect a change in the property value and use this knowledge to trigger a reaction. The standard library provides
-the `Delegates` object for delegation.
+要监测属性值的变化并做出相应处理，可以使用可观察属性。标准库中的 `Delegates` 对象提供了相应的委托。
 
-To create an observable property, you must first import `kotlin.properties.Delegates.observable`. Then, use the `observable()` function
-and provide it with a lambda expression to execute whenever the property changes. Just like with lazy properties, observable
-properties use the [trailing lambda](kotlin-tour-functions.md#trailing-lambdas) syntax to pass the lambda expression.
+要创建可观察属性，先导入 `kotlin.properties.Delegates.observable`。然后调用 `observable()` 函数，传入一个每次给属性赋值后都会执行的 Lambda 表达式。与延迟初始化属性一样，这里也使用[尾随 Lambda 表达式](kotlin-tour-functions.md#trailing-lambdas)语法。
 
-For example:
+例如：
 
 ```kotlin
 import kotlin.properties.Delegates.observable
@@ -404,51 +345,47 @@ fun main() {
     // Warning: Temperature is too high! (22.5°C -> 27.0°C)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-properties-observable"}
+{kotlin-runnable="true" id="kotlin-tour-properties-observable"}
 
-In this example:
+在这个例子中：
 
-* There is a `Thermostat` class that contains an observable property: `temperature`.
-* The `observable()` function accepts `20.0` as a parameter and uses it to initialize the property.
-* The lambda expression provided to the `observable()` function:
-  * Has three parameters:
-    * `_`, which refers to the property itself.
-    * `old`, which is the old value of the property.
-    * `new`, which is the new value of the property.
-  * Checks if the `new` parameter is greater than `25` and, depending on the result, prints a string to console.
-* The `main()` function:
-  * Creates an instance of the `Thermostat` class called `thermostat`.
-  * Updates the value of the `temperature` property of the instance to `22.5`, which triggers a print statement with a temperature update.
-  * Updates the value of the `temperature` property of the instance to `27.0`, which triggers a print statement with a warning.
+* `Thermostat` 类包含一个可观察属性 `temperature`。
+* `observable()` 函数接收实参 `20.0`，用它初始化该属性。
+* 传给 `observable()` 函数的 Lambda 表达式：
+  * 有三个参数：
+    * 第一个参数表示属性本身，本例不使用它，因此用 `_` 忽略。
+    * `old` 是属性的旧值。
+    * `new` 是属性的新值。
+  * 检查 `new` 是否大于 `25`，并根据结果向控制台输出相应的消息。
+* `main()` 函数执行以下操作：
+  * 创建名为 `thermostat` 的 `Thermostat` 实例。
+  * 将实例的 `temperature` 属性更新为 `22.5`，触发回调，输出温度更新消息。
+  * 将该属性更新为 `27.0`，再次触发回调，这次输出警告。
 
-Observable properties are useful not only for logging and debugging purposes. You can also use them for use cases like
-updating a UI or to perform additional checks, like verifying the validity of data.
+除了记录日志和调试，可观察属性还能用来更新界面，或执行额外检查，例如验证数据是否有效。
 
-For more information, see [Observable properties](delegated-properties.md#observable-properties).
+详情请参阅[可观察属性](delegated-properties.md#observable-properties)。
 
-## Practice
+## 练习 {id=practice completion-point="true"}
 
-### Exercise 1 {initial-collapse-state="collapsed" collapsible="true" id="properties-exercise-1"}
+<deflist appearance="clear" collapsible="true" numbered="true">
+<def title="找出缺货的图书" id="properties-exercise-1">
 
-You manage an inventory system at a bookstore. The inventory is stored in a list where each item represents the quantity
-of a specific book. For example, `listOf(3, 0, 7, 12)` means the store has 3 copies of the first book, 0 of the second,
-7 of the third, and 12 of the fourth.
+你负责管理书店的库存系统。库存保存在一个列表中，每个元素表示一种书的库存量。例如，`listOf(3, 0, 7, 12)` 表示第一种书有 3 本，第二种书有 0 本，第三种书有 7 本，第四种书有 12 本。
 
-Write a function called `findOutOfStockBooks()` that returns a list of indices for all the books that are out of stock.
+编写一个名为 `findOutOfStockBooks()` 的函数，返回所有缺货图书在列表中的索引组成的列表。
 
 <deflist collapsible="true">
-    <def title="Hint 1">
-        Use the <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/indices.html"><code>indices</code></a> extension property from the standard library.
+    <def title="提示 1">
+        使用标准库中的 <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/indices.html"><code>indices</code></a> 扩展属性。
     </def>
 </deflist>
 
 <deflist collapsible="true">
-    <def title="Hint 2">
-        You can use the <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/build-list.html"><code>buildList()</code></a> function to create and manage a list instead of manually creating and returning a mutable list. The <code>buildList()</code> function uses a lambda with a receiver, which you learned about in earlier chapters.
+    <def title="提示 2">
+        可以使用 <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/build-list.html"><code>buildList()</code></a> 函数构建列表，无需手动创建并返回可变列表。<code>buildList()</code> 使用了前面章节介绍的带接收者的 Lambda 表达式。
     </def>
 </deflist>
-
-|--|--|
 
 ```kotlin
 fun findOutOfStockBooks(inventory: List<Int>): List<Int> {
@@ -461,9 +398,8 @@ fun main() {
     // [1, 3]
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-properties-exercise-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/FindOutOfStockBooksTest.kt" validate="false" id="kotlin-tour-properties-exercise-1"}
 
-|---|---|
 ```kotlin
 fun findOutOfStockBooks(inventory: List<Int>): List<Int> {
     val outOfStockIndices = mutableListOf<Int>()
@@ -481,9 +417,8 @@ fun main() {
     // [1, 3]
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution 1" id="kotlin-tour-properties-solution-1-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/FindOutOfStockBooksTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案 1" id="kotlin-tour-properties-solution-1-1"}
 
-|---|---|
 ```kotlin
 fun findOutOfStockBooks(inventory: List<Int>): List<Int> = buildList {
     for (index in inventory.indices) {
@@ -499,24 +434,22 @@ fun main() {
     // [1, 3]
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution 2" id="kotlin-tour-properties-solution-1-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/FindOutOfStockBooksTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案 2" id="kotlin-tour-properties-solution-1-2"}
 
-### Exercise 2 {initial-collapse-state="collapsed" collapsible="true" id="properties-exercise-2"}
+</def>
+<def title="将千米转换为英里" id="properties-exercise-2">
 
-You have a travel app that needs to display distances in both kilometers and miles. Create an extension property for the
-`Double` type called `asMiles` to convert a distance in kilometers to miles:
+你的旅行应用需要同时以千米和英里显示距离。请为 `Double` 类型创建一个名为 `asMiles` 的扩展属性，将以千米表示的距离转换为英里：
 
-> The formula to convert kilometers to miles is `miles = kilometers * 0.621371`.
+> 千米转换为英里的公式是 `miles = kilometers * 0.621371`。
 >
 {style="note"}
 
 <deflist collapsible="true">
-    <def title="Hint">
-        Remember that extension properties need a custom <code>get()</code> function.
+    <def title="提示">
+        别忘了，扩展属性需要自定义 <code>get()</code> 函数。
     </def>
 </deflist>
-
-|---|---|
 
 ```kotlin
 val // Write your code here
@@ -528,12 +461,11 @@ fun main() {
 
     val marathonDistance = 42.195
     println("$marathonDistance km is ${marathonDistance.asMiles} miles")
-    // 42.195 km is 26.218757 miles
+    // 42.195 km is 26.218749345 miles
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-properties-exercise-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/AsMilesTest.kt" validate="false" id="kotlin-tour-properties-exercise-2"}
 
-|---|---|
 ```kotlin
 val Double.asMiles: Double
     get() = this * 0.621371
@@ -545,18 +477,15 @@ fun main() {
 
     val marathonDistance = 42.195
     println("$marathonDistance km is ${marathonDistance.asMiles} miles")
-    // 42.195 km is 26.218757 miles
+    // 42.195 km is 26.218749345 miles
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-properties-solution-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/AsMilesTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-properties-solution-2"}
 
-### Exercise 3 {initial-collapse-state="collapsed" collapsible="true" id="properties-exercise-3"}
+</def>
+<def title="延迟初始化健康检查" id="properties-exercise-3">
 
-You have a system health checker that can determine the state of a cloud system. However, the two functions it can run 
-to perform a health check are performance intensive. Use lazy properties to initialize the checks so that the expensive
-functions are only run when needed:
-
-|---|---|
+你有一个用于判断云系统运行状态的健康检查工具。它提供了两个检查函数，但运行开销都很大。请使用延迟初始化属性，让这两个函数仅在需要时运行：
 
 ```kotlin
 fun checkAppServer(): Boolean {
@@ -581,9 +510,8 @@ fun main() {
     // Application server is online and healthy
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-properties-exercise-3"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/LazyHealthCheckTest.kt" validate="false" id="kotlin-tour-properties-exercise-3"}
 
-|---|---|
 ```kotlin
 fun checkAppServer(): Boolean {
     println("Performing application server health check...")
@@ -608,18 +536,15 @@ fun main() {
    // Application server is online and healthy
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-properties-solution-3"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/LazyHealthCheckTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-properties-solution-3"}
 
-### Exercise 4 {initial-collapse-state="collapsed" collapsible="true" id="properties-exercise-4"}
+</def>
+<def title="跟踪预算变化" id="properties-exercise-4">
 
-You're building a simple budget tracker app. The app needs to observe changes to the user's remaining budget and notify
-them whenever it goes below a certain threshold. You have a `Budget` class that is initialized with a `totalBudget` property
-that contains the initial budget amount. Within the class, create an observable property called `remainingBudget` that prints:
+你正在开发一款简单的预算跟踪应用，需要监测用户剩余预算的变化，在预算低于某个阈值时通知用户。`Budget` 类的 `totalBudget` 属性保存初始预算。请在类中创建名为 `remainingBudget` 的可观察属性，让它按以下要求输出消息：
 
-* A warning when the value is lower than 20% of the initial budget.
-* An encouraging message when the budget is increased from the previous value.
-
-|---|---|
+* 当余额低于初始预算的 20% 时，输出警告。
+* 当余额比上一次增加时，输出一条鼓励消息。
 
 ```kotlin
 import kotlin.properties.Delegates.observable
@@ -639,9 +564,8 @@ fun main() {
     // Good news: Your remaining budget increased to 300.
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-properties-exercise-4"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/BudgetTest.kt" validate="false" id="kotlin-tour-properties-exercise-4"}
 
-|---|---|
 ```kotlin
 import kotlin.properties.Delegates.observable
 
@@ -666,8 +590,18 @@ fun main() {
     // Good news: Your remaining budget increased to 300.
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-properties-solution-4"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/BudgetTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-properties-solution-4"}
 
-## Next step
+</def>
+</deflist>
 
-[Intermediate: Null safety](kotlin-tour-intermediate-null-safety.md)
+<seealso></seealso>
+
+<list columns="2" id="tour-nav">
+  <li>
+    <a as="button" href="kotlin-tour-intermediate-open-special-classes.md" mode="outline" icon="arrow-left" icon-position="left">上一步</a>
+  </li>
+  <li>
+    <a as="button" href="kotlin-tour-intermediate-null-safety.md" mode="classic" icon="arrow-right" icon-position="right">下一步</a>
+  </li>
+</list>

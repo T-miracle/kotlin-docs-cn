@@ -1,14 +1,12 @@
-[//]: # (title: Nullability in Java and Kotlin)
+[//]: # (title: Java 和 Kotlin 中的可空性)
 
-<web-summary>Learn how to migrate nullable constructions from Java to Kotlin. This guide covers support for nullable types in Kotlin, 
-how Kotlin treats nullable annotations from Java, and more.</web-summary>
+<web-summary>了解如何将处理空值的 Java 代码迁移到 Kotlin。本指南介绍 Kotlin 对可空类型的支持以及如何解读 Java 中的可空性注解等内容。</web-summary>
 
-_可空性_ 是指变量能够持有 `null` 值的能力。
+_可空性_ 指变量能否取值为 `null`。
 当变量包含 `null` 时，尝试解引用该变量会导致 `NullPointerException`。
 有许多编码方式可以最小化出现空指针异常的概率。
 
-本指南涵盖 Java 和 Kotlin 在处理可能为空的变量时的差异。
-它将帮助您从 Java 迁移到 Kotlin，并以地道的 Kotlin 风格编写代码。
+本指南介绍 Java 和 Kotlin 处理可空变量的差异，帮助你在迁移时写出地道的 Kotlin 代码。
 
 指南的第一部分介绍最重要的区别 —— Kotlin 对可空类型的支持以及
 Kotlin 如何处理 [来自 Java 代码的类型](#platform-types)。第二部分从
@@ -22,9 +20,7 @@ Kotlin 与 Java 类型系统最重要的区别在于 Kotlin 显式支持 [可空
 这是一种明确标识哪些变量可能持有 `null` 值的方式。
 如果变量可能为 `null`，则直接调用该变量的方法是不安全的，因为这可能导致 `NullPointerException`。
 Kotlin 在编译时禁止此类调用，从而避免大量潜在异常。
-在运行时，可空类型对象与非可空类型对象的处理方式相同：
-可空类型并不是非可空类型的包装器。所有检查均在编译时完成。
-这意味着在 Kotlin 中使用可空类型几乎不会产生运行时开销。
+在运行时，可空类型和非空类型的对象按相同方式处理。可空类型不会额外包装非空类型，编译器会在编译时检查可空性，因此使用可空类型几乎没有运行时开销。
 
 > 之所以说“几乎”，是因为尽管会生成 [内置](https://en.wikipedia.org/wiki/Intrinsic_function) 检查，但其开销微乎其微。
 >
@@ -87,12 +83,11 @@ fun stringLength(a: String?): Int = if (a != null) a.length else 0
 "Only [safe (?.)](null-safety.md#safe-call-operator) or
 [non-nullable asserted (!!.) calls](null-safety.md#not-null-assertion-operator) are allowed
 on a [nullable receiver](extensions.md#nullable-receivers) of type String?
-（译：在类型为 String? 的 [可空接收者](extensions.md#nullable-receiver) 上，只允许使用
+（译：在类型为 String? 的 [可空接收者](extensions.md#nullable-receivers) 上，只允许使用
 [安全调用 (?.)](null-safety.md#safe-call-operator) 或
 [非空断言 (!!.) 调用](null-safety.md#not-null-assertion-operator)）"
 
-你可以用更简洁的方式编写 —— 使用 [安全调用操作符 ?. (If-not-null 简写)](idioms.md#if-not-null简写)，
-它允许你将空值检查和方法调用合并为单个操作：
+使用[安全调用运算符 `?.`](idioms.md#if-not-null简写) 可以将空值检查和方法调用合并为一步：
 
 ```kotlin
 // Kotlin
@@ -102,12 +97,7 @@ fun stringLength(a: String?): Int = a?.length ?: 0  // 若 a 为 null 则返回 
 
 ## 平台类型 {id=platform-types}
 
-In Java, you can use annotations showing whether a variable can or cannot be `null`.
-Such annotations aren't part of the standard library, but you can add them separately.
-For example, you can use JetBrains annotations `@Nullable` and `@NotNull` (from the `org.jetbrains.annotations` package),
-annotations from [JSpecify](https://jspecify.dev/) (`org.jspecify.annotations`), or from Eclipse (`org.eclipse.jdt.annotation`).
-Kotlin can recognize such annotations when you're [calling Java code from Kotlin code](java-interop.md#nullability-annotations)
-and will treat types according to their annotations.
+在 Java 中，可以用注解标明变量能否为 `null`。这些注解需要单独引入，例如 JetBrains 的 `@Nullable` 和 `@NotNull`（`org.jetbrains.annotations` 包）、[JSpecify](https://jspecify.dev/) 的注解（`org.jspecify.annotations` 包）或 Eclipse 的注解（`org.eclipse.jdt.annotation` 包）。[从 Kotlin 调用 Java 代码](java-interop.md#nullability-annotations)时，Kotlin 能识别这些注解，并据此确定类型的可空性。
 
 如果你的 Java 代码没有这些注解，Kotlin 会将 Java 类型视为 **平台类型**。
 但由于 Kotlin 无法获取这些类型的可空性信息，编译器会允许对它们执行所有操作。
@@ -118,9 +108,9 @@ and will treat types according to their annotations.
 
 了解更多关于 [从 Kotlin 调用 Java 时的空安全与平台类型](java-interop.md#null-safety-and-platform-types)。
 
-## 明确非空类型的支持 {id=support-for-definitely-non-nullable-types}
+## 绝对非空类型的支持 {id=support-for-definitely-non-nullable-types}
 
-在 Kotlin 中，如果你需要覆写一个参数带有 `@NotNull` 注解的 Java 方法，就必须使用 Kotlin 的 **明确非空类型**。
+在 Kotlin 中重写 Java 方法时，如果方法的参数类型是带有 `@NotNull` 注解的泛型类型参数，可能需要使用**绝对非空类型**。
 
 例如，考虑以下 Java 中的 `load()` 方法：
 
@@ -134,7 +124,7 @@ public interface Game<T> {
 }
 ```
 
-要在 Kotlin 中正确覆写 `load()` 方法，必须将 `T1` 声明为明确非空类型（`T1 & Any`）：
+要在 Kotlin 中正确重写 `load()` 方法，必须将 `T1` 声明为绝对非空类型（`T1 & Any`）：
 
 ```kotlin
 interface ArcadeGame<T1> : Game<T1> {
@@ -144,11 +134,11 @@ interface ArcadeGame<T1> : Game<T1> {
 }
 ```
 
-了解更多关于 [明确非空类型](generics.md#definitely-non-nullable-types) 的泛型用法。
+了解更多关于 [绝对非空类型](generics.md#definitely-non-nullable-types) 的泛型用法。
 
 ## 检查函数调用的结果 {id="checking-the-result-of-a-function-call"}
 
-最常见的需要检查 `null` 的情况之一是从函数调用获取结果时。
+获取函数返回值时，通常需要检查它是否为 `null`。
 
 在以下示例中，有两个类：`Order` 和 `Customer`。`Order` 包含对 `Customer` 实例的引用。
 `findOrder()` 函数返回 `Order` 类的实例，如果找不到订单则返回 `null`。
@@ -192,9 +182,7 @@ if (order != null){
 ```
 {id="process-customer-if-not-null-kotlin"}
 
-使用[安全调用操作符 `?.` (If-not-null 简写)](idioms.md#if-not-null简写) 
-结合标准库中的[作用域函数](scope-functions.md)。
-通常使用 `let` 函数来实现：
+可以将[安全调用运算符 `?.`](idioms.md#if-not-null简写) 与标准库中的[作用域函数](scope-functions.md)结合使用。这里通常选择 `let`：
 
 ```kotlin
 // Kotlin
@@ -216,8 +204,7 @@ findOrder()?.customer?.let(::processCustomer)
 
 ## 默认值替代 null {id=default-values-instead-of-null}
 
-检查 `null` 通常与[设置默认值](functions.md#parameters-with-default-values)结合使用，
-以防 null 检查成功。
+检查返回值是否为 `null` 时，通常会同时[设置默认值](functions.md#parameters-with-default-values)，以便在返回值为 `null` 时使用。
 
 带有 null 检查的 Java 代码：
 
@@ -230,7 +217,7 @@ if (order == null) {
 ```
 {id="default-value-instead-of-null-java"}
 
-在 Kotlin 中表达相同逻辑，使用 [Elvis 操作符 (If-not-null-else 简写)](null-safety.md#elvis-operator)：
+在 Kotlin 中，可以使用 [Elvis 运算符 `?:`](null-safety.md#elvis-operator) 表达相同的逻辑：
 
 ```kotlin
 // Kotlin
@@ -238,7 +225,7 @@ val order = findOrder() ?: Order(Customer("Antonio"))
 ```
 {id="default-value-instead-of-null-kotlin"}
 
-## 返回可能为 null 值的方法 {id=functions-returning-a-value-or-null}
+## 返回值可能为 null 的函数 {id=functions-returning-a-value-or-null}
 
 在 Java 中处理列表元素时需要格外小心，在使用元素前必须检查索引位置是否存在元素：
 
@@ -276,8 +263,7 @@ fun main() {
 
 ## 聚合操作 {id=aggregate-operations}
 
-当你需要获取最大元素或为空时返回 `null`，在 Java 中你会使用
-[Stream API](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/stream/package-summary.html):
+要获取集合中的最大元素，并在集合为空时返回 `null`，在 Java 中可以使用 [Stream API](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/stream/package-summary.html)：
 
 ```java
 // Java
@@ -287,7 +273,7 @@ System.out.println("Max: " + max);
 ```
 {id="aggregate-functions-java"}
 
-在 Kotlin 中，使用[聚合操作](collection-aggregate.md):
+在 Kotlin 中，可以使用[聚合操作](collection-aggregate.md)：
 
 ```kotlin
 // Kotlin
@@ -314,7 +300,7 @@ void main() {
 ```
 {id="casting-types-java"}
 
-To avoid exceptions in Kotlin, use the [safe cast operator](typecasts.md#unsafe-cast-operator) `as?`, which returns `null` on failure:
+在 Kotlin 中，可以使用[安全类型转换运算符](typecasts.md#unsafe-cast-operator) `as?`，转换失败时会返回 `null`，从而避免抛出异常：
 
 ```kotlin
 // Kotlin
@@ -336,9 +322,7 @@ fun getStringLength(y: Any): Int {
 >
 {style="note"}
 
-When migrating Java code to Kotlin, you may want to initially use the regular cast operator `as` with a nullable type
-to preserve the original semantics of your code. However, we recommend adapting your code to use the safe cast operator `as?`
-for a safer and more idiomatic approach. For example, if you have the following Java code:
+将 Java 代码迁移到 Kotlin 时，为了保留原有语义，你可能会先用常规类型转换运算符 `as` 将值转换为可空类型。建议进一步改用 `as?`，这样更安全，也更符合 Kotlin 的惯用写法。以下面的 Java 代码为例：
 
 ```java
 public class UserProfile {
@@ -353,7 +337,7 @@ public class UserProfile {
 }
 ```
 
-Migrating this directly with the `as` operator gives you:
+直接用 `as` 运算符迁移后，代码如下：
 
 ```kotlin
 class UserProfile(var data: Any? = null)
@@ -366,10 +350,9 @@ fun getUsername(profile: UserProfile?): String? {
 }
 ```
 
-Here, `profile.data` is cast to a nullable string using `as String?`.
+这里用 `as String?` 将 `profile.data` 转换为可空字符串。
 
-We recommend going one step further and using `as? String` to safely cast the value. This approach returns `null`
-on failure instead of throwing a `ClassCastException`:
+建议进一步改用 `as? String` 进行安全类型转换。转换失败时会返回 `null`，避免抛出 `ClassCastException`：
 
 ```kotlin
 class UserProfile(var data: Any? = null)
@@ -378,7 +361,7 @@ fun getUsername(profile: UserProfile?): String? =
   profile?.data as? String
 ```
 
-This version replaces the `if` expression with the [safe call operator](null-safety.md#safe-call-operator) `?.`, which safely accesses the data property before attempting the cast.
+这个版本用[安全调用运算符](null-safety.md#safe-call-operator) `?.` 代替了 `if` 表达式，先安全地访问 `data` 属性，再尝试转换类型。
 
 ## 下一步 {id=whats-next}
 

@@ -1,31 +1,31 @@
-[//]: # (title: Test Java code using Kotlin and JUnit – tutorial)
+[//]: # (title: 教程：使用 Kotlin 和 JUnit 测试 Java 代码)
 
-Kotlin is fully interoperable with Java, which means you can write tests for Java code using Kotlin and run them together
-with your existing Java tests in the same project.
+<web-summary>配置使用 Maven 或 Gradle 构建的 Java 项目，集成用 Kotlin 编写的 JUnit 测试。</web-summary>
 
-In this tutorial, you'll learn how to:
+Kotlin 和 Java 可以充分互操作。你可以用 Kotlin 为 Java 代码编写测试，并在同一个项目中将这些测试与现有的 Java 测试一起运行。
 
-* Configure a mixed Java–Kotlin project to run tests using [JUnit 5](https://junit.org/junit5/).
-* Add Kotlin tests that verify Java code.
-* Run tests using Maven or Gradle.
+在本教程中，你将学习如何：
 
-> Before you start, make sure you have:
+* 配置混合使用 Java 和 Kotlin 的项目，通过 [JUnit](https://junit.org/) 运行测试。
+* 添加用于验证 Java 代码的 Kotlin 测试。
+* 使用 Maven 或 Gradle 运行测试。
+
+> 开始之前，请确保你已安装以下工具：
 >
-> * [IntelliJ IDEA](https://www.jetbrains.com/idea/download/) (Community or Ultimate edition) that has a bundled Kotlin plugin
-> or [VS Code](https://code.visualstudio.com/Download) with the installed [Kotlin extension](https://github.com/Kotlin/kotlin-lsp/tree/main?tab=readme-ov-file#vs-code-quick-start).
-> * Java 17 or later
+> * [IntelliJ IDEA](https://www.jetbrains.com/idea/download/)，或者 [VS Code](https://code.visualstudio.com/Download) 和相应的 [Kotlin 扩展](https://github.com/Kotlin/kotlin-lsp/tree/main?tab=readme-ov-file#vs-code-quick-start)。
+> * Java 17 或更高版本。
 >
 {style="note"}
 
-## Configure the project
+## 配置项目 {id=configure-the-project}
 
-1. In your IDE, clone the sample project from version control:
+1. 在 IDE 中，从版本控制系统克隆示例项目：
 
    ```text
    https://github.com/kotlin-hands-on/kotlin-junit-sample.git
    ```
 
-2. Navigate to the `initial` module and review the project structure:
+2. 进入 `initial` 模块并查看项目结构：
 
     ```text
     kotlin-junit-sample/
@@ -37,30 +37,27 @@ In this tutorial, you'll learn how to:
     │   └── build.gradle.kts  # Gradle configuration
     ```
 
-   The `initial` module contains a simple Todo application in Java with a single test.
+   `initial` 模块包含一个用 Java 编写的简单待办事项应用，以及一个测试。
 
-3. In the same directory, open the build file, `pom.xml` for Maven or `build.gradle.kts` for Gradle, and update its
-   contents to support Kotlin:
+3. 在同一目录中打开构建文件，更新其中的内容以支持 Kotlin：
 
     <tabs group="build-system">
     <tab title="Maven" group-key="maven">
 
     ```xml
     ```
-   {src="jvm-test-tutorial/pom.xml" initial-collapse-state="collapsed" collapsible="true" ignore-vars="false" collapsed-title="pom.xml file"}
+   {src="jvm-test-tutorial/pom.xml" initial-collapse-state="collapsed" collapsible="true" ignore-vars="false" collapsed-title="pom.xml 文件"}
 
-    * In the `<properties>` section, set the Kotlin version.
-    * In the `<dependencies>` section, add JUnit Jupiter dependencies and the `kotlin-stdlib` (test scope) to compile and
-      run Kotlin tests.
-    * In the `<build><plugins>` section, apply `kotlin-maven-plugin` with `extensions` enabled and configure `compile`
-      and `test-compile` executions with `sourceDirs` for both Kotlin and Java.
-    * You don't need to add `maven-compiler-plugin` to the `<build><pluginManagement>` section when using the Kotlin
-      Maven plugin with extensions.
+    * 在 `<properties>` 部分设置 Kotlin 版本。
+    * 在 `<dependencies>` 部分添加用于运行测试的 JUnit Jupiter 依赖项。
+    * 在 `<build><plugins>` 部分应用 `kotlin-maven-plugin`，并将 `<extensions>` 设为 `true`。插件会自动添加相应的执行配置和 `kotlin-stdlib` 依赖项。
+    * 启用 Kotlin Maven 插件的扩展后，无需在 `<build><pluginManagement>` 部分添加 `maven-compiler-plugin`。
 
     </tab>
     <tab title="Gradle" group-key="gradle">
 
     ```kotlin
+    // build.gradle.kts
     group = "org.jetbrains.kotlin"
     version = "1.0-SNAPSHOT"
     description = "kotlin-junit-complete"
@@ -97,29 +94,49 @@ In this tutorial, you'll learn how to:
         useJUnitPlatform()
     }
     ```
-   {initial-collapse-state="collapsed" collapsible="true" collapsed-title="build.gradle.kts file"}
+   {initial-collapse-state="collapsed" collapsible="true" collapsed-title="build.gradle.kts"}
 
-    * In the `plugins {}` block, add the `kotlin("jvm")` plugin.
-    * Set the JVM toolchain version to match your Java version.
-    * In the `dependencies {}` block, add the `kotlin.test` library that provides Kotlin's test utilities and integrates with JUnit.
+    * 在 `plugins {}` 块中添加 `kotlin("jvm")` 插件。
+    * 将 JVM 工具链版本设置为与你使用的 Java 版本一致。
+    * 在 `dependencies {}` 块中添加 `kotlin.test` 库。该库提供 Kotlin 测试工具，并与 JUnit 集成。
+
+    Kotlin/JVM 支持最新稳定版 JUnit 6。可以在版本目录 `gradle/libs.versions.toml` 中找到对应的配置。
+
+    如果你习惯使用版本目录管理依赖项，还可以将 `kotlin("jvm")` 插件添加到版本目录中：
+
+    ```toml
+    # gradle/libs.versions.toml
+    [versions]
+    kotlin = "%kotlinVersion%"
+    junit = "6.0.3"
+
+    [libraries]
+    org-junit-jupiter-junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit" }
+    org-junit-jupiter-junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "junit" }
+    org-junit-jupiter-junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit" }
+    org-junit-platform-junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+
+    [plugins]
+    kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+    ```
+    {initial-collapse-state="collapsed" collapsible="true" collapsed-title="libs.versions.toml"}
 
     </tab>
     </tabs>
 
-4. Reload the build file in your IDE.
+4. 在 IDE 中重新加载构建文件。
 
-For more detailed instructions on build file setup, see [Project configuration](mixing-java-kotlin-intellij.md#project-configuration).
+构建文件的详细设置步骤请参阅[项目配置](mixing-java-kotlin-intellij.md#project-configuration)。
 
-## Add your first Kotlin test
+## 添加第一个 Kotlin 测试 {id=add-your-first-kotlin-test}
 
-The `TodoItemTest.java` test in `initial/src/test/java` already verifies the app basics: item creation, defaults,
-unique IDs, and state changes.
+`initial/src/test/java` 中的 `TodoItemTest.java` 已经验证了应用的基本功能，包括创建待办事项、默认值、ID 的唯一性和状态变化。
 
-You can expand the test coverage by adding a Kotlin test that verifies repository-level behavior:
+可以添加一个 Kotlin 测试来验证仓储层的行为，扩大测试覆盖范围：
 
-1. Navigate to the same test source directory, `initial/src/test/java`.
-2. Create a `TodoRepositoryTest.kt` file in the same package as the Java test.
-3. Create the test class with field declarations and setup function:
+1. 进入同一个测试源目录 `initial/src/test/java`。
+2. 在 Java 测试所在的包中创建 `TodoRepositoryTest.kt` 文件。
+3. 创建测试类，声明字段并编写初始化函数：
 
    ```kotlin
    package org.jetbrains.kotlin.junit
@@ -143,12 +160,10 @@ You can expand the test coverage by adding a Kotlin test that verifies repositor
    }
    ```
 
-    * JUnit 5 annotations work the same in Kotlin as in Java.
-    * In Kotlin, the [`lateinit` keyword](properties.md#late-initialized-properties-and-variables) allows declaring
-      non-null properties that are initialized later.
-      This helps to avoid having to use nullable types (`TodoRepository?`) in your tests.
+    * JUnit 注解在 Kotlin 和 Java 中的用法相同。
+    * 在 Kotlin 中，[`lateinit` 关键字](properties.md#late-initialized-properties-and-variables)可以用来声明稍后再初始化的非空属性。这样，测试中就无需使用可空类型（`TodoRepository?`）。
 
-4. Add a test inside the `TodoRepositoryTest` class to check the initial repository state and its size:
+4. 在 `TodoRepositoryTest` 类中添加一个测试，检查仓储的初始状态及其中的条目数：
 
    ```kotlin
    @Test
@@ -159,10 +174,10 @@ You can expand the test coverage by adding a Kotlin test that verifies repositor
    }
    ```
 
-    * Unlike Java static import, Jupiter's `Assertions` is imported as a class and used as a qualifier for assertion functions.
-    * Instead of `.getAll()` calls, you can access Java getters as properties in Kotlin with `repository.all`.
+    * 这里直接导入 Jupiter 的 `Assertions` 类，并用类名限定断言函数，无需像 Java 中那样静态导入这些函数。
+    * 在 Kotlin 中，可以像访问属性一样使用 Java 的 getter，例如用 `repository.all` 代替 `.getAll()` 调用。
 
-5. Write another test to verify copy behavior for all items:
+5. 再编写一个测试，验证获取全部条目时的复制行为：
 
    ```kotlin
    @Test
@@ -181,10 +196,10 @@ You can expand the test coverage by adding a Kotlin test that verifies repositor
    }
    ```
 
-    * To get a Java class object from a Kotlin class, use `::class.java`.
-    * You can split complex assertions across multiple lines without using any special continuation characters.
+    * 要从 Kotlin 类获取对应的 Java 类对象，请使用 `::class.java`。
+    * 可以将复杂的断言拆分成多行，无需添加特殊的续行符。
 
-6. Add a test to verify finding items by ID:
+6. 添加一个测试，验证按 ID 查找条目的功能：
 
    ```kotlin
    @Test
@@ -200,10 +215,9 @@ You can expand the test coverage by adding a Kotlin test that verifies repositor
    }
    ```
 
-   Kotlin works smoothly with the Java [`Optional` API](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html).
-   It automatically converts getter methods to properties, that's why the `isPresent()` method is accessed here as a property.
+   Kotlin 可以方便地使用 Java 的 [`Optional` API](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html)。它会自动将符合约定的 getter 方法映射为属性，因此这里可以像访问属性一样使用 `isPresent()` 方法。
 
-7. Write a test to verify the item removal mechanism:
+7. 编写一个测试，验证移除条目的功能：
 
    ```kotlin
     @Test
@@ -232,22 +246,21 @@ You can expand the test coverage by adding a Kotlin test that verifies repositor
     }
    ```
 
-   In Kotlin, you can chain method calls and property access, for example `repository.getById(id).isEmpty`.
+   在 Kotlin 中，可以将方法调用和属性访问串联起来，例如 `repository.getById(id).isEmpty`。
 
-> You can add even more tests to the `TodoRepositoryTest` test class to cover additional functionality.
-> See the full source code in the sample project's [`complete`](https://github.com/kotlin-hands-on/kotlin-junit-sample/blob/main/complete/src/test/java/org/jetbrains/kotlin/junit/TodoRepositoryTest.kt) module.
+> 你可以继续向 `TodoRepositoryTest` 测试类添加测试，覆盖更多功能。完整源码请参阅示例项目的 [`complete`](https://github.com/kotlin-hands-on/kotlin-junit-sample/blob/main/complete/src/test/java/org/jetbrains/kotlin/junit/TodoRepositoryTest.kt) 模块。
 >
 {style="tip"}
 
-## Run tests
+## 运行测试 {id=run-tests}
 
-Run both Java and Kotlin tests to verify your project works as expected:
+同时运行 Java 和 Kotlin 测试，确认项目按预期工作：
 
-1. Run the test using the gutter icon:
+1. 点击编辑器边栏中的图标运行测试：
 
-   ![Run the test](run-test.png)
+   ![运行测试](run-test.png)
 
-   You can also run all project tests from the `initial` directory using the command line:
+   你也可以进入 `initial` 目录，在命令行中运行项目的全部测试：
 
     <tabs group="build-system">
     <tab title="Maven" group-key="maven">
@@ -266,8 +279,7 @@ Run both Java and Kotlin tests to verify your project works as expected:
     </tab>
     </tabs>
 
-2. Check that the test works correctly by changing one of the variable values.
-   For example, modify the `shouldAddItem` test to expect an incorrect repository size:
+2. 修改某个变量的值，检查测试能否发现问题。例如，修改 `shouldAddItem` 测试，为仓储中的条目数设置一个错误的预期值：
 
    ```kotlin
    @Test
@@ -280,29 +292,15 @@ Run both Java and Kotlin tests to verify your project works as expected:
    }
    ```
 
-3. Run the test again and verify that it fails:
+3. 重新运行测试，确认测试失败：
 
-   ![Check the test result. The test has failed](test-failed.png)
+   ![查看测试结果，确认测试失败](test-failed.png)
 
-> You can find the fully configured project with tests in the sample project's
-> [`complete`](https://github.com/kotlin-hands-on/kotlin-junit-sample/tree/main/complete) module.
+> 示例项目的 [`complete`](https://github.com/kotlin-hands-on/kotlin-junit-sample/tree/main/complete) 模块中包含配置完整、带有测试的项目。
 >
 {style="tip"}
 
-## Explore other test libraries
+## 下一步 {id=what-s-next}
 
-Besides JUnit, you can use other libraries that support both Kotlin and Java:
-
-| Library                                                     | Description                                                                                                        |
-|-------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
-| [AssertJ](https://github.com/assertj/assertj)               | Fluent assertion library with chainable assertions.                                                                |
-| [Mockito-Kotlin](https://github.com/mockito/mockito-kotlin) | Kotlin wrapper for Mockito that provides helper functions and better integration with Kotlin type system.          |
-| [MockK](https://github.com/mockk/mockk)                     | Native Kotlin mocking library that supports Kotlin-specific features including coroutines and extension functions. |
-| [Kotest](https://github.com/kotest/kotest)                  | Assertion library for Kotlin offering multiple assertion styles and extensive matcher support.                     |
-| [Strikt](https://github.com/robfletcher/strikt)             | Assertion library for Kotlin with type-safe assertions and support for data classes.                               |
-
-## What's next
-
-* Improve your test output with the [Kotlin's Power-assert compiler plugin](power-assert.md).
-* Create your first [server-side application with Kotlin and Spring Boot](jvm-get-started-spring-boot.md).
-* Explore the features of the [`kotlin.test` library](https://kotlinlang.org/api/latest/kotlin.test/kotlin.test/).
+* 进一步了解[如何使用 Maven 测试 Kotlin 项目](jvm-test-maven.md)。
+* 查阅 [Kotlin 后端开发常见问题解答](jvm-backend-faq.md)。

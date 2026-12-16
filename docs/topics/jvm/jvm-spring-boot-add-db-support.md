@@ -1,24 +1,12 @@
-[//]: # (title: Add database support for Spring Boot project)
+[//]: # (title: 为 Spring Boot 项目添加数据库支持)
 
-<web-summary>Add a database support for Sprint Boot project written in Kotlin using JDBC template.</web-summary>
+<web-summary>使用 JdbcTemplate 为 Kotlin 编写的 Spring Boot 项目添加数据库支持。</web-summary>
 
-<tldr>
-    <p>这是<strong>Spring Boot 和 Kotlin 入门</strong>教程的第三部分：</p><br/>  
-    <p><img src="icon-1-done.svg" width="20" alt="第一步"/> 用 Kotlin 创建一个 Spring Boot 项目 <br/>
-      <img src="icon-2-done.svg" width="20" alt="第二步"/> 向 Spring Boot 项目添加一个数据类<br/>
-      <img src="icon-3.svg" width="20" alt="第三步"/> <strong> 为 Spring Boot 项目添加数据库支持</strong><br/>
-      <img src="icon-4-todo.svg" width="20" alt="第四步"/> 使用 Spring Data CrudRepository 进行数据库访问<br/></p>  
-</tldr>
-
-In this part of the tutorial, you'll add and configure a database to your project using _Java Database Connectivity_ (JDBC).
-In JVM applications, you use JDBC to interact with databases.
-For convenience, the Spring Framework provides the `JdbcTemplate` class that simplifies the use of JDBC and helps to avoid common errors.
+在本节中，你将使用 _Java 数据库连接_（JDBC）为项目添加并配置数据库。JVM 应用程序通过 JDBC 与数据库交互。Spring 框架提供的 `JdbcTemplate` 类简化了 JDBC 操作，也有助于避免常见错误。
 
 ## 添加数据库支持 {id=add-database-support}
 
-在基于 Spring 框架的应用程序中，通常的做法是将数据库访问逻辑实现于所谓的 _服务_ 层——这里是业务逻辑所在的位置。  
-在 Spring 中，您应该使用 `@Service` 注解标记类，以表示该类属于应用程序的服务层。  
-在本应用程序中，您将创建 `MessageService` 类来实现这个功能。
+在基于 Spring 的应用中，数据库访问逻辑通常由处理业务逻辑的 _服务层_ 负责。可以用 `@Service` 注解标明某个类属于应用的服务层。在本例中，你将创建 `MessageService` 类来访问数据库。
 
 在相同的包中，创建 `MessageService.kt` 文件，并实现 `MessageService` 类，如下所示：
 
@@ -28,7 +16,6 @@ package com.example.demo
 
 import org.springframework.stereotype.Service
 import org.springframework.jdbc.core.JdbcTemplate
-import java.util.*
 
 @Service
 class MessageService(private val db: JdbcTemplate) {
@@ -48,34 +35,32 @@ class MessageService(private val db: JdbcTemplate) {
 
 <deflist collapsible="true">  
    <def title="构造函数参数和依赖注入 – (private val db: JdbcTemplate)">  
-      <p>在 Kotlin 中，类有一个主构造函数。它还可以有一个或多个 <a href="classes.md#secondary-constructors">次构造函数</a>。  
-      <i>主构造函数</i> 是类头的一部分，位于类名和可选类型参数之后。在我们的例子中，构造函数是 <code>(val db: JdbcTemplate)</code>。</p>  
-      <p><code>val db: JdbcTemplate</code> 是构造函数的参数：</p>  
+      <p>Kotlin 类可以有一个主构造函数，也可以有一个或多个<a href="classes.md#secondary-constructors">次构造函数</a>。
+      <i>主构造函数</i>是类头的一部分，位于类名和可选的类型参数之后。本例中的主构造函数为 <code>(private val db: JdbcTemplate)</code>。</p>
+      <p>Spring 通过构造参数 <code>private val db: JdbcTemplate</code> 注入 <code>JdbcTemplate</code> 实例：</p>
       <code-block lang="kotlin">  
       @Service  
       class MessageService(private val db: JdbcTemplate)  
       </code-block>  
   </def>  
-   <def title="尾部 lambda 和 SAM 转换">  
+   <def title="尾随 Lambda 表达式和 SAM 转换">
       <p><code>findMessages()</code> 函数调用了 <code>JdbcTemplate</code> 类的 <code>query()</code> 函数。  
       <code>query()</code> 函数接受两个参数：一个 SQL 查询字符串和一个回调，用于将每一行映射为一个对象：</p>  
       <code-block lang="sql">  
       db.query("...", RowMapper { ... } )  
       </code-block><br/>  
-      <p><code>RowMapper</code> 接口声明了一个方法，因此可以通过 lambda 表达式来实现它，省略接口名。  
-      Kotlin 编译器知道 lambda 表达式需要转换成哪个接口，因为它作为函数调用的参数使用。这种转换称为 <a href="java-interop.md#sam-conversions">Kotlin 中的 SAM 转换</a>：</p>  
+      <p><code>RowMapper</code> 接口只有一个抽象方法，因此可以用 Lambda 表达式实现它，并省略接口名。编译器可以根据函数参数的类型推断 Lambda 表达式应转换为哪个接口。这称为 <a href="java-interop.md#sam-conversions">Kotlin 中的 SAM 转换</a>：</p>
       <code-block lang="sql">  
       db.query("...", { ... } )  
       </code-block><br/>  
-      <p>经过 SAM 转换后，<code>query</code> 函数将接收到两个参数：第一个是 String 类型，最后一个是 lambda 表达式。  
-      根据 Kotlin 的约定，如果函数的最后一个参数是函数类型，那么传入的 lambda 表达式可以放在括号外面。这种语法也称为 <a href="lambdas.md#passing-trailing-lambdas">尾部 lambda</a>：</p>  
+      <p>这里传给 <code>query()</code> 的第一个实参是字符串，最后一个实参是 Lambda 表达式。按照 Kotlin 的约定，可以把最后一个 Lambda 表达式写在圆括号外。这种写法称为<a href="lambdas.md#passing-trailing-lambdas">尾随 Lambda 表达式</a>：</p>
       <code-block lang="sql">  
       db.query("...") { ... }  
       </code-block>  
    </def>  
-   <def title="未使用的 lambda 参数使用下划线">  
-      <p>对于具有多个参数的 lambda，您可以使用下划线 <code>_</code> 来替代不使用的参数名。</p>  
-      <p>因此，最终的 query 函数调用语法如下所示：</p>  
+   <def title="用下划线忽略未使用的 Lambda 参数">
+      <p>如果 Lambda 表达式有多个参数，可以用下划线 <code>_</code> 代替未使用的参数名。</p>
+      <p>因此，最终可以这样调用 <code>query()</code> 函数：</p>
       <code-block lang="kotlin">  
       db.query("select * from messages") { response, _ ->  
           Message(response.getString("id"), response.getString("text"))  
@@ -116,26 +101,25 @@ class MessageController(private val service: MessageService) {
 
 <deflist collapsible="true">  
    <def title="@PostMapping 注解">  
-      <p>负责处理 HTTP POST 请求的方法需要使用 <code>@PostMapping</code> 注解。为了能够将作为 HTTP Body 内容发送的 JSON 转换为对象，您需要在方法参数上使用 <code>@RequestBody</code> 注解。  
-      由于 Jackson 库已经包含在应用程序的类路径中，转换会自动发生。</p>  
+      <p>为处理 HTTP POST 请求的方法添加 <code>@PostMapping</code> 注解，再为方法参数添加 <code>@RequestBody</code> 注解。由于应用的类路径中已经包含 Jackson 库，Spring 会自动将 HTTP 请求体中的 JSON 转换为对象。</p>
    </def>  
    <def title="ResponseEntity">  
-      <p><code>ResponseEntity</code> 代表整个 HTTP 响应：状态码、头部信息和主体内容。</p>  
-      <p>使用 <code>created()</code> 方法，您可以配置响应状态码（201），并设置 Location 头部，指示已创建资源的上下文路径。</p>  
+      <p><code>ResponseEntity</code> 表示完整的 HTTP 响应，包括状态码、响应头和响应体。</p>
+      <p><code>created()</code> 方法将响应状态码设为 201，并用 <code>Location</code> 响应头指明新建资源的地址。</p>
    </def>  
 </deflist>  
 
 ## 更新 MessageService 类 {id=update-the-messageservice-class}
 
-`Message` 类的 `id` 被声明为一个可空的 String：
+`Message` 类的 `id` 属性被声明为可空字符串：
 
 ```kotlin
 data class Message(val id: String?, val text: String)
 ```
 
-然而，在数据库中存储 `null` 作为 `id` 值是不正确的：您需要优雅地处理这种情况。
+但是，数据库中的 `id` 不能为 `null`，因此需要处理这种情况。
 
-更新 `MessageService.kt` 文件中的代码，当 `id` 为 `null` 时，在将消息存储到数据库时生成一个新值：
+更新 `MessageService.kt` 中的代码，使应用在保存消息时为值为 `null` 的 `id` 生成新值：
 
 ```kotlin
 // MessageService.kt
@@ -143,7 +127,6 @@ package com.example.demo
 
 import org.springframework.stereotype.Service
 import org.springframework.jdbc.core.JdbcTemplate
-import org.springframework.jdbc.core.query
 import java.util.UUID
 
 @Service
@@ -164,14 +147,12 @@ class MessageService(private val db: JdbcTemplate) {
 ```
 
 <deflist collapsible="true">  
-   <def title="Elvis 操作符 – ?:">  
-      <p>代码 <code>message.id ?: UUID.randomUUID().toString()</code> 使用了 <a href="null-safety.md#elvis-operator">Elvis 操作符 (空值合并表达式) <code>?:</code></a>。  
-      如果 <code>?:</code> 左侧的表达式不为 <code>null</code>，Elvis 操作符返回该值；否则，它返回右侧的表达式。  
-      注意，只有在左侧表达式为 <code>null</code> 时，右侧的表达式才会被求值。</p>  
+   <def title="Elvis 运算符 – ?:">
+      <p>表达式 <code>message.id ?: UUID.randomUUID().toString()</code> 使用了 <a href="null-safety.md#elvis-operator">Elvis 运算符 <code>?:</code></a>。如果左侧的值不为 <code>null</code>，就直接返回该值。只有当左侧的值为 <code>null</code> 时，才会对右侧表达式求值并返回其结果。</p>
    </def>  
 </deflist>  
 
-应用程序代码已经准备好与数据库工作。现在需要配置数据源。
+至此，应用已具备访问数据库的能力。接下来配置数据源。
 
 ## 配置数据库 {id=configure-the-database}
 
@@ -179,7 +160,7 @@ class MessageService(private val db: JdbcTemplate) {
 
 1. 在 `src/main/resources` 目录下创建 `schema.sql` 文件。该文件将存储数据库对象定义：
 
-   ![创建数据库模式](create-database-schema.png){width=400}
+   ![创建数据库模式](create-database-schema.png){width=350}
 
 2. 用以下代码更新 `src/main/resources/schema.sql` 文件：
 
@@ -210,9 +191,9 @@ class MessageService(private val db: JdbcTemplate) {
 
 ## 通过 HTTP 请求将消息添加到数据库 {id=add-messages-to-database-via-http-request}
 
-您应该使用 HTTP 客户端来操作之前创建的端点。在 IntelliJ IDEA 中，使用内嵌的 HTTP 客户端：
+使用 HTTP 客户端可以向刚创建的端点发送请求。下面以 IntelliJ IDEA 内置的 HTTP 客户端为例：
 
-1. 运行应用程序。应用程序启动并运行后，您可以执行 POST 请求将消息存储到数据库中。
+1. 运行应用。启动后，就可以发送 POST 请求将消息存入数据库。
 
 2. 在项目根目录创建 `requests.http` 文件，并添加以下 HTTP 请求：
 
@@ -250,15 +231,15 @@ class MessageService(private val db: JdbcTemplate) {
 3. 执行所有 POST 请求。使用请求声明旁边的绿色 **Run** 图标来执行请求。  
    这些请求将文本消息写入数据库：
 
-   ![执行 POST 请求](execute-post-requests.png)
+   ![执行 POST 请求](execute-post-requests.png){width=700}
 
 4. 执行 GET 请求，并在 **Run** 工具窗口中查看结果：
 
-   ![执行 GET 请求](execute-get-requests.png)
+   ![执行 GET 请求](execute-get-requests.png){width=700}
 
 ### 执行请求的另一种方式 {id=alternative-way-to-execute-requests collapsible="true"}
 
-您还可以使用其他 HTTP 客户端或 cURL 命令行工具。例如，在终端中运行以下命令以获得相同的结果：
+还可以使用其他 HTTP 客户端或 curl 命令行工具。例如，在终端中运行以下命令可以得到相同的结果：
 
 ```bash
 curl -X POST --location "http://localhost:8080" -H "Content-Type: application/json" -d "{ \"text\": \"Hello!\" }"
@@ -270,11 +251,11 @@ curl -X POST --location "http://localhost:8080" -H "Content-Type: application/js
 curl -X GET --location "http://localhost:8080"
 ```
 
-## 通过 id 检索消息 {id=retrieve-messages-by-id}
+## 按 ID 查询消息 {id=retrieve-messages-by-id}
 
-扩展应用程序的功能，以便通过 id 检索单独的消息。
+接下来扩展应用功能，让它可以按 ID 查询单条消息。
 
-1. 在 `MessageService` 类中，添加新的函数 `findMessageById(id: String)` 以通过 id 检索单独的消息：
+1. 在 `MessageService` 类中添加 `findMessageById(id: String)` 函数，按 ID 查询单条消息：
 
     ```kotlin
     // MessageService.kt
@@ -306,25 +287,24 @@ curl -X GET --location "http://localhost:8080"
     }
     ```
 <deflist collapsible="true">
-    <def title="vararg argument position in the parameter list">
-        <p>The <code>query()</code> function takes three arguments:</p>
+    <def title="可变参数在参数列表中的位置">
+        <p><code>query()</code> 函数接收三个实参：</p>
         <list>
-            <li>SQL query string that requires a parameter to run</li>
-            <li><code>id</code>, which is a parameter of type String</li>
-            <li><code>RowMapper</code> instance, which implemented by a lambda expression</li>
+            <li>需要传入参数才能执行的 SQL 查询字符串。</li>
+            <li>字符串类型的查询参数 <code>id</code>。</li>
+            <li>通过 Lambda 表达式实现的 <code>RowMapper</code> 实例。</li>
         </list>
-        <p>The second parameter for the <code>query()</code> function is declared as a <i>variable argument</i> (<code>vararg</code>). In Kotlin, the position of the variable arguments parameter is not required to be the last in the parameters list.</p>
+        <p><code>query()</code> 函数的第二个形参是<i>可变参数</i>（<code>vararg</code>）。在 Kotlin 中，可变参数不必位于参数列表的末尾。</p>
     </def>
-    <def title="singleOrNull() function">
-       <p>The <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/single-or-null.html"><code>singleOrNull()</code></a> function returns a single element, or <code>null</code> if the array is empty or has more than one element with the same value.</p>
+    <def title="singleOrNull() 函数">
+       <p>当查询结果恰好包含一个元素时，<a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/single-or-null.html"><code>singleOrNull()</code></a> 函数返回该元素。如果结果为空或包含多个元素，则返回 <code>null</code>。</p>
     </def>
    </deflist>
-   > 用于通过 id 获取消息的 `.query()` 函数是 Spring 框架提供的 [Kotlin 扩展函数](extensions.md#extension-functions)，  
-   > 它需要额外的导入 `import org.springframework.jdbc.core.query`，如上面代码所示。
+   > 这里用于按 ID 查询消息的 `.query()` 是 Spring 框架提供的 [Kotlin 扩展函数](extensions.md#extension-functions)，需要像上面的代码那样添加 `import org.springframework.jdbc.core.query`。
    >
    {style="warning"}
 
-2. 在 `MessageController` 类中添加新的 `index(...)` 函数，带有 `id` 参数：
+2. 在 `MessageController` 类中添加接收 `id` 参数的 `getMessage()` 函数：
 
     ```kotlin
     // MessageController.kt
@@ -362,18 +342,18 @@ curl -X GET --location "http://localhost:8080"
     ```
 
     <deflist collapsible="true">
-    <def title="Retrieving a value from the context path">
-       <p>The message <code>id</code> is retrieved from the context path by the Spring Framework as you annotated the new function by <code>@GetMapping(&quot;/{id}&quot;)</code>. By annotating the function argument with <code>@PathVariable</code>, you tell the framework to use the retrieved value as a function argument. The new function makes a call to <code>MessageService</code> to retrieve the individual message by its id.</p>
+    <def title="从请求路径中提取值">
+       <p>新函数使用了 <code>@GetMapping(&quot;/{id}&quot;)</code> 注解，因此 Spring 会从请求路径中提取消息的 <code>id</code>。为函数参数添加 <code>@PathVariable</code> 注解，告诉 Spring 将提取出的值传给这个参数。新函数随后调用 <code>MessageService</code>，按 ID 获取单条消息。</p>
     </def>
-    <def title="Extension function with nullable receiver">
-         <p>Extensions can be defined with a nullable receiver type. If the receiver is <code>null</code>, then <code>this</code> is also <code>null</code>. So when defining an extension with a nullable receiver type, it is recommended performing a <code>this == null</code> check inside the function body.</p>
-         <p>You can also use the null-safe invocation operator (<code>?.</code>) to perform the null check as in the <code>toResponseEntity()</code> function above:</p>
+    <def title="带可空接收者的扩展函数">
+         <p>扩展函数的接收者类型可以为空。接收者为 <code>null</code> 时，<code>this</code> 也为 <code>null</code>。因此，定义带有可空接收者的扩展函数时，建议在函数体内检查 <code>this == null</code>。</p>
+         <p>也可以像上面的 <code>toResponseEntity()</code> 函数那样，使用安全调用运算符（<code>?.</code>）检查空值：</p>
          <code-block lang="kotlin">
          this?.let { ResponseEntity.ok(it) }
          </code-block>
       </def>
       <def title="ResponseEntity">
-         <p><code>ResponseEntity</code> 代表 HTTP 响应，包括状态码、头部信息和主体内容。它是一个通用包装器，允许您发送定制的 HTTP 响应回客户端，并对内容有更多控制。</p>
+         <p><code>ResponseEntity</code> 封装了 HTTP 响应的状态码、响应头和响应体。你可以用它自定义要返回给客户端的响应。</p>
       </def>
    </deflist>
 
@@ -467,7 +447,7 @@ class MessageController(private val service: MessageService) {
         this?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
 }
 ```
-{collapsible="true" collapsible="true"}
+{collapsible="true"}
 
 ## 运行应用程序 {id=run-the-application}
 
@@ -491,16 +471,23 @@ Spring 应用程序已经准备好运行：
     GET http://localhost:8080/f910aa7e-11ee-4215-93ed-1aeeac822707
     ```
 
-    > 将您自己的消息 id 替换掉上面提到的 id。
+    > 将示例中的 ID 替换为你实际复制的消息 ID。
     >
     {style="note"}
 
 5. 执行 GET 请求并在 **Run** 工具窗口中查看结果：
 
-   ![通过 id 检索消息](retrieve-message-by-its-id.png){width=706}
+   ![通过 id 检索消息](retrieve-message-by-its-id.png){width=700}
 
 ## 下一步 {id=next-step}
 
-最后一步将向您展示如何使用更流行的数据库连接方式——Spring Data。
+在最后一步，你将学习如何使用另一种常用的数据库访问方式，即 Spring Data。
 
-**[继续下一章节](jvm-spring-boot-using-crudrepository.md)**
+<list columns="2" id="tour-nav">
+  <li>
+    <a as="button" href="jvm-spring-boot-add-data-class.md" mode="outline" icon="arrow-left" icon-position="left">上一步</a>
+  </li>
+  <li>
+    <a as="button" href="jvm-spring-boot-using-crudrepository.md" mode="classic" icon="arrow-right" icon-position="right">下一步</a>
+  </li>
+</list>

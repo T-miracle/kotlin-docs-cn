@@ -1,74 +1,68 @@
-[//]: # (title: Compose compiler migration guide)
+[//]: # (title: Compose 编译器迁移指南)
 
-The Compose compiler is supplemented by a Gradle plugin, which simplifies setup and offers
-easier access to compiler options.
-When applied with the Android Gradle plugin (AGP), this Compose compiler plugin will override the coordinates
-of the Compose compiler supplied automatically by AGP.
+Compose 编译器配套的 Gradle 插件可以简化设置，方便你配置编译器选项。与 Android Gradle 插件（AGP）一起使用时，Compose 编译器插件会覆盖 AGP 自动提供的 Compose 编译器依赖坐标。
 
-The Compose compiler has been merged into the Kotlin repository since Kotlin 2.0.0.
-This helps smooth the migration of your projects to Kotlin 2.0.0 and later, as the Compose compiler ships
-simultaneously with Kotlin and will always be compatible with Kotlin of the same version.
+从 Kotlin 2.0.0 起，Compose 编译器已并入 Kotlin 仓库，与 Kotlin 同步发布，且始终与相同版本的 Kotlin 兼容。因此，项目可以更顺利地迁移到 Kotlin 2.0.0 及更高版本。
 
-To use the new Compose compiler plugin in your project, apply it for each module that uses Compose.
-Read on for details on how to [migrate a Jetpack Compose project](#migrating-a-jetpack-compose-project). For a Compose Multiplatform project, 
-refer to the [multiplatform migration guide](https://kotlinlang.org/docs/multiplatform/compose-compiler.html#migrating-a-compose-multiplatform-project).
+要在项目中使用新的 Compose 编译器插件，请在每个使用 Compose 的模块中应用该插件。
+下文介绍如何[迁移 Jetpack Compose 项目](#migrating-a-jetpack-compose-project)。如果使用 Compose Multiplatform，请参阅[多平台项目迁移指南](https://kotlinlang.org/docs/multiplatform/compose-compiler.html#migrating-a-compose-multiplatform-project)。
 
-## Migrating a Jetpack Compose project
+## 迁移 Jetpack Compose 项目 {id=migrating-a-jetpack-compose-project}
 
-When migrating to Kotlin 2.0.0 or newer from 1.9, you should adjust your project configuration depending on the way you deal with
-the Compose compiler. We recommend using the Kotlin Gradle plugin and the Compose compiler Gradle plugin
-to automate configuration management.
+从 Kotlin 1.9 迁移到 2.0.0 或更高版本时，需要根据管理 Compose 编译器的方式调整项目配置。建议使用 Kotlin Gradle 插件和 Compose 编译器 Gradle 插件自动管理配置。
 
-### Managing the Compose compiler with Gradle plugins
+### 使用 Gradle 插件管理 Compose 编译器 {id=managing-the-compose-compiler-with-gradle-plugins}
 
-For Android modules:
+对于 Android 模块，请按以下步骤操作：
 
-1. Add the Compose compiler Gradle plugin to the [Gradle version catalog](https://docs.gradle.org/current/userguide/platforms.html#sub:conventional-dependencies-toml):
+1. 将 Compose 编译器 Gradle 插件添加到 [Gradle 版本目录](https://docs.gradle.org/current/userguide/platforms.html#sub:conventional-dependencies-toml)：
 
- ```
- [versions]
- # ...
- kotlin = "%kotlinVersion%"
- 
- [plugins]
- # ...
- org-jetbrains-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
- compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
- ```
+     ```toml
+     [versions]
+     # ...
+     kotlin = "%kotlinVersion%"
 
-2. Add the Gradle plugin to the root `build.gradle.kts` file:
+     [plugins]
+     # ...
+     org-jetbrains-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+     compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+     ```
 
- ```kotlin
- plugins {
-     // ...
-     alias(libs.plugins.compose.compiler) apply false
- }
- ```
+ > AGP 9.0.0 及更高版本内置了 Kotlin 支持，无需再使用 `org-jetbrains-kotlin-android` 插件。
+    >
+    {style ="note"}
 
-3. Apply the plugin to every module that uses Jetpack Compose:
+2. 将 Gradle 插件添加到项目根目录下的 `build.gradle.kts` 文件：
 
- ```kotlin
- plugins {
-     // ...
-     alias(libs.plugins.compose.compiler)
- }
- ```
+     ```kotlin
+     plugins {
+         // ...
+         alias(libs.plugins.compose.compiler) apply false
+     }
+     ```
 
-4. If you are using compiler options for the Jetpack Compose compiler, set them in the `composeCompiler {}` block.
-   See [the list of compiler options](compose-compiler-options.md) for reference.
+3. 在每个使用 Jetpack Compose 的模块中应用该插件：
 
-5. If you reference Compose compiler artifacts directly, you can remove these references and let the Gradle plugins
-   take care of things.
+     ```kotlin
+     plugins {
+         // ...
+         alias(libs.plugins.compose.compiler)
+     }
+     ```
 
-### Using Compose compiler without Gradle plugins
+4. 如果需要配置 Jetpack Compose 编译器选项，请在 `composeCompiler {}` 块中设置。
+ 详情请参阅[编译器选项列表](compose-compiler-options.md)。
 
-If you are not using Gradle plugins to manage the Compose compiler, update any direct references to old Maven
-artifacts in your project:
+5. 如果项目直接引用了 Compose 编译器制品，可以移除这些引用，交由 Gradle 插件管理。
 
-* Change `androidx.compose.compiler:compiler` to `org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable`
-* Change `androidx.compose.compiler:compiler-hosted` to `org.jetbrains.kotlin:kotlin-compose-compiler-plugin`
+### 不使用 Gradle 插件管理 Compose 编译器 {id=using-compose-compiler-without-gradle-plugins}
 
-## What's next
+如果没有使用 Gradle 插件管理 Compose 编译器，请更新项目中对旧版 Maven 制品的所有直接引用：
 
-* See [Google's announcement](https://android-developers.googleblog.com/2024/04/jetpack-compose-compiler-moving-to-kotlin-repository.html) about the Compose compiler moving to the Kotlin repository.
-* If you are using Jetpack Compose to build an Android app, check out [our guide on how to make it multiplatform](https://kotlinlang.org/docs/multiplatform/multiplatform-integrate-in-existing-app.html).
+* 将 `androidx.compose.compiler:compiler` 改为 `org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable`。
+* 将 `androidx.compose.compiler:compiler-hosted` 改为 `org.jetbrains.kotlin:kotlin-compose-compiler-plugin`。
+
+## 下一步 {id=what-s-next}
+
+* 阅读 [Google 的公告](https://android-developers.googleblog.com/2024/04/jetpack-compose-compiler-moving-to-kotlin-repository.html)，了解 Compose 编译器迁入 Kotlin 仓库的详情。
+* 如果你使用 Jetpack Compose 构建 Android 应用，请参阅[将应用迁移到多平台的指南](https://kotlinlang.org/docs/multiplatform/multiplatform-integrate-in-existing-app.html)。

@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd" id="programming-languages-cross-platform" title="用于开发跨平台应用的热门编程语言">
+    <include-in-head>
+        <![CDATA[
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "哪些是最受欢迎的跨平台编程语言？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Kotlin、JavaScript、Python、Java、C#、C++和 Dart 都是目前最受欢迎的跨平台开发语言。这些语言之所以受到青睐，是因为它们拥有完善的生态系统、成熟的开发工具，以及广泛的用户社区支持，因此它们成为开发网页应用、移动应用和桌面端应用的理想选择。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Python 是否适合用于跨平台开发？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "是的，Python 具有很强的适应性，非常适合用于跨平台桌面应用开发及脚本编写。像 Kivy 这样的框架能够让开发者使用相同的代码库来创建可在多个平台上运行的应用。然而，在原生移动应用开发领域，Python 的使用范围要小得多，因为 Kotlin、Swift 和 Dart 等语言更为常见。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "我该如何在 Kotlin、Flutter（Dart）和 React Native（JavaScript）之间做出选择呢？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "对你来说，哪个选项才是合适的选择，取决于几个关键因素：团队的专业能力、对用户界面的设计理念、性能要求、相关社区及生态系统，以及是否能够获得长期的技术支持。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "是否可以使用同一种语言来编写代码，从而让这些代码能够在多个不同的平台上被复用呢？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Kotlin Multiplatform 使得代码可以在 Android、iOS、桌面端、Web 以及服务器端之间共享，同时仍能保留原生开发所带来的优势。借助 Compose Multiplatform，你还可以在多个平台上共享 UI 代码，从而实现代码的最大化复用。然而，某些依赖于特定平台的特性，比如对硬件的访问、系统 API 的使用，或是深度集成到操作系统中的功能，可能仍然需要通过原生实现方式或自定义的 expect/actual 模块来处理。"
+      }
+    }
+  ]
+}</script>
+]]>
+    </include-in-head>
+
+    <title>
+        用于开发跨平台应用的热门编程语言
+    </title>
+    <web-summary>了解在选择用于跨平台开发的语言时需要考虑的关键因素，了解各种流行技术的优缺点，并通过实际案例进行分析。
+    </web-summary>
+
+    <tldr>
+        <p>根据你团队的技术能力、目标平台、用户界面需求以及性能要求来选择相应的编程语言和框架。</p>
+        <p><b>Kotlin：</b> 对于 Kotlin 生态圈中的那些希望共享应用逻辑，并通过 Compose Multiplatform 在多个平台上实现统一用户界面的团队来说，这无疑是一个非常有帮助的工具。</p>
+        <p><b>JavaScript：</b> 对于那些最初专注于网页开发，后来使用 React Native 或 Ionic 进入移动应用开发领域的团队来说，这种情况尤为明显。</p>
+        <p><b>Dart：</b> 对于那些使用 Flutter 来构建完全可共享、且渲染效果始终如一的用户界面的团队来说，这一点尤为重要。</p>
+        <p><b>C#:</b> 对于那些使用.NET MAUI 构建企业级桌面端和移动应用的红帽及.NET 团队而言。</p>
+        <p><b>C++:</b> 对于那些对性能要求极高的应用、嵌入式系统以及那些具有复杂渲染需求的桌面端软件而言。</p>
+    </tldr>
+
+    <p>你可能已经注意到，最近<a href="cross-platform-mobile-development.topic">跨平台开发</a>这个术语出现的频率越来越高。的确，在软件开发领域，跨平台编程正变得越来越流行。它在移动应用领域尤为普遍，但其应用范围绝不仅限于这类应用。随着企业努力在多种设备和操作系统上吸引更广泛的受众，开发者开始选择那些能够消除平台限制的通用语言和框架。</p>
+    <p>如果你正在考虑哪种编程语言最能够帮助你开始跨平台开发的工作，那么这篇概述文章将会为你指明正确的方向，其中提供了许多有价值的见解以及实际应用案例。</p>
+    <chapter title="了解跨平台开发技术" id="understanding-cross-platform-development">
+        <p>跨平台应用开发是指这样一种开发方式：通过同一个代码库，就可以创建出能够在多个平台上运行的软件，这些平台包括 iOS、Android、Windows、macOS 以及各种网页浏览器等。近年来，由于人们对移动应用的需求不断增加，这种开发方式变得越来越流行。移动应用开发者可以在 iOS 和 Android 平台之间共享部分或全部源代码，而无需为每个平台分别开发独立的应用。</p>
+        <p>我们提供了一份专门的指南，在其中你可以了解更多关于<a href="native-and-cross-platform.topic">原生开发与跨平台开发的优缺点</a>的信息，以及如何在这两种开发方式之间做出选择。跨平台开发的主要优势包括：</p>
+        <list type="decimal">
+            <li>
+                <p>
+                    <control>成本效益高。</control>
+                    为每个平台分别构建应用在时间和资源方面都会耗费大量成本。而通过跨平台开发，开发者只需编写一次代码，就可以将其部署到多个平台上，从而降低开发成本。
+                </p>
+            </li>
+            <li>
+                <p>
+                    <control>开发速度更快。</control>
+                    这种做法有助于加快开发进程，因为开发者只需维护一个代码库即可完成所有开发工作。
+                </p>
+            </li>
+            <li>
+                <p>
+                    <control>高效灵活地共享代码。</control>
+                    现代的跨平台技术使开发者能够在保持原生编程优势的同时，让代码在多个平台上得到复用。
+                </p>
+            </li>
+            <li>
+                <p>
+                    <control>跨平台保持一致的用户体验。</control>
+                    跨平台开发能够确保某些关键功能，比如计算过程或工作流程，在不同的平台上运行时都能产生相同的结果。这样一来，就能保持一致性，从而让用户无论使用何种设备或操作系统，都能获得相同的体验。
+                </p>
+            </li>
+        </list>
+        <p>在这篇文章中，我们将讨论一些最常用于跨平台开发的编程语言。</p>
+    </chapter>
+    <chapter title="流行的跨平台编程语言、框架及技术" id="popular-cross-platform-programming-languages-frameworks-and-technologies">
+        <p>本文重点介绍那些适合跨平台开发的成熟编程语言。虽然有许多为不同用途而设计的编程语言，但本节将简要介绍一些最常用于跨平台开发的编程语言，并提供相关统计数据以及支持这些语言的开发框架。</p>
+        <p>
+            <control>概览与普及程度</control>
+        </p>
+        <table style="header-row">
+            <tr>
+                <td>语言</td>
+                <td>首次出现</td>
+                <td>使用率（<a href="https://survey.stackoverflow.co/2025/technology/">Stack Overflow，2025 年</a>）</td>
+                <td>使用率（<a href="https://devecosystem-2025.jetbrains.com/">2025 年开发者生态系统报告</a>）</td>
+            </tr>
+            <tr>
+                <td>JavaScript</td>
+                <td>1995</td>
+                <td>#1 (66%)</td>
+                <td>#1 (61%)</td>
+            </tr>
+            <tr>
+                <td>Dart</td>
+                <td>2011</td>
+                <td>#19 (5.9%)</td>
+                <td>#16 (8%)</td>
+            </tr>
+            <tr>
+                <td>Kotlin</td>
+                <td>2011</td>
+                <td>#15 (10.08%)</td>
+                <td>#12 (18%)</td>
+            </tr>
+            <tr>
+                <td>C#</td>
+                <td>2000</td>
+                <td>#8 (27.8%)</td>
+                <td>#9 (21%)</td>
+            </tr>
+            <tr>
+                <td>C++</td>
+                <td>1985</td>
+                <td>#9 (23.5%)</td>
+                <td>#8 (25%)</td>
+            </tr>
+        </table>
+        <p>
+            <control>生态系统与相关技术</control>
+        </p>
+        <table style="header-row">
+            <tr>
+                <td>语言</td>
+                <td>生态系统与工具</td>
+                <td>技术与框架</td>
+            </tr>
+            <tr>
+                <td>JavaScript</td>
+                <td>丰富的生态系统、众多的库和活跃的社区</td>
+                <td>React Native、Ionic</td>
+            </tr>
+            <tr>
+                <td>Dart</td>
+                <td>这个不断发展的生态系统得到了 Google 的支持。</td>
+                <td>Flutter</td>
+            </tr>
+            <tr>
+                <td>Kotlin</td>
+                <td>生态系统不断扩展，JetBrains 也提供了强大的支持。</td>
+                <td>Kotlin Multiplatform</td>
+            </tr>
+            <tr>
+                <td>C#</td>
+                <td>微软提供了强大的技术支持，同时也拥有庞大的生态系统。</td>
+                <td>.NET MAUI</td>
+            </tr>
+            <tr>
+                <td>C++</td>
+                <td>成熟的生态系统，所需的第三方库也更少。</td>
+                <td>Qt</td>
+            </tr>
+        </table>
+        <p>
+            <control>JavaScript</control>
+        </p>
+        <p>JavaScript 是一种广泛使用的编程语言，开发者可以用它为网页添加复杂功能。随着 React Native、Ionic 等框架的出现，它也成为跨平台应用开发的热门选择。根据 JetBrains 最新的<a href="https://devecosystem-2025.jetbrains.com/">开发者生态系统调查</a>，61% 的开发者使用 JavaScript，使其成为最受欢迎的编程语言。</p>
+        <p>
+            <control>Dart</control>
+        </p>
+        <p>Dart 是一种面向对象、基于类的编程语言，由 Google 在 2011 年推出。Dart 构成了 Flutter 这一开源框架的基础，而 Flutter 正是 Google 开发出来的用于利用单一代码库构建跨平台应用的技术框架。Dart 本身提供了支撑 Flutter 应用运行所需的语言机制及运行时环境。</p>
+        <p>
+            <control>Kotlin</control>
+        </p>
+        <p>Kotlin 是由 JetBrains 开发的现代跨平台编程语言，技术已经成熟。根据<a href="https://github.blog/news-insights/octoverse/octoverse-2024/#the-most-popular-programming-languages">《Octoverse 报告》</a>，Kotlin 是 2024 年增长速度排名第五的编程语言。它简洁、安全，能与 Java 等语言互操作，因此 Google 将其作为 Android 应用开发的首选语言。</p>
+        <p><a href="https://www.jetbrains.com/kotlin-multiplatform/">Kotlin Multiplatform（KMP）</a> 是 JetBrains 开发的一项技术，它允许你为不同的平台创建应用，并在这些应用中重用 Kotlin 代码，同时还能享受到原生编程带来的优势。此外，JetBrains 还提供了 Compose Multiplatform 这一声明式框架，该框架基于 KMP 和 Jetpack Compose，可用于在多个平台上共享用户界面。2024 年 5 月，Google 宣布推出了自己的官方<a href="https://android-developers.googleblog.com/2024/05/android-support-for-kotlin-multiplatform-to-share-business-logic-across-mobile-web-server-desktop.html">支持
+                对于 Kotlin Multiplatform 来说</a>技术，用于在 Android 和 iOS 平台之间共享业务逻辑。</p>
+        <p><a href="https://www.jetbrains.com/kotlin-multiplatform/"><img src="discover-kmp.svg" alt="了解 Kotlin Multiplatform" width="500" style="block"/></a></p>
+        <p>
+            <control>C#</control>
+        </p>
+        <p>C#是由微软开发的一种跨平台、通用编程语言。对于.NET 框架而言，C#是最受欢迎的开发语言。.NET MAUI 是一种框架，它允许人们使用同一个代码库来构建适用于 Android、iOS、Mac 和 Windows 平台的原生跨平台桌面端及移动应用。</p>
+        <p>
+            <control>C++</control>
+        </p>
+        <p>C++是一种通用编程语言，它最初于 1985 年作为 C 编程语言的扩展而问世。Qt 是一个跨平台软件开发框架，它包含了一组模块化的 C++库类，并为应用开发提供了多种 API。</p>
+    </chapter>
+    <chapter title="选择跨平台编程语言时需要考虑的关键因素" id="key-factors-in-selecting-a-cross-platform-programming-language">
+        <p>在当今拥有如此众多语言、技术和工具的情况下，选择哪一种才合适可能会让人感到无所适从，尤其是对于那些刚刚进入跨平台开发领域的人来说。各种跨平台技术都有其独特的优缺点，但归根结底，一切还是要取决于你想要构建的软件所追求的目标和满足的需求。</p>
+        <p>在为你的项目选择语言或框架时，你需要考虑几个重要的因素。这些因素包括你的应用类型、它的性能要求与用户体验需求、相关的开发工具，以及下面将详细阐述的其它各种问题。</p>
+        <p>
+            <control>1. 应用的类型</control>
+        </p>
+        <p>不同的编程语言和框架在 Windows、macOS、Linux、iOS、Android 以及各种网页浏览器等不同平台上所能获得的支持也各不相同。某些语言显然更适合特定的平台或项目。</p>
+        <p>
+            <control>2. 性能与用户体验方面的要求</control>
+        </p>
+        <p>某些类型的应用具有特定的性能和用户体验要求，这些要求可以通过不同的指标来衡量，比如速度、响应能力、内存使用情况，以及 CPU 和 GPU 的消耗量。你需要考虑你的未来应用需要实现哪些功能，以及你对上述各项指标所期望的具体数值。</p>
+        <tip>
+            <p>例如，一款对图形处理要求较高的游戏应用，可能会从那种能够高效利用 GPU 的语言中受益；而一款商务应用，则可能会更看重数据库集成功能的便捷性以及网络通信能力。</p>
+        </tip>
+        <p>
+            <control>3. 现有的技能水平与学习曲线</control>
+        </p>
+        <p>在为下一个项目选择技术时，开发团队应该考虑他们之前的经验。引入新的编程语言或工具需要花费时间进行学习，而这有时会导致项目进度受阻。学习曲线越陡峭，团队掌握这些新技术的所需时间就越长。</p>
+        <tip>
+            <p>例如，如果你的团队由精通 JavaScript 的开发者组成，但你们缺乏采用新技术的资源，那么选择那些基于 JavaScript 构建的框架（比如 React Native）可能会是一个不错的选择。</p>
+        </tip>
+        <p>
+            <control>4. 现有的使用场景</control>
+        </p>
+        <p>另一个需要考虑的重要因素是该技术在现实世界中的应用情况。研究那些成功采用了特定跨平台语言或框架的公司的案例，可以帮助我们了解这些技术在实际应用中的表现。这有助于你判断某种技术是否适合实现你的项目目标。不妨了解一下那些正在利用 Kotlin Multiplatform 在各种平台上开发可投入实际使用的应用的公司吧。<a href="https://kotlinlang.org/case-studies/?type=multiplatform">案例研究</a></p>
+        <p>例如，<a href="https://kotlinlang.org/case-studies/#mcdonalds-umain">麦当劳应用的开发团队</a>采用了更统一的移动开发方式，在 iOS 和 Android 上使用同一套 Kotlin 代码。<a href="https://blog.jetbrains.com/kotlin/2021/01/philips-case-study-building-connectivity-platform-with-kotlin-multiplatform/">飞利浦采用 KMP</a> 开发跨平台 SDK，确保 Android 和 iOS 设备上的功能一致。媒体平台 <a href="https://kotlinlang.org/case-studies/#9gag">9GAG
+                则借助 KMP 在不同应用间共享核心内容与数据逻辑</a>，使各平台的功能保持同步，并加快迭代速度。</p>
+        <p><a href="https://kotlinlang.org/case-studies/?type=multiplatform"><img src="kmp-use-cases-1.svg" alt="探索 Kotlin Multiplatform 在现实世界中的应用场景" width="500" style="block"/></a></p>
+        <p>
+            <control>5. 语言生态系统</control>
+        </p>
+        <p>该语言所构成的生态系统的成熟程度也会起到重要作用。需要注意的是，那些支持多平台开发的工具和库的可用性及其质量。例如，JavaScript 拥有大量的库，这些库能够支持前端框架（如 React、Angular、Vue.js）、后端开发（如 Express、NestJS），同时还具备许多其他功能。</p>
+        <p>同样，Flutter 也拥有数量众多且发展迅速的库，这些库也被称为包或插件。虽然目前 Kotlin Multiplatform 的库数量还较少，但其生态系统正在快速发展，全球众多 Kotlin 开发者也在不断为这种语言添加新的功能。你可以在<a href="https://klibs.io/">klibs.io</a>上搜索那些已经存在的数千个多平台库中的特定库。</p>
+        <p>
+            <control>6. 人气与社区支持</control>
+        </p>
+        <p>研究这种编程语言及其相关技术的受欢迎程度以及社区的支持情况是很有必要的。评判这种语言的优劣并不能仅仅依靠其用户数量和相关库的数量；更重要的是要关注其社区的整体活跃度以及社区成员为该语言发展所做出的贡献。可以查看现有的博客、播客、论坛以及其他相关资源，以便更全面地了解这一社区的情况。</p>
+        <p>
+            <control>7. 许可证发放与供应商的长期稳定性</control>
+        </p>
+        <p>开发者通常会寻找那些由大型社区或知名组织支持的、开源的、与特定供应商无关的语言和框架。开源生态系统（如 Kotlin、JavaScript 或 Dart）能够有效降低被锁定的风险，使团队能够根据实际需求独立维护或改进相关工具。</p>
+        <p>同时，供应商的支持仍然非常重要——那些得到 Google、JetBrains 或 Meta 等公司支持的框架会发展得更快，也会更频繁地获得升级。平衡这些因素至关重要。一个成功的项目通常会具备透明的管理机制、活跃的社区贡献以及维护者的长期投入，这样才能确保团队所选择的技术方案在未来多年内依然能够持续使用。</p>
+    </chapter>
+    <chapter title="按语言与技术类别分类的快速推荐建议" id="how-to-choose-a-cross-platform-technology">
+
+        <p>
+            前文阐述了在选择跨平台编程语言时需要考虑的主要因素。下表将这些标准应用于常见的项目需求，并将每种编程语言与其能够实现跨平台功能的技术或框架相对应起来。
+        </p>
+
+        <p>这些建议是基于团队的专业知识、目标平台、用户界面设计策略、性能要求、灵活性以及生态系统的成熟度等因素制定的。如需详细了解这些框架本身的具体情况，请参阅<a href="cross-platform-frameworks.topic">跨平台框架对比</a>。</p>
+
+        <table style="header-row">
+            <tr>
+                <td>开发目标</td>
+                <td>推荐使用的语言与技术</td>
+                <td>为什么</td>
+            </tr>
+            <tr>
+                <td>在保留 Android 和 iOS 原生用户界面的同时，共享业务逻辑</td>
+                <td>Kotlin 搭配 Kotlin Multiplatform</td>
+                <td>
+                    在 iOS 平台上保留 SwiftUI 或 UIKit 框架，同时在 Android 平台上使用原生 UI，从而实现应用逻辑的共享。
+                </td>
+            </tr>
+            <tr>
+                <td>使用 Kotlin 来同时实现应用逻辑与用户界面设计。</td>
+                <td>Kotlin Multiplatform 搭配 Compose Multiplatform</td>
+                <td>
+                    在同一个 Kotlin 代码库中构建和维护应用逻辑以及 Compose 用户界面。
+                </td>
+            </tr>
+            <tr>
+                <td>利用现有的 React 技能来从事移动应用开发工作</td>
+                <td>JavaScript 或 TypeScript 搭配 React Native</td>
+                <td>
+                    在实现应用逻辑与用户界面组件的过程中，运用 React 和 JavaScript 的相关经验。
+                </td>
+            </tr>
+            <tr>
+                <td>使用网页技术构建一个混合应用</td>
+                <td>JavaScript 或 TypeScript 搭配 Ionic</td>
+                <td>
+                    重用 HTML、CSS 和 JavaScript 来构建那些通过 WebView 显示的应用。
+                </td>
+            </tr>
+            <tr>
+                <td>构建一个可在多个平台上使用的、完全通用的自定义用户界面</td>
+                <td>Dart 搭配 Flutter</td>
+                <td>
+                    利用 Flutter 的组件及渲染系统，能够在各种平台上提供统一的界面体验。
+                </td>
+            </tr>
+            <tr>
+                <td>在微软生态系统中构建企业桌面端及移动应用</td>
+                <td>C# 搭配 .NET MAUI</td>
+                <td>
+                    可以在所有受支持的平台上复用现有的.NET 技能、库以及工具。
+                </td>
+            </tr>
+            <tr>
+                <td>构建那些对性能要求极高、用于嵌入式系统或复杂的桌面端软件</td>
+                <td>C++ 搭配 Qt</td>
+                <td>
+                    将低级别的性能控制机制与成熟的跨平台应用框架相结合。
+                </td>
+            </tr>
+        </table>
+    </chapter>
+    <chapter title="跨平台开发的未来前景" id="the-future-of-cross-platform-development">
+        <p>随着跨平台开发的不断进步，几项新兴趋势正在影响着其未来发展方向，这些趋势促使跨平台开发超越了简单的代码共享阶段，朝着更加智能化、更加灵活的方向发展。</p>
+        <p>
+            <control>WebAssembly 与服务端驱动的界面</control>
+        </p>
+        <p>一个重要的发展趋势是 WebAssembly 的兴起。WebAssembly 允许使用 Rust 或 C++ 等语言编写的高性能代码在浏览器中与 JavaScript 一起运行。这样一来，就能开发出真正具有跨平台移植性的应用——这些应用能够在不同平台上提供近乎原生的性能，而无需大量依赖平台专属代码。与此同时，服务器端驱动的用户界面也越来越受欢迎，开发者可以通过后端来定制应用界面，从而减少客户端频繁更新的需求，并进一步提升应用的整体性能。
+            不同设备之间的兼容性。</p>
+        <p>
+            <control>AI 辅助代码生成</control>
+        </p>
+        <p>另一个重要的发展趋势是人工智能辅助的代码生成。那些由大型语言模型驱动的工具可以通过生成标准代码模板、推荐跨平台的抽象设计方案，甚至帮助实现不同语言之间的代码转换，从而显著加快开发速度。这些技术降低了进入这一领域的门槛，同时也加快了软件的开发与交付过程，尤其是对于那些需要在不同平台上工作的开发团队而言。</p>
+        <p>
+            <control>Rust 与 Go 在跨平台系统开发领域中的崛起</control>
+        </p>
+        <p>像 Rust 和 Go 这样的语言，在用于跨平台后端服务以及那些对性能要求极高的组件时，正变得越来越受欢迎。尤其是 Rust，它因具备内存安全性以及与 WebAssembly 的兼容性而备受推崇；而 Go 的简洁性及其并发模型，则使其非常适合开发大型、跨平台的应用。</p>
+        <p>
+            <control>低代码和无代码开发加速</control>
+        </p>
+        <p>如今，许多企业都在使用低代码或无代码平台来快速开发原型，甚至能够在不需要太多工程开发工作的情况下推出跨平台应用。虽然这些工具无法替代大型项目的完整开发过程，但它们确实能够显著缩短那些需求较为简单的项目的上线时间。</p>
+        <p>总体而言，跨平台开发的未来发展方向正朝着高性能、自动化与多功能性相结合的方向发展。随着这些技术的不断进步，开发者将能够创造出更加丰富、运行速度更快且在不同平台上表现更为一致的应用，同时也能节省大量时间来应对那些因平台差异而产生的复杂性问题。</p>
+        <p><a href="https://www.jetbrains.com/kotlin-multiplatform/"><img src="see-kmp-in-action.svg" alt="了解 Kotlin Multiplatform 的实际应用效果" width="500" style="block"/></a></p>
+        </chapter>
+        <chapter title="常见问题解答" id="frequently-asked-questions">
+        <p>
+            <control>问：哪些是最受欢迎的跨平台编程语言？</control>
+        </p>
+        <p>答：Kotlin、JavaScript、Python、Java、C#、C++以及 Dart 都是目前最受欢迎的跨平台开发语言。这些语言之所以受到青睐，是因为它们拥有完善的生态系统、成熟的开发工具，同时还得到了广大社区的支持，因此它们成为开发网页应用、移动应用和桌面端应用的理想选择。</p>
+        <p>
+            <control>问：Python 是否适合用于跨平台开发？</control>
+        </p>
+        <p>是的，Python 具有很强的适应性，非常适合用于跨平台桌面应用开发及脚本编写。像 Kivy 这样的框架能够让开发者使用相同的代码库来创建可在多个平台上运行的应用。然而，在原生移动应用开发领域，Python 的使用范围要小得多，因为 Kotlin、Swift 和 Dart 等语言更为常见。</p>
+        <p>
+            <control>问：如何在 Kotlin、Flutter（Dart）和 React Native（JavaScript）之间做出选择？</control>
+        </p>
+        <p>对你来说，哪个选项才是合适的选择，取决于几个关键因素：</p>
+        <list>
+            <li><p>团队的专业能力——利用你的员工已经掌握的知识和技能，可以缩短启动所需的时间。</p></li>
+            <li><p>UI 设计方式——Flutter 提供了高度可定制的 UI，而 React Native 则依赖原生组件。相比之下，Kotlin Multiplatform 提供了更大的灵活性。开发者可以选择仅共享业务逻辑，同时确保 UI 在每个平台上都保持原生状态；或者通过 Compose Multiplatform 同时共享业务逻辑和 UI 设计。</p></li>
+            <li><p>性能要求：对于 Android 原生应用而言，Kotlin 的性能最为优异；而 Kotlin Multiplatform 则能够在不影响性能的前提下实现跨平台开发。Flutter 凭借其渲染引擎也能提供较高的性能，不过 React Native 的性能会因桥接机制及应用的复杂程度而有所差异。</p></li>
+            <li><p>社区与生态系统——React Native 拥有最为庞大的生态系统，不过 Kotlin Multiplatform 和 Flutter 也在迅速发展壮大。</p></li>
+            <li><p>长期支持：JavaScript 拥有最庞大的生态系统，而 Kotlin Multiplatform 与 Flutter 在 JetBrains 与 Google 的强力支持下也在快速发展中。</p></li>
+        </list>
+        <p>
+            <control>问：是否可以使用同一种语言来编写代码，从而让这些代码能够在多个平台上被复用？</control>
+        </p>
+        <p>答：是的。例如，Kotlin Multiplatform 能够让你在 Android、iOS、桌面端、Web 以及服务器端之间共享代码，同时依然保留原生开发的优势。借助 Compose Multiplatform，你还可以在多个平台上共享 UI 代码，从而实现代码的最大化复用。不过，某些依赖于特定平台的特性，比如对硬件的访问、系统 API 的使用，或是深度集成到操作系统中的功能，可能仍然需要通过原生实现方式来解决，或者需要使用自定义的 expect/actual 模块来处理这些差异。</p>
+        </chapter>
+
+</topic>

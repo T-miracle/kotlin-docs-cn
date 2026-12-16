@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<buildprofiles xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/build-profiles.xsd">
+  <sitemap priority="0.35" change-frequency="monthly"/>
+  <variables>
+    <enable-contribution>true</enable-contribution>
+    <contribute-url>https://github.com/T-miracle/kotlin-docs-cn/edit/main/multiplatform/</contribute-url>
+    <website-title>%instance% 中文文档</website-title>
+    <automaticLinkSummaries>false</automaticLinkSummaries>
+    <primary-color>#7f52ff</primary-color>
+    <product-web-url>https://docs.namichong.com/kotlin/</product-web-url>
+    <web-root>https://docs.namichong.com/kotlin/multiplatform/</web-root>
+    <generate-sitemap-url-prefix>https://docs.namichong.com/kotlin/multiplatform/</generate-sitemap-url-prefix>
+    <productid>help/kotlin-multiplatform-dev</productid>
+    <generate-canonicals>true</generate-canonicals>
+    <external-links-in-new-tab>false</external-links-in-new-tab>
+    <property-cleanup>[:,.;]$|\.{3}$|[^a-zA-Z0-9}')]+$</property-cleanup>
+    <llms-txt/>
+  </variables>
+  <build-profile instance="mpd"/>
+</buildprofiles>

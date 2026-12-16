@@ -1,17 +1,14 @@
-[//]: # (title: Integration with Swift/Objective-C ARC)
+[//]: # (title: 与 Swift/Objective-C ARC 集成)
 
-Kotlin and Objective-C use different memory management strategies. Kotlin has a tracing garbage collector,
-while Objective-C relies on automatic reference counting (ARC).
+Kotlin 和 Objective-C 使用不同的内存管理策略。Kotlin 使用追踪式垃圾回收器，而 Objective-C 使用自动引用计数（ARC）。
 
-The integration between these strategies is usually seamless and generally requires no additional work.
-However, there are some specifics you should keep in mind:
+两种策略通常可以无缝协作，无需额外处理。不过，以下细节值得留意。
 
-## Threads
+## 线程 {id="threads"}
 
-### Deinitializers
+### 析构器 {id="deinitializers"}
 
-Deinitialization on the Swift/Objective-C objects and the objects they refer to is called on the main thread if
-these objects are passed to Kotlin on the main thread, for example:
+如果在主线程上将 Swift/Objective-C 对象传给 Kotlin，这些对象及其引用的对象就会在主线程上执行析构操作。例如：
 
 ```kotlin
 // Kotlin
@@ -39,7 +36,7 @@ func test() {
 }
 ```
 
-The resulting output:
+输出如下。
 
 ```text
 init on <_NSMainThread: 0x600003bc0000>{number = 1, name = main}
@@ -47,22 +44,18 @@ shared.SwiftExample
 deinit on <_NSMainThread: 0x600003bc0000>{number = 1, name = main}
 ```
 
-Deinitialization on the Swift/Objective-C objects is called on a special GC thread instead of the main one if:
+在以下情况下，Swift/Objective-C 对象的析构操作会改在专用的垃圾回收（GC）线程上执行。
 
-* Swift/Objective-C objects are passed to Kotlin on a thread other than main.
-* The main dispatch queue isn't processed.
+* 在主线程以外的线程上将 Swift/Objective-C 对象传给 Kotlin。
+* 主调度队列中的任务没有得到处理。
 
-If you want to call deinitialization on a special GC thread explicitly,
-set `kotlin.native.binary.objcDisposeOnMain=false` in your `gradle.properties`. This option
-enables deinitialization on a special GC thread, even if Swift/Objective-C objects were passed to Kotlin on the main thread.
+如果希望显式指定在专用 GC 线程上执行析构操作，请在 `gradle.properties` 中设置 `kotlin.native.binary.objcDisposeOnMain=false`。启用此配置后，即使在主线程上将 Swift/Objective-C 对象传给 Kotlin，也会在专用 GC 线程上执行析构操作。
 
-A special GC thread complies with the Objective-C runtime, meaning that it has a run loop and
-drain autorelease pools.
+专用 GC 线程符合 Objective-C 运行时的要求，具有运行循环（run loop），并会清空自动释放池。
 
-### Completion handlers
+### 完成处理函数 {id="completion-handlers"}
 
-When calling Kotlin suspending functions from Swift, completion handlers might be called on threads other than the main
-one, for example:
+从 Swift 调用 Kotlin 挂起函数时，完成处理函数可能会在主线程以外的线程上调用。例如：
 
 ```kotlin
 // Kotlin
@@ -86,7 +79,7 @@ func test() {
 }
 ```
 
-The resulting output:
+输出如下。
 
 ```text
 Running test on <_NSMainThread: 0x600001b100c0>{number = 1, name = main}
@@ -95,12 +88,11 @@ World!
 Running completion handler on <NSThread: 0x600001b45bc0>{number = 7, name = (null)}
 ```
 
-## Garbage collection and lifecycle
+## 垃圾回收与生命周期 {id="garbage-collection-and-lifecycle"}
 
-### Object reclamation
+### 对象回收 {id="object-reclamation"}
 
-An object is reclaimed only during the garbage collection. This applies to Swift/Objective-C objects that cross interop
-boundaries into Kotlin/Native, for example:
+对象只有在垃圾回收期间才会被回收。跨越互操作边界传入 Kotlin/Native 的 Swift/Objective-C 对象也遵循这一规则。例如：
 
 ```kotlin
 // Kotlin
@@ -135,7 +127,7 @@ func kotlinTest() {
 }
 ```
 
-The resulting output:
+输出如下。
 
 ```text
 shared.SwiftExample
@@ -146,14 +138,11 @@ kotlinTest finished
 SwiftExample deinit
 ```
 
-### Objective-C objects lifecycle
+### Objective-C 对象的生命周期 {id="objective-c-objects-lifecycle"}
 
-The Objective-C objects might live longer than they should, which sometimes might cause performance issues. For example,
-when a long-running loop creates several temporary objects that cross the Swift/Objective-C interop boundary on each iteration.
+Objective-C 对象的实际存活时间可能超过预期，有时会导致性能问题。例如，一个长时间运行的循环可能在每次迭代中都创建几个跨越 Swift/Objective-C 互操作边界的临时对象。
 
-In the [GC logs](native-memory-manager.md#monitor-gc-performance), there's a number of stable refs in the root set.
-If this number keeps growing, it may indicate that the Swift/Objective-C objects are not freed up when they should.
-In this case, try the `autoreleasepool` block around loop bodies that do interop calls:
+[GC 日志](native-memory-manager.md#monitor-gc-performance)会记录根集合中稳定引用的数量。如果这个数字持续增长，可能意味着 Swift/Objective-C 对象没有及时释放。此时，可以尝试用 `autoreleasepool` 块包围执行互操作调用的循环体。
 
 ```kotlin
 // Kotlin
@@ -172,9 +161,9 @@ fun steadyMemoryUsage() {
 }
 ```
 
-### Garbage collection of Swift and Kotlin objects' chains
+### 回收由 Swift 和 Kotlin 对象组成的引用链 {id="garbage-collection-of-swift-and-kotlin-objects-chains"}
 
-Consider the following example:
+请看以下示例。
 
 ```kotlin
 // Kotlin
@@ -230,24 +219,19 @@ func test() {
 }
 ```
 
-It takes some time between "deinit SwiftStorage first" and "deinit SwiftStorage second" messages to appear in the
-log. The reason is that `firstKotlinStorage` and `secondKotlinStorage` are collected in different GC cycles.
-Here's the sequence of events:
+日志中的“deinit SwiftStorage first”和“deinit SwiftStorage second”两条消息之间会有一段时间间隔。这是因为 `firstKotlinStorage` 和 `secondKotlinStorage` 在不同的 GC 周期中被回收。具体过程如下。
 
-1. `KotlinExample.action` finishes. `firstKotlinStorage` is considered "dead" because nothing references it,
-    while `secondKotlinStorage` is not because it is referenced by `firstSwiftStorage`.
-2. First GC cycle starts, and `firstKotlinStorage` is collected.
-3. There are no references to `firstSwiftStorage`, so it is "dead" as well, and `deinit` is called.
-4. Second GC cycle starts. `secondKotlinStorage` is collected because `firstSwiftStorage` is no longer referencing it.
-5. `secondSwiftStorage` is finally reclaimed.
+1. `KotlinExample.action` 执行完毕。由于没有任何对象引用 `firstKotlinStorage`，它被视为不再存活。此时 `firstSwiftStorage` 仍引用 `secondKotlinStorage`，后者仍然存活。
+2. 第一个 GC 周期开始，`firstKotlinStorage` 被回收。
+3. 此时已没有任何对象引用 `firstSwiftStorage`，它也不再存活，系统会调用其 `deinit`。
+4. 第二个 GC 周期开始。由于 `firstSwiftStorage` 不再引用 `secondKotlinStorage`，后者被回收。
+5. 最后，`secondSwiftStorage` 被回收。
 
-It requires two GC cycles to collect these four objects because deinitialization of Swift and Objective-C objects happens
-after the GC cycle. The limitation stems from `deinit`, which can call arbitrary code, including the Kotlin code that
-cannot be run during the GC pause.
+回收这四个对象需要两个 GC 周期，因为 Swift 和 Objective-C 对象的析构操作在 GC 周期结束后才执行。这一限制源于 `deinit` 可以调用任意代码，包括在 GC 暂停期间不能运行的 Kotlin 代码。
 
-### Retain cycles
+### 循环强引用 {id="retain-cycles"}
 
-In a _retain cycle_, a number of objects refer each other using strong references cyclically:
+当多个对象通过强引用彼此引用并形成闭环时，就产生了 _循环强引用_（retain cycle）。
 
 ```mermaid
 graph TD
@@ -256,11 +240,9 @@ graph TD
     C --> A
 ```
 
-Kotlin's tracing GC and Objective-C's ARC handle retain cycles differently. When objects become unreachable, Kotlin's GC
-can properly reclaim such cycles, while Objective-C's ARC cannot. Therefore, retain cycles of Kotlin objects can be reclaimed,
-while [retain cycles of Swift/Objective-C objects cannot](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/automaticreferencecounting/#Strong-Reference-Cycles-Between-Class-Instances).
+Kotlin 的追踪式 GC 与 Objective-C 的 ARC 处理循环强引用的方式不同。当对象不再可达时，Kotlin 的 GC 可以回收形成循环强引用的 Kotlin 对象，而[Swift/Objective-C 对象形成的循环强引用无法由 ARC 回收](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/automaticreferencecounting/#Strong-Reference-Cycles-Between-Class-Instances)。
 
-Consider the case when a retain cycle contains both Objective-C and Kotlin objects:
+请看一个同时包含 Objective-C 和 Kotlin 对象的循环强引用示例。
 
 ```mermaid
 graph TD
@@ -268,28 +250,22 @@ graph TD
     ObjC.B --> Kotlin.A
 ```
 
-This involves combining Kotlin's and Objective-C's memory management models that cannot handle (reclaim) retain cycles
-together. That means if at least one Objective-C object is present, the retain cycle of a whole graph of objects
-cannot be reclaimed, and it's impossible to break the cycle from the Kotlin side.
+这里混用了 Kotlin 和 Objective-C 的内存管理模型，两者无法协同回收循环强引用。只要循环中至少有一个 Objective-C 对象，整个对象图中的循环强引用就无法被回收，也无法从 Kotlin 端打破这一循环。
 
-Unfortunately, no special instruments are currently available to automatically detect retain cycles in Kotlin/Native code.
-To avoid retain cycles, use [weak or unowned references](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/automaticreferencecounting/#Resolving-Strong-Reference-Cycles-Between-Class-Instances).
+目前没有专门的工具可以自动检测 Kotlin/Native 代码中的循环强引用。要避免形成这种循环，请使用[弱引用或无主引用](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/automaticreferencecounting/#Resolving-Strong-Reference-Cycles-Between-Class-Instances)。
 
-## Support for background state and App Extensions
+## 支持后台状态和应用扩展 {id="support-for-background-state-and-app-extensions"}
 
-The current memory manager does not track application state by default and does not integrate
-with [App Extensions](https://developer.apple.com/app-extensions/) out of the box.
+当前的内存管理器默认不跟踪应用状态，也没有内置对[应用扩展](https://developer.apple.com/app-extensions/)的集成支持。
 
-It means that the memory manager doesn't adjust GC behavior accordingly, which might be harmful in some cases. To change
-this behavior, add the following [Experimental](components-stability.md) binary option to your `gradle.properties`:
+这意味着内存管理器不会根据应用状态调整 GC 行为，在某些情况下可能带来不利影响。要更改这一行为，请在 `gradle.properties` 中添加以下[实验性](components-stability.md)二进制选项。
 
 ```none
 kotlin.native.binary.appStateTracking=enabled
 ```
 
-It turns off a timer-based invocation of the garbage collector when the application is in the background, so GC is called
-only when memory consumption becomes too high.
+应用处于后台时，此选项会停用由计时器触发的垃圾回收。此时只有内存消耗过高才会触发 GC。
 
-## What's next
+## 后续步骤 {id="what-s-next"}
 
-Learn more about [Swift/Objective-C interoperability](native-objc-interop.md).
+深入了解[与 Swift/Objective-C 的互操作](native-objc-interop.md)。

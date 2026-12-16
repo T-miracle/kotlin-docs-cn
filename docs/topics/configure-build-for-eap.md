@@ -1,37 +1,35 @@
-[//]: # (title: Configure your build for EAP)
+[//]: # (title: 配置构建以使用 EAP 版本)
 
 <tldr>
-    <!-- <p>No preview versions are currently available.</p> -->
-    <p>Latest Kotlin EAP release: <strong>%kotlinEapVersion%</strong></p>
-    <p><a href="eap.md#build-details">Explore Kotlin EAP release details</a></p>
+ <p>目前没有可用的预览版本。</p>
+ <!-- <p>最新的 Kotlin EAP 版本：<strong>%kotlinEapVersion%</strong></p> -->
+ <!-- <p><a href="eap.md#build-details">查看 Kotlin EAP 版本详情</a></p> -->
 </tldr>
 
-To configure your build to use the EAP version of Kotlin, you need to: 
+要在构建中使用 Kotlin 抢先体验计划（EAP）版本，需要完成两项配置：
 
-* Specify the EAP version of Kotlin. [Available EAP versions are listed here](eap.md#build-details).
-* Change the versions of dependencies to EAP ones.
-The EAP version of Kotlin may not work with the libraries of the previously released version. 
+* 指定 Kotlin 的 EAP 版本。请查看[可用的 EAP 版本列表](eap.md#build-details)。
+* 将依赖项切换到相应的 EAP 版本。Kotlin 的 EAP 版本可能与上一正式版配套的库不兼容。
 
-The following procedures describe how to configure your build in Gradle and Maven:
+以下分别介绍如何配置 Gradle 和 Maven 构建：
 
-* [Configure in Gradle](#configure-in-gradle)
-* [Configure in Maven](#configure-in-maven)
+* [在 Gradle 中配置](#configure-in-gradle)
+* [在 Maven 中配置](#configure-in-maven)
 
-## Configure in Gradle 
+## 在 Gradle 中配置 {id=configure-in-gradle}
 
-This section describes how you can:
+本节介绍如何进行以下调整：
 
-* [Adjust the Kotlin version](#adjust-the-kotlin-version)
-* [Adjust versions in dependencies](#adjust-versions-in-dependencies)
+* [调整 Kotlin 版本](#adjust-the-kotlin-version)
+* [调整依赖版本](#adjust-versions-in-dependencies)
 
-### Adjust the Kotlin version
+### 调整 Kotlin 版本 {id=adjust-the-kotlin-version}
 
-In the `plugins` block within `build.gradle(.kts)`, change the `KOTLIN-EAP-VERSION` to the actual EAP version,
-such as `%kotlinEapVersion%`. [Available EAP versions are listed here](eap.md#build-details).
+在 `build.gradle(.kts)` 的 `plugins` 块中，将 `KOTLIN-EAP-VERSION` 替换为实际的 EAP 版本号，例如 `%kotlinEapVersion%`。请查看[可用的 EAP 版本列表](eap.md#build-details)。
 
-Alternatively, you can specify the EAP version in the `pluginManagement` block in `settings.gradle(.kts)` – see [Gradle documentation](https://docs.gradle.org/current/userguide/plugins.html#sec:plugin_version_management) for details.
+也可以在 `settings.gradle(.kts)` 的 `pluginManagement` 块中指定 EAP 版本。详情请参阅 [Gradle 文档](https://docs.gradle.org/current/userguide/plugins.html#sec:plugin_version_management)。
 
-Here is an example for the Multiplatform project.
+以下是多平台项目的配置示例：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -64,22 +62,19 @@ repositories {
 </tab>
 </tabs>
 
-### Adjust versions in dependencies
+### 调整依赖版本 {id=adjust-versions-in-dependencies}
 
-If you use kotlinx libraries in your project, your versions of the libraries may not be compatible with the EAP version of Kotlin.
+如果项目使用了 kotlinx 库，当前的库版本可能与 Kotlin 的 EAP 版本不兼容。
 
-To resolve this issue, you need to specify the version of a compatible library in dependencies. For a list of compatible libraries, 
-see [EAP build details](eap.md#build-details). 
+请在依赖项中指定兼容的库版本。兼容库列表见 [EAP 构建详情](eap.md#build-details)。
 
-> In most cases we create libraries only for the first EAP version of a specific release and these libraries work with the subsequent EAP versions for this release.
+> 通常，我们只为某个发布系列的首个 EAP 版本构建配套的库。这些库也适用于该系列后续的 EAP 版本。
 > 
-> If there are incompatible changes in next EAP versions, we release a new version of the library.
+> 如果后续的 EAP 版本引入了不兼容的变更，我们会发布新版的库。
 >
 {style="note"}
 
-Here is an example.
-
-For the **kotlinx.coroutines** library, add the version number – `%coroutinesEapVersion%` – that is compatible with `%kotlinEapVersion%`. 
+以 **kotlinx.coroutines** 为例，请指定与 `%kotlinEapVersion%` 兼容的库版本 `%coroutinesEapVersion%`。
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -102,10 +97,9 @@ dependencies {
 </tab>
 </tabs>
 
-## Configure in Maven
+## 在 Maven 中配置 {id=configure-in-maven}
 
-In the sample Maven project definition, replace `KOTLIN-EAP-VERSION` with the actual version, such as `%kotlinEapVersion%`.
-[Available EAP versions are listed here](eap.md#build-details).
+在下面的 Maven 项目配置示例中，将 `KOTLIN-EAP-VERSION` 替换为实际版本号，例如 `%kotlinEapVersion%`。请查看[可用的 EAP 版本列表](eap.md#build-details)。
 
 ```xml
 <project ...>
@@ -148,8 +142,8 @@ In the sample Maven project definition, replace `KOTLIN-EAP-VERSION` with the ac
 </project>
 ```
 
-## If you run into any problems
+## 遇到问题时如何处理 {id=if-you-run-into-any-problems}
 
-* Report an issue to [our issue tracker, YouTrack](https://kotl.in/issue).
-* Find help in the [#eap channel in Kotlin Slack](https://app.slack.com/client/T09229ZC6/C0KLZSCHF) ([get an invite](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up)).
-* Roll back to the latest stable version: [change it in your build script file](#adjust-the-kotlin-version).
+* 在[问题跟踪系统 YouTrack](https://kotl.in/issue) 中报告问题。
+* 在 [Kotlin Slack 的 #eap 频道](https://app.slack.com/client/T09229ZC6/C0KLZSCHF)寻求帮助（[获取邀请](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up)）。
+* [修改构建脚本](#adjust-the-kotlin-version)，回退到最新稳定版。

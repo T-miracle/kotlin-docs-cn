@@ -1,48 +1,33 @@
-[//]: # (title: Intermediate: Objects)
+[//]: # (title: 中级：对象)
 
 <no-index/>
 
-<tldr>
-    <p><img src="icon-1-done.svg" width="20" alt="First step" /> <a href="kotlin-tour-intermediate-extension-functions.md">Extension functions</a><br />
-        <img src="icon-2-done.svg" width="20" alt="Second step" /> <a href="kotlin-tour-intermediate-scope-functions.md">Scope functions</a><br />
-        <img src="icon-3-done.svg" width="20" alt="Third step" /> <a href="kotlin-tour-intermediate-lambdas-receiver.md">Lambda expressions with receiver</a><br /> 
-        <img src="icon-4-done.svg" width="20" alt="Fourth step" /> <a href="kotlin-tour-intermediate-classes-interfaces.md">Classes and interfaces</a><br /> 
-        <img src="icon-5.svg" width="20" alt="Fourth step" /> <strong>Objects</strong><br />
-        <img src="icon-6-todo.svg" width="20" alt="Sixth step" /> <a href="kotlin-tour-intermediate-open-special-classes.md">Open and special classes</a><br />
-        <img src="icon-7-todo.svg" width="20" alt="Seventh step" /> <a href="kotlin-tour-intermediate-properties.md">Properties</a><br />
-        <img src="icon-8-todo.svg" width="20" alt="Eighth step" /> <a href="kotlin-tour-intermediate-null-safety.md">Null safety</a><br />
-        <img src="icon-9-todo.svg" width="20" alt="Ninth step" /> <a href="kotlin-tour-intermediate-libraries-and-apis.md">Libraries and APIs</a></p>
-</tldr>
 
-In this chapter, you'll expand your understanding of classes by exploring object declarations. This knowledge will help 
-you efficiently manage behavior across your projects.
+本章将通过对象声明进一步介绍 Kotlin 中的类。你将学习如何在整个项目中统一管理某些行为。
 
-## Object declarations
+## 对象声明 {id=object-declarations}
 
-In Kotlin, you can use **object declarations** to declare a class with a single instance. In a sense, you declare the 
-class and create the single instance _at the same time_. Object declarations are useful when you want to create a class to
-use as a single reference point for your program or to coordinate behavior across a system.
+在 Kotlin 中，可以使用**对象声明**来声明一个只有一个实例的类。从语法上看，这相当于同时声明类并定义它的唯一实例。如果程序需要一个统一的访问入口，或者要协调系统中多个部分的行为，就可以考虑使用对象声明。
 
-> A class that has only one instance that is easily accessible is called a **singleton**.
+> 只有一个实例且能方便地访问该实例的类称为**单例**。
 >
 {style="tip"}
 
-Objects in Kotlin are **lazy**, meaning they are created only when accessed. Kotlin also ensures that all
-objects are created in a thread-safe manner so that you don't have to check this manually.
+Kotlin 的对象声明采用**延迟初始化**，即在第一次访问对象时才创建实例。Kotlin 保证初始化过程是线程安全的，无需你手动处理同步。
 
-To create an object declaration, use the `object` keyword:
+使用 `object` 关键字声明对象：
 
 ```kotlin
 object DoAuth {}
 ```
 
-Following the name of your `object`, add any properties or member functions within the object body defined by curly braces `{}`.
+在 `object` 和对象名之后，用花括号 `{}` 括起对象体，并在其中声明属性或成员函数。
 
-> Objects can't have constructors, so they don't have headers like classes.
+> 对象不能声明构造函数，因此对象名后没有像类那样的构造参数列表。
 >
 {style="note"}
 
-For example, let's say that you wanted to create an object called `DoAuth` that is responsible for authentication:
+例如，假设你要创建一个负责身份验证的对象 `DoAuth`：
 
 ```kotlin
 object DoAuth {
@@ -59,10 +44,9 @@ fun main(){
 ```
 {kotlin-runnable="true" id="kotlin-tour-object-declarations"}
 
-The object has a member function called `takeParams` that accepts `username` and `password` variables as parameters
-and prints a string to the console. The `DoAuth` object is only created when the function is called for the first time.
+这个对象有一个名为 `takeParams` 的成员函数，接收 `username` 和 `password` 两个参数，并向控制台输出一个字符串。在本例中，首次调用该函数时才会创建 `DoAuth` 对象。
 
-> Objects can inherit from classes and interfaces. For example:
+> 对象可以继承类，也可以实现接口。例如：
 > 
 > ```kotlin
 > interface Auth {
@@ -78,24 +62,21 @@ and prints a string to the console. The `DoAuth` object is only created when the
 >
 {style="note"}
 
-#### Data objects
+#### 数据对象 {id=data-objects}
 
-To make it easier to print the contents of an object declaration, Kotlin has **data** objects. Similar to data classes,
-which you learned about in the beginner tour, data objects automatically come with additional member functions: 
-`toString()` and `equals()`.
+为了方便输出对象的可读表示，Kotlin 提供了**数据对象**。与初级之旅介绍的数据类类似，编译器也会为数据对象自动生成 `toString()` 和 `equals()` 等成员函数。
 
-> Unlike data classes, data objects do not come automatically with the `copy()` member function because they only have
-> a single instance that can't be copied.
+> 数据对象只有一个实例，不能通过复制创建新实例，因此编译器不会像对数据类那样为它生成 `copy()` 成员函数。
 >
 {type ="note"}
 
-To create a data object, use the same syntax as for object declarations but prefix it with the `data` keyword:
+要声明数据对象，只需在普通对象声明的 `object` 关键字前加上 `data`：
 
 ```kotlin
 data object AppConfig {}
 ```
 
-For example:
+例如：
 
 ```kotlin
 data object AppConfig {
@@ -113,27 +94,25 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-data-objects"}
 
-For more information about data objects, see [](object-declarations.md#data-objects).
+有关数据对象的更多信息，请参阅[](object-declarations.md#data-objects)。
 
-#### Companion objects
+#### 伴生对象 {id=companion-objects}
 
-In Kotlin, a class can have an object: a **companion** object. You can only have **one** companion object per class.
-A companion object is created only when its class is referenced for the first time.
+在 Kotlin 中，每个类最多可以声明**一个伴生对象**。伴生对象在首次引用其所在的类时创建。
 
-Any properties or functions declared inside a companion object are shared across all class instances.
+类的所有实例共享伴生对象中声明的属性和函数。
 
-To create a companion object within a class, use the same syntax for an object declaration but prefix it with the `companion`
-keyword:
+要在类中声明伴生对象，请在普通对象声明的 `object` 关键字前加上 `companion`：
 
 ```kotlin
 companion object Bonger {}
 ```
 
-> A companion object doesn't have to have a name. If you don't define one, the default is `Companion`.
+> 可以省略伴生对象的名称。此时，默认名称为 `Companion`。
 > 
 {style="note"}
 
-To access any properties or functions of the companion object, reference the class name. For example:
+你可以直接通过类名访问伴生对象的属性和函数。例如：
 
 ```kotlin
 class BigBen {
@@ -151,25 +130,20 @@ fun main() {
     // BONG BONG BONG BONG BONG BONG BONG BONG BONG BONG BONG BONG 
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-classes-companion-object"}
+{kotlin-runnable="true" id="kotlin-tour-classes-companion-object"}
 
-This example creates a class called `BigBen` that contains a companion object called `Bonger`. The companion object
-has a member function called `getBongs()` that accepts an integer and prints `"BONG"` to the console the same number of times
-as the integer.
+在这个例子中，`BigBen` 类包含一个名为 `Bonger` 的伴生对象。它的成员函数 `getBongs()` 接收一个整数，按这个整数指定的次数向控制台输出 `"BONG"`。
 
-In the `main()` function, the `getBongs()` function is called by referring to the class name. The companion object is created
-at this point. The `getBongs()` function is called with parameter `12`.
+在 `main()` 函数中，程序通过类名调用 `getBongs()`，传入实参 `12`。此时会创建伴生对象。
 
-For more information, see [](object-declarations.md#companion-objects).
+详情请参阅[](object-declarations.md#companion-objects)。
 
-## Practice
+## 练习 {id=practice completion-point="true"}
 
-### Exercise 1 {initial-collapse-state="collapsed" collapsible="true" id="objects-exercise-1"}
+<deflist appearance="clear" collapsible="true" numbered="true">
+<def title="使用数据对象跟踪订单" id="objects-exercise-1">
 
-You run a coffee shop and have a system for tracking customer orders. Consider the code below and complete the declaration
-of the second data object so that the following code in the `main()` function runs successfully:
-
-|---|---|
+你经营着一家咖啡店，用一套系统跟踪顾客订单。请阅读以下代码，补全第二个数据对象的声明，让 `main()` 函数中的代码能够正常运行：
 
 ```kotlin
 interface Order {
@@ -208,9 +182,8 @@ fun main() {
     // Do the orders have the same customer name? false
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-objects-exercise-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/OrderTwoTest.kt" validate="false" id="kotlin-tour-objects-exercise-1"}
 
-|---|---|
 ```kotlin
 interface Order {
     val orderId: String
@@ -252,15 +225,12 @@ fun main() {
     // Do the orders have the same customer name? false
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-objects-solution-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/OrderTwoTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-objects-solution-1"}
 
-### Exercise 2 {initial-collapse-state="collapsed" collapsible="true" id="objects-exercise-2"}
+</def>
+<def title="创建对象声明" id="objects-exercise-2">
 
-Create an object declaration that inherits from the `Vehicle` interface to create a unique vehicle type: `FlyingSkateboard`.
-Implement the `name` property and the `move()` function in your object so that the following code in the `main()` function runs 
-successfully:
-
-|---|---|
+使用对象声明创建一个独一无二的交通工具 `FlyingSkateboard`，让它实现 `Vehicle` 接口。请实现对象的 `name` 属性和 `move()` 函数，让下面的 `main()` 函数能够正常运行：
 
 ```kotlin
 interface Vehicle {
@@ -277,9 +247,8 @@ fun main() {
     // Flying Skateboard: Woooooooo
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-objects-exercise-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/FlyingSkateboardTest.kt" validate="false" id="kotlin-tour-objects-exercise-2"}
 
-|---|---|
 ```kotlin
 interface Vehicle {
     val name: String
@@ -300,56 +269,88 @@ fun main() {
     // Flying Skateboard: Woooooooo
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-objects-solution-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/FlyingSkateboardTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-objects-solution-2"}
 
-### Exercise 3 {initial-collapse-state="collapsed" collapsible="true" id="objects-exercise-3"}
+</def>
+<def title="在创建用户前验证电子邮箱地址" id="objects-exercise-3">
 
-You have an app where you want to record temperatures. The class itself stores the information in Celsius, but 
-you want to provide an easy way to create an instance in Fahrenheit as well. Complete the data class so that
-the following code in the `main()` function runs successfully:
+你正在为应用开发用户注册模块。你希望将电子邮箱地址的验证逻辑放在 `User` 类中，并且只在地址有效时才创建 `User` 实例。
+
+在这道练习中，只要电子邮箱地址同时包含 `@` 和 `.`，就视为有效。请补全数据类，让下面的 `main()` 函数能够正常运行：
 
 <deflist collapsible="true">
-    <def title="Hint">
-        Use a companion object.
+    <def title="提示">
+        在 <code>User</code> 类的伴生对象中添加验证电子邮箱地址的函数，这样就可以直接通过类名 <code>User</code> 调用它。
     </def>
 </deflist>
 
-|---|---|
 ```kotlin
-data class Temperature(val celsius: Double) {
-    val fahrenheit: Double = celsius * 9 / 5 + 32
-
+data class User(val name: String, val email: String) {
     // Write your code here
 }
 
 fun main() {
-    val fahrenheit = 90.0
-    val temp = Temperature.fromFahrenheit(fahrenheit)
-    println("${temp.celsius}°C is $fahrenheit °F")
-    // 32.22222222222222°C is 90.0 °F
+    val candidates = listOf(
+        Pair("Alice", "alice@example.com"),
+        Pair("Bob", "bob2example-com")
+    )
+
+    for ((name, email) in candidates) {
+        if (User.isValidEmail(email)) {
+            val user = User(name, email)
+            println("Registered: ${user.name}, ${user.email}")
+            // Registered: Alice, alice@example.com
+        } else {
+            println("Error: '${email}' is not valid. The email should contain '@' and '.'")
+            // Error: 'bob2example-com' is not valid. The email should contain '@' and '.'
+        }
+    }
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-objects-exercise-3"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/UserTest.kt" validate="false" id="kotlin-tour-objects-exercise-3"}
 
-|---|---|
 ```kotlin
-data class Temperature(val celsius: Double) {
-    val fahrenheit: Double = celsius * 9 / 5 + 32
-
+data class User(val name: String, val email: String) {
     companion object {
-        fun fromFahrenheit(fahrenheit: Double): Temperature = Temperature((fahrenheit - 32) * 5 / 9)
+        fun isValidEmail(email: String): Boolean =
+            email.contains('@') && email.contains('.')
     }
 }
 
 fun main() {
-    val fahrenheit = 90.0
-    val temp = Temperature.fromFahrenheit(fahrenheit)
-    println("${temp.celsius}°C is $fahrenheit °F")
-    // 32.22222222222222°C is 90.0 °F
+    val candidates = listOf(
+        Pair("Alice", "alice@example.com"),
+        Pair("Bob", "bob2example-com")
+    )
+
+    for ((name, email) in candidates) {
+        if (User.isValidEmail(email)) {
+            val user = User(name, email)
+            println("Registered: ${user.name}, ${user.email}")
+            // Registered: Alice, alice@example.com
+        } else {
+            println("Error: '${email}' is not valid. The email should contain '@' and '.'")
+            // Error: 'bob2example-com' is not valid. The email should contain '@' and '.'
+        }
+    }
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-objects-solution-3"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/UserTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-objects-solution-3"}
 
-## Next step
+> 作为拓展练习，尝试将伴生对象中的函数用作工厂方法，创建类的实例。有关这一模式的示例和更多信息，请参阅[](object-declarations.md#companion-objects)。
+>
+{style="tip"}
 
-[Intermediate: Open and special classes](kotlin-tour-intermediate-open-special-classes.md)
+</def>
+</deflist>
+
+<seealso></seealso>
+
+<list columns="2" id="tour-nav">
+  <li>
+    <a as="button" href="kotlin-tour-intermediate-classes-interfaces.md" mode="outline" icon="arrow-left" icon-position="left">上一步</a>
+  </li>
+  <li>
+    <a as="button" href="kotlin-tour-intermediate-open-special-classes.md" mode="classic" icon="arrow-right" icon-position="right">下一步</a>
+  </li>
+</list>

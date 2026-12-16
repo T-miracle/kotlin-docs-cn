@@ -1,68 +1,74 @@
-[//]: # (title: What's new in Kotlin 2.2.0)
+[//]: # (title: Kotlin 2.2.0 新特性)
 
-_[Released: June 23, 2025](releases.md#release-details)_
+<web-summary>阅读 Kotlin 2.2.0 版本说明，了解新的语言特性、Kotlin 多平台、JVM、Native、JS 和 Wasm 更新，以及对 Gradle 和 Maven 构建工具的支持。</web-summary>
 
-The Kotlin 2.2.0 release is here! Here are the main highlights:
+_[发布日期：2025 年 6 月 23 日](releases.md#release-history)_
 
-* **Language**: new language features in preview, including [context parameters](#preview-of-context-parameters). 
-  Several
-  [previously experimental features are now Stable](#stable-features-guard-conditions-non-local-break-and-continue-and-multi-dollar-interpolation),
-  such as guard conditions, non-local break and continue, and multi-dollar interpolation.
-* **Kotlin compiler**: [unified management of compiler warnings](#kotlin-compiler-unified-management-of-compiler-warnings).
-* **Kotlin/JVM**: [changes to default method generation for interface functions](#changes-to-default-method-generation-for-interface-functions).
-* **Kotlin/Native**: [LLVM 19 and new features for tracking and adjusting memory consumption](#kotlin-native).
-* **Kotlin/Wasm**: [separated Wasm target](#build-infrastructure-for-wasm-target-separated-from-javascript-target) and the ability to configure [Binaryen per project](#per-project-binaryen-configuration).
-* **Kotlin/JS**: [fix for the `copy()` method generated for `@JsPlainObject` interfaces](#fix-for-copy-in-jsplainobject-interfaces).
-* **Gradle**: [binary compatibility validation in the Kotlin Gradle plugin](#binary-compatibility-validation-included-in-kotlin-gradle-plugin).
-* **Standard library**: [stable Base64 and HexFormat APIs](#stable-base64-encoding-and-decoding).
-* **Documentation**: our [documentation survey is open](https://surveys.jetbrains.com/s3/Kotlin-Docs-2025), and [notable improvements have been made to the Kotlin documentation](#documentation-updates).
+Kotlin 2.2.0 已发布！本次发布的主要亮点如下：
 
-You can also watch this video of the Kotlin Language Evolution team discussing new features and answering questions:
+* **语言**：提供包括[上下文形参](#preview-of-context-parameters)在内的新语言特性预览。
+  多项
+  [原先处于实验阶段的特性现已稳定](#stable-features-guard-conditions-non-local-break-and-continue-and-multi-dollar-interpolation)，
+  例如守卫条件、非局部 break 和 continue，以及多美元符号插值。
+* **Kotlin 编译器**：[统一管理编译器警告](#kotlin-compiler-unified-management-of-compiler-warnings)。
+* **Kotlin/JVM**：[更改接口函数的默认方法生成方式](#changes-to-default-method-generation-for-interface-functions)。
+* **Kotlin/Native**：[LLVM 19 以及跟踪和调整内存消耗的新功能](#kotlin-native)。
+* **Kotlin/Wasm**：[独立的 Wasm 目标](#build-infrastructure-for-wasm-target-separated-from-javascript-target)，支持[按项目配置 Binaryen](#per-project-binaryen-configuration)。
+* **Kotlin/JS**：[修复为 `@JsPlainObject` 接口生成的 `copy()` 方法](#fix-for-copy-in-jsplainobject-interfaces)。
+* **Gradle**：[在 Kotlin Gradle 插件中验证二进制兼容性](#binary-compatibility-validation-included-in-kotlin-gradle-plugin)。
+* **标准库**：[Base64 和 HexFormat API 进入稳定阶段](#stable-base64-encoding-and-decoding)。
+* **文档**：[Kotlin 文档的重要改进](#documentation-updates)。
 
-<video src="https://www.youtube.com/watch?v=jne3923lWtw" title="What's new in Kotlin 2.2.0"/>
+你还可以观看以下视频，听 Kotlin 语言演进团队讨论新特性并解答问题：
 
-## IDE support
+<video src="https://www.youtube.com/watch?v=jne3923lWtw" title="Kotlin 2.2.0 新特性"/>
 
-The Kotlin plugins that support 2.2.0 are bundled in the latest versions of IntelliJ IDEA and Android Studio.
-You don't need to update the Kotlin plugin in your IDE.
-All you need to do is
-to [change the Kotlin version](configure-build-for-eap.md#adjust-the-kotlin-version) to 2.2.0 in your build scripts.
+> 有关 Kotlin 发布周期的信息，请参阅 [Kotlin 发布流程](releases.md)。
+>
+{style="tip"}
 
-See [Update to a new release](releases.md#update-to-a-new-kotlin-version) for details.
+## IDE 支持 {id=ide-support}
 
-## Language
+最新版 IntelliJ IDEA 和 Android Studio 已内置支持 2.2.0 的 Kotlin 插件。
+你无须更新 IDE 中的 Kotlin 插件，
+你只需
+在构建脚本中[将 Kotlin 版本](configure-build-for-eap.md#adjust-the-kotlin-version)改为 2.2.0。
 
-This release [promotes](#stable-features-guard-conditions-non-local-break-and-continue-and-multi-dollar-interpolation) guard conditions,
-non-local `break` and `continue`,
-and multi-dollar interpolation to [Stable](components-stability.md#stability-levels-explained).
-Additionally, several features,
-such as [context parameters](#preview-of-context-parameters) and [context-sensitive resolution](#preview-of-context-sensitive-resolution),
-are introduced in preview.
+详情请参阅[更新到新版本](releases.md#update-to-a-new-kotlin-version)。
 
-### Preview of context parameters
+## 语言 {id=language}
+
+本次发布[提升了多项特性的稳定性级别](#stable-features-guard-conditions-non-local-break-and-continue-and-multi-dollar-interpolation)。守卫条件、
+非局部 `break` 和 `continue`
+以及多美元符号插值均已[稳定](components-stability.md#stability-levels-explained)。
+此外，多项特性
+（例如[上下文形参](#preview-of-context-parameters)和[上下文敏感解析](#preview-of-context-sensitive-resolution)）
+已可预览。
+
+### 上下文形参预览 {id=preview-of-context-parameters}
 <primary-label ref="experimental-general"/> 
 
-Context parameters allow functions and properties to declare dependencies that are implicitly available in the
-surrounding context.
+上下文形参允许函数和属性声明
+可从周围上下文隐式获取的依赖项。
 
-With context parameters, you don't need to manually pass around values, such as services or dependencies, that are 
-shared and rarely change across sets of function calls.
+使用上下文形参后，无须在多次函数调用间手动传递
+共享且很少变化的值，例如服务或依赖项。
 
-Context parameters replace an older experimental feature called context receivers. To migrate from context receivers to context
-parameters, you can use assisted support in IntelliJ IDEA, as described in
-the [blog post](https://blog.jetbrains.com/kotlin/2025/04/update-on-context-parameters/).
+上下文形参取代了先前称为上下文接收者的实验性功能。从上下文接收者迁移到上下文
+形参时，可以使用 IntelliJ IDEA 提供的辅助功能，具体方法见
+[博客文章](https://blog.jetbrains.com/kotlin/2025/04/update-on-context-parameters/)。
 
-The main difference is that context parameters are not introduced as receivers in the body of a function. As a result, 
-you need to use the name of the context parameters to access their members, unlike with context receivers, where the 
-context is implicitly available.
+两者的主要区别在于，上下文形参不会作为接收者引入函数体。因此，
+你需要通过上下文形参的名称访问其成员，而使用上下文接收者时，
+上下文成员可以隐式访问。
 
-Context parameters in Kotlin represent a significant improvement in managing dependencies through simplified dependency injection,
-improved DSL design, and scoped operations. For more information, see the feature's [KEEP](https://github.com/Kotlin/KEEP/blob/context-parameters/proposals/context-parameters.md).
+Kotlin 的上下文形参简化了依赖注入，改进了 DSL 设计，并支持限定作用域的操作，
+使依赖管理更加方便。更多信息见该特性的 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/context-parameters/proposals/context-parameters.md)。
 
-#### How to declare context parameters
+#### 如何声明上下文形参 {id=how-to-declare-context-parameters}
 
-You can declare context parameters for properties and functions using the `context` keyword
-followed by a list of parameters, each of the form `name: Type`. Here is an example with a dependency on the `UserService` interface:
+可以使用 `context` 关键字为属性和函数声明上下文形参，
+关键字后跟形参列表，每个形参的格式为 `name: Type`。以下示例依赖于 `UserService` 接口：
 
 ```kotlin
 // UserService defines the dependency required in the context 
@@ -85,8 +91,8 @@ val firstUser: String
     get() = users.findUserById(1)
 ```
 
-You can use `_` as a context parameter name. In this case, the parameter's value is available for resolution but is not 
-accessible by name inside the block:
+可以使用 `_` 作为上下文形参名。此时，编译器仍可以使用形参值进行解析，但在代码块中
+无法按名称访问该形参：
 
 ```kotlin
 // Uses "_" as context parameter name
@@ -97,15 +103,15 @@ fun logWelcome() {
 }
 ```
 
-#### How to enable context parameters
+#### 如何启用上下文形参 {id=how-to-enable-context-parameters}
 
-To enable context parameters in your project, use the following compiler option in the command line:
+要在项目中启用上下文形参，请在命令行中使用以下编译器选项：
 
 ```Bash
 -Xcontext-parameters
 ```
 
-Or add it to the `compilerOptions {}` block of your Gradle build file:
+或将其添加到 Gradle 构建文件的 `compilerOptions {}` 块中：
 
 ```kotlin
 // build.gradle.kts
@@ -116,26 +122,26 @@ kotlin {
 }
 ```
 
-> Specifying both `-Xcontext-receivers` and `-Xcontext-parameters` compiler options simultaneously leads to an error.
+> 同时指定 `-Xcontext-receivers` 和 `-Xcontext-parameters` 编译器选项会导致错误。
 >
 {style="warning"}
 
-#### Leave your feedback
+#### 提供反馈 {id=leave-your-feedback}
 
-This feature is planned to be stabilized and improved in future Kotlin releases.
-We would appreciate your feedback on our issue tracker, [YouTrack](https://youtrack.jetbrains.com/issue/KT-10468/Context-Parameters-expanding-extension-receivers-to-work-with-scopes).
+我们计划在未来的 Kotlin 版本中进一步改进此功能，并将其提升至稳定阶段。
+欢迎在我们的问题跟踪器 [YouTrack](https://youtrack.jetbrains.com/issue/KT-10468/Context-Parameters-expanding-extension-receivers-to-work-with-scopes) 中提供反馈。
 
-### Preview of context-sensitive resolution
+### 上下文敏感解析预览 {id=preview-of-context-sensitive-resolution}
 <primary-label ref="experimental-general"/> 
 
-Kotlin 2.2.0 introduces an implementation of context-sensitive resolution in preview.
+Kotlin 2.2.0 引入了上下文敏感解析的预览实现。
 
-You can find an overview of this feature in this video:
+你可以观看以下视频了解该特性：
 
-<video src="https://www.youtube.com/v/aF8RYQrJI8Q" title="Context-sensitive resolution in Kotlin 2.2.0"/>
+<video src="https://www.youtube.com/v/aF8RYQrJI8Q" title="Kotlin 2.2.0 中的上下文敏感解析"/>
 
-Previously, you had to write the full name of enum entries or sealed class members, even when the type could be inferred from the context.
-For example:
+以前，即使能从上下文推断出类型，也必须写出枚举项或密封类成员的完整名称。
+例如：
 
 ```kotlin
 enum class Problem {
@@ -150,7 +156,7 @@ fun message(problem: Problem): String = when (problem) {
 }
 ```
 
-Now, with context-sensitive resolution, you can omit the type name in contexts where the expected type is known:
+现在，借助上下文敏感解析，你可以在预期类型已知的上下文中省略类型名：
 
 ```kotlin
 enum class Problem {
@@ -166,26 +172,26 @@ fun message(problem: Problem): String = when (problem) {
 }
 ```
 
-The compiler uses this contextual type information to resolve the correct member. This information includes, among other things:
+编译器会根据上下文中的类型信息解析出正确的成员。这些信息包括但不限于：
 
-* The subject of a `when` expression
-* An explicit return type
-* A declared variable type
-* Type checks (`is`) and casts (`as`)
-* The known type of a sealed class hierarchy
-* The declared type of a parameter
+* `when` 表达式的主体
+* 显式指定的返回类型
+* 声明的变量类型
+* 类型检查（`is`）和类型转换（`as`）
+* 密封类层次结构中的已知类型
+* 声明的形参类型
 
-> Context-sensitive resolution doesn't apply to functions, properties with parameters, or extension properties with receivers.
+> 上下文敏感解析不适用于函数、带有形参的属性或带有接收者的扩展属性。
 >
 {style="note"}
 
-To try out context-sensitive resolution in your project, use the following compiler option in the command line:
+要在项目中试用上下文敏感解析，请在命令行中使用以下编译器选项：
 
 ```bash
 -Xcontext-sensitive-resolution
 ```
 
-Or add it to the `compilerOptions {}` block of your Gradle build file:
+或将其添加到 Gradle 构建文件的 `compilerOptions {}` 块中：
 
 ```kotlin
 // build.gradle.kts
@@ -196,19 +202,19 @@ kotlin {
 }
 ```
 
-We plan to stabilize and improve this feature in future Kotlin releases and would appreciate your feedback on our 
-issue tracker [YouTrack](https://youtrack.jetbrains.com/issue/KT-16768/Context-sensitive-resolution).
+我们计划在未来的 Kotlin 版本中进一步改进此功能并将其提升至稳定阶段。欢迎通过我们的
+问题跟踪器 [YouTrack](https://youtrack.jetbrains.com/issue/KT-16768/Context-sensitive-resolution) 提供反馈。
 
-### Preview of features for annotation use-site targets
+### 注解使用处目标的新功能预览 {id=preview-of-features-for-annotation-use-site-targets}
 <primary-label ref="experimental-general"/>
 
-Kotlin 2.2.0 introduces a couple of features that make working with annotation use-site targets more convenient.
+Kotlin 2.2.0 引入了两项新功能，让注解使用处目标的使用更加方便。
 
-#### `@all` meta-target for properties
+#### 属性的 `@all` 元目标 {id=all-meta-target-for-properties}
 <primary-label ref="experimental-general"/>
 
-Kotlin allows you to attach annotations to specific parts of a declaration, known as [use-site targets](annotations.md#annotation-use-site-targets).
-However, annotating each target individually was complex and error-prone:
+Kotlin 允许将注解应用于声明的特定部分，这些部分称为[使用处目标](annotations.md#annotation-use-site-targets)。
+不过，逐个为目标添加注解既繁琐又容易出错：
 
 ```kotlin
 data class User(
@@ -227,25 +233,25 @@ data class User(
 }
 ```
 
-To simplify this, Kotlin introduces the new `@all` meta-target for properties.
-This feature tells the compiler to apply the annotation to all relevant parts of the property. When you use it,
-`@all` attempts to apply the annotation to:
+为了简化操作，Kotlin 为属性引入了新的 `@all` 元目标。
+它告诉编译器将注解应用于属性的所有相关部分。
+使用 `@all` 时，编译器会尝试将注解应用于以下目标：
 
-* **`param`**: the constructor parameter, if declared in the primary constructor.
+* **`param`**：构造函数形参，前提是该属性在主构造函数中声明。
 
-* **`property`**: the Kotlin property itself.
+* **`property`**：Kotlin 属性本身。
 
-* **`field`**: the backing field, if it exists.
+* **`field`**：幕后字段（如果存在）。
 
-* **`get`**: the getter method.
+* **`get`**：getter 方法。
 
-* **`setparam`**: the parameter of the setter method, if the property is defined as `var`.
+* **`setparam`**：setter 方法的形参，前提是该属性定义为 `var`。
 
-* **`RECORD_COMPONENT`**: if the class is a `@JvmRecord`, the annotation applies to the [Java record component](#improved-support-for-annotating-jvm-records). This behavior mimics the way Java handles annotations on record components.
+* **`RECORD_COMPONENT`**：如果类标有 `@JvmRecord`，注解会应用于 [Java 记录组件](#improved-support-for-annotating-jvm-records)。这与 Java 处理记录组件注解的方式一致。
 
-The compiler only applies the annotation to the targets for the given property.
+编译器只会将注解应用于给定属性具有的目标。
 
-In the example below, the `@Email` annotation is applied to all relevant targets of each property:
+在以下示例中，`@Email` 注解应用于每个属性的所有相关目标：
 
 ```kotlin
 data class User(
@@ -261,18 +267,18 @@ data class User(
 }
 ```
 
-You can use the `@all` meta-target with any property, both inside and outside the primary constructor. However, 
-you can't use the `@all` meta-target with [multiple annotations](https://kotlinlang.org/spec/syntax-and-grammar.html#grammar-rule-annotation).
+无论属性位于主构造函数内部还是外部，都可以使用 `@all` 元目标。不过，
+不能将 `@all` 元目标与[多个注解](https://kotlinlang.org/spec/syntax-and-grammar.html#grammar-rule-annotation)一起使用。
 
-This new feature simplifies the syntax, ensures consistency, and improves interoperability with Java records.
+此功能简化了语法，确保了行为一致，并改善了与 Java 记录的互操作性。
 
-To enable the `@all` meta-target in your project, use the following compiler option in the command line:
+要在项目中启用 `@all` 元目标，请在命令行中使用以下编译器选项：
 
 ```Bash
 -Xannotation-target-all
 ```
 
-Or add it to the `compilerOptions {}` block of your Gradle build file:
+或将其添加到 Gradle 构建文件的 `compilerOptions {}` 块中：
 
 ```kotlin
 // build.gradle.kts
@@ -283,25 +289,25 @@ kotlin {
 }
 ```
 
-This feature is in preview. Please report any problems to our issue tracker, [YouTrack](https://kotl.in/issue).
-For more information about the `@all` meta-target, read this [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/annotation-target-in-properties.md) proposal.
+此功能处于预览阶段。如遇问题，请通过我们的问题跟踪器 [YouTrack](https://kotl.in/issue) 报告。
+有关 `@all` 元目标的更多信息，请参阅这份 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/annotation-target-in-properties.md)。
 
-#### New defaulting rules for use-site annotation targets
+#### 注解使用处目标的新默认规则 {id=new-defaulting-rules-for-use-site-annotation-targets}
 <primary-label ref="experimental-general"/>
 
-Kotlin 2.2.0 introduces new defaulting rules for propagating annotations to parameters, fields, and properties. 
-Where previously an annotation was applied by default only to one of `param`, `property`, or `field`, defaults 
-are now more in line with what is expected of an annotation.
+Kotlin 2.2.0 引入了将注解传播到形参、字段和属性的新默认规则。
+此前，注解默认只应用于 `param`、`property` 或 `field` 中的一个目标。
+现在的默认行为更符合对注解的预期。
 
-If there are multiple applicable targets, one or more is chosen as follows:
+如果有多个适用目标，则按以下规则选择一个或多个：
 
-* If the constructor parameter target (`param`) is applicable, it is used.
-* If the property target (`property`) is applicable, it is used.
-* If the field target (`field`) is applicable while `property` isn't, `field` is used.
+* 如果构造函数形参目标（`param`）适用，则选用它。
+* 如果属性目标（`property`）适用，则选用它。
+* 如果字段目标（`field`）适用而 `property` 不适用，则选用 `field`。
 
-If there are multiple targets, and none of `param`, `property`, or `field` are applicable, the annotation results in an error.
+如果有多个目标，但 `param`、`property` 和 `field` 均不适用，则使用该注解会报错。
 
-To enable this feature, add it to the `compilerOptions {}` block of your Gradle build file:
+要启用此功能，请在 Gradle 构建文件的 `compilerOptions {}` 块中添加以下选项：
 
 ```kotlin
 // build.gradle.kts
@@ -312,16 +318,16 @@ kotlin {
 }
 ```
 
-Or use the command-line argument for the compiler:
+或在命令行中向编译器传递以下实参：
 
 ```Bash
 -Xannotation-default-target=param-property
 ```
 
-Whenever you'd like to use the old behavior, you can:
+如需沿用旧行为，可以采用以下方式：
 
-* In a specific case, define the necessary target explicitly, for example, using `@param:Annotation` instead of `@Annotation`.
-* For a whole project, use this flag in your Gradle build file:
+* 在特定位置显式指定所需的目标，例如将 `@Annotation` 改为 `@param:Annotation`。
+* 若要在整个项目中沿用旧行为，请在 Gradle 构建文件中使用以下标志：
 
     ```kotlin
     // build.gradle.kts
@@ -332,24 +338,24 @@ Whenever you'd like to use the old behavior, you can:
     }
     ```
 
-This feature is in preview. Please report any problems to our issue tracker, [YouTrack](https://kotl.in/issue).
-For more information about the new defaulting rules for annotation use-site targets, read this [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/annotation-target-in-properties.md) proposal.
+此功能处于预览阶段。如遇问题，请通过我们的问题跟踪器 [YouTrack](https://kotl.in/issue) 报告。
+有关注解使用处目标新默认规则的更多信息，请参阅这份 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/annotation-target-in-properties.md)。
 
-### Support for nested type aliases
+### 支持嵌套类型别名 {id=support-for-nested-type-aliases}
 <primary-label ref="beta"/>
 
-Kotlin 2.2.0 adds support for defining type aliases inside other declarations.
+Kotlin 2.2.0 支持在其他声明内部定义类型别名。
 
-You can find an overview of this feature in this video:
+你可以观看以下视频了解该特性：
 
-<video src="https://www.youtube.com/v/1W6d45IOwWk" title="Nested type aliases in Kotlin 2.2.0"/>
+<video src="https://www.youtube.com/v/1W6d45IOwWk" title="Kotlin 2.2.0 中的嵌套类型别名"/>
 
-Previously, you could only declare [type aliases](type-aliases.md) at the top level of a Kotlin file. This meant 
-that even internal or domain-specific type
-aliases had to live outside the class where they were used.
+以前，只能在 Kotlin 文件的顶层声明[类型别名](type-aliases.md)。
+这意味着即使是内部使用或特定领域的类型别名，
+也必须放在使用它们的类之外。
 
-Starting from 2.2.0, you can define type aliases inside other declarations, as long as they
-don't capture type parameters from their outer class:
+从 2.2.0 开始，可以在其他声明内部定义类型别名，只要它们
+不捕获外部类的类型形参：
 
 ```kotlin
 class Dijkstra {
@@ -359,20 +365,20 @@ class Dijkstra {
 }
 ```
 
-Nested type aliases have a few additional constraints, like not being able to mention type parameters. Check the [documentation](type-aliases.md#nested-type-aliases) for the entire set of rules.
+嵌套类型别名还受到一些额外限制，例如不能引用外部类的类型形参。完整规则见[文档](type-aliases.md#nested-type-aliases)。
 
-Nested type aliases allow for cleaner, more maintainable code by improving encapsulation, reducing package-level clutter,
-and simplifying internal implementations.
+嵌套类型别名增强了封装性，减少了包级声明，
+并简化了内部实现，让代码更清晰、更易维护。
 
-#### How to enable nested type aliases
+#### 如何启用嵌套类型别名 {id=how-to-enable-nested-type-aliases}
 
-To enable nested type aliases in your project, use the following compiler option in the command line:
+要在项目中启用嵌套类型别名，请在命令行中使用以下编译器选项：
 
 ```bash
 -Xnested-type-aliases
 ```
 
-Or add it to the `compilerOptions {}` block of your Gradle build file:
+或将其添加到 Gradle 构建文件的 `compilerOptions {}` 块中：
 
 ```kotlin
 // build.gradle.kts
@@ -383,111 +389,111 @@ kotlin {
 }
 ```
 
-#### Share your feedback
+#### 提供反馈 {id=share-your-feedback}
 
-Nested type aliases are currently in [Beta](components-stability.md#stability-levels-explained). Please report 
-any problems to our issue tracker, [YouTrack](https://kotl.in/issue). For more information about this feature, 
-read this [KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/nested-typealias.md) proposal.
+嵌套类型别名目前处于 [Beta 阶段](components-stability.md#stability-levels-explained)。如有问题，请通过
+我们的问题跟踪器 [YouTrack](https://kotl.in/issue) 报告。有关该特性的更多信息，
+请参阅这份 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/nested-typealias.md)。
 
-### Stable features: guard conditions, non-local `break` and `continue`, and multi-dollar interpolation
+### 稳定特性：守卫条件、非局部 `break` 和 `continue` 以及多美元符号插值 {id=stable-features-guard-conditions-non-local-break-and-continue-and-multi-dollar-interpolation}
 
-In Kotlin 2.1.0, several new language features were introduced in preview.
-We're happy to announce that the following language features are now
-[Stable](components-stability.md#stability-levels-explained) in this release:
+Kotlin 2.1.0 引入了多项新语言特性的预览版本。
+在本次发布中，以下语言特性已进入
+[稳定阶段](components-stability.md#stability-levels-explained)：
 
-* [Guard conditions in `when` with a subject](control-flow.md#guard-conditions-in-when-expressions)
-* [Non-local `break` and `continue`](inline-functions.md#break-and-continue)
-* [Multi-dollar interpolation: improved handling of `$` in string literals](strings.md#multi-dollar-string-interpolation)
+* [带主体的 `when` 中的守卫条件](control-flow.md#guard-conditions-in-when-expressions)
+* [非局部 `break` 和 `continue`](inline-functions.md#break-and-continue)
+* [多美元符号插值：改进字符串字面量中 `$` 的处理方式](strings.md#multi-dollar-string-interpolation)
 
-[See the full list of Kotlin language design features and proposals](kotlin-language-features-and-proposals.md).
+[查看 Kotlin 语言设计特性和提案的完整列表](kotlin-language-features-and-proposals.md)。
 
-## Kotlin compiler: unified management of compiler warnings
+## Kotlin 编译器统一管理编译器警告 {id=kotlin-compiler-unified-management-of-compiler-warnings}
 <primary-label ref="experimental-general"/>
 
-Kotlin 2.2.0 introduces a new compiler option, `-Xwarning-level`. It's designed to provide a unified way of managing 
-compiler warnings in Kotlin projects.
+Kotlin 2.2.0 引入了新的编译器选项 `-Xwarning-level`，让你可以用统一的方式管理
+Kotlin 项目中的编译器警告。
 
-Previously, you could only apply general module-wide rules, like disabling all warnings with
-`-nowarn`, turning all warnings to compilation errors with `-Werror`, or enabling additional compiler checks with `-Wextra`. 
-The only option to adjust them for specific warnings was the `-Xsuppress-warning` option.
+此前，只能针对整个模块应用通用规则，例如通过
+`-nowarn` 关闭所有警告、通过 `-Werror` 将所有警告升级为编译错误，或通过 `-Wextra` 启用额外的编译器检查。
+如果要针对某个警告单独调整规则，唯一的选择是使用 `-Xsuppress-warning` 选项。
 
-With the new solution, you can override general rules and exclude specific diagnostics in a consistent way.
+使用新选项后，你可以用一致的方式覆盖通用规则，并排除特定诊断。
 
-### How to apply
+### 如何应用 {id=how-to-apply}
 
-The new compiler option has the following syntax:
+新的编译器选项采用以下语法：
 
 ```bash
 -Xwarning-level=DIAGNOSTIC_NAME:(error|warning|disabled)
 ```
 
-* `error`: raises the specified warning to an error.
-* `warning`: emits a warning and is enabled by default.
-* `disabled`: completely suppresses the specified warning module-wide.
+* `error`：将指定的警告升级为错误。
+* `warning`：发出警告，默认启用。
+* `disabled`：在整个模块中完全抑制指定的警告。
 
-Keep in mind that you can only configure the severity level of _warnings_ with the new compiler option.
+请注意，新的编译器选项只能配置_警告_的严重级别。
 
-### Use cases
+### 使用场景 {id=use-cases}
 
-With the new solution, you can better fine-tune warning reporting in your project by combining general rules with specific ones.
-Choose your use case:
+使用新选项后，可以将通用规则与特定规则结合起来，更精细地控制项目中的警告报告方式。
+请根据需要选择以下场景：
 
-#### Suppress warnings
+#### 抑制警告 {id=suppress-warnings}
 
-| Command                                           | Description                                            |
+| 命令 | 说明 |
 |---------------------------------------------------|--------------------------------------------------------|
-| [`-nowarn`](compiler-reference.md#nowarn)         | Suppresses all warnings during compilation.            |
-| `-Xwarning-level=DIAGNOSTIC_NAME:disabled`        | Suppresses only specified warnings.                    |
-| `-nowarn -Xwarning-level=DIAGNOSTIC_NAME:warning` | Suppresses all warnings except for the specified ones. |
+| [`-nowarn`](compiler-reference.md#nowarn) | 抑制编译期间的所有警告。 |
+| `-Xwarning-level=DIAGNOSTIC_NAME:disabled` | 仅抑制指定的警告。 |
+| `-nowarn -Xwarning-level=DIAGNOSTIC_NAME:warning` | 抑制除指定警告之外的所有警告。 |
 
-#### Raise warnings to errors
+#### 将警告升级为错误 {id=raise-warnings-to-errors}
 
-| Command                                           | Description                                                  |
+| 命令 | 说明 |
 |---------------------------------------------------|--------------------------------------------------------------|
-| [`-Werror`](compiler-reference.md#werror)         | Raises all warnings to compilation errors.                   |
-| `-Xwarning-level=DIAGNOSTIC_NAME:error`           | Raises only specified warnings to errors.                    |
-| `-Werror -Xwarning-level=DIAGNOSTIC_NAME:warning` | Raises all warnings to errors except for the specified ones. |
+| [`-Werror`](compiler-reference.md#werror) | 将所有警告升级为编译错误。 |
+| `-Xwarning-level=DIAGNOSTIC_NAME:error` | 仅将指定的警告升级为错误。 |
+| `-Werror -Xwarning-level=DIAGNOSTIC_NAME:warning` | 将除指定警告之外的所有警告升级为错误。 |
 
-#### Enable additional compiler warnings
+#### 启用额外的编译器警告 {id=enable-additional-compiler-warnings}
 
-| Command                                            | Description                                                                                          |
+| 命令 | 说明 |
 |----------------------------------------------------|------------------------------------------------------------------------------------------------------|
-| [`-Wextra`](compiler-reference.md#wextra)          | Enables all additional declaration, expression, and type compiler checks that emit warnings if true. |
-| `-Xwarning-level=DIAGNOSTIC_NAME:warning`          | Enables only specified additional compiler checks.                                                   |
-| `-Wextra -Xwarning-level=DIAGNOSTIC_NAME:disabled` | Enables all additional checks except for the specified ones.                                         |
+| [`-Wextra`](compiler-reference.md#wextra) | 启用所有额外的声明、表达式和类型检查，检测到相应情况时发出警告。 |
+| `-Xwarning-level=DIAGNOSTIC_NAME:warning` | 仅启用指定的额外编译器检查。 |
+| `-Wextra -Xwarning-level=DIAGNOSTIC_NAME:disabled` | 启用除指定检查之外的所有额外检查。 |
 
-#### Warning lists
+#### 警告列表 {id=warning-lists}
 
-In case you have many warnings you want to exclude from general rules, you can list them in a separate file through [`@argfile`](compiler-reference.md#argfile).
+如果有许多警告需要从通用规则中排除，可以通过 [`@argfile`](compiler-reference.md#argfile) 将它们列在单独的文件中。
 
-### Leave feedback
+### 提供反馈 {id=leave-feedback}
 
-The new compiler option is still [Experimental](components-stability.md#stability-levels-explained). Please 
-report any problems to our issue tracker, [YouTrack](https://kotl.in/issue).
+新的编译器选项仍处于[实验阶段](components-stability.md#stability-levels-explained)。如遇问题，
+请通过我们的问题跟踪器 [YouTrack](https://kotl.in/issue) 报告。
 
 ## Kotlin/JVM
 
-Kotlin 2.2.0 brings many updates to the JVM. The compiler now supports Java 24 bytecode and introduces changes to 
-default method generation for interface functions. The release also simplifies working with annotations in Kotlin metadata, 
-improves Java interop with inline value classes, and includes better support for annotating JVM records.
+Kotlin 2.2.0 为 JVM 带来了多项更新。编译器现在支持 Java 24 字节码，并更改了
+接口函数的默认方法生成方式。此版本还简化了对 Kotlin 元数据中注解的处理，
+改进了内联值类与 Java 的互操作性，并增强了对 JVM 记录注解的支持。
 
-### Changes to default method generation for interface functions
+### 更改接口函数的默认方法生成方式 {id=changes-to-default-method-generation-for-interface-functions}
 
-Starting from Kotlin 2.2.0, functions declared in interfaces are compiled to JVM default methods unless configured otherwise.
-This change affects how Kotlin's interface functions with implementations are compiled to bytecode.
+从 Kotlin 2.2.0 开始，除非另行配置，否则接口中声明的函数会编译为 JVM 默认方法。
+这一变更会影响带有实现的 Kotlin 接口函数编译为字节码的方式。
 
-This behavior is controlled by the new stable compiler option `-jvm-default`, replacing the deprecated `-Xjvm-default` option.
+此行为由新的稳定版编译器选项 `-jvm-default` 控制，该选项取代了已弃用的 `-Xjvm-default` 选项。
 
-You can control the behavior of the `-jvm-default` option using the following values:
+可以使用以下值控制 `-jvm-default` 选项的行为：
 
-* `enable` (default): generates default implementations in interfaces and includes bridge functions in subclasses 
-   and `DefaultImpls` classes. Use this mode to maintain binary compatibility with older Kotlin versions.
-* `no-compatibility`: generates only default implementations in interfaces. This mode skips compatibility bridges 
-   and `DefaultImpls` classes, making it suitable for new code.
-* `disable`: disables default implementations in interfaces. Only bridge functions and `DefaultImpls` classes 
-   are generated, matching the behavior before Kotlin 2.2.0.
+* `enable`（默认）：在接口中生成默认实现，在子类
+   和 `DefaultImpls` 类中包含桥接函数。要与旧版 Kotlin 保持二进制兼容，请使用此模式。
+* `no-compatibility`：仅在接口中生成默认实现。此模式跳过兼容性桥接函数
+   和 `DefaultImpls` 类，适合新代码。
+* `disable`：禁用接口中的默认实现。只生成桥接函数和 `DefaultImpls` 类，
+   与 Kotlin 2.2.0 之前的行为一致。
 
-To configure the `-jvm-default` compiler option, set the `jvmDefault` property in your Gradle Kotlin DSL:
+要配置 `-jvm-default` 编译器选项，请在 Gradle Kotlin DSL 中设置 `jvmDefault` 属性：
 
 ```kotlin
 // build.gradle.kts
@@ -498,22 +504,22 @@ kotlin {
 }
 ```
 
-### Support for reading and writing annotations in Kotlin metadata
+### 支持读写 Kotlin 元数据中的注解 {id=support-for-reading-and-writing-annotations-in-kotlin-metadata}
 <primary-label ref="experimental-general"/>
 
-Previously, you had to read annotations from compiled JVM class files using reflection or bytecode analysis and manually 
-match them to metadata entries based on signatures.
-This process was error-prone, especially for overloaded functions.
+以前，需要使用反射或字节码分析从已编译的 JVM 类文件中读取注解，再
+按签名手动将注解与元数据条目匹配。
+这一过程容易出错，处理重载函数时尤其如此。
 
-Now, in Kotlin 2.2.0, the [](metadata-jvm.md) introduces support for reading annotations stored in Kotlin metadata.
+在 Kotlin 2.2.0 中，[](metadata-jvm.md) 新增了读取 Kotlin 元数据中存储的注解的功能。
 
-To make annotations available in the metadata for your compiled files, add the following compiler option:
+要将注解写入编译后文件的元数据，请添加以下编译器选项：
 
 ```kotlin
 -Xannotations-in-metadata
 ```
 
-Alternatively, add it to the `compilerOptions {}` block of your Gradle build file:
+也可以将其添加到 Gradle 构建文件的 `compilerOptions {}` 块中：
 
 ```kotlin
 // build.gradle.kts
@@ -524,10 +530,10 @@ kotlin {
 }
 ```
 
-With this option enabled, the Kotlin compiler writes annotations into metadata alongside the JVM bytecode, 
-making them accessible to the `kotlin-metadata-jvm` library.
+启用此选项后，Kotlin 编译器会在生成 JVM 字节码的同时将注解写入元数据，
+以便 `kotlin-metadata-jvm` 库访问。
 
-The library provides the following APIs for accessing annotations:
+该库提供了以下用于访问注解的 API：
 
 * `KmClass.annotations`
 * `KmFunction.annotations`
@@ -541,10 +547,10 @@ The library provides the following APIs for accessing annotations:
 * `KmProperty.delegateFieldAnnotations`
 * `KmEnumEntry.annotations`
 
-These APIs are [Experimental](components-stability.md#stability-levels-explained).
-To opt in, use the `@OptIn(ExperimentalAnnotationsInMetadata::class)` annotation.
+这些 API 处于[实验阶段](components-stability.md#stability-levels-explained)。
+要选择加入，请使用 `@OptIn(ExperimentalAnnotationsInMetadata::class)` 注解。
 
-Here's an example of reading annotations from Kotlin metadata:
+以下示例展示了如何从 Kotlin 元数据中读取注解：
 
 ```kotlin
 @file:OptIn(ExperimentalAnnotationsInMetadata::class)
@@ -565,25 +571,25 @@ fun main() {
 }
 ```
 
-> If you use the `kotlin-metadata-jvm` library in your projects, we recommend testing and updating your code to support annotations.
-> Otherwise, when annotations in metadata become [enabled by default](https://youtrack.jetbrains.com/issue/KT-75736) in a future Kotlin version, your projects may 
-> produce invalid or incomplete metadata.
+> 如果项目使用了 `kotlin-metadata-jvm` 库，建议测试并更新代码以支持注解。
+> 否则，当未来的 Kotlin 版本[默认启用](https://youtrack.jetbrains.com/issue/KT-75736)元数据中的注解后，项目可能会
+> 生成无效或不完整的元数据。
 >
-> If you experience any problems, please report them in our [issue tracker](https://youtrack.jetbrains.com/issue/KT-31857).
+> 如遇问题，请通过[问题跟踪器](https://youtrack.jetbrains.com/issue/KT-31857)报告。
 >
 {style="warning"}
 
-### Improved Java interop with inline value classes
+### 改进内联值类与 Java 的互操作性 {id=improved-java-interop-with-inline-value-classes}
 <primary-label ref="experimental-general"/>
 
-Kotlin 2.2.0 introduces a new experimental annotation: [`@JvmExposeBoxed`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-expose-boxed/). This annotation makes it easier to consume [inline value classes](inline-classes.md) from Java.
+Kotlin 2.2.0 引入了实验性注解 [`@JvmExposeBoxed`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-expose-boxed/)，简化了从 Java 使用[内联值类](inline-classes.md)的过程。
 
-You can find an overview of this feature in this video:
+你可以观看以下视频了解该特性：
 
-<video src="https://www.youtube.com/v/KSvq7jHr1lo" title="Exposed inline value classes for Java in Kotlin 2.2.0"/>
+<video src="https://www.youtube.com/v/KSvq7jHr1lo" title="在 Kotlin 2.2.0 中向 Java 公开内联值类"/>
 
-By default, Kotlin compiles inline value classes to use **unboxed representations**, which are more performant but often 
-hard or even impossible to use from Java. For example:
+默认情况下，Kotlin 编译内联值类时会采用**未装箱表示**。这种表示性能更好，但通常很难
+从 Java 中使用，甚至无法使用。例如：
 
 ```kotlin
 @JvmInline value class PositiveInt(val number: Int) {
@@ -591,16 +597,16 @@ hard or even impossible to use from Java. For example:
 }
 ```
 
-In this case, because the class is unboxed, there is no constructor available for Java to call. There's also no way for 
-Java to trigger the `init` block to ensure that `number` is positive. 
+在这种情况下，由于该类未装箱，Java 没有可调用的构造函数。Java 也无法
+触发 `init` 块来确保 `number` 为正数。
 
-When you annotate the class with `@JvmExposeBoxed`, Kotlin generates a public constructor that Java can call directly, 
-ensuring that the `init` block also runs.
+为类添加 `@JvmExposeBoxed` 注解后，Kotlin 会生成 Java 可以直接调用的公开构造函数，
+确保 `init` 块也能执行。
 
-You can apply the `@JvmExposeBoxed` annotation at the class, constructor, or function level to gain fine-grained 
-control over what's exposed to Java.
+可在类、构造函数或函数级别应用 `@JvmExposeBoxed` 注解，精细控制
+向 Java 公开的内容。
 
-For example, in the following code, the extension function `.timesTwoBoxed()` is **not** accessible from Java:
+例如，在以下代码中，Java **无法**访问扩展函数 `.timesTwoBoxed()`：
 
 ```kotlin
 @JvmInline
@@ -609,8 +615,8 @@ value class MyInt(val value: Int)
 fun MyInt.timesTwoBoxed(): MyInt = MyInt(this.value * 2)
 ```
 
-To make it possible to create an instance of the `MyInt` class and call the `.timesTwoBoxed()` function from Java code, 
-add the `@JvmExposeBoxed` annotation to both the class and the function:
+要在 Java 代码中创建 `MyInt` 类的实例并调用 `.timesTwoBoxed()` 函数，
+请为类和函数都添加 `@JvmExposeBoxed` 注解：
 
 ```kotlin
 @JvmExposeBoxed
@@ -621,35 +627,35 @@ value class MyInt(val value: Int)
 fun MyInt.timesTwoBoxed(): MyInt = MyInt(this.value * 2)
 ```
 
-With these annotations, the Kotlin compiler generates a Java-accessible constructor for the `MyInt` class. It also generates 
-an overload for the extension function that uses the boxed form of the value class. As a result, the following Java code runs successfully:
+添加这些注解后，Kotlin 编译器会为 `MyInt` 类生成 Java 可访问的构造函数，并为扩展函数生成
+一个使用值类装箱形式的重载。这样，以下 Java 代码就能成功运行：
 
 ```java
 MyInt input = new MyInt(5);
 MyInt output = ExampleKt.timesTwoBoxed(input);
 ```
 
-If you don't want to annotate every part of the inline value classes that you want to expose, you can effectively apply 
-the annotation to a whole module. To apply this behavior to a module, compile it with the `-Xjvm-expose-boxed` option. 
-Compiling with this option has the same effect as if every declaration in the module had the `@JvmExposeBoxed` annotation.
+如果不想为内联值类中要公开的每个部分逐一添加注解，也可以
+将这一行为应用于整个模块。为此，请在编译模块时使用 `-Xjvm-expose-boxed` 选项。
+启用该选项的效果相当于为模块中的所有声明添加 `@JvmExposeBoxed` 注解。
 
-This new annotation does not change how Kotlin compiles or uses value classes internally, and all existing compiled code 
-remains valid. It simply adds new capabilities to improve Java interoperability. The performance of Kotlin code using value classes is not impacted.
+新注解不会改变 Kotlin 在内部编译或使用值类的方式，已经编译的代码
+仍然有效。它只为改善 Java 互操作性增添了新能力，不影响使用值类的 Kotlin 代码的性能。
 
-The `@JvmExposeBoxed` annotation is useful for library authors who want to expose boxed variants of member functions 
-and receive boxed return types. It eliminates the need to choose between an inline value class (efficient but Kotlin-only) 
-and a data class (Java-compatible but always boxed).
+如果库作者希望公开成员函数的装箱变体，并接收装箱的返回类型，
+就可以使用 `@JvmExposeBoxed` 注解。这样无须在内联值类（高效，但仅限 Kotlin）
+和数据类（兼容 Java，但始终装箱）之间取舍。
 
-For a more detailed explanation of how the `@JvmExposedBoxed` annotation works and the problems it solves, 
-see this [KEEP](https://github.com/Kotlin/KEEP/blob/jvm-expose-boxed/proposals/jvm-expose-boxed.md) proposal.
+如需进一步了解 `@JvmExposeBoxed` 注解的工作原理及其解决的问题，
+请参阅这份 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/jvm-expose-boxed/proposals/jvm-expose-boxed.md)。
 
-### Improved support for annotating JVM records
+### 改进对 JVM 记录注解的支持 {id=improved-support-for-annotating-jvm-records}
 
-Kotlin has supported [JVM records](jvm-records.md) since Kotlin 1.5.0. Now, Kotlin 2.2.0 improves how Kotlin handles 
-annotations on record components, particularly in relation to Java's [`RECORD_COMPONENT`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/annotation/ElementType.html#RECORD_COMPONENT) target.
+Kotlin 从 1.5.0 开始支持 [JVM 记录](jvm-records.md)。Kotlin 2.2.0 改进了对
+记录组件上注解的处理，特别是与 Java 的 [`RECORD_COMPONENT`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/annotation/ElementType.html#RECORD_COMPONENT) 目标有关的部分。
 
-Firstly, if you want to use a `RECORD_COMPONENT` as an annotation target, you need to manually add annotations for 
-Kotlin (`@Target`) and Java. This is because Kotlin's `@Target` annotation doesn't support `RECORD_COMPONENT`. For example:
+首先，如果要将 `RECORD_COMPONENT` 用作注解目标，必须手动添加 Kotlin
+（`@Target`）和 Java 的注解，因为 Kotlin 的 `@Target` 注解不支持 `RECORD_COMPONENT`。例如：
 
 ```kotlin
 @Target(AnnotationTarget.CLASS, AnnotationTarget.PROPERTY)
@@ -657,149 +663,149 @@ Kotlin (`@Target`) and Java. This is because Kotlin's `@Target` annotation doesn
 annotation class exampleClass
 ```
 
-Maintaining both lists manually can be error-prone, so Kotlin 2.2.0 introduces a compiler warning if the Kotlin and 
-Java targets don't match. For instance, if you omit `ElementType.CLASS` in the Java target list, the compiler reports:
+手动维护两份列表容易出错，因此从 Kotlin 2.2.0 开始，如果 Kotlin 与
+Java 的目标不匹配，编译器会发出警告。例如，如果 Java 目标列表遗漏了 `ElementType.CLASS`，编译器会报告：
 
 ```
 Incompatible annotation targets: Java target 'CLASS' missing, corresponding to Kotlin targets 'CLASS'.
 ```
 
-Secondly, Kotlin's behavior differs from Java when it comes to propagating annotations in records. In Java, 
-annotations on a record component automatically apply to the backing field, getter, and constructor parameter. 
-Kotlin doesn't do this by default, but you can now replicate the behavior using the [`@all:` use-site target](#all-meta-target-for-properties).
+其次，Kotlin 与 Java 在记录中的注解传播行为不同。在 Java 中，
+记录组件上的注解会自动应用到幕后字段、getter 和构造函数形参。
+Kotlin 默认不会这样做，但现在可以使用 [`@all:` 使用处目标](#all-meta-target-for-properties)获得相同的行为。
 
-For example:
+例如：
 
 ```kotlin
 @JvmRecord
 data class Person(val name: String, @all:Positive val age: Int)
 ```
 
-When you use `@JvmRecord` with `@all:`, Kotlin now:
+同时使用 `@JvmRecord` 和 `@all:` 时，Kotlin 现在会执行以下操作：
 
-* Propagates the annotation to the property, backing field, constructor parameter, and getter.
-* Applies the annotation to the record component, as well, if the annotation supports Java's `RECORD_COMPONENT`.
+* 将注解传播到属性、幕后字段、构造函数形参和 getter。
+* 如果注解支持 Java 的 `RECORD_COMPONENT` 目标，还会将其应用于记录组件。
 
-## Kotlin/Native
+## Kotlin/Native {id=kotlin-native}
 
-Starting with 2.2.0, Kotlin/Native uses LLVM 19. This release also brings several experimental features designed to 
-track and adjust memory consumption.
+从 2.2.0 开始，Kotlin/Native 使用 LLVM 19。此版本还带来了多项用于
+跟踪和调整内存消耗的实验性功能。
 
-### Per-object memory allocation
+### 按对象分配内存 {id=per-object-memory-allocation}
 <primary-label ref="experimental-opt-in"/>
 
-Kotlin/Native's [memory allocator](https://github.com/JetBrains/kotlin/blob/master/kotlin-native/runtime/src/alloc/custom/README.md) 
-can now reserve memory on a per-object basis. In some cases, it may help you satisfy strict memory limitations or reduce 
-memory consumption on the application's startup.
+Kotlin/Native 的[内存分配器](https://github.com/JetBrains/kotlin/blob/master/kotlin-native/runtime/src/alloc/custom/README.md)
+现在可以按对象预留内存。在某些情况下，这有助于满足严格的内存限制，
+或降低应用启动时的内存消耗。
 
-The new feature is designed to replace the `-Xallocator=std` compiler option, which enabled the system memory allocator 
-instead of the default one. Now, you can disable buffering (paging of allocations) without switching memory allocators.
+此功能旨在取代 `-Xallocator=std` 编译器选项。该选项会改用系统内存分配器
+替代默认分配器。现在，无须切换内存分配器，即可禁用缓冲（分页分配）。
 
-The feature is currently [Experimental](components-stability.md#stability-levels-explained).
-To enable it, set the following option in your `gradle.properties` file:
+此功能目前处于[实验阶段](components-stability.md#stability-levels-explained)。
+要启用此功能，请在 `gradle.properties` 文件中设置以下选项：
 
 ```none
 kotlin.native.binary.pagedAllocator=false
 ```
 
-Please report any problems to our issue tracker, [YouTrack](https://kotl.in/issue).
+如遇问题，请通过我们的问题跟踪器 [YouTrack](https://kotl.in/issue) 报告。
 
-### Support for Latin-1 encoded strings at runtime
+### 运行时支持 Latin-1 编码的字符串 {id=support-for-latin-1-encoded-strings-at-runtime}
 <primary-label ref="experimental-opt-in"/>
 
-Kotlin now supports Latin-1-encoded strings, similarly to the [JVM](https://openjdk.org/jeps/254). This should help 
-reduce the application's binary size and adjust memory consumption.
+与 [JVM](https://openjdk.org/jeps/254) 类似，Kotlin 现在支持 Latin-1 编码的字符串。这有助于
+减小应用二进制文件的体积，并调整内存消耗。
 
-By default, strings in Kotlin are stored using UTF-16 encoding, where each character is represented by two bytes. 
-In some cases, this leads to strings taking up twice as much space in the binary compared to the source code, and 
-reading data from a simple ASCII file can take up twice as much memory as storing the file on disk.
+默认情况下，Kotlin 使用 UTF-16 编码存储字符串，每个字符占两个字节。
+有时，这会导致字符串在二进制文件中占用的空间是源码中的两倍，
+读取简单 ASCII 文件所需的内存也可能达到该文件磁盘占用空间的两倍。
 
-In turn, [Latin-1 (ISO 8859-1)](https://en.wikipedia.org/wiki/ISO/IEC_8859-1) encoding represents each of the first 
-256 Unicode characters with just one byte. With Latin-1 support enabled, strings are stored in Latin-1 encoding as 
-long as all the characters fall within its range. Otherwise, the default UTF-16 encoding is used.
+[Latin-1（ISO 8859-1）](https://en.wikipedia.org/wiki/ISO/IEC_8859-1)编码只需一个字节就能表示
+前 256 个 Unicode 字符中的任意一个。启用 Latin-1 支持后，只要字符串中的所有字符都在其范围内，
+就使用 Latin-1 编码存储。否则，使用默认的 UTF-16 编码。
 
-#### How to enable Latin-1 support
+#### 如何启用 Latin-1 支持 {id=how-to-enable-latin-1-support}
 
-The feature is currently [Experimental](components-stability.md#stability-levels-explained).
-To enable it, set the following option in your `gradle.properties` file:
+此功能目前处于[实验阶段](components-stability.md#stability-levels-explained)。
+要启用此功能，请在 `gradle.properties` 文件中设置以下选项：
 
 ```none
 kotlin.native.binary.latin1Strings=true
 ```
-#### Known issues
+#### 已知问题 {id=known-issues}
 
-As long as the feature is Experimental, the cinterop extension functions [`String.pin`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlinx.cinterop/pin.html), [`String.usePinned`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlinx.cinterop/use-pinned.html), and [`String.refTo`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlinx.cinterop/ref-to.html) become less efficient. Each call to them may trigger automatic string conversion to UTF-16.
+在此功能的实验阶段，cinterop 扩展函数 [`String.pin`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlinx.cinterop/pin.html)、[`String.usePinned`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlinx.cinterop/use-pinned.html) 和 [`String.refTo`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlinx.cinterop/ref-to.html) 的效率会有所降低。每次调用都可能触发字符串自动转换为 UTF-16。
 
-The Kotlin team is very grateful to our colleagues at Google and [Sonya Valchuk](https://github.com/pyos) in particular 
-for implementing this feature.
+Kotlin 团队非常感谢 Google 的同事，特别是 [Sonya Valchuk](https://github.com/pyos)，
+感谢他们实现了这一功能。
 
-For more information on memory consumption in Kotlin, see the [documentation](native-memory-manager.md#memory-consumption).
+有关 Kotlin 内存消耗的更多信息，请参阅[文档](native-memory-manager.md#memory-consumption)。
 
-### Improved tracking of memory consumption on Apple platforms
+### 改进 Apple 平台的内存消耗跟踪 {id=improved-tracking-of-memory-consumption-on-apple-platforms}
 
-Starting with Kotlin 2.2.0, memory allocated by Kotlin code is now tagged. This can help you debug memory issues on Apple platforms.
+从 Kotlin 2.2.0 开始，Kotlin 代码分配的内存会带上标记，帮助你在 Apple 平台上调试内存问题。
 
-When inspecting your application's high memory usage, you can now identify how much memory is reserved by Kotlin code. 
-Kotlin's share is tagged with an identifier and can be tracked through tools like VM Tracker in Xcode Instruments.
+分析应用内存占用过高的问题时，现在可以确定 Kotlin 代码预留了多少内存。
+Kotlin 占用的内存带有标识符，可以通过 Xcode Instruments 中的 VM Tracker 等工具跟踪。
 
-This feature is enabled by default but is available only in the Kotlin/Native default memory allocator when _all_ the 
-following conditions are met:
+此功能默认启用，但仅在使用 Kotlin/Native 默认内存分配器且_同时_满足
+以下条件时可用：
 
-* **Tagging enabled**. The memory should be tagged with a valid identifier. Apple recommends numbers between 240 and 255; 
-  the default value is 246.
+* **已启用标记**。内存必须带有有效的标识符。Apple 建议使用 240 至 255 之间的数字，
+  默认值为 246。
 
-  If you set up the `kotlin.native.binary.mmapTag=0` Gradle property, tagging is disabled.
+  如果设置 Gradle 属性 `kotlin.native.binary.mmapTag=0`，则会禁用标记。
 
-* **Allocation with mmap**. The allocator should use the `mmap` system call to map files into memory.
+* **通过 mmap 分配内存**。分配器必须使用 `mmap` 系统调用将文件映射到内存。
 
-  If you set up the `kotlin.native.binary.disableMmap=true` Gradle property, the default allocator uses `malloc` instead of `mmap`.
+  如果设置 Gradle 属性 `kotlin.native.binary.disableMmap=true`，默认分配器将改用 `malloc`，不再使用 `mmap`。
 
-* **Paging enabled**. Paging of allocations (buffering) should be enabled.
+* **已启用分页**。必须启用分页分配（缓冲）。
 
-  If you set up the [`kotlin.native.binary.pagedAllocator=false`](#per-object-memory-allocation) Gradle property, the memory is reserved on a 
-  per-object basis instead.
+  如果设置 Gradle 属性 [`kotlin.native.binary.pagedAllocator=false`](#per-object-memory-allocation)，则会改为
+  按对象预留内存。
 
-For more information on memory consumption in Kotlin, see the [documentation](native-memory-manager.md#memory-consumption).
+有关 Kotlin 内存消耗的更多信息，请参阅[文档](native-memory-manager.md#memory-consumption)。
 
-### LLVM update from 16 to 19
+### LLVM 从 16 更新至 19 {id=llvm-update-from-16-to-19}
 
-In Kotlin 2.2.0, we updated LLVM from version 16 to 19.
-The new version includes performance improvements, bug fixes, and security updates.
+在 Kotlin 2.2.0 中，我们将 LLVM 从版本 16 更新到了 19。
+新版本包含性能改进、错误修复和安全更新。
 
-This update shouldn't affect your code, but if you encounter any issues, please report them to our [issue tracker](http://kotl.in/issue).
+此次更新应该不会影响你的代码。如遇问题，请通过[问题跟踪器](http://kotl.in/issue)报告。
 
-### Windows 7 target deprecated
+### 弃用 Windows 7 目标 {id=windows-7-target-deprecated}
 
-Starting with Kotlin 2.2.0, the minimal supported Windows version has been raised from Windows 7 to Windows 10. Since 
-Microsoft ended support for Windows 7 in January 2025, we also decided to deprecate this legacy target.
+从 Kotlin 2.2.0 开始，支持的最低 Windows 版本从 Windows 7 提高到 Windows 10。由于
+Microsoft 在 2025 年 1 月停止支持 Windows 7，我们也决定弃用这一旧目标。
 
-For more information, see [](native-target-support.md).
+更多信息见 [](native-target-support.md)。
 
 ## Kotlin/Wasm
 
-In this release, the build infrastructure for the [Wasm target is separated from the JavaScript target](#build-infrastructure-for-wasm-target-separated-from-javascript-target). Additionally, now you can configure
-[the Binaryen tool per project or module](#per-project-binaryen-configuration).
+在此版本中，[Wasm 目标的构建基础设施已与 JavaScript 目标分离](#build-infrastructure-for-wasm-target-separated-from-javascript-target)。此外，你现在可以
+[按项目或模块配置 Binaryen 工具](#per-project-binaryen-configuration)。
 
-### Build infrastructure for Wasm target separated from JavaScript target
+### 将 Wasm 目标的构建基础设施与 JavaScript 目标分离 {id=build-infrastructure-for-wasm-target-separated-from-javascript-target}
 
-Before, the `wasmJs` target shared the same infrastructure as the `js` target. As a result, both targets were hosted in the same
-directory (`build/js`) and used the same NPM tasks and configurations.
+此前，`wasmJs` 目标和 `js` 目标共用基础设施。因此，两个目标都使用同一
+目录（`build/js`），并共用相同的 npm 任务和配置。
 
-Now, the `wasmJs` target has its own infrastructure separate from the `js` target. This allows
-Wasm tasks and types to be distinct from JavaScript ones, enabling independent configuration.
+现在，`wasmJs` 目标的基础设施独立于 `js` 目标，
+因而可以将 Wasm 的任务和类型与 JavaScript 的区分开来，分别进行配置。
 
-Additionally, Wasm-related project files and NPM dependencies are now stored in a separate `build/wasm` directory.
+此外，与 Wasm 相关的项目文件和 npm 依赖项现在存储在独立的 `build/wasm` 目录中。
 
-New NPM-related tasks have been introduced for Wasm, while existing JavaScript tasks are now dedicated only to JavaScript:
+我们为 Wasm 新增了与 npm 相关的任务，原有的 JavaScript 任务现在专用于 JavaScript：
 
-| **Wasm tasks**         | **JavaScript tasks** |
+| **Wasm 任务** | **JavaScript 任务** |
 |------------------------|----------------------|
 | `kotlinWasmNpmInstall` | `kotlinNpmInstall`   |
 | `wasmRootPackageJson`  | `rootPackageJson`    |
 
-Similarly, new Wasm-specific declarations have been added:
+同样，我们也添加了 Wasm 专用的声明：
 
-| **Wasm declarations**     | **JavaScript declarations** |
+| **Wasm 声明** | **JavaScript 声明** |
 |---------------------------|-----------------------------|
 | `WasmNodeJsRootPlugin`    | `NodeJsRootPlugin`          |
 | `WasmNodeJsPlugin`        | `NodeJsPlugin`              |
@@ -808,38 +814,38 @@ Similarly, new Wasm-specific declarations have been added:
 | `WasmNodeJsEnvSpec`       | `NodeJsEnvSpec`             |
 | `WasmYarnRootEnvSpec`     | `YarnRootEnvSpec`           |
 
-You can now work with the Wasm target independently of the JavaScript target, which simplifies the configuration process.
+现在，你可以独立于 JavaScript 目标来处理 Wasm 目标，配置过程更加简单。
 
-This change is enabled by default and requires no additional setup.
+此变更默认启用，无须额外设置。
 
-### Per-project Binaryen configuration
+### 按项目配置 Binaryen {id=per-project-binaryen-configuration}
 
-The Binaryen tool, used in Kotlin/Wasm to [optimize production builds](whatsnew20.md#optimized-production-builds-by-default-using-binaryen),
-was previously configured once in the root project.
+以前，Kotlin/Wasm 中用于[优化生产构建](whatsnew20.md#optimized-production-builds-by-default-using-binaryen)的 Binaryen 工具
+只需在根项目中配置一次。
 
-Now, you can configure the Binaryen tool per project or module. This change aligns with Gradle's best practices and
-ensures better support for features like [project isolation](https://docs.gradle.org/current/userguide/isolated_projects.html), 
-improving build performance and reliability in complex builds.
+现在，可以按项目或模块配置 Binaryen 工具。这项变更符合 Gradle 最佳实践，
+也能更好地支持[项目隔离](https://docs.gradle.org/current/userguide/isolated_projects.html)等功能，
+从而提升复杂构建的性能和可靠性。
 
-Additionally, you can now configure different versions of Binaryen for different modules, if needed.
+如有需要，现在还可以为不同模块配置不同版本的 Binaryen。
 
-This feature is enabled by default. However, if you have a custom configuration of Binaryen,
-you now need to apply it per project, rather than only in the root project.
+此功能默认启用。不过，如果你有自定义的 Binaryen 配置，
+现在需要将其应用到各个项目，不能只在根项目中配置。
 
 ## Kotlin/JS
 
-This release improves [the `copy()` function in `@JsPlainObject` interfaces](#fix-for-copy-in-jsplainobject-interfaces),
-[type aliases in files with the `@JsModule` annotation](#support-for-type-aliases-in-files-with-jsmodule-annotation), and other Kotlin/JS features.
+本次发布改进了 [`@JsPlainObject` 接口的 `copy()` 函数](#fix-for-copy-in-jsplainobject-interfaces)、
+[带有 `@JsModule` 注解的文件中的类型别名](#support-for-type-aliases-in-files-with-jsmodule-annotation)等 Kotlin/JS 功能。
 
-### Fix for `copy()` in `@JsPlainObject` interfaces
+### 修复 `@JsPlainObject` 接口中的 `copy()` {id=fix-for-copy-in-jsplainobject-interfaces}
 
-Kotlin/JS has an experimental plugin called `js-plain-objects`, which introduced a `copy()` function for interfaces annotated with `@JsPlainObject`.
-You can use the `copy()` function to manipulate objects.
+Kotlin/JS 的实验性插件 `js-plain-objects` 为标有 `@JsPlainObject` 的接口引入了 `copy()` 函数。
+你可以使用 `copy()` 函数操作对象。
 
-However, the initial implementation of `copy()` was not compatible with inheritance, and this
-caused issues when a `@JsPlainObject` interface extended other interfaces.
+但是，最初的 `copy()` 实现与继承不兼容，
+这导致 `@JsPlainObject` 接口扩展其他接口时出现问题。
 
-To avoid limitations on plain objects, the `copy()` function has been moved from the object itself to its companion object:
+为避免对普通对象施加限制，`copy()` 函数已从对象本身移至其伴生对象：
 
 ```kotlin
 @JsPlainObject
@@ -857,15 +863,15 @@ fun main() {
 }
 ```
 
-This change resolves conflicts in the inheritance hierarchy and eliminates ambiguity.
-It is enabled by default starting from Kotlin 2.2.0.
+此变更解决了继承层次结构中的冲突，消除了歧义。
+从 Kotlin 2.2.0 开始，此变更默认启用。
 
-### Support for type aliases in files with `@JsModule` annotation
+### 支持在带有 `@JsModule` 注解的文件中声明类型别名 {id=support-for-type-aliases-in-files-with-jsmodule-annotation}
 
-Previously, files annotated with `@JsModule` to import declarations from JavaScript modules
-were restricted to external declarations only. This meant that you couldn't declare a `typealias` in such files.
+以前，使用 `@JsModule` 注解从 JavaScript 模块导入声明的文件
+只能包含外部声明，因此不能在这类文件中声明 `typealias`。
 
-Starting with Kotlin 2.2.0, you can declare type aliases inside files marked with `@JsModule`:
+从 Kotlin 2.2.0 开始，可以在标有 `@JsModule` 的文件中声明类型别名：
 
 ```kotlin
 @file:JsModule("somepackage")
@@ -873,16 +879,16 @@ package somepackage
 typealias SomeClass = Any
 ```
 
-This change reduces an aspect of Kotlin/JS interoperability limitations, and more improvements are planned for future releases.
+此变更减少了 Kotlin/JS 互操作的一项限制，未来版本还计划进行更多改进。
 
-Support for type aliases in files with `@JsModule` is enabled by default.
+在带有 `@JsModule` 的文件中使用类型别名的功能默认启用。
 
-### Support for `@JsExport` in multiplatform `expect` declarations
+### 多平台 `expect` 声明支持 `@JsExport` {id=support-for-jsexport-in-multiplatform-expect-declarations}
 
-When working with the [`expect/actual` mechanism](https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html) in Kotlin Multiplatform projects,
-it was not possible to use the `@JsExport` annotation for `expect` declarations in common code.
+以前，在 Kotlin 多平台项目中使用 [`expect/actual` 机制](https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html)时，
+无法将 `@JsExport` 注解用于公共代码中的 `expect` 声明。
 
-Starting with this release, you can apply `@JsExport` directly to `expect` declarations:
+从此版本开始，可以直接将 `@JsExport` 应用于 `expect` 声明：
 
 ```kotlin
 // commonMain
@@ -908,23 +914,23 @@ actual class WindowManager {
 }
 ```
 
-You must also annotate with `@JsExport` the corresponding `actual` implementation in the JavaScript source set,
-and it has to use only exportable types.
+你还必须为 JavaScript 源码集中对应的 `actual` 实现添加 `@JsExport` 注解，
+且该实现只能使用可导出的类型。
 
-This fix allows shared code defined in `commonMain` to be correctly exported to JavaScript. You can now expose your
-multiplatform code to JavaScript consumers without having to use manual workarounds.
+此修复让 `commonMain` 中定义的共享代码可以正确导出到 JavaScript。现在，你可以直接向
+JavaScript 用户公开多平台代码，无须手动变通。
 
-This change is enabled by default.
+此变更默认启用。
 
-### Ability to use `@JsExport` with the `Promise<Unit>` type
+### 支持将 `@JsExport` 用于 `Promise<Unit>` 类型 {id=ability-to-use-jsexport-with-the-promise-unit-type}
 
-Previously, when you tried to export a function returning the `Promise<Unit>` type with the `@JsExport` annotation, 
-the Kotlin compiler produced an error.
+此前，尝试使用 `@JsExport` 注解导出返回 `Promise<Unit>` 类型的函数时，
+Kotlin 编译器会报错。
 
-While return types like `Promise<Int>` worked correctly, using `Promise<Unit>` triggered a "non-exportable type" warning,
-even though it correctly mapped to `Promise<void>` in TypeScript.
+`Promise<Int>` 等返回类型可以正常使用，但使用 `Promise<Unit>` 会触发“类型不可导出”的警告，
+即使该类型能够正确映射为 TypeScript 中的 `Promise<void>`。
 
-This restriction has been removed. Now, the following code compiles without error:
+此限制已移除。以下代码现在可以顺利编译：
 
 ```kotlin
 // Worked correctly before
@@ -941,30 +947,29 @@ fun fooUnit(): Promise<Unit> = GlobalScope.promise {
 }
 ```
 
-This change removes an unnecessary restriction in the Kotlin/JS interop model. This fix is enabled by default.
+此变更移除了 Kotlin/JS 互操作模型中一项不必要的限制。该修复默认启用。
 
 ## Gradle
 
-Kotlin 2.2.0 is fully compatible with Gradle 7.6.3 through 8.14. You can also use Gradle versions up to the latest Gradle 
-release. However, be aware that doing so may result in deprecation warnings, and some new Gradle features might not work.
+Kotlin 2.2.0 与 Gradle 7.6.3 至 8.14 完全兼容。你也可以使用更高版本的 Gradle，直至最新
+版本。不过，这样做可能会触发弃用警告，且某些新的 Gradle 功能可能无法正常工作。
 
-In this release, the Kotlin Gradle plugin comes with several improvements to its diagnostics. 
-It also introduces an experimental integration of [binary compatibility validation](#binary-compatibility-validation-included-in-kotlin-gradle-plugin), making it easier to work on libraries.
+在此版本中，Kotlin Gradle 插件对诊断功能进行了多项改进。
+该插件还实验性集成了[二进制兼容性验证](#binary-compatibility-validation-included-in-kotlin-gradle-plugin)，让库开发更加方便。
 
-### Binary compatibility validation included in Kotlin Gradle plugin
+### Kotlin Gradle 插件集成二进制兼容性验证 {id=binary-compatibility-validation-included-in-kotlin-gradle-plugin}
 <primary-label ref="experimental-general"/>
 
-To make it easier to check for binary compatibility between library versions, we're experimenting with moving the 
-functionality of the [binary compatibility validator](https://github.com/Kotlin/binary-compatibility-validator) into the Kotlin Gradle plugin (KGP). 
-You can try it out in toy projects, but we don't recommend using it in production yet. 
+为了方便检查库的不同版本之间的二进制兼容性，我们正在尝试将
+[二进制兼容性验证器](https://github.com/Kotlin/binary-compatibility-validator)的功能移入 Kotlin Gradle 插件（KGP）。
+可以在练习项目中试用此功能，但目前还不建议在生产环境中使用。
 
-The original [binary compatibility validator](https://github.com/Kotlin/binary-compatibility-validator) continues to 
-be maintained during this experimental phase.
+在实验阶段，我们会继续维护原有的[二进制兼容性验证器](https://github.com/Kotlin/binary-compatibility-validator)。
 
-Kotlin libraries can use one of two binary formats: JVM class files or `klib`. Since these formats aren't compatible, 
-the KGP works with each of them separately.
+Kotlin 库支持两种二进制格式，即 JVM 类文件和 `klib`。由于这两种格式互不兼容，
+KGP 会分别处理它们。
 
-To enable the binary compatibility validation feature set, add the following to the `kotlin{}` block in your `build.gradle.kts` file:
+要启用二进制兼容性验证功能，请在 `build.gradle.kts` 文件的 `kotlin{}` 块中添加以下内容：
 
 ```kotlin
 // build.gradle.kts
@@ -977,27 +982,27 @@ kotlin {
 }
 ```
 
-If your project has multiple modules where you want to check for binary compatibility, configure the feature in each 
-module separately. Each module can have its own custom configuration.
+如果项目中有多个模块需要检查二进制兼容性，请分别在每个
+模块中配置该功能。每个模块都可以有自己的自定义配置。
 
-Once enabled, run the `checkLegacyAbi` Gradle task to check for binary compatibility issues. You can run the task in 
-IntelliJ IDEA or from the command line in your project directory:
+启用后，运行 Gradle 任务 `checkLegacyAbi` 检查二进制兼容性问题。可以在
+IntelliJ IDEA 中运行该任务，也可以在项目目录中通过命令行执行：
 
 ```kotlin
 ./gradlew checkLegacyAbi
 ```
 
-This task generates an application binary interface (ABI) dump from the current code as a UTF-8 text file. 
-The task then compares the new dump with the one from the previous release. If the task finds any differences, 
-it reports them as errors. After reviewing the errors, if you decide the changes are acceptable, you can update the 
-reference ABI dump by running the `updateLegacyAbi` Gradle task.
+该任务从当前代码生成应用二进制接口（ABI）转储，并保存为 UTF-8 文本文件。
+然后将新转储与上一发布版本的转储进行比较。如果发现任何差异，
+便将其报告为错误。检查错误后，如果你认为这些变更可以接受，就可以运行
+Gradle 任务 `updateLegacyAbi` 来更新作为基准的 ABI 转储。
 
-#### Filter classes
+#### 筛选类 {id=filter-classes}
 
-The feature lets you filter classes in the ABI dump. You can include or exclude classes explicitly by name or partial 
-name, or by the annotations (or parts of annotation names) that mark them.
+此功能允许筛选 ABI 转储中的类。可以按完整类名、部分类名、
+类上的注解或注解的部分名称显式包含或排除相应的类。
 
-For example, this sample excludes all classes in the `com.company` package:
+例如，以下示例排除了 `com.company` 包中的所有类：
 
 ```kotlin
 // build.gradle.kts
@@ -1009,16 +1014,16 @@ kotlin {
 }
 ```
 
-Explore the [KGP API reference](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.dsl.abi/) to learn more about configuring the binary compatibility validator.
+有关如何配置二进制兼容性验证器的更多信息，请参阅 [KGP API 参考](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.dsl.abi/)。
 
-#### Multiplatform limitations
+#### 多平台项目的限制 {id=multiplatform-limitations}
 
-In multiplatform projects, if your host doesn't support cross-compilation for all targets, the KGP tries to infer the 
-ABI changes for unsupported targets by checking the ABI dumps from other ones. This approach helps avoid false validation 
-failures if you later switch to a host that **can** compile all targets.
+在多平台项目中，如果主机无法为所有目标执行交叉编译，KGP 会尝试检查
+其他目标的 ABI 转储，推断不受支持目标的 ABI 变更。如果之后切换到**能够**
+编译所有目标的主机，这样做有助于避免验证误报。
 
-You can change this default behavior so that the KGP doesn't infer ABI changes for unsupported targets by adding 
-the following to your `build.gradle.kts` file:
+可以更改这一默认行为，让 KGP 不再为不受支持的目标推断 ABI 变更。为此，
+请在 `build.gradle.kts` 文件中添加以下内容：
 
 ```kotlin
 // build.gradle.kts
@@ -1032,114 +1037,114 @@ kotlin {
 }
 ```
 
-However, if you have an unsupported target in your project, running the `checkLegacyAbi` task fails because the task 
-can't create an ABI dump. This behavior may be desirable if it's more important for the check to fail than to miss an 
-incompatible change due to inferred ABI changes from other targets.
+不过，如果项目包含不受支持的目标，运行 `checkLegacyAbi` 任务就会失败，因为该任务
+无法创建 ABI 转储。如果你宁可让检查失败，也不愿由于从其他目标推断 ABI 变更
+而漏掉不兼容的变更，可以选择这种行为。
 
-### Support for rich output in console for Kotlin Gradle plugin
+### Kotlin Gradle 插件支持在控制台输出富文本 {id=support-for-rich-output-in-console-for-kotlin-gradle-plugin}
 
-In Kotlin 2.2.0, we support color and other rich output in the console during the Gradle build process, making 
-it easier to read and understand the reported diagnostics.
+在 Kotlin 2.2.0 中，Gradle 构建期间的控制台输出支持颜色等丰富格式，
+让报告的诊断信息更易阅读和理解。
 
-Rich output is available in supported terminal emulators for Linux and macOS, and we're working on adding support for Windows.
+此功能适用于 Linux 和 macOS 上受支持的终端模拟器，我们也在开发 Windows 支持。
 
-![Gradle console](gradle-console-rich-output.png){width=600}
+![Gradle 控制台](gradle-console-rich-output.png){width=600}
 
-This feature is enabled by default, but if you want to override it, add the following Gradle property to your `gradle.properties` file:
+此功能默认启用。如需更改默认设置，请在 `gradle.properties` 文件中添加以下 Gradle 属性：
 
 ```
 org.gradle.console=plain
 ```
 
-For more information about this property and its options, see Gradle's documentation on [Customizing log format](https://docs.gradle.org/current/userguide/command_line_interface.html#sec:command_line_customizing_log_format).
+有关此属性及其选项的更多信息，请参阅 Gradle 文档中的[自定义日志格式](https://docs.gradle.org/current/userguide/command_line_interface.html#sec:command_line_customizing_log_format)。
 
-### Integration of Problems API within KGP diagnostics
+### KGP 诊断集成 Problems API {id=integration-of-problems-api-within-kgp-diagnostics}
 
-Previously, the Kotlin Gradle Plugin (KGP) was only able to report diagnostics such as warnings and errors as plain text output to the console or logs.
+以前，Kotlin Gradle 插件（KGP）只能以纯文本形式向控制台或日志输出警告和错误等诊断信息。
 
-Starting with 2.2.0, the KGP introduces an additional reporting mechanism: it now uses [Gradle's Problems API](https://docs.gradle.org/current/kotlin-dsl/gradle/org.gradle.api.problems/index.html),
-a standardized way to report rich, structured problem information during the build process.
+从 2.2.0 开始，KGP 新增了另一种报告机制，即使用 [Gradle 的 Problems API](https://docs.gradle.org/current/kotlin-dsl/gradle/org.gradle.api.problems/index.html)，
+在构建过程中以标准化方式报告内容丰富、结构清晰的问题信息。
 
-The KGP diagnostics are now easier to read and more consistently displayed across different interfaces, such as the Gradle CLI and IntelliJ IDEA.
+现在，KGP 诊断更易阅读，在 Gradle CLI 和 IntelliJ IDEA 等不同界面中的显示也更一致。
 
-This integration is enabled by default, starting with Gradle 8.6 or later.
-As the API is still evolving, use the most recent Gradle version to benefit from the latest improvements.
+从 Gradle 8.6 开始，此集成默认启用。
+由于 API 仍在演进，建议使用最新版本的 Gradle 以获得最新改进。
 
-### KGP compatibility with `--warning-mode`
+### KGP 兼容 `--warning-mode` {id=kgp-compatibility-with-warning-mode}
 
-The Kotlin Gradle Plugin (KGP) diagnostics reported issues using fixed severity levels, 
-meaning Gradle's [`--warning-mode` command-line option](https://docs.gradle.org/current/userguide/command_line_interface.html#sec:command_line_warnings) had no effect on how the KGP displayed errors.
+以前，Kotlin Gradle 插件（KGP）使用固定的严重级别报告问题，
+因此 Gradle 的 [`--warning-mode` 命令行选项](https://docs.gradle.org/current/userguide/command_line_interface.html#sec:command_line_warnings)不会影响 KGP 显示错误的方式。
 
-Now, the KGP diagnostics are compatible with the `--warning-mode` option, providing more flexibility. For example,
-you can convert all warnings into errors or disable warnings entirely.
+现在，KGP 诊断兼容 `--warning-mode` 选项，提供了更灵活的控制方式。例如，
+可以将所有警告转换为错误，也可以完全禁用警告。
 
-With this change, the KGP diagnostics adjust the output based on the selected warning mode:
+有了此变更，KGP 诊断会根据所选的警告模式调整输出：
 
-* When you set `--warning-mode=fail`, diagnostics with `Severity.Warning` are now elevated to `Severity.Error`.
-* When you set `--warning-mode=none`, diagnostics with `Severity.Warning` are not logged.
+* 设置 `--warning-mode=fail` 时，级别为 `Severity.Warning` 的诊断将提升至 `Severity.Error`。
+* 设置 `--warning-mode=none` 时，不记录级别为 `Severity.Warning` 的诊断。
 
-This behavior is enabled by default starting with 2.2.0.
+从 2.2.0 开始，此行为默认启用。
 
-To ignore the `--warning-mode` option, set the following Gradle property to your `gradle.properties` file:
+要忽略 `--warning-mode` 选项，请在 `gradle.properties` 文件中设置以下 Gradle 属性：
 
 ```
 kotlin.internal.diagnostics.ignoreWarningMode=true
 ```
 
-## New experimental build tools API
+## 新的实验性构建工具 API {id=new-experimental-build-tools-api}
 <primary-label ref="experimental-general"/>
 
-You can use Kotlin with various build systems, such as Gradle, Maven, Amper, and others. However, integrating Kotlin 
-into each system to support the full feature set, such as incremental compilation and compatibility with Kotlin compiler 
-plugins, daemons, and Kotlin Multiplatform, requires significant effort.
+Kotlin 可与 Gradle、Maven、Amper 等多种构建系统配合使用。不过，要在每个系统中集成 Kotlin，
+支持增量编译以及与 Kotlin 编译器插件、
+守护进程和 Kotlin 多平台的兼容性等全部功能，需要投入大量精力。
 
-To simplify this process, Kotlin 2.2.0 introduces a new experimental build tools API (BTA). The BTA is a universal API 
-that acts as an abstraction layer between build systems and the Kotlin compiler ecosystem. With this approach, each 
-build system only needs to support a single BTA entry point.
+为简化这一过程，Kotlin 2.2.0 引入了新的实验性构建工具 API（BTA）。BTA 是一套通用 API，
+在构建系统和 Kotlin 编译器生态系统之间提供抽象层。这样，每个
+构建系统只需支持一个 BTA 入口。
 
-Currently, the BTA supports Kotlin/JVM only. The Kotlin team at JetBrains already uses it in the Kotlin Gradle plugin 
-(KGP) and the `kotlin-maven-plugin`. You can try the BTA through these plugins, but the API itself isn't ready yet for 
-general use in your own build tool integrations. If you're curious about the BTA proposal or want to share your feedback, 
-see this [KEEP](https://github.com/Kotlin/KEEP/issues/421) proposal.
+目前，BTA 仅支持 Kotlin/JVM。JetBrains 的 Kotlin 团队已在 Kotlin Gradle 插件
+（KGP）和 `kotlin-maven-plugin` 中使用它。你可以通过这些插件试用 BTA，但该 API 尚不适合
+在自己的构建工具集成中广泛使用。如果对 BTA 提案感兴趣，或想提供反馈，
+请参阅这份 [KEEP 提案](https://github.com/Kotlin/KEEP/issues/421)。
 
-To try the BTA in:
+在不同工具中试用 BTA 的方法如下：
 
-* The KGP, add the following property to your `gradle.properties` file:
+* KGP：在 `gradle.properties` 文件中添加以下属性：
 
 ```kotlin
 kotlin.compiler.runViaBuildToolsApi=true
 ```   
 
-* Maven, you don't need to do anything. It's enabled by default.
+* Maven：默认启用，无须任何操作。
 
-The BTA currently has no direct benefits for the Maven plugin, but it lays a solid foundation for the faster delivery 
-of new features, such as [support for the Kotlin daemon](https://youtrack.jetbrains.com/issue/KT-77587/Maven-Introduce-Kotlin-daemon-support-and-make-it-enabled-by-default) and [the stabilization of incremental compilation](https://youtrack.jetbrains.com/issue/KT-77086/Stabilize-incremental-compilation-in-Maven).
+目前，BTA 尚未给 Maven 插件带来直接好处，但它为更快地交付新功能奠定了基础，
+例如[支持 Kotlin 守护进程](https://youtrack.jetbrains.com/issue/KT-77587/Maven-Introduce-Kotlin-daemon-support-and-make-it-enabled-by-default)和[将增量编译提升至稳定阶段](https://youtrack.jetbrains.com/issue/KT-77086/Stabilize-incremental-compilation-in-Maven)。
 
-For the KGP, using the BTA already has the following benefits:
+对 KGP 而言，使用 BTA 已经带来了以下好处：
 
-* [Improved "in process" compiler execution strategy](#improved-in-process-compiler-execution-strategy)
-* [More flexibility to configure different compiler versions from Kotlin](#flexibility-to-configure-different-compiler-versions-from-kotlin)
+* [改进进程内编译器执行策略](#improved-in-process-compiler-execution-strategy)
+* [更灵活地配置与 Kotlin 插件版本不同的编译器版本](#flexibility-to-configure-different-compiler-versions-from-kotlin)
 
-### Improved "in process" compiler execution strategy
+### 改进进程内编译器执行策略 {id=improved-in-process-compiler-execution-strategy}
 
-The KGP supports three [Kotlin compiler execution strategies](gradle-compilation-and-caches.md#defining-kotlin-compiler-execution-strategy). 
-The "in process" strategy, which runs the compiler 
-inside the Gradle daemon process, previously didn't support incremental compilation.
+KGP 支持三种 [Kotlin 编译器执行策略](compiler-execution-strategy.md)。
+其中，进程内（in process）策略会在
+Gradle 守护进程中运行编译器，以前不支持增量编译。
 
-Now, using the BTA, the "in-process" strategy **does** support incremental compilation. To use it, add the following 
-property to your `gradle.properties` file:
+现在，借助 BTA，进程内策略**已支持**增量编译。要使用该策略，请在
+`gradle.properties` 文件中添加以下属性：
 
 ```kotlin
 kotlin.compiler.execution.strategy=in-process
 ```
 
-### Flexibility to configure different compiler versions from Kotlin
+### 灵活配置与 Kotlin 插件版本不同的编译器版本 {id=flexibility-to-configure-different-compiler-versions-from-kotlin}
 
-Sometimes you might want to use a newer Kotlin compiler version in your code while keeping the KGP on an older 
-one – for example, to try new language features while still working through build script deprecations. Or you might 
-want to update the version of the KGP but keep an older Kotlin compiler version.
+有时，你可能希望在代码中使用新版 Kotlin 编译器，同时保留旧版
+KGP，例如在仍需处理构建脚本中弃用项的同时试用新语言特性。或者，
+你可能想更新 KGP 版本，同时保留旧版 Kotlin 编译器。
 
-The BTA makes this possible. Here's how you can configure it in your `build.gradle.kts` file:
+BTA 使这些做法成为可能。以下是在 `build.gradle.kts` 文件中的配置方式：
 
 ```kotlin
 // build.gradle.kts
@@ -1165,40 +1170,40 @@ kotlin {
 
 ```
 
-The BTA supports configuring the KGP and Kotlin compiler versions with the three previous major versions and one 
-subsequent major version. So in KGP 2.2.0, Kotlin compiler versions 2.1.x, 2.0.x, and 1.9.25 are supported. 
-KGP 2.2.0 is also compatible with future Kotlin compiler versions 2.2.x and 2.3.x.
+BTA 支持将 KGP 与之前三个大版本及之后一个大版本的 Kotlin 编译器搭配使用。
+例如，KGP 2.2.0 支持 Kotlin 编译器 2.1.x、2.0.x 和 1.9.25。
+KGP 2.2.0 还兼容未来发布的 Kotlin 编译器 2.2.x 和 2.3.x 版本。
 
-However, keep in mind that using different compiler versions together with compiler plugins may lead to Kotlin compiler 
-exceptions. The Kotlin team plans to address these kinds of problems in future releases.
+不过，请注意，将不同版本的编译器与编译器插件配合使用可能导致 Kotlin 编译器
+抛出异常。Kotlin 团队计划在未来版本中解决这类问题。
 
-Try out the BTA with these plugins and send us your feedback in the dedicated YouTrack tickets for the [KGP](https://youtrack.jetbrains.com/issue/KT-56574) and the [Maven plugin](https://youtrack.jetbrains.com/issue/KT-73012).
+欢迎通过这些插件试用 BTA，并在 [KGP](https://youtrack.jetbrains.com/issue/KT-56574) 和 [Maven 插件](https://youtrack.jetbrains.com/issue/KT-73012)各自的 YouTrack 专项问题中提供反馈。
 
-## Standard library
+## 标准库 {id=standard-library}
 
-In Kotlin 2.2.0, the [`Base64` API](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io.encoding/-base64/) and [`HexFormat` API](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/-hex-format/) are now [Stable](components-stability.md#stability-levels-explained).
+在 Kotlin 2.2.0 中，[`Base64` API](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io.encoding/-base64/) 和 [`HexFormat` API](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/-hex-format/) 均已进入[稳定阶段](components-stability.md#stability-levels-explained)。
 
-### Stable Base64 encoding and decoding
+### Base64 编码和解码进入稳定阶段 {id=stable-base64-encoding-and-decoding}
 
-Kotlin 1.8.20 introduced [Experimental support for Base64 encoding and decoding](whatsnew1820.md#support-for-base64-encoding).
-In Kotlin 2.2.0, the [Base64 API](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io.encoding/-base64/) is now [Stable](components-stability.md#stability-levels-explained) and
-includes four encoding schemes, with the new `Base64.Pem` added in this release:
+Kotlin 1.8.20 引入了[对 Base64 编码和解码的实验性支持](whatsnew1820.md#support-for-base64-encoding)。
+在 Kotlin 2.2.0 中，[Base64 API](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io.encoding/-base64/) 已经[稳定](components-stability.md#stability-levels-explained)，
+包含四种编码方案，其中 `Base64.Pem` 是本次发布新增的方案：
 
-* [`Base64.Default`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io.encoding/-base64/-default/) uses the standard [Base64 encoding scheme](https://www.rfc-editor.org/rfc/rfc4648#section-4).
+* [`Base64.Default`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io.encoding/-base64/-default/) 使用标准的 [Base64 编码方案](https://www.rfc-editor.org/rfc/rfc4648#section-4)。
 
-  > The `Base64.Default` is the companion object of the `Base64` class.
-  > As a result, you can call its functions with `Base64.encode()` and `Base64.decode()` instead of `Base64.Default.encode()` and `Base64.Default.decode()`.
+  > `Base64.Default` 是 `Base64` 类的伴生对象。
+  > 因此，可以使用 `Base64.encode()` 和 `Base64.decode()` 调用其函数，无须写成 `Base64.Default.encode()` 和 `Base64.Default.decode()`。
   >
   {style="tip"}
 
-* [`Base64.UrlSafe`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io.encoding/-base64/-default/-url-safe.html) uses the ["URL and Filename safe"](https://www.rfc-editor.org/rfc/rfc4648#section-5) encoding scheme.
-* [`Base64.Mime`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io.encoding/-base64/-default/-mime.html) uses the [MIME](https://www.rfc-editor.org/rfc/rfc2045#section-6.8) 
-  encoding scheme, inserting a line separator every 76 characters during encoding and skipping illegal characters during decoding.
-* `Base64.Pem` encodes data like `Base64.Mime` but limits the line length to 64 characters.
+* [`Base64.UrlSafe`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io.encoding/-base64/-default/-url-safe.html) 使用[适用于 URL 和文件名](https://www.rfc-editor.org/rfc/rfc4648#section-5)的安全编码方案。
+* [`Base64.Mime`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io.encoding/-base64/-default/-mime.html) 使用 [MIME](https://www.rfc-editor.org/rfc/rfc2045#section-6.8)
+  编码方案，编码时每 76 个字符插入一个换行符，解码时跳过非法字符。
+* `Base64.Pem` 的编码方式与 `Base64.Mime` 类似，但每行最多 64 个字符。
 
-You can use the Base64 API to encode binary data into a Base64 string and decode it back into bytes.
+可以使用 Base64 API 将二进制数据编码为 Base64 字符串，再将其解码为字节。
 
-Here's an example:
+例如：
 
 ```kotlin
 val foBytes = "fo".map { it.code.toByte() }.toByteArray()
@@ -1216,7 +1221,7 @@ Base64.Default.decode("Zm8=") // foBytes
 Base64.UrlSafe.decode("Zm9vYmFy") // foobarBytes
 ```
 
-On the JVM, use the `.encodingWith()` and `.decodingWith()` extension functions to encode and decode Base64 with input and output streams:
+在 JVM 上，可以使用 `.encodingWith()` 和 `.decodingWith()` 扩展函数，通过输入流和输出流进行 Base64 编解码：
 
 ```kotlin
 import kotlin.io.encoding.*
@@ -1235,12 +1240,12 @@ fun main() {
 }
 ```
 
-### Stable Hexadecimal parsing and formatting with the `HexFormat` API
+### 使用 `HexFormat` API 解析和格式化十六进制数据的功能进入稳定阶段 {id=stable-hexadecimal-parsing-and-formatting-with-the-hexformat-api}
 
-The [`HexFormat` API](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/-hex-format/) introduced in [Kotlin 1.9.0](whatsnew19.md#new-hexformat-class-to-format-and-parse-hexadecimals) is now [Stable](components-stability.md#stability-levels-explained).
-You can use it to convert between numerical values and hexadecimal strings.
+[`HexFormat` API](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/-hex-format/) 在 [Kotlin 1.9.0](whatsnew19.md#new-hexformat-class-to-format-and-parse-hexadecimals) 中引入，现在已进入[稳定阶段](components-stability.md#stability-levels-explained)。
+可以用它在数值与十六进制字符串之间转换。
 
-For example:
+例如：
 
 ```kotlin
 fun main() {
@@ -1251,15 +1256,15 @@ fun main() {
 ```
 {kotlin-runnable="true"}
 
-For more information, see [New HexFormat class to format and parse hexadecimals](whatsnew19.md#new-hexformat-class-to-format-and-parse-hexadecimals).
+更多信息见[用于格式化和解析十六进制数据的新 HexFormat 类](whatsnew19.md#new-hexformat-class-to-format-and-parse-hexadecimals)。
 
-## Compose compiler
+## Compose 编译器 {id=compose-compiler}
 
-In this release, the Compose compiler introduces support for composable function references and changes defaults for several feature flags.
+本次发布的 Compose 编译器支持可组合函数引用，并更改了多个功能标志的默认值。
 
-### Support for `@Composable` function references
+### 支持 `@Composable` 函数引用 {id=support-for-composable-function-references}
 
-The Compose compiler supports the declaration and usage of composable function references starting from the Kotlin 2.2.0 release:
+从 Kotlin 2.2.0 开始，Compose 编译器支持声明和使用可组合函数引用：
 
 ```kotlin
 val content: @Composable (String) -> Unit = ::Text
@@ -1269,17 +1274,17 @@ val content: @Composable (String) -> Unit = ::Text
 }
 ```
 
-Composable function references behave slightly differently from composable lambda objects at runtime. In particular, 
-composable lambdas allow for finer control over skipping by extending the `ComposableLambda` class. Function references are expected to implement the `KCallable` interface, so the same optimization cannot be applied to them.
+可组合函数引用与可组合 lambda 对象的运行时行为略有不同。具体而言，
+可组合 lambda 表达式通过继承 `ComposableLambda` 类更精细地控制跳过行为。函数引用需要实现 `KCallable` 接口，因此无法应用同样的优化。
 
-### `PausableComposition` feature flag enabled by default
+### 默认启用 `PausableComposition` 功能标志 {id=pausablecomposition-feature-flag-enabled-by-default}
 
-The `PausableComposition` feature flag is enabled by default starting from Kotlin 2.2.0. This flag adjusts the 
-Compose compiler output for restartable functions, allowing runtime to force skipping behavior and therefore effectively 
-pause composition by skipping each function. This allows heavy compositions to be split between frames, which will be used 
-by prefetching in a future release.
+从 Kotlin 2.2.0 开始，默认启用 `PausableComposition` 功能标志。该标志会调整
+Compose 编译器为可重启函数生成的代码，允许运行时强制执行跳过操作，从而
+通过逐个跳过函数来暂停组合。这样可以将耗时较长的组合分散到多个帧中，
+未来版本的预取功能将使用这一机制。
 
-To disable this feature flag, add the following to your Gradle configuration:
+要禁用此功能标志，请在 Gradle 配置中添加以下内容：
 
 ```kotlin
 // build.gradle.kts
@@ -1288,16 +1293,16 @@ composeCompiler {
 }
 ```
 
-### `OptimizeNonSkippingGroups` feature flag enabled by default
+### 默认启用 `OptimizeNonSkippingGroups` 功能标志 {id=optimizenonskippinggroups-feature-flag-enabled-by-default}
 
-The `OptimizeNonSkippingGroups` feature flag is enabled by default starting from Kotlin 2.2.0. This optimization 
-improves runtime performance by removing group calls generated for non-skipping composable functions. 
-It should not result in any observable behavior changes at runtime.
+从 Kotlin 2.2.0 开始，默认启用 `OptimizeNonSkippingGroups` 功能标志。此优化
+通过移除为不可跳过的可组合函数生成的分组调用来提高运行时性能。
+这一改动应不会导致可观察到的运行时行为变化。
 
-If you encounter any issues, you can validate that this change causes the issue by disabling the feature flag. 
-Please report any issues to the [Jetpack Compose issue tracker](https://issuetracker.google.com/issues/new?component=610764&template=1424126).
+如遇问题，可以禁用该功能标志，验证问题是否由此变更引起。
+请通过 [Jetpack Compose 问题跟踪器](https://issuetracker.google.com/issues/new?component=610764&template=1424126)报告问题。
 
-To disable the `OptimizeNonSkippingGroups` flag, add the following to your Gradle configuration:
+要禁用 `OptimizeNonSkippingGroups` 标志，请在 Gradle 配置中添加以下内容：
 
 ```kotlin
 composeCompiler {
@@ -1305,93 +1310,87 @@ composeCompiler {
 }
 ```
 
-### Deprecated feature flags
+### 已弃用的功能标志 {id=deprecated-feature-flags}
 
-The `StrongSkipping` and `IntrinsicRemember` feature flags are now deprecated and will be removed in a future release. 
-If you encounter any issues that make you disable these feature flags, please report them to the [Jetpack Compose issue tracker](https://issuetracker.google.com/issues/new?component=610764&template=1424126).
+`StrongSkipping` 和 `IntrinsicRemember` 功能标志现已弃用，将在未来版本中移除。
+如果你因遇到问题而不得不禁用这些功能标志，请通过 [Jetpack Compose 问题跟踪器](https://issuetracker.google.com/issues/new?component=610764&template=1424126)报告。
 
-## Breaking changes and deprecations
+## 破坏性变更和弃用项 {id=breaking-changes-and-deprecations}
 
-This section highlights important breaking changes and deprecations worth noting. See our [Compatibility guide](compatibility-guide-22.md)
-for a complete overview of all breaking changes and deprecations in this release.
+本节介绍值得关注的破坏性变更和弃用项。请参阅[兼容性指南](compatibility-guide-22.md)，
+了解本次发布中所有破坏性变更和弃用项的完整情况。
 
-* Starting with Kotlin 2.2.0, the compiler [no longer supports `-language-version=1.6` or `-language-version=1.7`](compatibility-guide-22.md#drop-support-in-language-version-for-1-6-and-1-7).
-  Language feature sets older than 1.8 aren't supported but the language itself remains fully backward compatible with Kotlin 1.0.
+* 从 Kotlin 2.2.0 开始，编译器[不再支持 `-language-version=1.6` 或 `-language-version=1.7`](compatibility-guide-22.md#drop-support-in-language-version-for-1-6-and-1-7)。
+  1.8 之前的语言特性集不再受支持，但语言本身仍完全向后兼容 Kotlin 1.0。
+* 已弃用对 Ant 构建系统的支持。Kotlin 对 Ant 的支持已长期
+  处于非活跃开发状态，且由于用户较少，未计划继续维护。
+  我们计划在 2.3.0 中移除 Ant 支持。
+* Kotlin 2.2.0 将 [Gradle 中 `kotlinOptions{}` 块的弃用级别提升为错误](compatibility-guide-22.md#deprecate-kotlinoptions-dsl)。
+  请改用 `compilerOptions{}` 块。有关更新构建脚本的指南，请参阅[从 `kotlinOptions{}` 迁移到 `compilerOptions{}`](gradle-compiler-options.md#migrate-from-kotlinoptions-to-compileroptions)。
+* Kotlin 脚本仍是 Kotlin 生态系统的重要组成部分，不过，为了改善使用体验，我们正将工作重点放在
+  自定义脚本、`gradle.kts` 和 `main.kts` 脚本等特定场景上。
+  详情见更新后的[博客文章](https://blog.jetbrains.com/kotlin/2024/11/state-of-kotlin-scripting-2024/)。因此，Kotlin 2.2.0 弃用对以下功能的支持：
+  * REPL
+  * JSR-223：由于此 [JSR](https://jcp.org/en/jsr/detail?id=223) 已处于**已撤回**状态，JSR-223
+    实现仍可在语言版本 1.9 下使用，但未来不会迁移到 K2 编译器。
+  * `KotlinScriptMojo` Maven 插件：该插件的使用者较少。继续使用时，编译器会发出警告。
+* 在 Kotlin 2.2.0 中，[`setSource()`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-kotlin-compile-tool/set-source.html#) 函数在 [`KotlinCompileTool`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-kotlin-compile-tool/#) 中的行为已从追加源文件改为[替换已配置的源文件](compatibility-guide-22.md#correct-setsource-function-in-kotlincompiletool-to-replace-sources)。
+  如果想保留现有源文件并添加新的源文件，请使用 [`source()`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-kotlin-compile-tool/source.html#) 函数。
+* `BaseKapt` 的 [`annotationProcessorOptionProviders`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-base-kapt/annotation-processor-option-providers.html#) 类型已[从 `MutableList<Any>` 改为 `MutableList<CommandLineArgumentProvider>`](compatibility-guide-22.md#deprecate-basekapt-annotationprocessoroptionproviders-property)。如果代码将整个列表作为单个元素添加，请将 `add()` 函数替换为 `addAll()` 函数。
+* 旧版 Kotlin/JS 后端使用的死代码消除（DCE）工具弃用后，
+  Kotlin Gradle 插件现在已移除其余与 DCE 相关的 DSL：
+  * `org.jetbrains.kotlin.gradle.dsl.KotlinJsDce` 接口
+  * `org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBrowserDsl.dceTask(body: Action<KotlinJsDce>)` 函数
+  * `org.jetbrains.kotlin.gradle.dsl.KotlinJsDceCompilerToolOptions` 接口
+  * `org.jetbrains.kotlin.gradle.dsl.KotlinJsDceOptions` 接口
 
-* Support for the [](ant.md) build system is deprecated. Kotlin support for Ant hasn't been in active development for a 
-  long time, and there are no plans to maintain it further due to its relatively small user base.
-  
-  We plan to remove Ant support in 2.3.0. However, Kotlin remains open to [contribution](contribute.md). If you're 
-  interested in becoming an external maintainer for Ant, leave a comment with the "jetbrains-team" visibility setting in [this YouTrack issue](https://youtrack.jetbrains.com/issue/KT-75875/).
+  当前的 [JS IR 编译器](js-ir-compiler.md)内置 DCE 支持，可以使用 [`@JsExport`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/-js-export/) 注解指定执行 DCE 时要保留的 Kotlin 函数和类。
 
-* Kotlin 2.2.0 raises the deprecation level of the [`kotlinOptions{}` block in Gradle to error](compatibility-guide-22.md#deprecate-kotlinoptions-dsl). 
-  Use the `compilerOptions{}` block instead. For guidance on updating your build scripts, see [Migrate from `kotlinOptions{}` to `compilerOptions{}`](gradle-compiler-options.md#migrate-from-kotlinoptions-to-compileroptions).
-* Kotlin scripting remains an important part of Kotlin's ecosystem, but we're focusing on specific use cases such as 
-  custom scripting, as well as `gradle.kts` and `main.kts` scripts, to provide a better experience. 
-  To learn more, see our updated [blog post](https://blog.jetbrains.com/kotlin/2024/11/state-of-kotlin-scripting-2024/). As a result, Kotlin 2.2.0 deprecates support for:
-  
-  * REPL: To continue to use REPL via `kotlinc`, opt in with the `-Xrepl` compiler option.
-  * JSR-223: Since this [JSR](https://jcp.org/en/jsr/detail?id=223) is in the **Withdrawn** state, the JSR-223 
-    implementation continues to work with language version 1.9 but won't be migrated to use the K2 compiler in the future.
-  * The `KotlinScriptMojo` Maven plugin: We didn't see enough traction with this plugin. You will see compiler warnings if you continue to use it.
-* 
-* In Kotlin 2.2.0, the [`setSource()`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-kotlin-compile-tool/set-source.html#) function in [`KotlinCompileTool`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-kotlin-compile-tool/#) now [replaces configured sources instead of adding to them](compatibility-guide-22.md#correct-setsource-function-in-kotlincompiletool-to-replace-sources).
-  If you want to add sources without replacing existing ones, use the [`source()`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-kotlin-compile-tool/source.html#) function.
-* The type of [`annotationProcessorOptionProviders`](https://kotlinlang.org/api/kotlin-gradle-plugin/kotlin-gradle-plugin-api/org.jetbrains.kotlin.gradle.tasks/-base-kapt/annotation-processor-option-providers.html#) in `BaseKapt` has been [changed from `MutableList<Any>` to `MutableList<CommandLineArgumentProvider>`](compatibility-guide-22.md#deprecate-basekapt-annotationprocessoroptionproviders-property). If your code currently adds a list as a single element, use the `addAll()` function instead of the `add()` function.
-* Following the deprecation of the dead code elimination (DCE) tool used in the legacy Kotlin/JS backend, 
-  the remaining DSLs related to DCE are now removed from the Kotlin Gradle plugin:
-  * The `org.jetbrains.kotlin.gradle.dsl.KotlinJsDce` interface
-  * The `org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBrowserDsl.dceTask(body: Action<KotlinJsDce>)` function
-  * The `org.jetbrains.kotlin.gradle.dsl.KotlinJsDceCompilerToolOptions` interface
-  * The `org.jetbrains.kotlin.gradle.dsl.KotlinJsDceOptions` interface
+* 已弃用的 `kotlin-android-extensions` 插件在 [Kotlin 2.2.0 中已移除](compatibility-guide-22.md#deprecate-kotlin-android-extensions-plugin)。
+  请改用 `kotlin-parcelize` 插件生成 `Parcelable` 实现，使用 Android Jetpack 的[视图绑定](https://developer.android.com/topic/libraries/view-binding)替代合成视图。
+* 实验性 `kotlinArtifacts` API 在 [Kotlin 2.2.0 中已弃用](compatibility-guide-22.md#deprecate-kotlinartifacts-api)。
+  请使用 Kotlin Gradle 插件现有的 DSL [构建最终原生二进制文件](https://kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html)。如果这些功能无法满足迁移需求，请在[此 YouTrack 问题](https://youtrack.jetbrains.com/issue/KT-74953)下留言。
+* 自 Kotlin 1.9.0 起已弃用的 `KotlinCompilation.source` 现已[从 Kotlin Gradle 插件中移除](compatibility-guide-22.md#deprecate-kotlincompilation-source-api)。
+* 实验性公共化模式的参数在 [Kotlin 2.2.0 中已弃用](compatibility-guide-22.md#deprecate-commonization-parameters)。
+  请清除公共化缓存，删除无效的编译构件。
+* 已弃用的 `konanVersion` 属性现已[从 `CInteropProcess` 任务中移除](compatibility-guide-22.md#deprecate-konanversion-in-cinteropprocess)。
+  请改用 `CInteropProcess.kotlinNativeVersion`。
+* 使用已弃用的 `destinationDir` 属性现在会[导致错误](compatibility-guide-22.md#deprecate-destinationdir-in-cinteropprocess)。
+  请改用 `CInteropProcess.destinationDirectory.set()`。
 
-  The current [JS IR compiler](js-ir-compiler.md) supports DCE out of the box, and the [`@JsExport`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.js/-js-export/) annotation allows specifying which Kotlin functions and classes to retain during DCE.
+## 文档更新 {id=documentation-updates}
 
-* The deprecated `kotlin-android-extensions` plugin is [removed in Kotlin 2.2.0](compatibility-guide-22.md#deprecate-kotlin-android-extensions-plugin). 
-  Use the `kotlin-parcelize` plugin for the `Parcelable` implementation generator and the Android Jetpack's [view bindings](https://developer.android.com/topic/libraries/view-binding) for synthetic views instead.
-* Experimental `kotlinArtifacts` API is [deprecated in Kotlin 2.2.0](compatibility-guide-22.md#deprecate-kotlinartifacts-api). 
-  Use the current DSL available in the Kotlin Gradle plugin to [build final native binaries](https://kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html). If it's not sufficient for migration, leave a comment in [this YouTrack issue](https://youtrack.jetbrains.com/issue/KT-74953).
-* `KotlinCompilation.source`, deprecated in Kotlin 1.9.0, is now [removed from the Kotlin Gradle plugin](compatibility-guide-22.md#deprecate-kotlincompilation-source-api).
-* The parameters for experimental commonization modes are [deprecated in Kotlin 2.2.0](compatibility-guide-22.md#deprecate-commonization-parameters). 
-  Clear the commonization cache to delete invalid compilation artifacts.
-* The deprecated `konanVersion` property is now [removed from the `CInteropProcess` task](compatibility-guide-22.md#deprecate-konanversion-in-cinteropprocess). 
-  Use `CInteropProcess.kotlinNativeVersion` instead.
-* Usage of the deprecated `destinationDir` property will now [lead to an error](compatibility-guide-22.md#deprecate-destinationdir-in-cinteropprocess). 
-  Use `CInteropProcess.destinationDirectory.set()` instead.
+本次发布带来了多项重要的文档变更，包括将 Kotlin 多平台文档迁移到 [KMP 门户](https://kotlinlang.org/docs/multiplatform/get-started.html)。
 
-## Documentation updates
+此外，我们创建了新页面和教程，并改版了现有内容。
 
-This release brings notable documentation changes, including the migration of Kotlin Multiplatform documentation to the [KMP portal](https://kotlinlang.org/docs/multiplatform/get-started.html). 
+### 新增和改版的教程 {id=new-and-revamped-tutorials}
 
-Additionally, we created new pages and tutorials, and revamped existing ones. 
+* [Kotlin 进阶之旅](kotlin-tour-welcome.md)带你进一步学习 Kotlin，了解何时使用扩展函数、接口、类等。
+* [构建使用 Spring AI 的 Kotlin 应用](spring-ai-guide.md)介绍了如何创建使用 OpenAI 和向量数据库回答问题的 Kotlin 应用。
+* [](jvm-create-project-with-spring-boot.md) 介绍了如何使用 IntelliJ IDEA 的 **New Project** 向导创建基于 Gradle 的 Spring Boot 项目。
+* [Kotlin 与 C 映射教程系列](mapping-primitive-data-types-from-c.md)介绍了 Kotlin 和 C 中各种类型与语言结构之间的映射。
+* [使用 C 互操作和 libcurl 创建应用](native-app-with-c-and-libcurl.md)介绍了如何借助 libcurl C 库创建可原生运行的简单 HTTP 客户端。
+* [创建 Kotlin 多平台库](https://kotlinlang.org/docs/multiplatform/create-kotlin-multiplatform-library.html)介绍了如何使用 IntelliJ IDEA 创建并发布多平台库。
+* [使用 Ktor 和 Kotlin 多平台构建全栈应用](https://ktor.io/docs/full-stack-development-with-kotlin-multiplatform.html)教程现在改用 IntelliJ IDEA 取代 Fleet，并使用 Material 3 和最新版本的 Ktor 与 Kotlin。
+* [管理 Compose 多平台应用的本地资源环境](https://kotlinlang.org/docs/multiplatform/compose-resource-environment.html)介绍了如何管理应用内主题、语言等资源环境。
 
-### New and revamped tutorials
+### 新增和改版的页面 {id=new-and-revamped-pages}
 
-* [Kotlin intermediate tour](kotlin-tour-welcome.md) – Take your understanding of Kotlin to the next level. Learn when to use extension functions, interfaces, classes, and more.
-* [Build a Kotlin app that uses Spring AI](spring-ai-guide.md) – Learn how to create a Kotlin app that answers questions using OpenAI and a vector database.
-* [](jvm-create-project-with-spring-boot.md) – Learn how to create a Spring Boot project with Gradle using IntelliJ IDEA's **New Project** wizard.
-* [Mapping Kotlin and C tutorial series](mapping-primitive-data-types-from-c.md) – Learn how different types and constructs are mapped between Kotlin and C.
-* [Create an app using C interop and libcurl](native-app-with-c-and-libcurl.md) – Create a simple HTTP client that can run natively using the libcurl C library.
-* [Create your Kotlin Multiplatform library](https://kotlinlang.org/docs/multiplatform/create-kotlin-multiplatform-library.html) – Learn how to create and publish a multiplatform library using IntelliJ IDEA.
-* [Build a full-stack application with Ktor and Kotlin Multiplatform](https://ktor.io/docs/full-stack-development-with-kotlin-multiplatform.html) – This tutorial now uses IntelliJ IDEA instead of Fleet, along with Material 3 and the latest versions of Ktor and Kotlin.
-* [Manage local resource environment in your Compose Multiplatform app](https://kotlinlang.org/docs/multiplatform/compose-resource-environment.html) – Learn how to manage the application's resource environment, like in-app theme and language.
+* [Kotlin 与 AI 概览](kotlin-ai-apps-development-overview.md)介绍了使用 Kotlin 开发 AI 应用的能力。
+* [Dokka 迁移指南](https://kotlinlang.org/docs/dokka-migration.html)介绍了如何迁移到 Dokka Gradle 插件 v2。
+* [](metadata-jvm.md) 介绍了如何读取、修改和生成面向 JVM 编译的 Kotlin 类的元数据。
+* [CocoaPods 集成](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html)通过教程和示例项目介绍了如何设置环境、添加 Pod 依赖项，或将 Kotlin 项目用作 CocoaPod 依赖项。
+* 为支持 Compose 多平台 iOS 稳定版而新增的页面包括：
+    * [导航](https://kotlinlang.org/docs/multiplatform/compose-navigation.html)，尤其是[深层链接](https://kotlinlang.org/docs/multiplatform/compose-navigation-deep-links.html)。
+    * [在 Compose 中实现布局](https://kotlinlang.org/docs/multiplatform/compose-layout.html)。
+    * [字符串本地化](https://kotlinlang.org/docs/multiplatform/compose-localize-strings.html)及其他国际化页面，例如对从右到左（RTL）语言的支持。
+* [Compose 热重载](https://kotlinlang.org/docs/multiplatform/compose-hot-reload.html)介绍了如何在桌面目标中使用 Compose 热重载，以及如何将其添加到现有项目。
+* [Exposed 迁移](https://www.jetbrains.com/help/exposed/migrations.html)介绍了 Exposed 为管理数据库架构变更提供的工具。
 
-### New and revamped pages
+## 如何更新到 Kotlin 2.2.0 {id=how-to-update-to-kotlin-220}
 
-* [Kotlin for AI overview](kotlin-ai-apps-development-overview.md) – Discover Kotlin's capabilities for building AI-powered applications.
-* [Dokka migration guide](https://kotlinlang.org/docs/dokka-migration.html) – Learn how to migrate to v2 of the Dokka Gradle plugin.
-* [](metadata-jvm.md) – Explore guidance on reading, modifying, and generating metadata for Kotlin classes compiled for the JVM.
-* [CocoaPods integration](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html) – Learn how to set up the environment, add Pod dependencies, or use a Kotlin project as a CocoaPod dependency through tutorials and sample projects.
-* New pages for Compose Multiplatform to support the iOS stable release:
-    * [Navigation](https://kotlinlang.org/docs/multiplatform/compose-navigation.html) and [Deep linking](https://kotlinlang.org/docs/multiplatform/compose-navigation-deep-links.html) in particular.
-    * [Implementing layouts in Compose](https://kotlinlang.org/docs/multiplatform/compose-layout.html).
-    * [Localizing strings](https://kotlinlang.org/docs/multiplatform/compose-localize-strings.html) and other i18n pages like support for RTL languages.
-* [Compose Hot Reload](https://kotlinlang.org/docs/multiplatform/compose-hot-reload.html) – Learn how to use Compose Hot Reload with your desktop targets and how to add it to an existing project.
-* [Exposed migrations](https://www.jetbrains.com/help/exposed/migrations.html) – Learn about the tools Exposed provides for managing database schema changes.
+IntelliJ IDEA 和 Android Studio 均内置了 Kotlin 插件。
 
-## How to update to Kotlin 2.2.0
-
-The Kotlin plugin is distributed as a bundled plugin in IntelliJ IDEA and Android Studio.
-
-To update to the new Kotlin version, [change the Kotlin version](releases.md#update-to-a-new-kotlin-version)
-to 2.2.0 in your build scripts.
+要更新到新版 Kotlin，请在构建脚本中[将 Kotlin 版本](releases.md#update-to-a-new-kotlin-version)
+改为 2.2.0。

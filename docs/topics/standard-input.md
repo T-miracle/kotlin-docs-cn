@@ -1,17 +1,14 @@
-[//]: # (title: 标准输入(Standard input))
+[//]: # (title: 在 Kotlin/JVM 中读取标准输入)
 
-> Java 的 Scanner 是一个较慢的工具。仅在需要其提供的特定功能时才有必要使用它。  
-> 否则，通常更推荐使用 Kotlin 的 `readln()` 方法来[读取标准输入](basic-syntax.md#read-from-the-standard-input)。
+> Java 的 `Scanner` 读取数据相对较慢。如果不需要它提供的分词或格式解析等功能，通常建议使用 Kotlin 的 `readln()` 函数[读取标准输入](basic-syntax.md#read-from-the-standard-input)。
 >
 {style="note"}
 
-要读取标准输入，Java 提供了 `Scanner` 类。Kotlin 提供了两种主要方式来读取标准输入：  
-与 Java 类似的 `Scanner` 类，以及 `readln()` 方法。
+在 Java 中，可以使用 `Scanner` 类读取标准输入。在 Kotlin/JVM 中，既可以继续使用 Java 的 `Scanner`，也可以使用 Kotlin 标准库提供的 `readln()` 函数。
 
 ## 使用 Java Scanner 读取标准输入 {id=read-from-the-standard-input-with-java-scanner}
 
-在 Java 中，标准输入通常通过 `System.in` 对象访问。您需要导入 `Scanner` 类，
-创建一个对象，并使用 `.nextLine()` 和 `.nextInt()` 等方法来读取不同的数据类型：
+Java 通常通过 `System.in` 访问标准输入。导入 `Scanner` 类并创建实例后，就可以用 `nextLine()` 读取一行文本，用 `nextInt()` 读取整数。
 
 ```java
 // Java 实现
@@ -40,11 +37,9 @@ public class Main {
 
 ### 在 Kotlin 中使用 Java Scanner {id=use-java-scanner-in-kotlin}
 
-由于 Kotlin 与 Java 库的互操作性，您可以直接在 Kotlin 代码中访问 Java Scanner。
+借助 Kotlin 与 Java 的互操作能力，你可以在 Kotlin/JVM 代码中直接使用 Java 的 `Scanner`。
 
-要在 Kotlin 中使用 Java Scanner，您需要导入 `Scanner` 类，并通过传递 `System.in` 对象来初始化它，该对象表示标准输入流并决定如何读取数据。  
-您可以使用[可用的读取方法](https://docs.oracle.com/javase/8/docs/api/java/util/Scanner.html)来读取不同于字符串的值，
-例如 `.nextLine()`、`.next()` 和 `.nextInt()`：
+导入 `Scanner` 类，将标准输入流 `System.in` 传给它的构造函数。然后根据需要选择[读取方法](https://docs.oracle.com/javase/8/docs/api/java/util/Scanner.html)。例如，`nextLine()` 读取当前行剩余的文本，`next()` 读取下一个标记，`nextInt()` 将下一个标记解析为整数。
 
 ```kotlin
 // 导入 Java Scanner
@@ -71,22 +66,21 @@ fun main() {
 }
 ```
 
-使用 Java Scanner 读取输入时，其他有用的方法包括 `.hasNext()`、`.useDelimiter()` 和 `.close()`：
+下面几个方法在使用 `Scanner` 时也很有用。
 
-* `.hasNext()` 方法检查输入中是否还有数据可用。如果输入中还有剩余元素可迭代，则返回布尔值 `true`，如果没有更多元素，则返回 `false`。
+* `hasNext()` 检查是否还有下一个标记。有则返回 `true`，否则返回 `false`。等待输入时，这个方法可能会阻塞。
 
-* `.useDelimiter()` 方法设置读取输入元素的分隔符。默认情况下，分隔符是空白字符，但您可以指定其他字符。例如，`.useDelimiter(",")` 将按逗号分隔输入元素。
+* `useDelimiter()` 设置用于分隔标记的模式。默认情况下，`Scanner` 按空白字符分隔输入。调用 `useDelimiter(",")` 后，会改用逗号分隔。
 
-* `.close()` 方法关闭与 Scanner 关联的输入流，防止 Scanner 继续用于读取输入。
+* `close()` 关闭 `Scanner`。如果底层输入源支持关闭，它也会一并关闭。
 
-> 使用完 Java Scanner 后，务必调用 `.close()` 方法。关闭 Java Scanner 会释放其占用的资源，确保程序行为的正确性。
+> 使用完 `Scanner` 后应释放资源。注意，关闭用 `System.in` 创建的 `Scanner` 也会关闭标准输入流。如果程序后续还需要读取标准输入，请等到读取全部完成后再关闭。
 >
 {style="note"}
 
-## 使用 readln() 读取标准输入 {id=read-from-the-standard-input-with-readln}
+## 使用 `readln()` 读取标准输入 {id=read-from-the-standard-input-with-readln}
 
-在 Kotlin 中，除了 Java Scanner 之外，还有 `readln()` 方法。它是读取输入的最简单方式。
-该方法从标准输入读取一行文本，并将其作为字符串返回：
+在 Kotlin 中，按行读取标准输入最简单的方式是调用 `readln()`。它读取一行文本，返回不含行尾换行符的字符串。
 
 ```kotlin
 // 读取一个字符串。例如：Charlotte
@@ -99,4 +93,4 @@ println("Hello, $name! You are $age years old.")
 // 打印：Hello, Charlotte! You are 43 years old.
 ```
 
-欲了解更多信息，请参阅 [读取标准输入](read-standard-input.md)。
+详见[读取标准输入](read-standard-input.md)。

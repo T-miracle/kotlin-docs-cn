@@ -1,18 +1,9 @@
-[//]: # (title: 函数)
+[//]: # (title: 初级：函数)
 
 <no-index/>
 
-<tldr>
-    <p><img src="icon-1-done.svg" width="20" alt="第一步" /> <a href="kotlin-tour-hello-world.md">Hello world</a><br />
-        <img src="icon-2-done.svg" width="20" alt="第二步" /> <a href="kotlin-tour-basic-types.md">基本类型</a><br />
-        <img src="icon-3-done.svg" width="20" alt="第三步" /> <a href="kotlin-tour-collections.md">集合</a><br />
-        <img src="icon-4-done.svg" width="20" alt="第四步" /> <a href="kotlin-tour-control-flow.md">控制流程</a><br />
-        <img src="icon-5.svg" width="20" alt="第五步" /> <strong>函数</strong><br />
-        <img src="icon-6-todo.svg" width="20" alt="第六步" /> <a href="kotlin-tour-classes.md">类</a><br />
-        <img src="icon-7-todo.svg" width="20" alt="最后一步" /> <a href="kotlin-tour-null-safety.md">空值安全</a></p>
-</tldr>
 
-你可以使用 `fun` 关键字在 Kotlin 中声明你自己的函数 。
+在 Kotlin 中，你可以用 `fun` 关键字声明自己的函数。
 
 ```kotlin
 fun hello() {
@@ -24,24 +15,23 @@ fun main() {
     // Hello, world!
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-function-demo"}
+{kotlin-runnable="true" id="kotlin-tour-function-demo"}
 
-在 Kotlin 中：
+声明函数时，请注意以下几点：
 
-* 函数 参数写在圆括号 `()` 内。
-* 每个参数必须有一个类型，并且多个参数之间必须用逗号 `,` 分隔。
-* 返回类型写在函数的圆括号 `()` 之后，用冒号 `:` 分隔。
-* 函数的主体写在 花括号 `{}` 内。
-* `return` 关键字用于从函数中退出或返回某些内容。
+* 将函数参数写在圆括号 `()` 中。
+* 为每个参数指定类型，多个参数之间用逗号 `,` 分隔。
+* 返回类型写在参数列表后面，用冒号 `:` 分隔。
+* 将函数体写在花括号 `{}` 中。
+* 使用 `return` 关键字退出函数，必要时还可以返回一个值。
 
-> 如果一个函数没有返回任何有用的东西，返回类型和 `return` 关键字可以省略。
-> 了解更多请参见 [无返回值函数](#functions-without-return)。
+> 如果函数不需要返回有用的结果，就可以省略返回类型和 `return` 关键字。详见[返回 `Unit` 的函数](#functions-without-return)。
 >
 {style="note"}
 
 在以下示例中：
 
-* `x` 和 `y` 是 函数 参数。
+* `x` 和 `y` 是函数的形参。
 * `x` 和 `y` 的类型是 `Int`。
 * 函数的返回类型是 `Int`。
 * 该函数在调用时返回 `x` 和 `y` 的和。
@@ -56,20 +46,17 @@ fun main() {
     // 3
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-simple-function"}
+{kotlin-runnable="true" id="kotlin-tour-simple-function"}
 
-> 我们在 [编码规范](coding-conventions.md#function-names) 中建议你以小写字母开头命名函数，并使用不带下划线的驼峰命名法。
+> 按照[编码规范](coding-conventions.md#function-names)的建议，函数名应使用以小写字母开头的驼峰命名法，单词之间不加下划线。
 > 
 {style="note"}
 
-## 具名参数 {id=named-arguments}
+## 具名实参 {id=named-arguments}
 
-一般为了代码的简洁，你在调用函数时，并不用包含参数名称。
-然而有时，包含参数名称确实会使你的代码更有可读性。这被称为使用 **具名参数**。
-如果你确实包含了参数名称，那么你可以按任意顺序编写参数。
+调用函数时，通常会省略参数名以保持代码简洁。为了让代码更易读，也可以在传入值时明确写出参数名，这样传入的值称为**具名实参**。如果为所有实参指定名称，就可以按任意顺序传入它们。
 
-> 在以下示例中，使用了 [字符串模板](strings.md#string-templates) (`$`)
-> 来访问参数值，将它们转换为 `String` 类型，然后将它们连接成一个字符串进行打印。
+> 下面的示例使用[字符串模板](strings.md#string-templates)（`$`）读取参数值，将它们转换为 `String`，拼接成一个字符串后输出。
 > 
 {style="tip"}
 
@@ -84,12 +71,11 @@ fun main() {
     // [Log] Hello
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-named-arguments-function"}
+{kotlin-runnable="true" id="kotlin-tour-named-arguments-function"}
 
 ## 默认参数值 {id=default-parameter-values}
 
-你可以为你的函数参数定义默认值。任何具有默认值的参数在调用你的函数时都可以省略。
-要声明默认值，可以在类型后使用赋值运算符 `=`：
+可以为函数的形参指定默认值。这样，调用函数时就可以省略对应的实参。要指定默认值，请在参数类型后加上赋值运算符 `=` 和默认值：
 
 ```kotlin
 fun printMessageWithPrefix(message: String, prefix: String = "Info") {
@@ -109,18 +95,15 @@ fun main() {
     // [Log] Hello
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-default-param-function"}
+{kotlin-runnable="true" id="kotlin-tour-default-param-function"}
 
-> 你可以跳过带有默认值的特定参数，而不是省略所有参数。
-> 然而，在跳过第一个参数之后，你必须为所有后续参数命名。
+> 你可以只省略部分带默认值的参数。但从第一个省略的参数开始，后续传入的普通实参都需要指定名称。
 >
 {style="note"}
 
-## 没有返回值的函数 {id=functions-without-return}
+## 返回 `Unit` 的函数 {id=functions-without-return}
 
-如果你的函数没有返回有用的值，那么它的返回类型就是 `Unit`。
-`Unit` 是一个只有一个值的类型 —— `Unit`。你不需要在函数体中显式声明返回 `Unit`。
-这意味着你不需要使用 `return` 关键字或声明返回类型：
+如果函数无需返回有用的结果，它的返回类型就是 `Unit`。这个类型只有一个值，也叫 `Unit`。对于这样的函数，可以省略返回类型，也不必用 `return` 显式返回 `Unit`：
 
 ```kotlin
 fun printMessage(message: String) {
@@ -133,7 +116,7 @@ fun main() {
     // Hello
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-unit-function"}
+{kotlin-runnable="true" id="kotlin-tour-unit-function"}
 
 ## 单表达式函数 {id=single-expression-functions}
 
@@ -149,10 +132,9 @@ fun main() {
     // 3
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-simple-function-before"}
+{kotlin-runnable="true" id="kotlin-tour-simple-function-before"}
 
-你可以去掉花括号 `{}`，并使用赋值操作符 `=` 来声明函数体。
-当使用赋值操作符 `=` 时，Kotlin 会使用类型推断，因此你也可以省略返回类型。这样 `sum()` 函数就变成了一行：
+如果函数体只有一个表达式，就可以去掉花括号 `{}`，把表达式写在 `=` 后面。此时 Kotlin 能推断出返回类型，因此可以省略返回类型声明。这样，`sum()` 函数就只需要一行代码：
 
 ```kotlin
 fun sum(x: Int, y: Int) = x + y
@@ -162,9 +144,9 @@ fun main() {
     // 3
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-simple-function-after"}
+{kotlin-runnable="true" id="kotlin-tour-simple-function-after"}
 
-但是，如果你希望其他开发者能快速理解你的代码，即使使用赋值操作符 `=`，明确定义返回类型也是一个好主意。
+即使使用 `=` 定义函数体，显式指定返回类型有时也能帮助其他开发者更快地理解代码。
 
 > 如果使用 `{}` 花括号来声明函数体，则必须声明返回类型，除非返回类型是 `Unit`。
 > 
@@ -172,8 +154,7 @@ fun main() {
 
 ## 函数中的提前返回 {id=early-returns-in-functions}
 
-要停止函数中代码的进一步处理，可以使用 `return` 关键字。
-以下示例使用 `if` 来在条件表达式为真时提前返回函数：
+使用 `return` 可以提前结束函数的执行。下面的示例在 `if` 条件成立时提前返回：
 
 ```kotlin
 // 已注册的用户名列表
@@ -207,15 +188,16 @@ fun main() {
     // 用户注册成功: new_user
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-function-early-return"}
+{kotlin-runnable="true" id="kotlin-tour-function-early-return"}
 
-## 函数练习 {id=functions-practice}
+## 函数练习 {id=practice-functions}
 
-### 练习 1 {collapsible="true" collapsible="true" id="functions-exercise-1"}
+<deflist appearance="clear" collapsible="true" numbered="true">
+<def title="计算圆的面积" id="functions-exercise-1">
 
-编写一个名为 `circleArea` 的函数，该函数以整数格式的圆半径作为参数，并输出该圆的面积。
+编写一个名为 `circleArea` 的函数，接收一个整数作为圆的半径，返回圆的面积。
 
-> 在这个练习中，你需要导入一个包，以便通过 `PI` 访问 <math>π</math> 的值。
+> 在这个练习中，需要导入常量 `PI` 来获取 <math>π</math> 的值。
 > 关于导入包的更多信息，请参见 [包和导入](packages.md)。
 >
 {style="tip"}
@@ -226,7 +208,6 @@ fun main() {
     </def>
 </deflist>
 
-|---|---|
 ```kotlin
 import kotlin.math.PI
 
@@ -235,9 +216,8 @@ fun main() {
     println(circleArea(2))
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-functions-exercise-1"}
+{validate="false" kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/CircleAreaTest.kt" id="kotlin-tour-functions-exercise-1"}
 
-|---|---|
 ```kotlin
 import kotlin.math.PI
 
@@ -249,25 +229,26 @@ fun main() {
     println(circleArea(2)) // 12.566370614359172
 }
 ```
-{collapsible="true" collapsible="true" collapsed-title="示例解答" id="kotlin-tour-functions-solution-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/CircleAreaTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-functions-solution-1"}
 
-### 练习 2 {collapsible="true" collapsible="true" id="functions-exercise-2"}
+</def>
+<def title="将函数改写为单表达式函数" id="functions-exercise-2">
 
 将前一个练习中的 `circleArea` 函数重写为单表达式函数。
 
-|---|---|
 ```kotlin
 import kotlin.math.PI
 
+//sampleStart
 // 在这里写下你的代码
+//sampleEnd
 
 fun main() {
     println(circleArea(2))
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-functions-exercise-2"}
+{validate="false" kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/CircleAreaTest.kt" folded-button="false" id="kotlin-tour-functions-exercise-2"}
 
-|---|---|
 ```kotlin
 import kotlin.math.PI
 
@@ -277,20 +258,20 @@ fun main() {
     println(circleArea(2)) // 12.566370614359172
 }
 ```
-{collapsible="true" collapsible="true" collapsed-title="示例解答" id="kotlin-tour-functions-solution-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/CircleAreaTest.kt" folded-button="false" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-functions-solution-2"}
 
-### 练习 3 {collapsible="true" collapsible="true" id="functions-exercise-3"}
+</def>
+<def title="用参数默认值和具名实参重构函数" id="functions-exercise-3">
 
-你有一个函数，它将以小时、分钟和秒表示的时间间隔转换为秒。
-在大多数情况下，你只需要传递一个或两个函数参数，而其余参数默认为 0。
-通过使用默认参数值和具名参数来改进函数和调用代码，以使代码更易读。
+下面的函数将用小时、分钟和秒表示的时长转换为总秒数。大多数情况下，调用方只需提供一两个值，其余参数都可以默认为 0。请使用参数默认值和具名实参改写函数及其调用，让代码更易读。
 
-|---|---|
 ```kotlin
+// Refactor this function: give hours, minutes, and seconds default values of 0
 fun intervalInSeconds(hours: Int, minutes: Int, seconds: Int) =
     ((hours * 60) + minutes) * 60 + seconds
 
 fun main() {
+    // Simplify these calls with named arguments where possible
     println(intervalInSeconds(1, 20, 15))
     println(intervalInSeconds(0, 1, 25))
     println(intervalInSeconds(2, 0, 0))
@@ -298,9 +279,8 @@ fun main() {
     println(intervalInSeconds(1, 0, 1))
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-functions-exercise-3"}
+{validate="false" kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/IntervalInSecondsTest.kt" id="kotlin-tour-functions-exercise-3"}
 
-|---|---|
 ```kotlin
 fun intervalInSeconds(hours: Int = 0, minutes: Int = 0, seconds: Int = 0) =
     ((hours * 60) + minutes) * 60 + seconds
@@ -313,11 +293,14 @@ fun main() {
     println(intervalInSeconds(hours = 1, seconds = 1))
 }
 ```
-{collapsible="true" collapsible="true" collapsed-title="示例解答" id="kotlin-tour-functions-solution-3"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/IntervalInSecondsTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-functions-solution-3"}
+
+</def>
+</deflist>
 
 ## Lambda 表达式 {id=lambda-expressions}
 
-Kotlin 允许你通过使用 Lambda 表达式编写更简洁的函数代码。
+在 Kotlin 中，可以用 Lambda 表达式简洁地表示函数。
 
 例如，以下 `uppercaseString()` 函数：
 
@@ -330,7 +313,7 @@ fun main() {
     // HELLO
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-lambda-function-before"}
+{kotlin-runnable="true" id="kotlin-tour-lambda-function-before"}
 
 也可以写成 Lambda 表达式的形式：
 
@@ -341,10 +324,9 @@ fun main() {
     // HELLO
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-lambda-variable"}
+{kotlin-runnable="true" id="kotlin-tour-lambda-variable"}
 
-Lambda 表达式在初看时可能难以理解，所以我们来详细拆解一下。
-Lambda 表达式写在花括号 `{}` 中。
+我们来逐步分析这个例子。Lambda 表达式写在花括号 `{}` 中。
 
 在 Lambda 表达式中，你需要写：
 
@@ -355,12 +337,12 @@ Lambda 表达式写在花括号 `{}` 中。
 
 * `text` 是函数的参数。
 * `text` 的类型是 `String`。
-* 函数返回对 `text` 调用的 [`.uppercase()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/uppercase.html) 函数的结果。
-* 整个 Lambda 表达式被赋值给 `upperCaseString` 变量，使用赋值操作符 `=`。
-* Lambda 表达式通过将变量 `upperCaseString` 当作函数调用，并将字符串 `"hello"` 作为参数来调用。
+* 函数返回在 `text` 上调用 [`.uppercase()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/uppercase.html) 的结果。
+* 使用赋值运算符 `=` 将整个 Lambda 表达式赋给变量 `upperCaseString`。
+* 像调用函数一样调用 `upperCaseString`，传入字符串 `"hello"`，即可执行这个 Lambda 表达式。
 * `println()` 函数打印结果。
 
-> 如果你声明一个没有参数的 Lambda，则无需使用 `->`。例如：
+> 如果 Lambda 表达式没有参数，可以省略 `->`。例如：
 > ```kotlin
 > { println("Log message") }
 > ```
@@ -375,8 +357,7 @@ Lambda 表达式可以以多种方式使用。你可以：
 
 ### 传递给另一个函数 {id=pass-to-another-function}
 
-一个很好的例子是将 Lambda 表达式传递给函数，例如在集合上使用
-[`.filter()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/filter.html) 函数：
+在集合上调用 [`.filter()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/filter.html) 函数，就是将 Lambda 表达式传给其他函数的一个例子：
 
 ```kotlin
 fun main() {
@@ -395,19 +376,17 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-lambda-filter"}
+{kotlin-runnable="true" id="kotlin-tour-lambda-filter"}
 
-`.filter()` 函数 接受 一个 Lambda 表达式 作为 谓词，并 将其 应用于 列表 中的 每个 元素。该 函数 只会 保留 谓词 返回 `true` 的 元素：
+`.filter()` 函数将传入的 Lambda 表达式用作谓词，即返回布尔值的函数。它对列表中的每个元素应用该谓词，只保留结果为 `true` 的元素：
 
-* `{ x -> x > 0 }` 如果 元素 为 正数，则 返回 `true`。
-* `{ x -> x < 0 }` 如果 元素 为 负数，则 返回 `true`。
+* `{ x -> x > 0 }` 在元素为正数时返回 `true`。
+* `{ x -> x < 0 }` 在元素为负数时返回 `true`。
 
 这个示例演示了两种将 Lambda 表达式传递给函数的方式：
 
-* 对于正数，示例将 Lambda 表达式直接添加到 `.filter()` 函数中。
-* 对于负数，示例将 Lambda 表达式赋值给 `isNegative` 变量。
-然后，`isNegative` 变量作为函数参数传递给 `.filter()` 函数。
-在这种情况下，你需要在 Lambda 表达式中指定函数参数（`x`）的类型。
+* 筛选正数时，将 Lambda 表达式直接传给 `.filter()`。
+* 筛选负数时，先将 Lambda 表达式赋给变量 `isNegative`，再把这个变量传给 `.filter()`。在这个例子中，需要显式指定 Lambda 表达式的参数 `x` 的类型。
 
 > 如果 Lambda 表达式是唯一的函数参数，你可以省略函数的圆括号 `()`：
 > 
@@ -415,12 +394,11 @@ fun main() {
 > val positives = numbers.filter { x -> x > 0 }
 > ```
 > 
-> 这是一种 [尾随 Lambda](#trailing-lambdas) 的示例，详细讨论请参见本章末尾。
+> 这是[尾随 Lambda 表达式](#trailing-lambdas)的一个例子，本章末尾会详细介绍。
 >
 {style="note"}
 
-另一个好的例子是使用 [`.map()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/map.html)
-函数来转换集合中的项目：
+另一个常见的例子是用 [`.map()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/map.html) 函数转换集合中的元素：
 
 ```kotlin
 fun main() {
@@ -438,7 +416,7 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-lambda-map"}
+{kotlin-runnable="true" id="kotlin-tour-lambda-map"}
 
 `.map()` 函数接受 Lambda 表达式作为转换函数：
 
@@ -447,12 +425,9 @@ fun main() {
 
 ### 函数类型 {id=function-types}
 
-在你学习 从函数中返回 Lambda 表达式 之前，你首先需要理解什么是 **函数类型**。
+在学习如何从函数返回 Lambda 表达式之前，先来了解**函数类型**。
 
-你已经了解了基本类型，但函数本身也有一个类型。
-Kotlin 的类型推断可以从参数类型推断函数的类型。
-但是有时你可能需要显式指定函数类型。
-编译器需要函数类型，以便让函数知道这个内容是允许的还是不允许的。
+你已经了解了基本类型。函数本身也有类型。Kotlin 通常能根据参数类型和函数体推断出函数类型，但有时需要你显式指定。编译器依据函数类型检查调用时传入的参数和使用返回值的方式是否合法。
 
 函数类型的语法包括：
 
@@ -461,7 +436,7 @@ Kotlin 的类型推断可以从参数类型推断函数的类型。
 
 例如：`(String) -> String` 或 `(Int, Int) -> Int`。
 
-这是定义了 `upperCaseString()` 函数类型的 Lambda 表达式的样子：
+下面的示例显式声明了变量 `upperCaseString` 的函数类型，并将 Lambda 表达式赋给它：
 
 ```kotlin
 val upperCaseString: (String) -> String = { text -> text.uppercase() }
@@ -471,14 +446,13 @@ fun main() {
     // HELLO
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-lambda-function-type"}
+{kotlin-runnable="true" id="kotlin-tour-lambda-function-type"}
 
-如果你的 Lambda 表达式没有参数，那么圆括号 `()` 留空。例如：`() -> Unit`
+如果 Lambda 表达式没有参数，就在函数类型中保留空圆括号 `()`，例如 `() -> Unit`。
 
-> 你必须在 Lambda 表达式中或作为函数类型声明参数和返回类型。
-> 否则，编译器将无法知道你的 Lambda 表达式的类型。
+> 编译器需要足够的信息来确定 Lambda 表达式的类型。可以直接在 Lambda 表达式中标明参数类型，也可以为接收它的变量声明完整的函数类型。
 > 
-> 例如，以下代码将无法工作：
+> 例如，下面的代码无法通过编译：
 > 
 > `val upperCaseString = { str -> str.uppercase() }`
 >
@@ -486,11 +460,9 @@ fun main() {
 
 ### 从函数中返回 Lambda 表达式 {id=return-from-a-function}
 
-Lambda 表达式可以从函数中返回。
-为了让编译器理解返回的 Lambda 表达式的类型，你必须声明一个函数类型。
+函数也可以返回一个 Lambda 表达式。这时可以将函数的返回类型声明为相应的函数类型。
 
-在以下示例中，`toSeconds()` 函数的函数类型是 `(Int) -> Int`，因为它总是一个返回接受
-`Int` 类型参数并返回 `Int` 值的 Lambda 表达式。
+下面的 `toSeconds()` 函数返回一个 Lambda 表达式，它接收一个 `Int` 值并返回一个 `Int` 值。因此，`toSeconds()` 的**返回类型**是 `(Int) -> Int`。
 
 这个示例使用 `when` 表达式来确定在调用 `toSeconds()` 时返回哪个 Lambda 表达式：
 
@@ -510,11 +482,11 @@ fun main() {
     // Total time is 1680 secs
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-lambda-return-from-function"}
+{kotlin-runnable="true" id="kotlin-tour-lambda-return-from-function"}
 
 ### 单独调用 {id=invoke-separately}
 
-Lambda 表达式可以通过在花括号 `{}` 后添加圆括号 `()` 并在圆括号内包含任何参数来单独调用：
+在 Lambda 表达式的右花括号后加上圆括号 `()`，就可以直接调用它。如果需要传入实参，将它们写在圆括号中：
 
 ```kotlin
 fun main() {
@@ -524,13 +496,11 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-lambda-standalone"}
+{kotlin-runnable="true" id="kotlin-tour-lambda-standalone"}
 
 ### 尾随 Lambda 表达式 {id=trailing-lambdas}
 
-正如你已经看到的那样，如果 Lambda 表达式是唯一的函数参数，你可以省略函数的圆括号 `()`。
-如果 Lambda 表达式作为函数的最后一个参数传递，那么该表达式可以写在函数圆括号 `()` 之外。
-在这两种情况下，这种语法被称为 **尾随 Lambda 表达式**。
+如果函数的最后一个实参是 Lambda 表达式，就可以把它写在调用的圆括号 `()` 外。这称为**尾随 Lambda 表达式**。如果它还是唯一的实参，就可以连圆括号一起省略。
 
 例如，[`.fold()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.sequences/fold.html) 函数接受一个初始值和一个操作：
 
@@ -546,50 +516,50 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-trailing-lambda"}
+{kotlin-runnable="true" id="kotlin-tour-trailing-lambda"}
 
 有关 Lambda 表达式的更多信息，请参见 [Lambda 表达式和匿名函数](lambdas.md#lambda-expressions-and-anonymous-functions)。
 
-我们旅程的下一步是学习 Kotlin 中的 [类](kotlin-tour-classes.md)。
+接下来学习 Kotlin 中的[类](kotlin-tour-classes.md)。
 
-## Lambda 表达式练习
+## Lambda 表达式练习 {id=practice-lambda-expressions completion-point="true"}
 
-### 练习 1 {collapsible="true" collapsible="true" id="lambdas-exercise-1"}
+<deflist appearance="clear" collapsible="true" numbered="true">
+<def title="使用 Lambda 表达式构建 URL 列表" id="lambdas-exercise-1">
 
-你有一个 web 服务支持的动作列表，一个请求的公共前缀，以及一个特定资源的 ID。  
-要对 ID 为 5 的资源请求一个 `title` 动作，你需要创建以下 URL：`https://example.com/book-info/5/title`。  
-使用 lambda 表达式从动作列表中创建 URL 列表。
+已知一个 Web 服务支持的操作列表、请求的公共前缀和资源 ID。例如，要对 ID 为 5 的资源请求 `title` 操作，需要构造 URL `https://example.com/book-info/5/title`。请使用 Lambda 表达式将操作列表转换成 URL 列表。
 
-|---|---|
 ```kotlin
+fun buildUrls(actions: List<String>, prefix: String, id: Int): List<String> {
+    return TODO() // Write your code here
+}
+
 fun main() {
     val actions = listOf("title", "year", "author")
-    val prefix = "https://example.com/book-info"
-    val id = 5
-    val urls = // 在这里写下你的代码
+    val urls = buildUrls(actions, "https://example.com/book-info", 5)
     println(urls)
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-lambdas-exercise-1"}
+{validate="false" kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/LambdasExercise1Test.kt" id="kotlin-tour-lambdas-exercise-1"}
 
-|---|---|
 ```kotlin
+fun buildUrls(actions: List<String>, prefix: String, id: Int): List<String> {
+    return actions.map { action -> "$prefix/$id/$action" }
+}
+
 fun main() {
     val actions = listOf("title", "year", "author")
-    val prefix = "https://example.com/book-info"
-    val id = 5
-    val urls = actions.map { action -> "$prefix/$id/$action" }
+    val urls = buildUrls(actions, "https://example.com/book-info", 5)
     println(urls)
 }
 ```
-{collapsible="true" collapsible="true" collapsed-title="示例解答" id="kotlin-tour-lambdas-solution-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/LambdasExercise1Test.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-lambdas-solution-1"}
 
-### 练习 2 {collapsible="true" collapsible="true" id="lambdas-exercise-2"}
+</def>
+<def title="多次重复执行操作" id="lambdas-exercise-2">
 
-编写一个函数，该函数接收一个 `Int` 值和一个动作（一个类型为 `() -> Unit` 的函数），然后重复执行该动作指定的次数。
-然后使用这个函数打印 “Hello” 5 次。
+编写一个函数，接收一个 `Int` 值和一个操作（类型为 `() -> Unit` 的函数），按指定次数重复执行该操作。然后用这个函数输出 5 次“Hello”。
 
-|---|---|
 ```kotlin
 fun repeatN(n: Int, action: () -> Unit) {
     // 在这里写下你的代码
@@ -599,9 +569,8 @@ fun main() {
     // 在这里写下你的代码
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-lambdas-exercise-2"}
+{validate="false" kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/LambdasExercise2Test.kt" id="kotlin-tour-lambdas-exercise-2"}
 
-|---|---|
 ```kotlin
 fun repeatN(n: Int, action: () -> Unit) {
     for (i in 1..n) {
@@ -615,8 +584,18 @@ fun main() {
     }
 }
 ```
-{collapsible="true" collapsible="true" collapsed-title="示例解答" id="kotlin-tour-lambdas-solution-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/LambdasExercise2Test.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-lambdas-solution-2"}
 
-## 下一步 {id=next-step}
+</def>
+</deflist>
 
-[类](kotlin-tour-classes.md)
+<seealso></seealso>
+
+<list columns="2" id="tour-nav">
+  <li>
+    <a as="button" href="kotlin-tour-control-flow.md" mode="outline" icon="arrow-left" icon-position="left">上一步</a>
+  </li>
+  <li>
+    <a as="button" href="kotlin-tour-classes.md" mode="classic" icon="arrow-right" icon-position="right">下一步</a>
+  </li>
+</list>

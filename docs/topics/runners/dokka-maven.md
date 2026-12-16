@@ -1,18 +1,16 @@
-[//]: # (title: Maven)
+[//]: # (title: Dokka Maven 插件)
 
-To generate documentation for a Maven-based project, you can use the Maven plugin for Dokka.
+对于使用 Maven 构建的项目，可以用 Dokka Maven 插件生成文档。
 
-> Compared to the [Gradle plugin for Dokka](dokka-gradle.md), the Maven plugin has only basic features and
-> does not provide support for multi-module builds.
+> 与 [Dokka Gradle 插件](dokka-gradle.md)相比，Maven 插件仅提供基本功能，不支持多模块构建。
 > 
 {style="note"}
 
-You can play around with Dokka and see how it can be configured for a Maven project by visiting
-our [Maven example](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/examples/maven) project.
+你可以在 [Maven 示例项目](https://github.com/Kotlin/dokka/tree/%dokkaVersion%/examples/maven)中试用 Dokka，了解如何在 Maven 项目中配置它。
 
-## Apply Dokka
+## 应用 Dokka {id=apply-dokka}
 
-To apply Dokka, you need to add `dokka-maven-plugin` to the `plugins` section of your POM file:
+要应用 Dokka，请将 `dokka-maven-plugin` 添加到 POM 文件的 `plugins` 部分。
 
 ```xml
 <build>
@@ -34,29 +32,28 @@ To apply Dokka, you need to add `dokka-maven-plugin` to the `plugins` section of
 </build>
 ```
 
-## Generate documentation
+## 生成文档 {id=generate-documentation}
 
-The following goals are provided by the Maven plugin:
+Maven 插件提供以下目标。
 
-| **Goal**      | **Description**                                                                        |
+| **目标** | **说明** |
 |---------------|----------------------------------------------------------------------------------------|
-| `dokka:dokka` | Generates documentation with Dokka plugins applied. [HTML](dokka-html.md) format by default. |
+| `dokka:dokka` | 使用已应用的 Dokka 插件生成文档。默认为 [HTML](dokka-html.md) 格式。 |
 
-### Experimental
+### 实验性目标 {id=experimental}
 
-| **Goal**           | **Description**                                                                             |
+| **目标** | **说明** |
 |--------------------|---------------------------------------------------------------------------------------------|
-| `dokka:javadoc`    | Generates documentation in [Javadoc](dokka-javadoc.md) format.                                    |
-| `dokka:javadocJar` | Generates a `javadoc.jar` file that contains documentation in [Javadoc](dokka-javadoc.md) format. |
+| `dokka:javadoc` | 生成 [Javadoc](dokka-javadoc.md) 格式的文档。 |
+| `dokka:javadocJar` | 生成包含 [Javadoc](dokka-javadoc.md) 格式文档的 `javadoc.jar` 文件。 |
 
-### Other output formats
+### 其他输出格式 {id=other-output-formats}
 
-By default, the Maven plugin for Dokka builds documentation in [HTML](dokka-html.md) output format.
+Dokka Maven 插件默认生成 [HTML](dokka-html.md) 格式的文档。
 
-All other output formats are implemented as [Dokka plugins](dokka-plugins.md). In order to generate documentation in the 
-desired format, you have to add it as a Dokka plugin to the configuration.
+其他输出格式都通过 [Dokka 插件](dokka-plugins.md)实现。要生成指定格式的文档，请在配置中添加相应的 Dokka 插件。
 
-For example, to use the experimental [GFM](dokka-markdown.md#gfm) format, you have to add `gfm-plugin` artifact:
+例如，要使用实验性的 [GFM](https://github.com/Kotlin/dokka/tree/master/dokka-subprojects/plugin-gfm#readme) 格式，需要添加 `gfm-plugin` 构件。
 
 ```xml
 <plugin>
@@ -75,25 +72,19 @@ For example, to use the experimental [GFM](dokka-markdown.md#gfm) format, you ha
 </plugin>
 ```
 
-With this configuration, running the `dokka:dokka` goal produces documentation in GFM format.
+使用这项配置后，运行 `dokka:dokka` 目标即可生成 GFM 格式的文档。
 
-To learn more about Dokka plugins, see [Dokka plugins](dokka-plugins.md).
+详见 [Dokka 插件](dokka-plugins.md)。
 
-## Build javadoc.jar
+## 构建 `javadoc.jar` {id=build-javadocjar}
 
-If you want to publish your library to a repository, you may need to provide a `javadoc.jar` file that contains
-API reference documentation of your library.
+将库发布到制品仓库时，可能需要提供一个包含库的 API 参考文档的 `javadoc.jar` 文件。
 
-For example, if you want to publish to [Maven Central](https://central.sonatype.org/), you
-[must](https://central.sonatype.org/publish/requirements/) supply a `javadoc.jar` alongside your project. However,
-not all repositories have that rule.
+例如，将项目发布到 [Maven Central](https://central.sonatype.org/) 时，[必须](https://central.sonatype.org/publish/requirements/)随项目一起提供 `javadoc.jar`。其他仓库未必有这项要求。
 
-Unlike the [Gradle plugin for Dokka](dokka-gradle.md#build-javadoc-jar), the Maven plugin comes with a ready-to-use `dokka:javadocJar`
-goal. By default, it generates documentation in [Javadoc](dokka-javadoc.md) output format in the`target` folder.
+与 [Dokka Gradle 插件](dokka-gradle.md#build-javadoc-jar)不同，Maven 插件自带可直接使用的 `dokka:javadocJar` 目标。默认情况下，该目标在 `target` 目录中生成 [Javadoc](dokka-javadoc.md) 格式的文档包。
 
-If you are not satisfied with the built-in goal or want to customize the output (for example, you want to generate
-documentation in [HTML](dokka-html.md) format instead of Javadoc), similar behavior can be achieved by adding the
-Maven JAR plugin with the following configuration:
+如果内置目标无法满足需求，或你想自定义输出，例如改用 [HTML](dokka-html.md) 格式生成文档，可以添加 Maven JAR 插件并按如下方式配置。
 
 ```xml
 <plugin>
@@ -122,24 +113,21 @@ Maven JAR plugin with the following configuration:
 </plugin>
 ```
 
-The documentation and the `.jar` archive for it are then generated by running `dokka:dokka` and `jar:jar@dokka-jar` goals:
+依次运行 `dokka:dokka` 和 `jar:jar@dokka-jar` 目标，即可生成文档及其 `.jar` 归档文件。
 
 ```Bash
 mvn dokka:dokka jar:jar@dokka-jar
 ```
 
-> If you publish your library to Maven Central, you can use services like [javadoc.io](https://javadoc.io/) to
-> host your library's API documentation for free and without any setup. It takes documentation pages straight
-> from the `javadoc.jar`. It works well with the HTML format as demonstrated in
-> [this example](https://javadoc.io/doc/com.trib3/server/latest/index.html).
+> 如果你将库发布到 Maven Central，可以使用 [javadoc.io](https://javadoc.io/) 等服务免费托管库的 API 文档，无需额外配置。这些服务直接从 `javadoc.jar` 中读取文档页面。[这个示例](https://javadoc.io/doc/com.trib3/server/latest/index.html)展示了托管 HTML 格式文档的效果。
 >
 {style="tip"}
 
-## Configuration example
+## 配置示例 {id=configuration-example}
 
-Maven's plugin configuration block can be used to configure Dokka.
+可以通过 Maven 的插件配置块配置 Dokka。
 
-Here is an example of a basic configuration that only changes the output location of your documentation:
+下面是一个只修改文档输出位置的基本配置示例。
 
 ```xml
 <plugin>
@@ -152,14 +140,13 @@ Here is an example of a basic configuration that only changes the output locatio
 </plugin>
 ```
 
-## Configuration options
+## 配置选项 {id=configuration-options}
 
-Dokka has many configuration options to tailor your and your reader's experience.
+Dokka 提供了丰富的配置选项，方便你调整文档的生成方式和阅读体验。
 
-Below are some examples and detailed descriptions for each configuration section. You can also find an example
-with [all configuration options](#complete-configuration) applied at the bottom of the page.
+下面分别介绍各组配置选项及其用法。页末还有一个包含[全部配置选项](#complete-configuration)的示例。
 
-### General configuration
+### 常规配置 {id=general-configuration}
 
 ```xml
 <plugin>
@@ -188,6 +175,9 @@ with [all configuration options](#complete-configuration) applied at the bottom 
             <file>/path/to/dir</file>
             <file>/path/to/file</file>
         </suppressedFiles>
+        <suppressAnnotatedWith>
+            <annotation>com.example.SuppressMe</annotation>
+        </suppressAnnotatedWith>
         <jdkVersion>8</jdkVersion>
         <languageVersion>1.7</languageVersion>
         <apiVersion>1.7</apiVersion>
@@ -216,187 +206,165 @@ with [all configuration options](#complete-configuration) applied at the bottom 
 
 <deflist collapsible="true">
     <def title="skip">
-        <p>Whether to skip documentation generation.</p>
-        <p>Default: <code>false</code></p>
+        <p>是否跳过文档生成。</p>
+        <p>默认值为 <code>false</code></p>
     </def>
     <def title="moduleName">
-        <p>The display name used to refer to the project/module. It's used for the table of contents, navigation, logging, etc.</p>
-        <p>Default: <code>{project.artifactId}</code></p>
+        <p>项目或模块的显示名称，用于目录、导航和日志等位置。</p>
+        <p>默认值为 <code>{project.artifactId}</code></p>
     </def>
     <def title="outputDir">
-        <p>The directory to where documentation is generated, regardless of format.</p>
-        <p>Default: <code>{project.basedir}/target/dokka</code></p>
+        <p>文档输出目录，适用于所有格式。</p>
+        <p>默认值为 <code>{project.basedir}/target/dokka</code></p>
     </def>
     <def title="failOnWarning">
         <p>
-            Whether to fail documentation generation if Dokka has emitted a warning or an error. The process waits until 
-            all errors and warnings have been emitted first.
+            Dokka 发出警告或错误时，是否将文档生成任务标记为失败。任务会先输出所有错误和警告再结束。
         </p>
-        <p>This setting works well with <code>reportUndocumented</code>.</p>
-        <p>Default: <code>false</code></p>
+        <p>此选项适合与 <code>reportUndocumented</code> 配合使用。</p>
+        <p>默认值为 <code>false</code></p>
     </def>
     <def title="suppressObviousFunctions">
-        <p>Whether to suppress obvious functions.</p>
+        <p>是否省略用途显而易见的函数。</p>
         <p>
-            A function is considered to be obvious if it is:</p>
+            满足以下任一条件的函数会被视为用途显而易见的函数。</p>
             <list>
                 <li>
-                    Inherited from <code>kotlin.Any</code>, <code>Kotlin.Enum</code>, <code>java.lang.Object</code> or 
-                    <code>java.lang.Enum</code>, such as <code>equals</code>, <code>hashCode</code>, <code>toString</code>.
+                    从 <code>kotlin.Any</code>、<code>kotlin.Enum</code>、<code>java.lang.Object</code> 或 <code>java.lang.Enum</code> 继承的函数，例如 <code>equals</code>、<code>hashCode</code> 和 <code>toString</code>。
                 </li>
                 <li>
-                    Synthetic (generated by the compiler) and does not have any documentation, such as 
-                    <code>dataClass.componentN</code> or <code>dataClass.copy</code>.
+                    由编译器合成且没有文档的函数，例如 <code>dataClass.componentN</code> 和 <code>dataClass.copy</code>。
                 </li>
             </list>
-        <p>Default: <code>true</code></p>
+        <p>默认值为 <code>true</code></p>
     </def>
     <def title="suppressInheritedMembers">
-        <p>Whether to suppress inherited members that aren't explicitly overridden in a given class.</p>
+        <p>是否省略当前类中未显式重写的继承成员。</p>
         <p>
-            Note: This can suppress functions such as <code>equals</code>/<code>hashCode</code>/<code>toString</code>, 
-            but cannot suppress synthetic functions such as <code>dataClass.componentN</code> and 
-            <code>dataClass.copy</code>. Use <code>suppressObviousFunctions</code> for that.
+            此选项可以省略继承的 <code>equals</code>、<code>hashCode</code> 和 <code>toString</code> 等函数。要省略 <code>dataClass.componentN</code> 和 <code>dataClass.copy</code> 等合成函数，请使用 <code>suppressObviousFunctions</code>。
         </p>
-        <p>Default: <code>false</code></p>
+        <p>默认值为 <code>false</code></p>
     </def>
     <def title="offlineMode">
-        <p>Whether to resolve remote files/links over your network.</p>
+        <p>是否启用离线模式，停止通过网络解析远程文件和链接。</p>
         <p>
-            This includes package-lists used for generating external documentation links. 
-            For example, to make classes from the standard library clickable. 
+            受影响的资源包括用于生成外部文档链接的包列表。例如，Dokka 借助包列表为标准库中的类生成可点击的链接。
         </p>
         <p>
-            Setting this to <code>true</code> can significantly speed up build times in certain cases,
-            but can also worsen documentation quality and user experience. For example, by
-            not resolving class/member links from your dependencies, including the standard library.
+            设为 <code>true</code> 有时可以显著缩短构建时间，但也可能影响文档质量和阅读体验。例如，Dokka 可能无法解析标准库等依赖项中的类和成员的链接。
         </p>
         <p>
-            Note: You can cache fetched files locally and provide them to
-            Dokka as local paths. See <code>externalDocumentationLinks</code> section.
+            你可以在本地缓存下载的文件，并将本地路径提供给 Dokka。详见 <code>externalDocumentationLinks</code> 部分。
         </p>
-        <p>Default: <code>false</code></p>
+        <p>默认值为 <code>false</code></p>
     </def>
     <def title="sourceDirectories">
         <p>
-            The source code roots to be analyzed and documented.
-            Acceptable inputs are directories and individual <code>.kt</code> / <code>.java</code> files.
+            要分析并为其生成文档的源码根路径。可以指定目录，也可以指定单个 <code>.kt</code> 或 <code>.java</code> 文件。
         </p>
-        <p>Default: <code>{project.compileSourceRoots}</code></p>
+        <p>默认值为 <code>{project.compileSourceRoots}</code></p>
     </def>
     <def title="documentedVisibilities">
-        <p>The set of visibility modifiers that should be documented.</p>
+        <p>指定要为哪些可见性的声明生成文档。</p>
         <p>
-            This can be used if you want to document <code>protected</code>/<code>internal</code>/<code>private</code> declarations,
-            as well as if you want to exclude <code>public</code> declarations and only document internal API.
+            可以包含 <code>protected</code>、<code>internal</code> 和 <code>private</code> 声明，也可以排除 <code>public</code> 声明，只为内部 API 生成文档。
         </p>
-        <p>Can be configured on per-package basis.</p>
-        <p>Default: <code>PUBLIC</code></p>
+        <p>可以按包单独配置。</p>
+        <p>默认值为 <code>PUBLIC</code></p>
     </def>
     <def title="reportUndocumented">
         <p>
-            Whether to emit warnings about visible undocumented declarations, that is declarations without KDocs
-            after they have been filtered by <code>documentedVisibilities</code> and other filters.
+            对于经过 <code>documentedVisibilities</code> 等过滤条件筛选后仍然可见、但没有 KDoc 的声明，是否发出警告。
         </p>
-        <p>This setting works well with <code>failOnWarning</code>.</p>
-        <p>This can be overridden at package level.</p>
-        <p>Default: <code>false</code></p>
+        <p>此选项适合与 <code>failOnWarning</code> 配合使用。</p>
+        <p>可以在包级别覆盖此设置。</p>
+        <p>默认值为 <code>false</code></p>
     </def>
     <def title="skipDeprecated">
-        <p>Whether to document declarations annotated with <code>@Deprecated</code>.</p>
-        <p>This can be overridden at package level.</p>
-        <p>Default: <code>false</code></p>
+        <p>是否跳过标有 <code>@Deprecated</code> 的声明。</p>
+        <p>可以在包级别覆盖此设置。</p>
+        <p>默认值为 <code>false</code></p>
     </def>
     <def title="skipEmptyPackages">
         <p>
-            Whether to skip packages that contain no visible declarations after
-            various filters have been applied.
+            是否跳过应用所有过滤条件后不包含任何可见声明的包。
         </p>
         <p>
-            For example, if <code>skipDeprecated</code> is set to <code>true</code> and your package contains only
-            deprecated declarations, it is considered to be empty.
+            例如，如果将 <code>skipDeprecated</code> 设为 <code>true</code>，只包含已弃用声明的包就会被视为空包。
         </p>
-        <p>Default: <code>true</code></p>
+        <p>默认值为 <code>true</code></p>
     </def>
     <def title="suppressedFiles">
         <p>
-            The directories or individual files that should be suppressed, meaning that declarations from them 
-            are not documented.
+            要排除的目录或单个文件。Dokka 不会为其中的声明生成文档。
+        </p>
+    </def>
+    <def title="suppressAnnotatedWith">
+        <p>用于排除声明的注解完全限定名（FQN）列表。</p>
+        <p>
+            如果声明带有列表中的任一注解，生成的文档就不会包含该声明。
         </p>
     </def>
     <def title="jdkVersion">
-        <p>The JDK version to use when generating external documentation links for Java types.</p>
+        <p>为 Java 类型生成外部文档链接时使用的 JDK 版本。</p>
         <p>
-            For example, if you use <code>java.util.UUID</code> in some public declaration signature,
-            and this option is set to <code>8</code>, Dokka generates an external documentation link
-            to <a href="https://docs.oracle.com/javase/8/docs/api/java/util/UUID.html">JDK 8 Javadocs</a> for it.
+            例如，如果公有声明的签名中使用了 <code>java.util.UUID</code>，并且此选项设为 <code>8</code>，Dokka 就会为该类型生成指向 <a href="https://docs.oracle.com/javase/8/docs/api/java/util/UUID.html">JDK 8 Javadoc</a> 的链接。
         </p>
-        <p>Default: JDK 8</p>
+        <p>默认值为 JDK 8</p>
     </def>
     <def title="languageVersion">
         <p>
-            <a href="https://kotlinlang.org/docs/compatibility-modes.html">The Kotlin language version</a>
-            used for setting up analysis and <a href="https://kotlinlang.org/docs/kotlin-doc.html#sample-identifier">@sample</a>
-            environment.
+            配置分析环境和 <a href="https://kotlinlang.org/docs/kotlin-doc.html#sample-identifier">@sample</a> 环境时使用的 <a href="https://kotlinlang.org/docs/compatibility-modes.html">Kotlin 语言版本</a>。
         </p>
-        <p>By default, the latest language version available to Dokka's embedded compiler is used.</p>
+        <p>默认使用 Dokka 内嵌编译器支持的最新语言版本。</p>
     </def>
     <def title="apiVersion">
         <p>
-            <a href="https://kotlinlang.org/docs/compatibility-modes.html">The Kotlin API version</a>
-            used for setting up analysis and <a href="https://kotlinlang.org/docs/kotlin-doc.html#sample-identifier">@sample</a>
-            environment.
+            配置分析环境和 <a href="https://kotlinlang.org/docs/kotlin-doc.html#sample-identifier">@sample</a> 环境时使用的 <a href="https://kotlinlang.org/docs/compatibility-modes.html">Kotlin API 版本</a>。
         </p>
-        <p>By default, it is deduced from <code>languageVersion</code>.</p>
+        <p>默认根据 <code>languageVersion</code> 推断。</p>
     </def>
     <def title="noStdlibLink">
         <p>
-            Whether to generate external documentation links that lead to the API reference
-            documentation of Kotlin's standard library.
+            是否禁用指向 Kotlin 标准库 API 参考文档的外部链接。
         </p>
-        <p>Note: Links <b>are</b> generated when <code>noStdLibLink</code> is set to <code>false</code>.</p>
-        <p>Default: <code>false</code></p>
+        <p>注意，<code>noStdLibLink</code> 设为 <code>false</code> 时<b>会生成</b>链接。</p>
+        <p>默认值为 <code>false</code></p>
     </def>
     <def title="noJdkLink">
     <anchor name="includes"/>
-        <p>Whether to generate external documentation links to JDK's Javadocs.</p>
-        <p>The version of JDK Javadocs is determined by the <code>jdkVersion</code> option.</p>
-        <p>Note: Links <b>are</b> generated when <code>noJdkLink</code> is set to <code>false</code>.</p>
-        <p>Default: <code>false</code></p>
+        <p>是否禁用指向 JDK Javadoc 的外部链接。</p>
+        <p>JDK 文档版本由 <code>jdkVersion</code> 选项决定。</p>
+        <p>注意，<code>noJdkLink</code> 设为 <code>false</code> 时<b>会生成</b>链接。</p>
+        <p>默认值为 <code>false</code></p>
     </def>
     <def title="includes">
         <p>
-            A list of Markdown files that contain 
-            <a href="dokka-module-and-package-docs.md">module and package documentation</a>
+            包含<a href="dokka-module-and-package-docs.md">模块和包文档</a>的 Markdown 文件列表。
         </p>
-        <p>The contents of specified files are parsed and embedded into documentation as module and package descriptions.</p>
+        <p>Dokka 会解析指定文件的内容，将其作为模块和包的说明嵌入文档。</p>
     </def>
     <def title="classpath">
-        <p>The classpath for analysis and interactive samples.</p>
+        <p>分析源码和运行交互式示例时使用的类路径。</p>
         <p>
-            This is useful if some types that come from dependencies are not resolved/picked up automatically.
-            This option accepts both <code>.jar</code> and <code>.klib</code> files.
+            如果 Dokka 未能自动识别或解析依赖项中的某些类型，可以通过此选项指定 <code>.jar</code> 或 <code>.klib</code> 文件。
         </p>
-        <p>Default: <code>{project.compileClasspathElements}</code></p>
+        <p>默认值为 <code>{project.compileClasspathElements}</code></p>
     </def>
     <def title="samples">
         <p>
-            A list of directories or files that contain sample functions which are referenced via 
-            <a href="https://kotlinlang.org/docs/kotlin-doc.html#sample-identifier">@sample KDoc tag.</a>
+            包含示例函数的目录或文件列表。可以通过 <a href="https://kotlinlang.org/docs/kotlin-doc.html#sample-identifier">KDoc 的 @sample 标签</a>引用这些函数。
         </p>
     </def>
 </deflist>
 
-### Source link configuration
+### 源码链接配置 {id=source-link-configuration}
 
-The `sourceLinks` configuration block allows you to add a `source` link to each signature
-that leads to the `url` with a specific line number. (The line number is configurable by setting `lineSuffix`).
+使用 `sourceLinks` 配置块，可以为每个声明的签名添加 `source` 链接。链接指向 `url` 指定的位置，并包含具体行号。你可以通过 `lineSuffix` 配置行号的前缀。
 
-This helps readers to find the source code for each declaration.
+读者可以通过这些链接直接查看每个声明的源码。
 
-For an example, see the documentation for the
-[`count()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/count.html)
-function in `kotlinx.coroutines`.
+示例见 `kotlinx.coroutines` 中 [`count()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/count.html) 函数的文档。
 
 ```xml
 <plugin>
@@ -418,31 +386,26 @@ function in `kotlinx.coroutines`.
 <deflist collapsible="true">
     <def title="path">
         <p>
-            The path to the local source directory. The path must be relative to the root of the
-            current module.
+            本地源码目录的路径，必须相对于当前模块的根目录。
         </p>
         <p>
-            Note: Only Unix based paths are allowed, Windows-style paths will throw an error.
+            注意，只能使用 Unix 风格的路径。使用 Windows 风格的路径会报错。
         </p>
     </def>
     <def title="url">
         <p>
-            The URL of the source code hosting service that can be accessed by documentation readers,
-            like GitHub, GitLab, Bitbucket, etc. This URL is used to generate
-            source code links of declarations.
+            读者可以访问的源码托管服务的 URL，例如 GitHub、GitLab 或 Bitbucket 上的地址。Dokka 使用该 URL 生成声明的源码链接。
         </p>
     </def>
     <def title="lineSuffix">
         <p>
-            The suffix used to append source code line number to the URL. This helps readers navigate not only 
-            to the file, but to the specific line number of the declaration.
+            将源码行号附加到 URL 时使用的后缀，让读者可以直接跳到文件中声明所在的行。
         </p>
         <p>
-            The number itself is appended to the specified suffix. For example, if this option is set 
-            to <code>#L</code> and the line number is 10, the resulting URL suffix is <code>#L10</code>.
+            行号会追加到指定后缀的末尾。例如，若将此选项设为 <code>#L</code>，行号为 10，则最终的 URL 后缀为 <code>#L10</code>。
         </p>
         <p>
-            Suffixes used by popular services:</p>
+            常见源码托管服务使用的后缀如下。</p>
             <list>
             <li>GitHub: <code>#L</code></li>
             <li>GitLab: <code>#L</code></li>
@@ -451,18 +414,13 @@ function in `kotlinx.coroutines`.
     </def>
 </deflist>
 
-### External documentation links configuration
+### 外部文档链接配置 {id=external-documentation-links-configuration}
 
-The `externalDocumentationLinks` block allows the creation of links that lead to the externally hosted documentation of
-your dependencies.
+通过 `externalDocumentationLinks` 配置块，可以为依赖项创建指向外部托管文档的链接。
 
-For example, if you are using types from `kotlinx.serialization`, by default they are unclickable in your
-documentation, as if they are unresolved. However, since the API reference documentation for `kotlinx.serialization`
-is built by Dokka and is [published on kotlinlang.org](https://kotlinlang.org/api/kotlinx.serialization/), you can
-configure external documentation links for it. Thus allowing Dokka to generate links for types from the library, making
-them resolve successfully and clickable.
+例如，默认情况下，文档中来自 `kotlinx.serialization` 的类型无法点击，看上去就像未能解析一样。由于 `kotlinx.serialization` 的 API 参考文档由 Dokka 构建并[发布在 kotlinlang.org 上](https://kotlinlang.org/api/kotlinx.serialization/)，你可以为它配置外部文档链接。这样，Dokka 就能解析这些类型并为它们生成可点击的链接。
 
-By default, external documentation links for Kotlin standard library and JDK are configured.
+Dokka 默认已为 Kotlin 标准库和 JDK 配置外部文档链接。
 
 ```xml
 <plugin>
@@ -482,32 +440,28 @@ By default, external documentation links for Kotlin standard library and JDK are
 
 <deflist collapsible="true">
     <def title="url">
-        <p>The root URL of documentation to link to. It <b>must</b> contain a trailing slash.</p>
+        <p>目标文档的根 URL，末尾<b>必须</b>带斜杠。</p>
         <p>
-            Dokka does its best to automatically find the <code>package-list</code> for the given URL, 
-            and link declarations together.
+            Dokka 会尝试自动查找指定 URL 对应的 <code>package-list</code>，并在相关声明之间建立链接。
         </p>
         <p>
-            If automatic resolution fails or if you want to use locally cached files instead, 
-            consider setting the <code>packageListUrl</code> option.
+            如果自动解析失败，或你希望使用本地缓存的文件，可以设置 <code>packageListUrl</code> 选项。
         </p>
     </def>
     <def title="packageListUrl">
         <p>
-            The exact location of a <code>package-list</code>. This is an alternative to relying on Dokka
-            automatically resolving it.
+            指定 <code>package-list</code> 的确切位置，这样就无需依赖 Dokka 自动解析。
         </p>
         <p>
-            Package lists contain information about the documentation and the project itself, 
-            such as module and package names.
+            包列表包含文档和项目本身的信息，例如模块名和包名。
         </p>
-        <p>This can also be a locally cached file to avoid network calls.</p>
+        <p>也可以指定本地缓存的文件，避免发起网络请求。</p>
     </def>
 </deflist>
 
-### Package options
+### 包选项 {id=package-options}
 
-The `perPackageOptions` configuration block allows setting some options for specific packages matched by `matchingRegex`.
+通过 `perPackageOptions` 配置块，可以为匹配 `matchingRegex` 的包单独设置部分选项。
 
 ```xml
 <plugin>
@@ -536,39 +490,37 @@ The `perPackageOptions` configuration block allows setting some options for spec
 
 <deflist collapsible="true">
     <def title="matchingRegex">
-        <p>The regular expression that is used to match the package.</p>
-        <p>Default: <code>.*</code></p>
+        <p>用于匹配包名的正则表达式。</p>
+        <p>默认值为 <code>.*</code></p>
  </def>
     <def title="suppress">
-        <p>Whether this package should be skipped when generating documentation.</p>
-        <p>Default: <code>false</code></p>
+        <p>生成文档时是否跳过此包。</p>
+        <p>默认值为 <code>false</code></p>
     </def>
     <def title="documentedVisibilities">
-        <p>The set of visibility modifiers that should be documented.</p>
+        <p>指定要为哪些可见性的声明生成文档。</p>
         <p>
-            This can be used if you want to document <code>protected</code>/<code>internal</code>/<code>private</code> declarations within this package,
-            as well as if you want to exclude <code>public</code> declarations and only document internal API.
+            可以包含此包中的 <code>protected</code>、<code>internal</code> 和 <code>private</code> 声明，也可以排除 <code>public</code> 声明，只为内部 API 生成文档。
         </p>
-        <p>Default: <code>PUBLIC</code></p>
+        <p>默认值为 <code>PUBLIC</code></p>
     </def>
     <def title="skipDeprecated">
-        <p>Whether to document declarations annotated with <code>@Deprecated</code>.</p>
-        <p>This can be set on project/module level.</p>
-        <p>Default: <code>false</code></p>
+        <p>是否跳过标有 <code>@Deprecated</code> 的声明。</p>
+        <p>可以在项目或模块级别设置此选项。</p>
+        <p>默认值为 <code>false</code></p>
     </def>
     <def title="reportUndocumented">
         <p>
-            Whether to emit warnings about visible undocumented declarations, that is declarations without KDocs
-            after they have been filtered by <code>documentedVisibilities</code> and other filters.
+            对于经过 <code>documentedVisibilities</code> 等过滤条件筛选后仍然可见、但没有 KDoc 的声明，是否发出警告。
         </p>
-        <p>This setting works well with <code>failOnWarning</code>.</p>
-        <p>Default: <code>false</code></p>
+        <p>此选项适合与 <code>failOnWarning</code> 配合使用。</p>
+        <p>默认值为 <code>false</code></p>
     </def>
 </deflist>
 
-### Complete configuration
+### 完整配置 {id=complete-configuration}
 
-Below you can see all the possible configuration options applied at the same time.
+以下示例展示了如何同时设置所有可用的配置选项。
 
 ```xml
 <plugin>

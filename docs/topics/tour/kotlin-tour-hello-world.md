@@ -1,18 +1,9 @@
-[//]: # (title: Hello world)
+[//]: # (title: 初级：Hello, world!)
 
 <no-index/>
 
-<tldr>
-    <p><img src="icon-1.svg" width="20" alt="第一步" /> <strong>Hello world</strong><br />
-        <img src="icon-2-todo.svg" width="20" alt="第二步" /> <a href="kotlin-tour-basic-types.md">基本类型</a><br />
-        <img src="icon-3-todo.svg" width="20" alt="第三步" /> <a href="kotlin-tour-collections.md">集合</a><br />
-        <img src="icon-4-todo.svg" width="20" alt="第四步" /> <a href="kotlin-tour-control-flow.md">控制流</a><br />
-        <img src="icon-5-todo.svg" width="20" alt="第五步" /> <a href="kotlin-tour-functions.md">函数</a><br />
-        <img src="icon-6-todo.svg" width="20" alt="第六步" /> <a href="kotlin-tour-classes.md">类</a><br />
-        <img src="icon-7-todo.svg" width="20" alt="最后一步" /> <a href="kotlin-tour-null-safety.md">空值安全</a></p>
-</tldr>
 
-这是一个打印“Hello, world!”的简单程序：
+下面这个简单的程序会输出“Hello, world!”：
 
 ```kotlin
 fun main() {
@@ -20,31 +11,29 @@ fun main() {
     // Hello, world!
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="hello-world-kotlin"}
+{kotlin-runnable="true" id="hello-world-kotlin"}
 
-在 Kotlin 中：
+这段程序用到了以下 Kotlin 语法：
 
-* `fun` 用于声明一个函数
-* `main()` 函数是程序的入口
-* 函数的主体写在花括号 `{}` 内
-* [`println()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.io/println.html) 和 [`print()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.io/print.html) 函数将它们的参数输出到标准输出
+* 使用 `fun` 关键字声明函数。
+* `main()` 函数是程序的入口。
+* 函数体写在花括号 `{}` 中。
+* [`println()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.io/println.html) 和 [`print()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.io/print.html) 函数都将传入的值写到标准输出。`println()` 还会在输出后换行。
 
-函数是一组执行特定任务的指令。
-一旦创建了一个函数，你可以在需要执行该任务时使用它，而不必再次编写这些指令。
-函数将在后续章节中详细讨论。在此之前，所有示例都使用 `main()` 函数。
+函数是一组用来完成特定任务的指令。定义函数后，每次需要执行这项任务时，直接调用它即可，无需重复编写这些指令。后面的章节会详细介绍函数。在此之前，我们会在所有示例中使用 `main()` 函数。
 
 ## 变量
 
-所有程序都需要能够存储数据，而变量可以帮助你做到这一点。在 Kotlin 中，你可以声明：
+程序可以用变量存储数据。Kotlin 提供了两种声明变量的方式：
 
-* 使用 `val` 声明只读变量
-* 使用 `var` 声明可变变量
+* 使用 `val` 声明只读变量。
+* 使用 `var` 声明可变变量。
 
-> 一旦为只读变量赋值后，就无法更改它。
+> 只读变量一旦赋值，就不能重新赋值。
 >
 {style="note"}
 
-要赋值，使用赋值运算符 `=`。
+使用赋值运算符 `=` 为变量赋值。
 
 例如：
 
@@ -60,26 +49,22 @@ fun main() {
     // 8
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-variables"}
+{kotlin-runnable="true" id="kotlin-tour-variables"}
 
-> 变量可以在程序开始时，`main()` 函数外部声明。
-> 以这种方式声明的变量被称为**顶级**声明。
+> 你也可以在源文件中直接声明变量，把它们写在 `main()` 等函数和类的外面。这样的声明称为**顶层声明**。
 >
 {style="tip"}
 
 
-> 默认情况下，建议将所有变量声明为只读 `val`，只有在确实需要时才使用可变变量 `var`。
-> 这样可以减少无意修改本不该改变的数据的风险。
-> 
+> 建议优先使用 `val`，只在需要重新赋值时使用 `var`。这样可以降低意外更改变量值的风险。
+>
 {style="note"}
 
 ## 字符串模板
 
-了解如何将变量的内容打印到标准输出是很有用的。您可以使用**字符串模板**来完成这个任务。
-您可以使用模板表达式访问存储在变量和其他对象中的数据，并将它们转换为字符串。
-字符串值是在双引号 `"` 中的字符序列。模板表达式总是以美元符号 `$` 开头。
+要将变量的值输出到标准输出，可以使用**字符串模板**。字符串是用双引号 `"` 括起来的字符序列。你可以在字符串中嵌入以美元符号 `$` 开头的模板表达式，读取变量或对象中的数据，并将其转换为文本。
 
-要在模板表达式中评估一段代码，请在美元符号 `$` 后的花括号 `{}` 中放置代码。
+要计算一段表达式并插入结果，请在美元符号 `$` 后加上花括号 `{}`，并将表达式写在括号内。
 
 例如：
 
@@ -93,19 +78,19 @@ fun main() {
     // There are 11 customers
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-string-templates"}
+{kotlin-runnable="true" id="kotlin-tour-string-templates"}
 
-有关更多信息，请参阅 [字符串模板](strings.md#string-templates)。
+详情请参阅[字符串模板](strings.md#string-templates)。
 
-您会注意到变量没有声明任何类型。Kotlin 自己已经推断出类型：`Int`。本教程将在 [下一章节](kotlin-tour-basic-types.md) 解释不同的 Kotlin 基本类型以及如何声明它们。
+注意，我们没有显式声明变量的类型。Kotlin 已经推断出它们的类型为 `Int`。[下一章](kotlin-tour-basic-types.md)将介绍 Kotlin 的各种基本类型以及如何声明这些类型的变量。
 
-## 实践
+## 练习 {id=实践 completion-point="true"}
 
-### 练习 {collapsible="true" collapsible="true"}
+<deflist appearance="clear" collapsible="true">
+<def title="使用字符串模板输出消息" id="hello-world-exercise-1">
 
-完成以下代码，使程序将 `"Mary is 20 years old"` 打印到标准输出：
+补全下面的代码，让程序将 `"Mary is 20 years old"` 写到标准输出：
 
-|---|---|
 ```kotlin
 fun main() {
     val name = "Mary"
@@ -113,9 +98,8 @@ fun main() {
     // 在这里写下你的代码
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-hello-world-exercise"}
+{validate="false" kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/HelloWorldTest.kt" id="kotlin-tour-hello-world-exercise"}
 
-|---|---|
 ```kotlin
 fun main() {
     val name = "Mary"
@@ -123,8 +107,15 @@ fun main() {
     println("$name is $age years old")
 }
 ```
-{collapsible="true" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-hello-world-solution"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/HelloWorldTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-hello-world-solution"}
 
-## 下一步
+</def>
+</deflist>
 
-[基本类型](kotlin-tour-basic-types.md)
+<seealso></seealso>
+
+<list id="tour-nav">
+  <li>
+    <a as="button" href="kotlin-tour-basic-types.md" mode="classic" icon="arrow-right" icon-position="right">下一步</a>
+  </li>
+</list>

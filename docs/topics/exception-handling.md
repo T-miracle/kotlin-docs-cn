@@ -1,28 +1,17 @@
 <!--- TEST_NAME ExceptionsGuideTest -->
 <contribute-url>https://github.com/Kotlin/kotlinx.coroutines/edit/master/docs/topics/</contribute-url>
 
-[//]: # (title: Coroutine exceptions handling)
+[//]: # (title: 协程异常处理)
 
-This section covers exception handling and cancellation on exceptions.
-We already know that a cancelled coroutine throws [CancellationException] in suspension points and that it
-is ignored by the coroutines' machinery. Here we look at what happens if an exception is thrown during cancellation or multiple children of the same
-coroutine throw an exception.
+本节介绍异常处理，以及异常如何触发协程取消。我们已经知道，协程被取消后会在挂起点抛出 [CancellationException]，协程机制会忽略这种异常。下面看看取消过程中抛出其他异常，或同一个父协程的多个子协程都抛出异常时，会发生什么。
 
-## Exception propagation
+## 异常传播 {id="exception-propagation"}
 
-Coroutine builders come in two flavors: propagating exceptions automatically ([launch]) or
-exposing them to users ([async] and [produce]).
-When these builders are used to create a _root_ coroutine, that is not a _child_ of another coroutine,
-the former builders treat exceptions as **uncaught** exceptions, similar to Java's `Thread.uncaughtExceptionHandler`,
-while the latter are relying on the user to consume the final
-exception, for example via [await][Deferred.await] or [receive][ReceiveChannel.receive] 
-([produce] and [receive][ReceiveChannel.receive] are covered in [Channels](https://github.com/Kotlin/kotlinx.coroutines/blob/master/docs/channels.md) section).
+按处理异常的方式，协程构建器可分为两类。一类自动传播异常，如 [launch]。另一类将异常交给调用方处理，如 [async] 和 [produce]。使用这些构建器创建 _根协程_（即没有父协程的协程）时，前者将异常视为**未捕获异常**，处理方式类似于 Java 的 `Thread.uncaughtExceptionHandler`。后者则依赖调用方通过 [await][Deferred.await] 或 [receive][ReceiveChannel.receive] 等操作获取并处理最终的异常。关于 [produce] 和 [receive][ReceiveChannel.receive]，请参阅[通道](https://github.com/Kotlin/kotlinx.coroutines/blob/master/docs/channels.md)。
 
-It can be demonstrated by a simple example that creates root coroutines using the [GlobalScope]:
+下面的简单示例通过 [GlobalScope] 创建根协程，展示两者的区别。
 
-> [GlobalScope] is a delicate API that can backfire in non-trivial ways. Creating a root coroutine for the
-> whole application is one of the rare legitimate uses for `GlobalScope`, so you must explicitly opt-in into 
-> using `GlobalScope` with `@OptIn(DelicateCoroutinesApi::class)`.
+> [GlobalScope] 是需要谨慎使用的 API，使用不当可能引发难以发现的问题。为整个应用创建根协程是少数适合使用 `GlobalScope` 的场景之一。使用时必须通过 `@OptIn(DelicateCoroutinesApi::class)` 显式选择加入。
 >
 {style="note"}
 
@@ -53,11 +42,11 @@ fun main() = runBlocking {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-exceptions-01.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-exceptions-01.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-exceptions-01.kt).
 >
 {style="note"}
 
-The output of this code is (with [debug](https://github.com/Kotlin/kotlinx.coroutines/blob/master/docs/coroutine-context-and-dispatchers.md#debugging-coroutines-and-threads)):
+开启[调试](https://github.com/Kotlin/kotlinx.coroutines/blob/master/docs/coroutine-context-and-dispatchers.md#debugging-coroutines-and-threads)后，代码输出如下。
 
 ```text
 Throwing exception from launch
@@ -69,26 +58,14 @@ Caught ArithmeticException
 
 <!--- TEST EXCEPTION-->
 
-## CoroutineExceptionHandler
+## CoroutineExceptionHandler {id="coroutineexceptionhandler"}
 
-It is possible to customize the default behavior of printing **uncaught** exceptions to the console.
-[CoroutineExceptionHandler] context element on a _root_ coroutine can be used as a generic `catch` block for
-this root coroutine and all its children where custom exception handling may take place.
-It is similar to [`Thread.uncaughtExceptionHandler`](https://docs.oracle.com/javase/8/docs/api/java/lang/Thread.html#setUncaughtExceptionHandler-java.lang.Thread.UncaughtExceptionHandler-).
-You cannot recover from the exception in the `CoroutineExceptionHandler`. The coroutine had already completed
-with the corresponding exception when the handler is called. Normally, the handler is used to
-log the exception, show some kind of error message, terminate, and/or restart the application.
+默认情况下，**未捕获异常**会打印到控制台。你可以通过根协程上下文中的 [CoroutineExceptionHandler] 元素自定义这一行为。它类似于根协程及其所有子协程共用的 `catch` 块，作用与 [`Thread.uncaughtExceptionHandler`](https://docs.oracle.com/javase/8/docs/api/java/lang/Thread.html#setUncaughtExceptionHandler-java.lang.Thread.UncaughtExceptionHandler-) 相似。处理器被调用时，协程已经因异常而结束，因此无法在 `CoroutineExceptionHandler` 中恢复该协程。通常可以用处理器记录异常、显示错误消息、终止或重启应用。
 
 
-`CoroutineExceptionHandler` is invoked only on **uncaught** exceptions &mdash; exceptions that were not handled in any other way.
-In particular, all _children_ coroutines (coroutines created in the context of another [Job]) delegate handling of
-their exceptions to their parent coroutine, which also delegates to the parent, and so on until the root,
-so the `CoroutineExceptionHandler` installed in their context is never used. 
-In addition to that, [async] builder always catches all exceptions and represents them in the resulting [Deferred] object, 
-so its `CoroutineExceptionHandler` has no effect either.
+`CoroutineExceptionHandler` 只处理**未捕获异常**，即没有通过其他方式处理的异常。通常，所有 _子协程_（在另一个 [Job] 的上下文中创建的协程）都会将异常处理委托给父协程。父协程再向上委托，直到根协程。因此，在这些子协程的上下文中设置的 `CoroutineExceptionHandler` 不会被调用。此外，[async] 构建器会捕获所有异常并将其保存在返回的 [Deferred] 对象中，因此为它设置的 `CoroutineExceptionHandler` 也不会生效。
 
-> Coroutines running in supervision scope do not propagate exceptions to their parent and are
-> excluded from this rule. A further [Supervision](#supervision) section of this document gives more details.
+> 监督作用域中的直接子协程不会将异常传播给父协程，因此不受上述规则约束。详情请参阅下文的[监督](#supervision)。
 >
 {style="note"}  
 
@@ -113,11 +90,11 @@ fun main() = runBlocking {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-exceptions-02.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-exceptions-02.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-exceptions-02.kt).
 >
 {style="note"}
 
-The output of this code is:
+代码输出如下。
 
 ```text
 CoroutineExceptionHandler got java.lang.AssertionError
@@ -125,12 +102,9 @@ CoroutineExceptionHandler got java.lang.AssertionError
 
 <!--- TEST-->
 
-## Cancellation and exceptions
+## 取消与异常 {id="cancellation-and-exceptions"}
 
-Cancellation is closely related to exceptions. Coroutines internally use `CancellationException` for cancellation, these
-exceptions are ignored by all handlers, so they should be used only as the source of additional debug information, which can
-be obtained by `catch` block.
-When a coroutine is cancelled using [Job.cancel], it terminates, but it does not cancel its parent.
+取消与异常密切相关。协程内部使用 `CancellationException` 实现取消。异常处理器会忽略这种异常，因此通常只在需要额外调试信息时，才用 `catch` 块捕获它。通过 [Job.cancel] 取消协程会使该协程终止，但不会取消它的父协程。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -158,11 +132,11 @@ fun main() = runBlocking {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-exceptions-03.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-exceptions-03.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-exceptions-03.kt).
 >
 {style="note"}
 
-The output of this code is:
+代码输出如下。
 
 ```text
 Cancelling child
@@ -172,20 +146,13 @@ Parent is not cancelled
 
 <!--- TEST-->
 
-If a coroutine encounters an exception other than `CancellationException`, it cancels its parent with that exception. 
-This behaviour cannot be overridden and is used to provide stable coroutines hierarchies for
-[structured concurrency](https://github.com/Kotlin/kotlinx.coroutines/blob/master/docs/composing-suspending-functions.md#structured-concurrency-with-async).
-[CoroutineExceptionHandler] implementation is not used for child coroutines.
+如果普通子协程因 `CancellationException` 以外的异常而失败，该异常就会导致父协程被取消。这个行为无法通过异常处理器改写，它为[结构化并发](https://github.com/Kotlin/kotlinx.coroutines/blob/master/docs/composing-suspending-functions.md#structured-concurrency-with-async)提供了稳定的协程层次结构。此时不会调用子协程上的 [CoroutineExceptionHandler] 实现。
 
-> In these examples, [CoroutineExceptionHandler] is always installed to a coroutine
-> that is created in [GlobalScope]. It does not make sense to install an exception handler to a coroutine that
-> is launched in the scope of the main [runBlocking], since the main coroutine is going to be always cancelled
-> when its child completes with exception despite the installed handler.
+> 在这些示例中，[CoroutineExceptionHandler] 始终安装在 [GlobalScope] 中创建的协程上。为主协程 [runBlocking] 作用域中启动的子协程安装异常处理器并无意义。即使安装了处理器，当子协程异常结束时，主协程仍会被取消。
 >
 {style="note"}
 
-The original exception is handled by the parent only when all its children terminate,
-which is demonstrated by the following example.
+父协程要等所有子协程都终止后，才会处理最初的异常。下面的示例展示了这一点。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -220,11 +187,11 @@ fun main() = runBlocking {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-exceptions-04.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-exceptions-04.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-exceptions-04.kt).
 >
 {style="note"}
 
-The output of this code is:
+代码输出如下。
 
 ```text
 Second child throws an exception
@@ -235,11 +202,9 @@ CoroutineExceptionHandler got java.lang.ArithmeticException
 
 <!--- TEST-->
 
-## Exceptions aggregation
+## 异常聚合 {id="exceptions-aggregation"}
 
-When multiple children of a coroutine fail with an exception, the
-general rule is "the first exception wins", so the first exception gets handled.
-All additional exceptions that happen after the first one are attached to the first exception as suppressed ones. 
+同一个协程的多个子协程因异常而失败时，一般遵循“第一个异常优先”的规则，即处理最先发生的异常。之后发生的其他异常都会作为受抑制异常附加到第一个异常上。
 
 <!--- INCLUDE
 import kotlinx.coroutines.exceptions.*
@@ -273,11 +238,11 @@ fun main() = runBlocking {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-exceptions-05.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-exceptions-05.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-exceptions-05.kt).
 >
 {style="note"}
 
-The output of this code is:
+代码输出如下。
 
 ```text
 CoroutineExceptionHandler got java.io.IOException with suppressed [java.lang.ArithmeticException]
@@ -285,12 +250,12 @@ CoroutineExceptionHandler got java.io.IOException with suppressed [java.lang.Ari
 
 <!--- TEST-->
 
-> Note that this mechanism currently only works on Java version 1.7+. 
-> The JS and Native restrictions are temporary and will be lifted in the future.
+> 目前，这种机制仅适用于 Java 1.7 及更高版本。
+> JS 和 Native 上的限制是暂时的，未来将会解除。
 >
 {style="note"}
 
-Cancellation exceptions are transparent and are unwrapped by default:
+取消异常对异常传播是透明的。默认情况下，协程会解开这层包装，保留原始异常。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -323,11 +288,11 @@ fun main() = runBlocking {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-exceptions-06.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-exceptions-06.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-exceptions-06.kt).
 >
 {style="note"}
 
-The output of this code is:
+代码输出如下。
 
 ```text
 Rethrowing CancellationException with original cause
@@ -336,23 +301,17 @@ CoroutineExceptionHandler got java.io.IOException
 
 <!--- TEST-->
 
-## Supervision
+## 监督 {id="supervision"}
 
-As we have studied before, cancellation is a bidirectional relationship propagating through the whole
-hierarchy of coroutines. Let us take a look at the case when unidirectional cancellation is required. 
+如前所述，协程失败产生的影响通常会沿协程层次结构双向传播。下面看看什么情况下需要让它只向一个方向传播。
 
-A good example of such a requirement is a UI component with the job defined in its scope. If any of the UI's child tasks
-have failed, it is not always necessary to cancel (effectively kill) the whole UI component,
-but if the UI component is destroyed (and its job is cancelled), then it is necessary to cancel all child jobs as their results are no longer needed.
+例如，一个 UI 组件在自己的作用域内定义了任务。如果某个子任务失败，往往无需取消整个 UI 组件的任务。但如果组件被销毁，其任务被取消，就需要取消所有子任务，因为已经不再需要它们的结果。
 
-Another example is a server process that spawns multiple child jobs and needs to _supervise_
-their execution, tracking their failures and only restarting the failed ones.
+再如，服务器进程可能会创建多个子任务，并需要 _监督_ 它们的执行情况，跟踪失败并只重启失败的任务。
 
-### Supervision job
+### 监督任务 {id="supervision-job"}
 
-The [SupervisorJob][SupervisorJob()] can be used for these purposes. 
-It is similar to a regular [Job][Job()] with the only exception that cancellation is propagated
-only downwards. This can easily be demonstrated using the following example:
+[SupervisorJob][SupervisorJob()] 可以满足这些需求。它与普通的 [Job][Job()] 类似，区别在于子任务的失败或取消不会传播到监督任务及其其他子任务。下面的示例展示了这一点。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -389,11 +348,11 @@ fun main() = runBlocking {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-supervision-01.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-supervision-01.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-supervision-01.kt).
 >
 {style="note"}
 
-The output of this code is:
+代码输出如下。
 
 ```text
 The first child is failing
@@ -404,11 +363,9 @@ The second child is cancelled because the supervisor was cancelled
 
 <!--- TEST-->
 
-### Supervision scope
+### 监督作用域 {id="supervision-scope"}
 
-Instead of [coroutineScope][_coroutineScope], we can use [supervisorScope][_supervisorScope] for _scoped_ concurrency. It propagates the cancellation
-in one direction only and cancels all its children only if it failed itself. It also waits for all children before completion
-just like [coroutineScope][_coroutineScope] does.
+在指定作用域内并发执行任务时，可以用 [supervisorScope][_supervisorScope] 替代 [coroutineScope][_coroutineScope]。取消只会向下传播。只有作用域自身失败或被取消时，才会取消所有子协程。和 [coroutineScope][_coroutineScope] 一样，它也会等到所有子协程都结束后才完成。
 
 ```kotlin
 import kotlin.coroutines.*
@@ -439,11 +396,11 @@ fun main() = runBlocking {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-supervision-02.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-supervision-02.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-supervision-02.kt).
 >
 {style="note"}
 
-The output of this code is:
+代码输出如下。
 
 ```text
 The child is sleeping
@@ -454,14 +411,9 @@ Caught an assertion error
 
 <!--- TEST-->
 
-#### Exceptions in supervised coroutines
+#### 受监督协程中的异常 {id="exceptions-in-supervised-coroutines"}
 
-Another crucial difference between regular and supervisor jobs is exception handling.
-Every child should handle its exceptions by itself via the exception handling mechanism.
-This difference comes from the fact that child's failure does not propagate to the parent.
-It means that coroutines launched directly inside the [supervisorScope][_supervisorScope] _do_ use the [CoroutineExceptionHandler]
-that is installed in their scope in the same way as root coroutines do
-(see the [CoroutineExceptionHandler](#coroutineexceptionhandler) section for details). 
+普通任务与监督任务的另一个重要区别在于异常处理。子协程的失败不会传播给监督任务，因此每个子协程都应通过相应的异常处理机制处理自己的异常。这意味着在 [supervisorScope][_supervisorScope] 内直接用 `launch` 启动的协程会像根协程一样，使用其作用域中安装的 [CoroutineExceptionHandler]。详情请参阅[CoroutineExceptionHandler](#coroutineexceptionhandler)。
 
 ```kotlin
 import kotlin.coroutines.*
@@ -485,11 +437,11 @@ fun main() = runBlocking {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-supervision-03.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-supervision-03.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-supervision-03.kt).
 >
 {style="note"}
 
-The output of this code is:
+代码输出如下。
 
 ```text
 The scope is completing

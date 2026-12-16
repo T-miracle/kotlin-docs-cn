@@ -1,21 +1,18 @@
-[//]: # (title: Minimizing mental complexity overview)
+[//]: # (title: 降低认知负担概览)
 
-Users need to quickly and accurately build a mental model of your library's functions and abstractions before using it. 
-The best way to achieve this is by minimizing the amount of complexity they encounter.
+在使用一个库之前，用户需要快速、准确地理解库中各项功能和抽象之间的关系。要帮助用户建立这样的心智模型，最有效的做法是尽量减少他们需要理解的复杂细节。
 
-Strategies for minimizing mental complexity include:
+你可以从以下六个方面入手。
 
-* **Simplicity:** Strive for an API that provides the most functionality with the fewest components, reusing existing Kotlin types and structures to avoid redundancy. Where possible, create a small set of core abstractions and build additional functionality on top of them.
-* **Readability:** Write the API in a declarative style to make the code's intent clear. Choose names for abstractions directly from the problem domain, unless it's absolutely necessary to invent new ones. Use basic data types for their intended purposes. Clearly distinguish between core and optional functionality.
-* **Consistency:** Maintain a single, clear approach for every design aspect of your API. Use uniform naming conventions, error handling strategies, and patterns, whether they are object-oriented or functional.
-* **Predictability:** Design your library to adhere to [the ‘principle of least surprise'](https://en.wikipedia.org/wiki/Principle_of_least_astonishment). Ensure the default settings match the most common use cases, allowing users to accomplish their tasks with the simplest and shortest code. Allow extensions to your library only in clearly specified ways to maintain consistency and predictability.
-* **Debuggability:** Ensure your library aids users in troubleshooting by facilitating the extraction of information and navigation through nested function calls. When exceptions are thrown, both the type and content of the exception should match the underlying issue, providing all necessary details to effectively diagnose and resolve problems. It should be possible to capture and output the state of domain objects, and to view any intermediate representations.
-* **Testability:** Ensure that your library, as well as the code that uses it, can be easily tested.
+* **简洁性**。用尽可能少的组件提供尽可能丰富的功能。复用 Kotlin 现有的类型和结构，避免重复设计。尽量先定义少量核心抽象，再在其基础上扩展功能。
+* **可读性**。采用声明式风格设计 API，让代码的意图一目了然。为抽象命名时，优先采用问题领域中的现有术语，确有必要时才引入新名称。按基本数据类型的设计用途使用它们，并明确区分核心功能与可选功能。
+* **一致性**。对 API 设计的每个方面都采用一套明确的做法。无论使用面向对象还是函数式编程模式，都要统一命名约定、错误处理策略和设计模式。
+* **可预测性**。遵循[最小惊讶原则](https://en.wikipedia.org/wiki/Principle_of_least_astonishment)。默认设置应适用于最常见的场景，让用户用最简单、最短的代码完成任务。明确规定库支持哪些扩展方式，只允许通过这些方式扩展库，以保持行为一致、可预测。
+* **可调试性**。让用户能轻松提取排查问题所需的信息，并在多层嵌套的函数调用之间跳转。抛出异常时，异常类型和内容都应准确反映问题的根源，提供诊断和解决问题所需的细节。用户还应能捕获并输出领域对象的状态，查看处理过程中的各种中间表示。
+* **可测试性**。确保库本身和使用它的代码都易于测试。
 
-The following sections give more detailed information on implementing these strategies in Kotlin.
+后续章节会详细介绍如何在 Kotlin 中落实这些做法。
 
-## Next step
+## 下一步 {id=next-step}
 
-To begin exploring these strategies in depth, you can start with learning about simplicity in the next section.
-
-[Proceed to the next part](api-guidelines-simplicity.md)
+先从[简洁性](api-guidelines-simplicity.md)开始，逐一了解这些设计原则。

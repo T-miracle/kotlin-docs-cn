@@ -1,8 +1,8 @@
 [//]: # (title: 委托)
 
-[委托模式](https://en.wikipedia.org/wiki/Delegation_pattern) 已被证明是实现继承的一个良好替代方案，Kotlin 原生支持它，并且不需要任何样板代码。
+[委托模式](https://en.wikipedia.org/wiki/Delegation_pattern)让一个对象把工作交给另一个对象，从而复用已有实现。Kotlin 原生支持这种模式，你无需为每个成员手写转发代码。
 
-类 `Derived` 可以通过将其所有公共成员委托给指定对象来实现接口 `Base`：
+例如，类 `Derived` 可以把接口 `Base` 的所有公有成员委托给对象 `b`，从而实现该接口。
 
 ```kotlin
 interface Base {
@@ -17,17 +17,19 @@ class Derived(b: Base) : Base by b
 
 fun main() {
     val base = BaseImpl(10)
-    Derived(base).print()
+    val derived = Derived(base)
+
+    derived.print()
+    // 10
 }
 ```
 {kotlin-runnable="true"}
 
-在 `Derived` 类的超类型列表中使用 `by` 子句意味着 `b` 对象将会被内部存储在 `Derived` 对象中，编译器会自动生成所有转发到 `b` 的 `Base` 类方法。
+超类型列表中的 `Base by b` 告诉编译器，让 `Derived` 实例保存对 `b` 的引用，并自动生成将 `Base` 接口的方法调用转发给 `b` 的代码。
 
 ## 重写通过委托实现的接口成员
 
-[重写](inheritance.md#重写方法) 如你所预期：编译器将使用你的 `override` 实现，而不是委托对象中的实现。
-如果你想在 `Derived` 中添加 `override fun printMessage() { print("abc") }`，那么在调用 `printMessage` 时，程序将打印 *abc* 而不是 *10*：
+你可以在 `Derived` 中[重写](inheritance.md#overriding-methods)个别成员。下面的 `derived.printMessage()` 调用 `Derived` 自己的实现，输出 `abc`。`derived.printMessageLine()` 仍由 `b` 处理，输出 `10`。
 
 ```kotlin
 interface Base {
@@ -41,18 +43,22 @@ class BaseImpl(val x: Int) : Base {
 }
 
 class Derived(b: Base) : Base by b {
-    override fun printMessage() { print("abc") }
+    override fun printMessage() { println("abc") }
 }
 
 fun main() {
     val base = BaseImpl(10)
-    Derived(base).printMessage()
-    Derived(base).printMessageLine()
+    val derived = Derived(base)
+
+    derived.printMessage()
+    // abc
+    derived.printMessageLine()
+    // 10
 }
 ```
 {kotlin-runnable="true"}
 
-但是，请注意，以这种方式重写的成员不会从委托对象的成员中被调用，委托对象只能访问其自身的接口成员实现：
+重写只影响通过 `Derived` 实例访问的成员。下面的 `derived.print()` 会转发给 `b`。执行 `BaseImpl.print()` 时，`this` 指向 `b`，因此读取的是 `b.message`。直接访问 `derived.message` 才会得到 `Derived` 重写的值。
 
 ```kotlin
 interface Base {
@@ -71,12 +77,15 @@ class Derived(b: Base) : Base by b {
 }
 
 fun main() {
-    val b = BaseImpl(10)
-    val derived = Derived(b)
+    val base = BaseImpl(10)
+    val derived = Derived(base)
+
     derived.print()
+    // BaseImpl: x = 10
     println(derived.message)
+    // Message of Derived
 }
 ```
 {kotlin-runnable="true"}
 
-了解更多关于 [委托属性](delegated-properties.md) 的信息。
+要了解如何委托单个属性的访问操作，请参阅[委托属性](delegated-properties.md)。

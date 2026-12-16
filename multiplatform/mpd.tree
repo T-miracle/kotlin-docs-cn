@@ -1,0 +1,213 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE instance-profile SYSTEM "https://resources.jetbrains.com/writerside/1.0/product-profile.dtd">
+<instance-profile id="mpd" name="Kotlin Multiplatform" status="release" start-page="get-started.topic">
+	<toc-element toc-title="入门" topic="get-started.topic"/>
+    <toc-element accepts-web-file-names="compose-multiplatform-setup.html,multiplatform-setup.html" topic="quickstart.md"/>
+	<toc-element toc-title="Kotlin Multiplatform 概览">
+		<toc-element topic="kmp-overview.md"/>
+		<toc-element toc-title="支持的平台" topic="supported-platforms.md"/>
+		<toc-element toc-title="案例研究" href="https://kotlinlang.org/case-studies/?type=multiplatform"/>
+        <toc-element toc-title="案例研究" hidden="true" accepts-web-file-names="case-studies.html" target-for-accept-web-file-names="https://kotlinlang.org/case-studies/?type=multiplatform"/>
+		<toc-element toc-title="示例" topic="multiplatform-samples.md"/>
+        <toc-element topic="kmp-learning-resources.md"/>
+        <toc-element topic="faq.md"/>
+        <toc-element toc-title="KMP 的后续计划" href="https://blog.jetbrains.com/kotlin/2025/08/kmp-roadmap-aug-2025/"/>
+        <toc-element toc-title="转到博客文章" hidden="true"
+                     accepts-web-file-names="kotlin-multiplatform-roadmap.html"
+                     target-for-accept-web-file-names="https://blog.jetbrains.com/kotlin/2025/08/kmp-roadmap-aug-2025/"/>
+	</toc-element>
+	<toc-element toc-title="创建 KMP 应用">
+		<toc-element topic="compose-multiplatform-new-project.md" accepts-web-file-names="compose-multiplatform-getting-started.html,compose-multiplatform-create-first-app.html,compose-multiplatform-modify-project.html"/> <!-- from the wizard to the final CMP sample -->
+		<toc-element topic="multiplatform-upgrade-app.md" accepts-web-file-names="multiplatform-getting-started.html,multiplatform-create-first-app.html,multiplatform-update-ui.html,multiplatform-wrap-up.html"/> <!-- from the wizard to the final KMP sample -->
+		<toc-element toc-title="从 Android 迁移到 KMP">
+			<toc-element toc-title="将现有应用改造成多平台应用" topic="multiplatform-integrate-in-existing-app.md"/>
+			<toc-element toc-title="将复杂的 Android 应用迁移到 KMP" topic="migrate-from-android.md"/>
+		</toc-element>
+		<toc-element toc-title="共享数据访问层" topic="multiplatform-ktor-sqldelight.md"/>
+		<toc-element toc-title="创建 Kotlin Multiplatform 库" topic="create-kotlin-multiplatform-library.md"/>
+	</toc-element>
+	<toc-element toc-title="Compose Multiplatform 界面框架">
+		<toc-element topic="compose-multiplatform.topic"/>
+		<toc-element toc-title="新增功能">
+			<toc-element topic="whats-new-compose-113.md" accepts-web-file-names="whats-new-compose.html" toc-title="Compose Multiplatform 1.13.0"/>
+			<toc-element toc-title="早期版本">
+				<toc-element topic="whats-new-compose-112.md" toc-title="Compose Multiplatform 1.12.2"/>
+                <toc-element topic="whats-new-compose-111.md" toc-title="Compose Multiplatform 1.11.1"/>
+                <toc-element topic="whats-new-compose-110.md" toc-title="Compose Multiplatform 1.10.3"/>
+                <toc-element topic="whats-new-compose-190.md" toc-title="Compose Multiplatform 1.9.3"/>
+                <toc-element topic="whats-new-compose-180.md" toc-title="Compose Multiplatform 1.8.2"/>
+                <toc-element topic="whats-new-compose-170.md" toc-title="Compose Multiplatform 1.7.3"/>
+                <toc-element topic="whats-new-compose-1610.md" toc-title="Compose Multiplatform 1.6.10"/>
+                <toc-element topic="whats-new-compose-160.md" toc-title="Compose Multiplatform 1.6.0"/>
+            </toc-element>
+        </toc-element>
+        <toc-element toc-title="Compose Multiplatform 与 Jetpack Compose">
+            <toc-element topic="compose-multiplatform-and-jetpack-compose.md" toc-title="框架之间的关系"/>
+            <toc-element topic="compose-multiplatform-jetpack-libraries.md" toc-title="Compose 库的多平台构件"/>
+        </toc-element>
+        <toc-element toc-title="平台差异" topic="compose-platform-specifics.md"/>
+		<toc-element toc-title="应用入口" topic="compose-multiplatform-entry-points.md" accepts-web-file-names="compose-multiplatform-explore-composables.html"/>
+		<toc-element toc-title="实现布局">
+			<toc-element topic="compose-layout.md"/>
+			<toc-element topic="compose-layout-modifiers.md"/>
+			<toc-element topic="compose-adaptive-layouts.md"/>
+		</toc-element>
+		<toc-element topic="compose-previews.md"/>
+		<toc-element toc-title="多平台资源">
+			<toc-element accepts-web-file-names="compose-images-resources.html" topic="compose-multiplatform-resources.md"/>
+			<toc-element toc-title="设置与配置" topic="compose-multiplatform-resources-setup.md"/>
+			<toc-element toc-title="访问和使用资源" topic="compose-multiplatform-resources-usage.md"/>
+			<toc-element toc-title="本地资源环境" topic="compose-resource-environment.md"/>
+		</toc-element>
+		<toc-element topic="compose-lifecycle.md"/>
+		<toc-element toc-title="后台任务" topic="compose-background-tasks.md"/>
+		<toc-element topic="compose-viewmodel.md"/>
+		<toc-element toc-title="导航">
+			<toc-element topic="compose-navigation.md"/>
+			<toc-element toc-title="Compose 中的 Navigation 3" topic="compose-navigation-3.md"/>
+			<toc-element topic="compose-navigation-routing.md"/>
+      <toc-element topic="compose-navigation-deep-links.md"/>
+		</toc-element>
+		<toc-element topic="compose-drag-drop.md"/>
+        <toc-element topic="compose-popups.md"/>
+		<toc-element topic="compose-pdf.md" toc-title="显示 PDF 文件"/>
+		<toc-element topic="compose-test.md"/>
+		<toc-element toc-title="本地化">
+			<toc-element topic="compose-localize-strings.md"/>
+			<toc-element toc-title="区域格式设置" topic="compose-regional-format.md"/>
+			<toc-element toc-title="从右向左书写的语言" topic="compose-rtl.md"/>
+			<toc-element topic="compose-localization-tests.md"/>
+		</toc-element>
+		<toc-element topic="compose-accessibility.md"/>
+		<toc-element topic="compose-share-feature.md" toc-title="共享内容"/>
+		<toc-element toc-title="iOS 专属功能">
+			<toc-element accepts-web-file-names="compose-ios-ui-integration.html" topic="compose-swiftui-integration.md"/>
+			<toc-element topic="compose-uikit-integration.md"/>
+            <toc-element toc-title="Liquid Glass" topic="ios-liquid-glass.md"/>
+			<toc-element toc-title="文本输入选项" topic="compose-ios-text-input.md"/>
+            <toc-element toc-title="处理原生界面元素的触摸事件" topic="compose-ios-touch.md"/>
+			<toc-element toc-title="无障碍支持" topic="compose-ios-accessibility.md"/>
+			<toc-element topic="compose-ios-migration.md"/>
+		</toc-element>
+		<toc-element toc-title="Android 专属功能" topic="compose-android-only-components.md"/>
+		<toc-element toc-title="桌面端专属功能">
+			<toc-element toc-title="概览" topic="compose-desktop-components.md"/>
+			<toc-element topic="compose-desktop-images.md"/>
+			<toc-element topic="compose-desktop-top-level-windows-management.md"/>
+			<toc-element topic="compose-desktop-scrollbars.md"/>
+			<toc-element topic="compose-desktop-tooltips.md"/>
+			<toc-element topic="compose-desktop-context-menus.md"/>
+			<toc-element topic="compose-desktop-tray.md"/>
+			<toc-element topic="compose-desktop-menu-bar.md"/>
+			<toc-element toc-title="鼠标事件" topic="compose-desktop-mouse-events.md"/>
+			<toc-element topic="compose-desktop-keyboard.md"/>
+			<toc-element toc-title="使用 Tab 键导航" topic="compose-desktop-tabbing.md"/>
+			<toc-element topic="compose-native-distribution.md"/>
+			<toc-element toc-title="无障碍支持" topic="compose-desktop-accessibility.md"/>
+			<toc-element toc-title="使用 JUnit 测试界面" topic="compose-desktop-ui-testing.md"/>
+			<toc-element topic="compose-desktop-swing-interoperability.md"/>
+		</toc-element>
+		<toc-element toc-title="Web 专属功能">
+            <toc-element topic="compose-web-resources.md"/>
+            <toc-element topic="compose-css-styles.md"/>
+            <toc-element topic="compose-webgl-interop.md"/>
+            <toc-element toc-title="WebAssembly (Wasm)" href="/docs/wasm-get-started.html"/>
+        </toc-element>
+		<toc-element topic="compose-compiler.md"/>
+		<toc-element topic="compose-compatibility-and-versioning.md"/>
+		<toc-element toc-title="发布版本" href="https://github.com/JetBrains/compose-multiplatform/blob/master/CHANGELOG.md"/>
+	</toc-element>
+
+	<toc-element toc-title="管理项目结构">
+		<toc-element toc-title="目标与源码集" topic="multiplatform-discover-project.md"/>
+		<toc-element topic="multiplatform-hierarchy.md"/>
+		<toc-element toc-title="多平台依赖项">
+			<toc-element toc-title="添加依赖项" topic="multiplatform-add-dependencies.md" accepts-web-file-names="multiplatform-dependencies.html"/>
+
+			<toc-element toc-title="Android 专属依赖项" topic="multiplatform-android-dependencies.md"/>
+			<toc-element toc-title="iOS 专属依赖项" topic="multiplatform-ios-dependencies.md"/> <!-- TODO Combine / move to iOS integration? -->
+		</toc-element>
+
+		<toc-element toc-title="理解源码集之间的依赖关系" topic="multiplatform-advanced-project-structure.md"/>
+
+        <toc-element toc-title="模块结构建议" topic="multiplatform-project-recommended-structure.md"/>
+		<toc-element toc-title="项目组织方式" topic="multiplatform-project-configuration.md">
+			<toc-element topic="multiplatform-project-module-configurations.md"/>
+			<toc-element topic="multiplatform-project-repository-configurations.md"/>
+			<toc-element topic="multiplatform-project-code-sharing-workflow.md"/>
+		</toc-element>
+	</toc-element>
+	<toc-element toc-title="共享代码">
+		<toc-element topic="multiplatform-share-on-platforms.md"/>
+		<toc-element topic="multiplatform-connect-to-apis.md"/>
+		<toc-element topic="multiplatform-expect-actual.md"/>
+	</toc-element>
+
+	<toc-element toc-title="设置 iOS 集成">
+		<toc-element toc-title="选择集成方式" topic="multiplatform-ios-integration-overview.md"/>
+		<toc-element toc-title="聚合模块的位置" topic="multiplatform-ios-umbrella-module-placement.md"/>
+		<toc-element topic="multiplatform-direct-integration.md"/>
+		<toc-element toc-title="集成 SwiftPM">
+			<toc-element toc-title="通过 SwiftPM 远程导出" topic="multiplatform-spm-export.md"/>
+			<toc-element toc-title="通过 SwiftPM 导入" topic="multiplatform-spm-import.md"/>
+			<toc-element toc-title="从 CocoaPods 迁移到 SwiftPM" topic="multiplatform-cocoapods-spm-migration.md"/>
+			<toc-element toc-title="使用 Junie 从 CocoaPods 迁移到 SwiftPM" topic="multiplatform-cocoapods-spm-migration-ai.md"/>
+		</toc-element>
+		<toc-element toc-title="集成 CocoaPods">
+			<toc-element topic="multiplatform-cocoapods-overview.md"/>
+			<toc-element topic="multiplatform-cocoapods-libraries.md"/>
+			<toc-element topic="multiplatform-cocoapods-xcode.md"/>
+			<toc-element topic="multiplatform-cocoapods-dsl-reference.md"/>
+		</toc-element>
+		<toc-element toc-title="通过 SwiftPM 在本地集成" topic="multiplatform-spm-local-integration.md"/>
+	</toc-element>
+	<toc-element toc-title="编译构件">
+		<toc-element topic="multiplatform-configure-compilations.md"/>
+		<toc-element topic="multiplatform-build-native-binaries.md"/>
+	</toc-element>
+	<toc-element toc-title="测试多平台应用" topic="multiplatform-run-tests.md"/>
+	<toc-element toc-title="发布多平台项目">
+		<toc-element topic="multiplatform-publish-apps.md"/>
+		<toc-element toc-title="配置库的发布流程" topic="multiplatform-publish-lib-setup.md"/>
+		<toc-element topic="multiplatform-publish-libraries-to-maven.md" accepts-web-file-names="multiplatform-publish-libraries.html"/>
+		<toc-element topic="multiplatform-publish-libraries-to-npm.md"/>
+		<toc-element topic="multiplatform-privacy-manifest.md"/>
+	</toc-element>
+	<toc-element toc-title="Kotlin Multiplatform 工具">
+		<toc-element topic="recommended-ides.md"/>
+		<toc-element topic="build-and-run-kmp.md"/>
+		<toc-element topic="compose-hot-reload.md"/>
+		<toc-element toc-title="多平台 Gradle DSL" topic="multiplatform-dsl-reference.md"/>
+		<toc-element toc-title="Kotlin 工具链" topic="kotlin-toolchain.md" accepts-web-file-names="amper.html"/>
+		<toc-element toc-title="为 KMP 应用配置持续集成">
+            <toc-element toc-title="配置 GitHub Actions" topic="github-actions-for-kmp.md" accepts-web-file-names="kmp-ci-tutorial.html"/>
+			<toc-element toc-title="配置 TeamCity" topic="configure-teamcity-for-kmp.md"/>
+            <toc-element toc-title="配置 iOS 交付流水线" topic="ios-ci-cd-teamcity.md"/>
+        </toc-element>
+		<toc-element topic="klibs-io.md"/>
+    </toc-element>
+	<toc-element toc-title="兼容性">
+		<toc-element toc-title="兼容性指南" topic="multiplatform-compatibility-guide.md"/>
+		<toc-element topic="multiplatform-android-layout.md"/>
+		<toc-element topic="multiplatform-plugin-releases.md"/>
+        <toc-element toc-title="升级到 AGP 9" topic="multiplatform-project-agp-9-migration.md"/>
+	</toc-element>
+	<toc-element toc-title="多平台开发专栏">
+		<toc-element toc-title="跨平台移动开发" topic="cross-platform-mobile-development.topic"/>
+		<toc-element toc-title="原生与跨平台移动开发" topic="native-and-cross-platform.topic"/>
+		<toc-element toc-title="七种流行的跨平台应用开发框架" topic="cross-platform-frameworks.topic"/>
+		<toc-element topic="multiplatform-introduce-your-team.md"/>
+		<toc-element toc-title="iOS 和 Android 应用开发" topic="ios-android-app-development.md"/>
+		<toc-element toc-title="如何构建 Android 和 iOS 应用" topic="build-ios-android-app.topic"/>
+		<toc-element toc-title="团队如何在生产环境中使用 Kotlin Multiplatform" topic="use-cases-examples.md"/>
+		<toc-element toc-title="采用 Kotlin Multiplatform 的理由" topic="multiplatform-reasons-to-try.md"/>
+		<toc-element toc-title="Kotlin Multiplatform 与 Flutter" topic="kotlin-multiplatform-flutter.md"/>
+		<toc-element toc-title="Kotlin Multiplatform 与 React Native" topic="kotlin-multiplatform-react-native.topic"/>
+		<toc-element toc-title="跨平台开发编程语言" topic="programming-languages-cross-platform.topic"/>
+		<toc-element toc-title="面向 iOS 的 Kotlin Multiplatform" topic="kmp-for-ios.topic"/>
+	</toc-element>
+	<toc-element toc-title="将旧教程重定向至 Fleet" hidden="true"
+				 accepts-web-file-names="fleet.html"
+				 target-for-accept-web-file-names="https://www.jetbrains.com/help/fleet/getting-started.html"/>
+	<toc-element hidden="true" topic="shipathon-starter-guide.md"/>
+</instance-profile>

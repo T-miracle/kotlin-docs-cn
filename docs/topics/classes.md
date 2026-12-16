@@ -1,49 +1,42 @@
-[//]: # (title: Classes)
+[//]: # (title: 类)
 
-> Before creating classes, consider using a [data class](data-classes.md) if the purpose is to store data.
-> Alternatively, think about extending an existing class with an [extension](extensions.md), rather than creating a new one from scratch.
+> 如果创建类主要是为了存储数据，可以考虑使用[数据类](data-classes.md)。
+> 如果只是要为现有类添加功能，也可以考虑使用[扩展](extensions.md)，省去从头创建类的工作。
 >
 {style="tip"}
 
-Like other object-oriented languages, Kotlin uses _classes_ to encapsulate data (properties) and behavior (functions)
-for reusable, structured code.
+与其他面向对象语言一样，Kotlin 使用**类**封装数据（属性）和行为（函数），让代码结构清晰、易于复用。
 
-Classes are blueprints or templates for objects, which you 
-create via [constructors](#constructors-and-initializer-blocks). 
-When you [create an instance of a class](#creating-instances), you are creating 
-a concrete object based on that blueprint.
+类定义了对象的结构和行为。通过[构造函数](#constructors-and-initializer-blocks)[创建类的实例](#creating-instances)时，你会得到一个符合该定义的具体对象。
 
-Kotlin offers concise syntax for declaring classes. To declare a class, use the `class` keyword 
-followed by the class name:
+Kotlin 声明类的语法很简洁。只需在 `class` 关键字后写上类名。
 
 ```kotlin
 class Person { /*...*/ }
 ```
 
-The class declaration consists of: 
-* **Class header**, including but not limited to:
-  * `class` keyword
-  * Class name
-  * Type parameters (if any)
-  * [Primary constructor](#primary-constructor) (optional)
-* **Class body** (optional), surrounded by curly braces `{}`, and including **class members** such as:
-  * [Secondary constructors](#secondary-constructors)
-  * [Initializer blocks](#initializer-blocks)
-  * [Functions](functions.md)
-  * [Properties](properties.md)
-  * [Nested and inner classes](nested-classes.md)
-  * [Object declarations](object-declarations.md)
+类声明包含以下部分。
+* **类头**，其中可以包含以下内容。
+  * `class` 关键字
+  * 类名
+  * 类型形参（如有）
+  * [主构造函数](#primary-constructor)（可选）
+* **类体**（可选），用花括号 `{}` 括起来，可以包含以下**类成员**。
+  * [次构造函数](#secondary-constructors)
+  * [初始化块](#initializer-blocks)
+  * [函数](functions.md)
+  * [属性](properties.md)
+  * [嵌套类和内部类](nested-classes.md)
+  * [对象声明](object-declarations.md)
 
-You can keep both the class header and body to a bare minimum. 
-If the class doesn't have a body, you can omit the curly braces `{}`:
+类头和类体都可以写得很简短。如果没有类体，还可以省略花括号 `{}`。
 
 ```kotlin
 // Class with primary constructor, but without a body 
 class Person(val name: String, var age: Int)
 ```
 
-Here's an example that declares a class with a header and body, 
-then [creates an instance](#creating-instances) from it:
+下面的示例声明了一个包含类头和类体的类，然后[创建了它的实例](#creating-instances)。
 
 ```kotlin
 // Person class with a primary constructor 
@@ -66,24 +59,23 @@ fun main() {
 ```
 {kotlin-runnable="true" id="class-with-header-and-body"}
 
-## Creating instances
+## 创建实例 {id=creating-instances}
 
-An instance is created
-when you use the class as a blueprint to build a real object to work with in your program.
+根据类的定义创建的具体对象称为这个类的实例，你可以直接在程序中使用它。
 
-To create an instance of a class, use the class name followed by parentheses `()`, similar to calling a [function](functions.md):
+要创建类的实例，请在类名后加上圆括号 `()`，写法与调用[函数](functions.md)类似。
 
 ```kotlin
 // Creates an instance of the Person class
 val anonymousUser = Person()
 ```
 
-In Kotlin, you can create instances:
+创建实例时，可以根据构造函数的声明选择是否传入实参。
 
-* **Without arguments** (`Person()`): creates an instance using the default values, if they are declared in the class.
-* **With arguments** (`Person(value)`): creates an instance by passing specific values.
+* **不传实参**（`Person()`）。调用无参构造函数，或使用构造函数为所有参数指定的默认值。
+* **传入实参**（`Person(value)`）。使用指定的值创建实例。
 
-You can assign the created instance to a mutable (`var`) or read-only (`val`) [variable](basic-syntax.md#variables):
+可以将新建的实例赋给可重新赋值的[变量](basic-syntax.md#variables)（`var`），也可以赋给只读变量（`val`）。
 
 ```kotlin
 // Creates an instance using the default value 
@@ -95,12 +87,9 @@ var anonymousUser = Person()
 val namedUser = Person("Joe")
 ```
 
-It's possible to create instances wherever you need them, inside the [`main()` function](basic-syntax.md#program-entry-point), within other functions, or inside another class.
-Additionally, you can create instances inside another function and call that function from `main()`.
+你可以在 [`main()` 函数](basic-syntax.md#program-entry-point)、其他函数或另一个类中创建实例。也可以先在其他函数中创建实例，再从 `main()` 调用该函数。
 
-The following code declares a `Person` class with a property for storing a name. 
-It also demonstrates
-how to create an instance with both the default constructor's value and a specific value:
+下面的 `Person` 类用一个属性存储姓名。示例分别使用构造函数参数的默认值和显式传入的值创建实例。
 
 ```kotlin
 // Class header with a primary constructor 
@@ -123,55 +112,45 @@ fun main() {
 ```
 {kotlin-runnable="true" id="create-instance-of-a-class"}
 
-> In Kotlin, unlike other object-oriented programming languages,
-> there is no need for the `new` keyword when creating class instances.
+> 在 Kotlin 中，创建类的实例无需使用 `new` 关键字。
 >
 {style="note"}
 
-For information about creating instances of nested, inner, and anonymous inner classes,
-see the [Nested classes](nested-classes.md) section.
+要了解如何创建嵌套类、内部类和匿名内部类的实例，请参阅[嵌套类和内部类](nested-classes.md)。
 
-## Constructors and initializer blocks
+## 构造函数和初始化块 {id=constructors-and-initializer-blocks}
 
-When you create a class instance, you call one of its constructors. A class in Kotlin can have a 
-[_primary constructor_](#primary-constructor) and one or more [_secondary constructors_](#secondary-constructors).
+创建类的实例时，会调用该类的某个构造函数。Kotlin 类可以有一个[主构造函数](#primary-constructor)和一个或多个[次构造函数](#secondary-constructors)。
 
-The primary constructor is the main way to initialize a class. 
-You declare it in the class header.
-A secondary constructor provides additional initialization logic. 
-You declare it in the class body.
+主构造函数在类头中声明，是初始化实例的主要途径。次构造函数在类体中声明，可以提供其他初始化方式。
 
-Both primary and secondary constructors are optional, but a class must have at least one constructor.
+主构造函数和次构造函数都可以省略。如果两者都没有声明，编译器会为普通类提供一个隐式的无参主构造函数。
 
-### Primary constructor
+### 主构造函数 {id=primary-constructor}
 
-The primary constructor sets up the initial state of an instance when [it's created](#creating-instances).
+主构造函数在[创建实例](#creating-instances)时设置实例的初始状态。
 
-To declare a primary constructor, place it in the class header after the class name:
+要声明主构造函数，请把它写在类头中的类名之后。
 
 ```kotlin
 class Person constructor(name: String) { /*...*/ }
 ```
 
-If the primary constructor doesn't have any [annotations](annotations.md) or [visibility modifiers](visibility-modifiers.md#constructors), 
-you can omit the `constructor` keyword:
+如果主构造函数没有[注解](annotations.md)或[可见性修饰符](visibility-modifiers.md#构造函数)，就可以省略 `constructor` 关键字。
 
 ```kotlin
 class Person(name: String) { /*...*/ }
 ```
 
-The primary constructor can declare parameters as properties. Use the `val` keyword before the argument name to declare a read-only property 
-and the `var` keyword for a mutable property:
+可以直接将主构造函数的参数声明为属性。在参数名前加 `val` 表示只读属性，加 `var` 表示可变属性。
 
 ```kotlin
 class Person(val name: String, var age: Int) { /*...*/ }
 ```
 
-These constructor parameter properties are stored as part of the instance and are accessible from outside the class.
+这些属性是实例的一部分。只要可见性允许，就能从类外访问它们。
 
-It's also possible to declare primary constructor parameters that are not properties. 
-These parameters don't have 
-`val` or `var` in front of them, so they are not stored in the instance and are available only within the class body:
+如果参数名前没有 `val` 或 `var`，该参数就不会自动成为实例的属性。你可以在属性初始化表达式和初始化块中使用它，但不能直接在普通成员函数中按参数名访问它。
 
 ```kotlin
 // Primary constructor parameter that is also a property
@@ -192,8 +171,7 @@ class PersonWithAssignment(name: String) {
 }
 ```
 
-Properties declared in the primary constructor are accessible by
-[member functions](functions.md) of the class:
+类的[成员函数](functions.md)可以直接访问主构造函数中声明的属性。
 
 ```kotlin
 // Class with a primary constructor declaring properties
@@ -205,14 +183,13 @@ class Person(val name: String, var age: Int) {
 }
 ```
 
-You can also assign default values to properties in the primary constructor:
+还可以在主构造函数中为属性参数指定默认值。
 
 ```kotlin
 class Person(val name: String = "John", var age: Int = 30) { /*...*/ }
 ```
 
-If no value is passed to the constructor during [instance creation](#creating-instances), 
-properties use their default value:
+[创建实例](#creating-instances)时，如果省略了相应的实参，属性就会使用默认值。
 
 ```kotlin
 // Class with a primary constructor 
@@ -228,7 +205,7 @@ fun main() {
 ```
 {kotlin-runnable="true" id="class-with-primary-constructor"}
 
-You can use the primary constructor parameters to initialize additional class properties directly in the class body:
+在类体中声明其他属性时，可以直接使用主构造函数的参数进行初始化。
 
 ```kotlin
 // Class with a primary constructor 
@@ -252,7 +229,7 @@ fun main() {
 ```
 {kotlin-runnable="true" id="class-with-default-values"}
 
-As with functions, you can use [trailing commas](coding-conventions.md#trailing-commas) in constructor declarations:
+与函数声明一样，构造函数声明也支持[尾随逗号](coding-conventions.md#trailing-commas)。
 
 ```kotlin
 class Person(
@@ -262,16 +239,13 @@ class Person(
 ) { /*...*/ }
 ```
 
-### Initializer blocks
+### 初始化块 {id=initializer-blocks}
 
-The primary constructor initializes the class and sets its properties. 
-In most cases, you can handle this with simple code.
+主构造函数负责初始化实例并设置属性。大多数情况下，简单的初始化表达式就够用了。
 
-If you need to perform more complex operations during [instance creation](#creating-instances),
-place that logic in _initializer blocks_ inside the class body. These blocks run when the primary constructor executes.
+如果需要在[创建实例](#creating-instances)时执行更复杂的操作，可以把逻辑写在类体中的**初始化块**里。调用主构造函数时，这些初始化块也会执行。
 
-Declare initializer blocks with the `init` keyword followed by curly braces `{}`. 
-Write within the curly braces any code that you want to run during initialization:
+使用 `init` 关键字和一对花括号 `{}` 声明初始化块，把初始化时要执行的代码写在花括号内。
 
 ```kotlin
 // Class with a primary constructor that initializes name and age
@@ -290,8 +264,7 @@ fun main() {
 ```
 {kotlin-runnable="true" id="class-with-initializer-block"}
 
-Add as many initializer blocks (`init {}`) as you need. They run in the order in which they appear in the class body, 
-along with property initializers:
+一个类可以有多个初始化块（`init {}`）。初始化块与属性初始化表达式按它们在类体中出现的先后顺序依次执行。
 
 ```kotlin
 //sampleStart
@@ -324,28 +297,23 @@ fun main() {
 ```
 {kotlin-runnable="true" id="class-with-second-initializer-block"}
 
-You can use primary constructor parameters in initializer blocks. For example, in the code above, the first and second initializers use
-the `name` and `age` parameters from the primary constructor. 
+初始化块可以使用主构造函数的参数。例如，上例中的两个初始化块用到了主构造函数的 `name` 和 `age` 参数。
 
-A common use case for `init` blocks is data validation. For example, by calling the [`require` function](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/require.html):
+`init` 块常用于校验数据，例如调用 [`require` 函数](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/require.html)检查参数。
 
 ```kotlin
 class Person(val age: Int) {
     init {
-        require(age > 0, "age must be positive")
+        require(age > 0) { "age must be positive" }
     }
 }
 ```
 
-### Secondary constructors
+### 次构造函数 {id=secondary-constructors}
 
-In Kotlin, secondary constructors are additional constructors that a class can have beyond its primary constructor. 
-Secondary constructors are useful 
-when you need multiple ways to initialize a class or for [Java interoperability](java-to-kotlin-interop.md).
+次构造函数为类提供额外的构造方式。当你需要多种初始化方式，或需要[与 Java 互操作](java-to-kotlin-interop.md)时，次构造函数很有用。
 
-To declare a secondary constructor, use the `constructor`
-keyword inside the class body with the constructor parameters within parentheses `()`. 
-Add the constructor logic within curly braces `{}`:
+在类体中使用 `constructor` 关键字声明次构造函数，把参数写在圆括号 `()` 中，把构造逻辑写在花括号 `{}` 中。
 
 ```kotlin
 // Class header with a primary constructor that initializes name and age
@@ -354,7 +322,7 @@ class Person(val name: String, var age: Int) {
     // Secondary constructor that takes age as a
     // String and converts it to an Int
     constructor(name: String, age: String) : this(name, age.toIntOrNull() ?: 0) {
-        println("$name created with converted age: $age")
+        println("$name created with converted age: ${this.age}")
     }
 }
 
@@ -366,21 +334,19 @@ fun main() {
 ```
 {kotlin-runnable="true" id="class-with-secondary-constructor"}
 
-> The expression `age.toIntOrNull() ?: 0` uses the Elvis operator. For more information, see [Null safety](null-safety.md#elvis-operator).
+> 表达式 `age.toIntOrNull() ?: 0` 使用了 Elvis 运算符。详见[空安全](null-safety.md#elvis-operator)。
 >
 {style="tip"}
 
-In the code above, the secondary constructor delegates to the primary constructor via the `this` keyword, 
-passing `name` and the `age` value converted to an integer.
+上例中的次构造函数使用 `this` 委托给主构造函数，传入 `name` 以及转换为整数后的 `age` 值。
 
-In Kotlin, secondary constructors must delegate to the primary constructor. This delegation ensures that all primary 
-constructor initialization logic is executed before any secondary constructor logic runs. 
+如果类有主构造函数，每个次构造函数都必须直接或间接委托给它。这样，在执行次构造函数体之前，主构造函数的初始化逻辑就已经执行完毕。
 
-Constructor delegation can be: 
-* **Direct**, where the secondary constructor calls the primary constructor immediately.
-* **Indirect**, where one secondary constructor calls another, which in turn delegates to the primary constructor.
+构造函数有两种委托方式。
+* **直接委托**。次构造函数直接调用主构造函数。
+* **间接委托**。次构造函数先调用另一个次构造函数，最终由调用链中的某个次构造函数调用主构造函数。
 
-Here's an example demonstrating how direct and indirect delegation works:
+下面的示例展示了直接委托和间接委托。
 
 ```kotlin
 // Class header with a primary constructor that initializes name and age
@@ -414,10 +380,7 @@ fun main() {
 ```
 {kotlin-runnable="true" id="class-delegation"}
 
-In classes with initializer blocks (`init {}`), the code within these blocks becomes part of the primary constructor.
-Given that secondary constructors delegate to the primary constructor first, all initializer blocks
-and property initializers run before the body of the secondary constructor. Even if the class has no primary constructor, 
-the delegation still happens implicitly:
+如果类有主构造函数，初始化块（`init {}`）中的代码就是主构造函数的一部分。由于次构造函数会先委托给主构造函数，所有初始化块和属性初始化表达式都会在次构造函数体之前执行。即使类没有主构造函数，编译器也会确保这些初始化操作先于次构造函数体执行。
 
 ```kotlin
 // Class header with no primary constructor
@@ -444,10 +407,9 @@ fun main() {
 ```
 {kotlin-runnable="true" id="class-delegation-sequence"}
 
-### Classes without constructors
+### 未显式声明构造函数的类 {id=classes-without-constructors}
 
-Classes that don't declare any constructors (primary or secondary) have an implicit primary constructor
-with no parameters:
+如果一个普通类既没有声明主构造函数，也没有声明次构造函数，就会有一个隐式的无参主构造函数。
 
 ```kotlin
 // Class with no explicit constructors
@@ -462,21 +424,17 @@ fun main() {
 }
 ```
 
-The visibility of this implicit primary constructor is public, meaning it can be accessed from anywhere.
-If you don't want your class to have a public constructor, declare an empty primary constructor with non-default visibility:
+隐式主构造函数默认为公有，在能访问该类的地方都可以调用它。如果你不希望类提供公有构造函数，可以显式声明一个无参主构造函数，并为它指定其他可见性。
 
 ```kotlin
 class Person private constructor() { /*...*/ }
 ```
 
-> On the JVM, if all primary constructor parameters have default values, the compiler implicitly provides 
-> a parameterless constructor that uses those default values. 
+> 在 JVM 上，如果主构造函数的所有参数都有默认值，编译器会隐式提供一个使用这些默认值的无参构造函数。
 > 
-> This makes it easier to use Kotlin with libraries such as [Jackson](https://github.com/FasterXML/jackson) 
-> or [Spring Data JPA](https://spring.io/projects/spring-data-jpa), which create class instances through 
-> parameterless constructors.
+> [Jackson](https://github.com/FasterXML/jackson) 和 [Spring Data JPA](https://spring.io/projects/spring-data-jpa) 等库会通过无参构造函数创建实例，因此这一特性可以方便 Kotlin 与这些库配合使用。
 >
-> In the following example, Kotlin implicitly provides a parameterless constructor `Person()` that uses the default value `""`:
+> 在下面的示例中，Kotlin 隐式提供了无参构造函数 `Person()`，它使用默认值 `""`。
 > 
 > ```kotlin
 > class Person(val personName: String = "")
@@ -484,39 +442,30 @@ class Person private constructor() { /*...*/ }
 >
 {style="note"}
 
-## Inheritance
+## 继承 {id=inheritance}
 
-Class inheritance in Kotlin allows you to create a new class (derived class) from an existing class (base class), 
-inheriting its properties and functions while adding or modifying behavior.
+通过继承，可以在已有类（基类）的基础上创建新类（派生类）。派生类继承基类的属性和函数，还可以添加新行为或修改已有行为。
 
-For detailed information about inheritance hierarchies and how to use of the `open` keyword, see the [Inheritance](inheritance.md) section.
+有关继承层次结构和 `open` 关键字的用法，请参阅[继承](inheritance.md)。
 
-## Abstract classes
+## 抽象类 {id=abstract-classes}
 
-In Kotlin, abstract classes are classes that can't be instantiated directly. They are designed to be inherited by other 
-classes which define their actual behavior. This behavior is called an _implementation_.
+Kotlin 中的抽象类无法直接实例化。其他类可以继承它并定义具体行为，这些具体行为称为**实现**。
 
-An abstract class can declare abstract properties and functions, which must be implemented 
-by subclasses.
+抽象类可以声明抽象属性和抽象函数。非抽象子类必须实现它们。
 
-Abstract classes can also have constructors. 
-These constructors initialize class properties and enforce required parameters for subclasses.
-Declare an abstract class using the `abstract` keyword:
+抽象类也可以有构造函数，用来初始化属性，并要求子类提供必要的参数。
+使用 `abstract` 关键字声明抽象类。
 
 ```kotlin
 abstract class Person(val name: String, val age: Int)
 ```
 
-An abstract class can have both abstract and non-abstract members (properties and functions). 
-To declare a member as abstract, you must use the `abstract` keyword explicitly. 
+抽象类可以同时包含抽象成员和非抽象成员，包括属性和函数。声明抽象成员时，必须显式使用 `abstract` 关键字。
 
-You don't need to annotate abstract classes or functions with the `open`
-keyword because they are implicitly inheritable by default.
-For more details about the `open` keyword, see [Inheritance](inheritance.md#open-keyword).
+抽象类默认可以继承，抽象成员默认可以重写，因此无需再加 `open` 关键字。有关 `open` 的详细信息，请参阅[继承](inheritance.md#open-keyword)。
 
-Abstract members don't have an implementation
-in the abstract class.
-You define the implementation in a subclass or inheriting class with an `override` function or property:
+抽象成员在声明它的抽象类中没有实现。要在子类中提供实现，请用 `override` 修饰相应的函数或属性。
 
 ```kotlin
 // Abstract class with a primary constructor that declares name and age
@@ -561,14 +510,11 @@ fun main() {
 ```
 {kotlin-runnable="true" id="abstract-class"}
 
-## Companion objects
+## 伴生对象 {id=companion-objects}
 
-In Kotlin, each class can have a [companion object](object-declarations.md#companion-objects). 
-Companion objects are a type of object declaration
-that allows you to access its members using the class name without creating a class instance.
+Kotlin 中的每个类都可以有一个[伴生对象](object-declarations.md#companion-objects)。伴生对象是一种特殊的对象声明。你可以直接通过类名访问伴生对象的成员，无需先创建类的实例。
 
-Suppose you need to write a function that can be called without creating an instance of a class, but it is still logically 
-connected to the class (such as a factory function). In that case, you can declare it inside a companion [object declaration](object-declarations.md) within the class:
+如果一个函数在逻辑上属于某个类，但调用时无需先创建该类的实例（例如工厂函数），就可以在类中通过[对象声明](object-declarations.md)定义伴生对象，并将该函数放在其中。
 
 ```kotlin
 // Class with a primary constructor that declares the name property
@@ -590,7 +536,6 @@ fun main() {
 ```
 {kotlin-runnable="true" id="class-with-companion-object"}
 
-If you declare a companion object inside your class,
-you can access its members using only the class name as a qualifier.
+在类中声明伴生对象后，只需用类名作为限定符就能访问它的成员。
 
-For more information, see [Companion objects](object-declarations.md#companion-objects).
+详见[伴生对象](object-declarations.md#companion-objects)。

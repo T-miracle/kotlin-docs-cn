@@ -1,13 +1,11 @@
-# 编码约定
+[//]: # (title: 编码规范)
 
 通用且易于遵循的编码规范对于任何编程语言都至关重要。
-在这里，我们提供了使用 Kotlin 的项目的代码风格和代码组织指南。
+本文介绍 Kotlin 项目中的代码风格和代码组织方式。
 
 ## 在 IDE 中配置风格
 
-Kotlin 的两个最流行的 IDE - [IntelliJ IDEA](https://www.jetbrains.com/idea/) 和[Android Studio](https://developer.android.com/studio/)
-提供了强大的代码风格支持。
-您可以配置它们以使您的代码自动符合给定的代码风格。
+[IntelliJ IDEA](https://www.jetbrains.com/idea/) 和 [Android Studio](https://developer.android.com/studio/) 是两款常用的 Kotlin IDE，都支持自动按指定风格格式化代码。
 
 ### 应用代码风格指南
 
@@ -15,55 +13,51 @@ Kotlin 的两个最流行的 IDE - [IntelliJ IDEA](https://www.jetbrains.com/ide
 2. 点击 **Set from...**。
 3. 选择 **Kotlin style guide（Kotlin 样式指南）**。
 
-### 验证您的代码是否遵循代码风格
+### 检查代码是否符合规范 {id=验证您的代码是否遵循代码风格}
 
 1. 转到 **Settings/Preferences | Editor | Inspections | General**。
 2. 打开 **Incorrect formatting** 检查。
-   额外的检查，验证代码风格指南中描述的其他问题（如命名约定）默认已启用。
+   其他检查（例如命名规范检查）默认已启用。
 
 <!-- Replace with an external link when the guide is moved -->
 
-For more information, see the [Migrate to Kotlin code style with IntelliJ IDEA](code-style-migration-guide.md) guide.
+详情请参阅[使用 IntelliJ IDEA 迁移到 Kotlin 官方代码风格](code-style-migration-guide.md)。
 
 ## 源代码组织
 
 ### 目录结构
 
-在纯 Kotlin 项目中，推荐的目录结构遵循包结构，省略了共同的根包。
-例如，如果项目中的所有代码都在 `org.example.kotlin` 包及其子包中，那么带有 `org.example.kotlin` 包的文件应直接放在源目录下，而
-`org.example.kotlin.network.socket` 中的文件应该位于源目录的 `network/socket` 子目录下。
+在纯 Kotlin 项目中，建议让目录结构与包结构对应，并省略公共根包。例如，如果所有代码都位于 `org.example.kotlin` 包及其子包中，则将 `org.example.kotlin` 包中的文件直接放在源码目录下，将 `org.example.kotlin.network.socket` 包中的文件放在源码目录下的 `network/socket` 子目录中。
 
-> 在 JVM 上：在与 Java 一起使用 Kotlin 的项目中，Kotlin 源文件应存放在与 Java 源文件相同的源目录中，并遵循相同的目录结构：
-> 每个文件应存储在与每个 package 语句相对应的目录中。
+> 在 JVM 上，如果项目同时使用 Kotlin 和 Java，请将两种语言的源文件放在同一源码目录中，遵循相同的目录结构。每个文件的存放路径应与其 `package` 声明相符。
 >
 {style="note"}
 
 ### 源文件命名 {id=source-file-names}
 
-如果一个 Kotlin 文件只包含一个类或接口（可能带有相关的顶层声明），那么文件名应该与类名相同，并附加 `.kt` 扩展名。
-此规则适用于所有类型的类和接口。如果文件包含多个类或仅包含顶层声明，则应选择一个描述文件内容的名称，并根据该内容命名文件。
+如果 Kotlin 文件只包含一个类或接口（可以附带相关的顶层声明），请用类名或接口名加 `.kt` 扩展名作为文件名。此规则适用于所有类型的类和接口。如果文件包含多个类或只有顶层声明，请选用能概括文件内容的名称。
 使用 [大驼峰命名法](https://en.wikipedia.org/wiki/Camel_case)，即每个单词的首字母都要大写。
 例如，`ProcessDeclarations.kt`。
 
 文件名应描述文件中代码的功能。因此，应避免在文件名中使用无意义的词汇，如 `Util`。
 
-#### 跨平台项目
+#### 多平台项目 {id=跨平台项目}
 
-在跨平台项目中，具有平台特定源代码集中顶级声明的文件应具有与源代码集名称相关联的后缀。例如：
+在多平台项目的平台专属源码集中，如果文件包含顶层声明，文件名应加上与源码集名称对应的平台后缀。例如：
 
 * **jvm**Main/kotlin/Platform.**jvm**.kt
 * **android**Main/kotlin/Platform.**android**.kt
 * **ios**Main/kotlin/Platform.**ios**.kt
 
-至于公共源代码集，具有顶级声明的文件不应具有后缀。例如，`commonMain/kotlin/Platform.kt`。
+在通用源码集中，包含顶层声明的文件名不应添加平台后缀。例如，`commonMain/kotlin/Platform.kt`。
 
 ##### 技术细节 {id=technical-details initial-collapse-state="collapsed" collapsible="true"}
 
-由于 JVM 的限制，我们建议在跨平台项目中遵循这种文件命名方案：不允许顶级成员（函数、属性）。
+建议多平台项目采用这种命名方式，原因在于 JVM 不允许函数和属性等成员独立于类存在。
 
-为了解决这个问题，Kotlin JVM 编译器会创建包含顶级成员声明的包装类（所谓的“文件门面（file facades）”）。文件门面的内部名称<tooltip term="派生">派生</tooltip>自文件名。
+为此，Kotlin/JVM 编译器会生成一个包装类来容纳顶层成员声明。这个类称为“文件门面”（file facade），其内部名称由文件名<tooltip term="派生">派生</tooltip>而来。
 
-反过来，JVM 不允许具有相同 完全限定名（FQN，fully qualified name） 的多个类。这可能导致 Kotlin 项目无法编译到 JVM：
+JVM 也不允许多个类具有相同的完全限定名（FQN）。这可能导致以下 Kotlin 项目无法编译到 JVM：
 
 ```none
 root
@@ -71,17 +65,16 @@ root
 |- jvmMain/kotlin/myPackage/Platform.kt // 包含 'fun multiply() { }'
 ```
 
-在这里，`Platform.kt` 文件都在相同的包中，因此 Kotlin JVM 编译器会生成两个文件门面，它们的 FQN 都是 `myPackage.PlatformKt`。
-这会导致 "Duplicate JVM classes（重复的 JVM 类）" 错误。
+两个 `Platform.kt` 文件属于同一个包，因此 Kotlin/JVM 编译器会生成两个完全限定名均为 `myPackage.PlatformKt` 的文件门面，引发“Duplicate JVM classes”（JVM 类重复）错误。
 
-最简单的避免方法是根据上述准则之一重命名其中一个文件。这种命名方案有助于避免冲突同时保持代码可读性。
+最简单的解决方法是按上述规则重命名其中一个文件。这样既能避免冲突，又能保持代码易读。
 
 > 有两种情况可能会让这些建议显得多余，但我们仍然建议遵循它们：
 >
 > * 非 JVM 平台不会出现文件门面重复的问题。然而，这种命名方案有助于保持文件命名的一致性。
 > * 在 JVM 上，如果源文件没有顶层声明，则不会生成文件门面，也不会遇到命名冲突。
 >
->   然而，这种命名方案可以帮助您避免在进行简单的重构或添加时，可能包含顶层函数并导致相同的 “Duplicate JVM classes” 错误。
+> 即便如此，遵循这套命名规则仍能避免日后因简单重构或添加顶层函数而出现“Duplicate JVM classes”错误。
 > 
 {style="tip"}
 
@@ -90,32 +83,28 @@ root
 
 我们鼓励将多个声明（类、顶层函数或属性）放置在同一个 Kotlin 源文件中，只要这些声明在语义上彼此密切相关，并且文件大小保持合理（不超过几百行）。
 
-特别是在为一个类定义适用于该类所有客户端的扩展函数时，请将它们放在与该类本身相同的文件中。
-在为仅对特定客户端有意义的扩展函数时，将它们放在该客户端代码的旁边。
-避免仅为容纳某个类的所有扩展而创建文件。
+如果某个类的扩展函数适用于该类的所有调用方，请将它们与类定义放在同一文件中。如果某个扩展函数只对特定调用方有用，请将它放在调用方代码附近。避免仅为了集中存放某个类的所有扩展而单独创建文件。
 
 ### 类布局 {id=class-layout}
 
 类的内容应按以下顺序排列：
 
 1. 属性声明和初始化块
-2. 辅助构造函数
+2. 次构造函数
 3. 方法声明
 4. 伴生对象
 
-不要按字母顺序或可见性对方法声明进行排序，也不要将常规方法与扩展方法分开。
-相反，将相关的内容放在一起，以便从上到下阅读类的人能够理解发生的逻辑。
-选择一种顺序（首先是更高级别的内容，或相反），并坚持遵循它。
+不要按字母顺序或可见性排列方法声明，也不要将普通方法与扩展方法分开。把相关内容放在一起，让读者从上到下阅读时能理解类的逻辑。可以先介绍高层逻辑，也可以先展示底层细节，选定顺序后请保持一致。
 
 将嵌套类放在使用这些类的代码旁边。如果这些类旨在被外部使用且在类内部未被引用，请将它们放在伴生对象之后的末尾。
 
 ### 接口实现布局 {id=interface-implementation-layout}
 
-在实现接口时，将实现的成员保持与接口成员相同的顺序（必要时，与用于实现的额外私有方法交错）。
+实现接口时，按接口中的声明顺序排列各成员。必要时，可以在其间穿插实现所需的私有方法。
 
 ### 重载布局 {id=overload-layout}
 
-始终将重载放在类中彼此相邻的位置。
+同一函数的各个重载应放在一起。
 
 ## 命名规则 {id=naming-rules}
 
@@ -141,19 +130,29 @@ fun processDeclarations() { /*...*/ }
 var declarationCount = 1
 ```
 
-例外：用于创建类实例的工厂函数可以与抽象返回类型同名：
+### 按类名规则命名的函数 {id=类似类的函数的命名}
 
-```kotlin
-interface Foo { /*...*/ }
+以下两类函数是例外，应遵循类的命名规范。它们通常声明在顶层。
 
-class FooImpl : Foo { /*...*/ }
+* 用于创建类实例的工厂函数，可以与其返回的抽象类型同名：
 
-fun Foo(): Foo { return FooImpl() }
-```
+   ```kotlin
+   interface Foo { /*...*/ }
+
+   class FooImpl : Foo { /*...*/ }
+
+   fun Foo(): Foo { return FooImpl() }
+   ```
+
+* 返回 `Unit` 的 `@Composable` 函数：
+
+   ```kotlin
+   @Composable fun TabHeader { /*...*/ }
+   ```
 
 ### 测试方法的命名 {id=names-for-test-methods}
 
-在测试中（**仅**在测试中），你可以使用用反引号括起来的带空格的方法名。
+仅在测试中，可以使用包含空格的方法名，并用反引号括起来。
 注意，这样的方法名仅在 Android 运行时 API 级别 30 及以上版本支持。
 测试代码中的方法名也允许使用下划线。
 
@@ -167,16 +166,14 @@ class MyTestCase {
 
 ### 属性命名 {id=property-names}
 
-Names of constants (properties marked with `const`, or top-level or object `val` properties with no custom `get` function
-that hold deeply immutable data) should use all uppercase, underscore-separated names following the [screaming snake case](https://en.wikipedia.org/wiki/Snake_case)
-convention:
+常量名应采用[全大写蛇形命名法](https://en.wikipedia.org/wiki/Snake_case)，即字母全部大写，单词之间用下划线分隔。这里的常量包括标有 `const` 的属性，以及没有自定义 getter、保存深度不可变数据的顶层 `val` 属性或对象中的 `val` 属性：
 
 ```kotlin
 const val MAX_COUNT = 8
 val USER_NAME_FIELD = "UserName"
 ```
 
-持有具有行为或可变数据的对象的顶级或对象属性应该使用驼峰命名法：
+如果顶层属性或对象中的属性引用的对象具有行为或包含可变数据，请使用小驼峰命名法：
 
 ```kotlin
 val mutableCollection: MutableSet<String> = HashSet()
@@ -193,7 +190,7 @@ val PersonComparator: Comparator<Person> = /*...*/
 
 ### 幕后属性的名称 {id=names-for-backing-properties}
 
-如果一个类有两个在概念上相同，但一个是公共 API 的一部分，另一个是实现细节的属性，请使用下划线作为私有属性名称的前缀：
+如果一个类有两个表示相同概念的属性，其中一个属于非私有 API（`public`、`internal` 或 `protected`），另一个是实现细节，请在私有属性名称前加下划线：
 
 ```kotlin
 class C {
@@ -211,7 +208,7 @@ class C {
 方法的名称通常是一个动词或一个解释方法做什么的动词短语：`close`（关闭），`readPersons`（读取人员）。
 名称还应该表明方法是否改变对象或返回一个新对象。例如，`sort`（排序）正在就地对集合进行排序，而 `sorted`（已排序）返回集合的已排序副本。
 
-名称应该清楚地表明实体的目的，因此最好避免在名称中使用无意义的词汇（`Manager`（管理器），`Wrapper`（包装器））。
+名称应清楚地表明用途。尽量避免使用 `Manager`、`Wrapper` 等不能说明具体职责的词。
 
 在使用缩写作为声明名称的一部分时，遵循以下规则：
 
@@ -297,7 +294,7 @@ class FooImpl : Foo() {
 class Person(id: Int, name: String)
 ```
 
-具有较长头部的类应该进行格式化，使每个主构造函数参数都在单独的一行，并进行缩进。
+如果类头过长，请将主构造函数的每个参数单独放在一行，并缩进一级。
 此外，闭括号应该在新的一行上。如果使用继承，超类构造函数调用或实现的接口列表应该位于与括号相同的行上：
 
 ```kotlin
@@ -536,9 +533,9 @@ drawSquare(
 
 在分隔参数名和值的 `=` 符号周围加上空格。
 
-### 包装链式调用 {id=wrap-chained-calls}
+### 链式调用的换行 {id=wrap-chained-calls}
 
-在包装链式调用时，将 `.` 字符或 `?.` 操作符放在下一行，缩进单倍空格：
+链式调用需要换行时，把点号 `.` 或安全调用运算符 `?.` 放在下一行的开头，缩进一级：
 
 ```kotlin
 val anchor = owner
@@ -588,7 +585,7 @@ foo {
 
 ### 尾随逗号 {id=trailing-commas}
 
-尾随逗号是一系列元素中最后一个元素之后的逗号符号：
+尾随逗号是指一系列元素中最后一个元素后面的逗号：
 
 ```kotlin
 class Person(
@@ -604,13 +601,13 @@ class Person(
 * 使添加和重新排序元素变得简单 - 如果操作元素，就无需添加或删除逗号。
 * 简化代码生成，例如，对于对象初始化器。最后一个元素也可以有一个逗号。
 
-尾随逗号是完全可选的 - 没有它们，你的代码仍然可以正常工作。Kotlin 风格指南鼓励在声明处使用尾逗号，并将其作为在调用处的自由裁量。
+尾随逗号完全可选。Kotlin 编码规范建议在声明处使用尾随逗号，调用处则可自行决定。
 
-要在 IntelliJ IDEA 格式化器中启用尾逗号，请转到
+要在 IntelliJ IDEA 的格式化工具中启用尾随逗号，请转到
 **Settings/Preferences | Editor | Code Style | Kotlin（设置/首选项 | 编辑器 | 代码样式 | Kotlin）**，
 打开 **Other（其他）** 选项卡，并选择 **Use trailing comma（使用尾随逗号）** 选项。
 
-#### 枚举 {i=enumerations collapsible="true" collapsible="true"}
+#### 枚举 {id=enumerations collapsible="true"}
 
 ```kotlin
 enum class Direction {
@@ -621,7 +618,7 @@ enum class Direction {
 }
 ```
 
-#### 值参数 {id=value-arguments collapsible="true" collapsible="true"}
+#### 值参数 {id=value-arguments collapsible="true"}
 
 ```kotlin
 fun shift(x: Int, y: Int) { /*...*/ }
@@ -636,7 +633,7 @@ val colors = listOf(
 )
 ```
 
-#### 类属性和参数 {id=class-properties-and-parameters collapsible="true" collapsible="true"}
+#### 类属性和参数 {id=class-properties-and-parameters collapsible="true"}
 
 ```kotlin
 class Customer(
@@ -649,7 +646,7 @@ class Customer(
 )
 ```
 
-#### 函数值参数 {id=function-value-parameters collapsible="true" collapsible="true"}
+#### 函数值参数 {id=function-value-parameters collapsible="true"}
 
 ```kotlin
 fun powerOf(
@@ -666,7 +663,7 @@ fun print(
 ) {}
 ```
 
-#### 具有可选类型的参数（包括设置器） {id=parameters-with-optional-type-including-setters collapsible="true" collapsible="true"}
+#### 具有可选类型的参数（包括设置器） {id=parameters-with-optional-type-including-setters collapsible="true"}
 
 ```kotlin
 val sum: (Int, Int, Int) -> Int = fun(
@@ -679,7 +676,7 @@ val sum: (Int, Int, Int) -> Int = fun(
 println(sum(8, 8, 8))
 ```
 
-#### 索引后缀 {id=indexing-suffix collapsible="true" collapsible="true"}
+#### 索引后缀 {id=indexing-suffix collapsible="true"}
 
 ```kotlin
 class Surface {
@@ -692,7 +689,9 @@ fun getZValue(mySurface: Surface, xValue: Int, yValue: Int) =
     ]
 ```
 
-#### lambda 中的参数 {id=parameters-in-lambdas collapsible="true" id="lambda中的参数" collapsible="true"}
+<p id="lambda中的参数"/>
+
+#### Lambda 表达式中的参数 {id=parameters-in-lambdas collapsible="true"}
 
 ```kotlin
 fun main() {
@@ -718,7 +717,7 @@ fun isReferenceApplicable(myReference: KClass<*>) = when (myReference) {
 }
 ```
 
-#### 集合字面量（在注解中） {id=collection-literals-in-annotations collapsible="true" collapsible="true"}
+#### 集合字面量（在注解中） {id=collection-literals-in-annotations collapsible="true"}
 
 ```kotlin
 annotation class ApplicableFor(val services: Array<String>)
@@ -731,7 +730,7 @@ annotation class ApplicableFor(val services: Array<String>)
 fun run() {}
 ```
 
-#### 类型实参 {id=type-arguments collapsible="true" collapsible="true"}
+#### 类型实参 {id=type-arguments collapsible="true"}
 
 ```kotlin
 fun <T1, T2> foo() {}
@@ -743,7 +742,7 @@ fun main() {
 }
 ```
 
-#### 类型形参 {id=type-parameters collapsible="true" collapsible="true"}
+#### 类型形参 {id=type-parameters collapsible="true"}
 
 ```kotlin
 class MyMap<
@@ -752,7 +751,7 @@ class MyMap<
         > {}
 ```
 
-#### 解构声明 {id=destructuring-declarations collapsible="true" collapsible="true"}
+#### 解构声明 {id=destructuring-declarations collapsible="true"}
 
 ```kotlin
 data class Car(val manufacturer: String, val model: String, val year: Int)
@@ -804,7 +803,7 @@ printMeanValue()
 /**
  * 返回给定数字的绝对值。
  * @param number 要返回其绝对值的数字。
- * @return The 绝对值。
+ * @return 该数字的绝对值。
  */
 fun abs(number: Int): Int { /*...*/ }
 
@@ -837,14 +836,13 @@ fun foo() { // `": Unit"` 在这里被省略。
 
 ### 字符串模板 {id=string-templates}
 
-Don't use curly braces when inserting a simple variable into a string template. Use curly braces only for longer expressions:
+在字符串模板中插入简单变量时，省略花括号。仅在插入较长的表达式时使用花括号：
 
 ```kotlin
 println("$name has ${children.size} children")
 ```
 
-Use [multi-dollar string interpolation](strings.md#multi-dollar-string-interpolation)
-to treat the dollar sign chars `$` as string literals:
+使用[多美元符号字符串插值](strings.md#multi-dollar-string-interpolation)，可以将美元符号 `$` 作为普通字符处理：
 
 ```kotlin
 val KClass<*>.jsonSchema : String
@@ -1005,7 +1003,7 @@ when (status) {
 
 ### 区间上的循环 {id=loops-on-ranges}
 
-使用 `..<` 运算符循环遍历开放区间：
+使用 `..<` 运算符循环遍历不包含上界的区间：
 
 ```kotlin
 for (i in 0..n - 1) { /*...*/ }  // 坏的写法
@@ -1090,19 +1088,17 @@ class Point(val x: Double, val y: Double) {
 }
 ```
 
-If you have an object with multiple overloaded constructors that don't call different superclass constructors and
-can't be reduced to a single constructor including parameters with default values, prefer to replace the overloaded constructors with
-factory functions.
+如果一个类有多个重载的构造函数，它们无需调用不同的超类构造函数，又无法通过参数默认值合并为一个构造函数，建议用工厂函数替代这些重载。
 
 ### 平台类型 {id=platform-types}
 
-返回平台类型表达式的公共函数/方法必须明确声明其 Kotlin 类型：
+如果公开函数或方法返回的表达式具有平台类型，必须显式声明其 Kotlin 返回类型：
 
 ```kotlin
 fun apiCall(): String = MyJavaApi.getProperty("name")
 ```
 
-任何使用平台类型表达式初始化的属性（包级别或类级别）都必须明确声明其 Kotlin 类型：
+使用平台类型表达式初始化包级属性或类属性时，必须显式声明属性的 Kotlin 类型：
 
 ```kotlin
 class Person {
@@ -1110,7 +1106,7 @@ class Person {
 }
 ```
 
-使用平台类型表达式初始化的局部值可能具有类型声明，也可能没有类型声明：
+使用平台类型表达式初始化局部变量时，可以自行决定是否显式声明类型：
 
 ```kotlin
 fun main() {
@@ -1124,12 +1120,12 @@ fun main() {
 Kotlin 提供了一组函数，用于在给定对象的上下文中执行一块代码：`let`、`run`、`with`、`apply` 和 `also`。
 关于在特定情况下选择正确的作用域函数的指导，请参考[作用域函数](scope-functions.md)。
 
-## 库的编码约定 {id=coding-conventions-for-libraries}
+## 库的编码规范 {id=coding-conventions-for-libraries}
 
 在编写库时，建议遵循一组额外的规则，以确保 API 的稳定性：
 
  * 始终明确指定成员的可见性（以避免意外地将声明暴露为公共 API）。
  * 始终明确指定函数返回类型和属性类型（以避免在实现更改时意外改变返回类型）。
- * 为所有公共成员提供 [KDoc](kotlin-doc.md) 注释，覆盖的成员除外，且这些覆盖不需要任何新文档（以支持生成库的文档）。
+ * 为所有公开成员编写 [KDoc](kotlin-doc.md) 注释，以便生成库文档。重写的成员如果无需补充说明，可以省略注释。
 
-了解更多关于编写库 API 时的最佳实践和需要考虑的想法，请参阅 [库作者指南](api-guidelines-introduction.md)。
+关于如何设计库的 API 以及需要考虑的事项，请参阅[库作者指南](api-guidelines-introduction.md)。

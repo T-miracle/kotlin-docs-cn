@@ -1,44 +1,39 @@
-[//]: # (title: Dynamic type)
+[//]: # (title: 动态类型)
 
-> The dynamic type is not supported in code targeting the JVM.
+> 以 JVM 为目标平台的代码不支持动态类型。
 >
 {style="note"}
 
-Being a statically typed language, Kotlin still has to interoperate with untyped or loosely typed environments,
-such as the JavaScript ecosystem. To facilitate these use cases, the `dynamic` type is available in the language:
+Kotlin 是一门静态类型语言，但也需要与无类型或弱类型环境（例如 JavaScript 生态系统）互操作。为此，Kotlin 提供了 `dynamic` 类型。
 
 ```kotlin
 val dyn: dynamic = ...
 ```
 
-The `dynamic` type basically turns off Kotlin's type checker:
+对于 `dynamic` 类型的值，Kotlin 基本上会跳过类型检查。
 
-- A value of the `dynamic` type can be assigned to any variable or passed anywhere as a parameter.
-- Any value can be assigned to a variable of the `dynamic` type or passed to a function that takes `dynamic` as a parameter.
-- `null`-checks are disabled for the `dynamic` type values.
+- 可以将 `dynamic` 类型的值赋给任意变量，也可以将它作为任意类型的实参传递。
+- 可以将任意值赋给 `dynamic` 类型的变量，也可以将任意值传给形参类型为 `dynamic` 的函数。
+- 对 `dynamic` 类型的值不进行 `null` 检查。
 
-The most peculiar feature of `dynamic` is that we are allowed to call **any** property or function with any parameters
-on a `dynamic` variable:
+`dynamic` 的特别之处在于，可以访问变量上的**任意**属性，也可以用任意实参调用其上的任意函数。
 
 ```kotlin
 dyn.whatever(1, "foo", dyn) // 'whatever' is not defined anywhere
 dyn.whatever(*arrayOf(1, 2, 3))
 ```
 
-On the JavaScript platform this code will be compiled "as is": `dyn.whatever(1)` in Kotlin becomes `dyn.whatever(1)` in
-the generated JavaScript code.
+在 JavaScript 平台上，这段代码会按原样编译。例如，Kotlin 中的 `dyn.whatever(1)` 在生成的 JavaScript 代码中仍是 `dyn.whatever(1)`。
 
-When calling functions written in Kotlin on values of `dynamic` type, keep in mind the name mangling performed by the
-Kotlin to JavaScript compiler. You may need to use the [@JsName annotation](js-to-kotlin-interop.md#jsname-annotation)
-to assign well-defined names to the functions that you need to call.
+在 `dynamic` 类型的值上调用由 Kotlin 编写的函数时，需要注意 Kotlin/JS 编译器会进行名称修饰。你可能需要使用 [`@JsName` 注解](js-to-kotlin-interop.md#jsname-annotation)为要调用的函数指定明确的名称。
 
-A dynamic call always returns `dynamic` as a result, so you can chain such calls freely:
+动态调用的返回类型始终为 `dynamic`，因此可以自由地链式调用。
 
 ```kotlin
 dyn.foo().bar.baz()
 ```
 
-When you pass a lambda to a dynamic call, all of its parameters by default have the type `dynamic`:
+将 Lambda 表达式传给动态调用时，它的所有参数默认都是 `dynamic` 类型。
 
 ```kotlin
 dyn.foo {
@@ -46,18 +41,17 @@ dyn.foo {
 }
 ```
 
-Expressions using values of `dynamic` type are translated to JavaScript "as is", and do not use the Kotlin operator conventions.
-The following operators are supported:
+使用 `dynamic` 类型值的表达式会直接按原样转换为 JavaScript，不采用 Kotlin 的运算符约定。支持以下运算符。
 
-* binary: `+`, `-`, `*`, `/`, `%`, `>`, `<` `>=`, `<=`, `==`, `!=`, `===`, `!==`, `&&`, `||`
-* unary
-    * prefix: `-`, `+`, `!`
-    * prefix and postfix: `++`, `--`
-* assignments: `+=`, `-=`, `*=`, `/=`, `%=`
-* indexed access:
-    * read: `d[a]`, more than one argument is an error
-    * write: `d[a1] = a2`, more than one argument in `[]` is an error
+* 二元运算符：`+`、`-`、`*`、`/`、`%`、`>`、`<`、`>=`、`<=`、`==`、`!=`、`===`、`!==`、`&&`、`||`
+* 一元运算符
+    * 前缀运算符：`-`、`+`、`!`
+    * 前缀和后缀运算符：`++`、`--`
+* 复合赋值运算符：`+=`、`-=`、`*=`、`/=`、`%=`
+* 索引访问
+    * 读取：`d[a]`，提供多个实参会报错。
+    * 写入：`d[a1] = a2`，在 `[]` 中提供多个实参会报错。
 
-`in`, `!in` and `..` operations with values of type `dynamic` are forbidden.
+不能对 `dynamic` 类型的值使用 `in`、`!in` 和 `..` 运算符。
 
-For a more technical description, see the [spec document](https://github.com/JetBrains/kotlin/blob/master/spec-docs/dynamic-types.md).
+技术细节请参阅[规范文档](https://github.com/JetBrains/kotlin/blob/master/spec-docs/dynamic-types.md)。

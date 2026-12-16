@@ -1,88 +1,94 @@
-[//]: # (title: What's new in Kotlin 2.1.20)
+[//]: # (title: Kotlin 2.1.20 新特性)
 
-_[Released: March 20, 2025](releases.md#release-details)_
+<web-summary>阅读 Kotlin 2.1.20 版本说明，了解新的语言特性、Kotlin 多平台、JVM、Native、JS 和 Wasm 更新，以及对 Gradle 和 Maven 构建工具的支持。</web-summary>
 
-The Kotlin 2.1.20 release is here! Here are the main highlights:
+_[发布日期：2025 年 3 月 20 日](releases.md#release-history)_
 
-* **K2 compiler updates**: [updates to the new kapt and Lombok plugins](#kotlin-k2-compiler)
-* **Kotlin Multiplatform**: [new DSL to replace Gradle's Application plugin](#kotlin-multiplatform-new-dsl-to-replace-gradle-s-application-plugin)
-* **Kotlin/Native**: [support for Xcode 16.3 and a new inlining optimization](#kotlin-native)
-* **Kotlin/Wasm**: [default custom formatters, support for DWARF, and migration to Provider API](#kotlin-wasm)
-* **Gradle support**: [compatibility with Gradle's Isolated Projects and custom publication variants](#gradle)
-* **Standard library**: [common atomic types, improved UUID support, and new time-tracking functionality](#standard-library)
-* **Compose compiler**: [relaxed restrictions on `@Composable` functions and other updates](#compose-compiler)
-* **Documentation**: [notable improvements to the Kotlin documentation](#documentation-updates).
+Kotlin 2.1.20 已发布！本次发布的主要亮点如下：
 
-## IDE support
+* **K2 编译器更新**：[新版 kapt 和 Lombok 插件更新](#kotlin-k2-compiler)
+* **Kotlin 多平台**：[替代 Gradle Application 插件的新 DSL](#kotlin-multiplatform-new-dsl-to-replace-gradle-s-application-plugin)
+* **Kotlin/Native**：[支持 Xcode 16.3 并引入新的内联优化](#kotlin-native)
+* **Kotlin/Wasm**：[默认启用自定义格式化器、支持 DWARF 并迁移到 Provider API](#kotlin-wasm)
+* **Gradle 支持**：[兼容 Gradle 的隔离项目功能并支持自定义发布变体](#gradle)
+* **标准库**：[公共原子类型、改进的 UUID 支持和新的时间跟踪功能](#standard-library)
+* **Compose 编译器**：[放宽对 `@Composable` 函数的限制及其他更新](#compose-compiler)
+* **文档**：[Kotlin 文档的重要改进](#documentation-updates)
 
-The Kotlin plugins that support 2.1.20 are bundled in the latest IntelliJ IDEA and Android Studio.
-You don't need to update the Kotlin plugin in your IDE.
-All you need to do is to change the Kotlin version to 2.1.20 in your build scripts.
+> 有关 Kotlin 发布周期的信息，请参阅 [Kotlin 发布流程](releases.md)。
+>
+{style="tip"}
 
-See [Update to a new release](releases.md#update-to-a-new-kotlin-version) for details.
+## IDE 支持 {id=ide-support}
 
-### Download sources for Kotlin artifacts in projects with OSGi support
+最新版 IntelliJ IDEA 和 Android Studio 已内置支持 2.1.20 的 Kotlin 插件。
+你无须更新 IDE 中的 Kotlin 插件，
+只需将构建脚本中的 Kotlin 版本改为 2.1.20。
 
-Sources of all dependencies of the `kotlin-osgi-bundle` library are now included in its distribution. This allows
-IntelliJ IDEA to download these sources to provide documentation for Kotlin symbols and improve the debugging experience.
+详情请参阅[更新到新版本](releases.md#update-to-a-new-kotlin-version)。
 
-## Kotlin K2 compiler
+### 在支持 OSGi 的项目中下载 Kotlin 构件的源码 {id=download-sources-for-kotlin-artifacts-in-projects-with-osgi-support}
 
-We're continuing to improve plugin support for the new Kotlin K2 compiler. This release brings updates to the new kapt
-and Lombok plugins.
+`kotlin-osgi-bundle` 库的发行包现在包含其所有依赖项的源码。
+IntelliJ IDEA 可以下载这些源码，为 Kotlin 符号提供文档，并改善调试体验。
 
-### New default kapt plugin
+## Kotlin K2 编译器 {id=kotlin-k2-compiler}
+
+我们在持续改进新一代 Kotlin K2 编译器的插件支持。本次发布更新了新版 kapt
+和 Lombok 插件。
+
+### 默认使用新版 kapt 插件 {id=new-default-kapt-plugin}
 <primary-label ref="beta"/>
 
-Starting with Kotlin 2.1.20, the K2 implementation of the kapt compiler plugin is enabled by default for all the projects.
+从 Kotlin 2.1.20 开始，所有项目都默认启用 kapt 编译器插件的 K2 实现。
 
-The JetBrains team launched the new implementation of the kapt plugin with the K2 compiler back in Kotlin 1.9.20.
-Since then, we have further developed the internal implementation of K2 kapt and made its behavior similar to that of the K1 version,
-while significantly improving its performance as well.
+早在 Kotlin 1.9.20 中，JetBrains 团队就推出了基于 K2 编译器的新版 kapt 插件。
+此后，我们进一步完善了 K2 kapt 的内部实现，使其行为接近 K1 版本，
+同时大幅提升了性能。
 
-If you encounter any issues when using kapt with the K2 compiler,
-you can temporarily revert to the previous plugin implementation.
+如果你在 K2 编译器中使用 kapt 时遇到问题，
+可以暂时切换回之前的插件实现。
 
-To do this, add the following option to the `gradle.properties` file of your project:
+为此，请在项目的 `gradle.properties` 文件中添加以下选项：
 
 ```kotlin
 kapt.use.k2=false
 ```
 
-Please report any issues to our [issue tracker](https://youtrack.jetbrains.com/issue/KT-71439/K2-kapt-feedback).
+如有任何问题，请通过[问题跟踪器](https://youtrack.jetbrains.com/issue/KT-71439/K2-kapt-feedback)报告。
 
-### Lombok compiler plugin: support for `@SuperBuilder` and updates on `@Builder`
+### Lombok 编译器插件支持 `@SuperBuilder` 并改进了 `@Builder` {id=lombok-compiler-plugin-support-for-superbuilder-and-updates-on-builder}
 <primary-label ref="experimental-general"/>
 
-The [Kotlin Lombok compiler plugin](lombok.md) now supports the `@SuperBuilder` annotation, making it easier to create
-builders for class hierarchies. Previously, developers using Lombok in Kotlin had to manually define builders when
-working with inheritance. With `@SuperBuilder`, the builder automatically inherits superclass fields, allowing you to
-initialize them when constructing an object.
+[Kotlin Lombok 编译器插件](lombok.md)现已支持 `@SuperBuilder` 注解，让你更轻松地为类层次结构创建
+构建器。以前，在 Kotlin 中使用 Lombok 时，开发者必须为有继承关系的类手动定义构建器。
+使用 `@SuperBuilder` 后，构建器会自动继承超类的字段，
+你可以在构造对象时初始化这些字段。
 
-Additionally, this update includes several improvements and bug fixes:
+此外，本次更新还包含多项改进和问题修复：
 
-* The `@Builder` annotation now works on constructors, allowing more flexible object creation. For more details,
-  see the corresponding [YouTrack issue](https://youtrack.jetbrains.com/issue/KT-71547).
-* Several issues related to Lombok's code generation in Kotlin have been resolved, improving overall compatibility.
-  For more details, see the [GitHub changelog](https://github.com/JetBrains/kotlin/releases/tag/v2.1.20).
+* `@Builder` 注解现在可以用于构造函数，让对象创建更加灵活。详情
+  见相应的 [YouTrack 问题](https://youtrack.jetbrains.com/issue/KT-71547)。
+* 修复了 Lombok 在 Kotlin 中生成代码时的多个问题，提高了整体兼容性。
+  详情见 [GitHub 更新日志](https://github.com/JetBrains/kotlin/releases/tag/v2.1.20)。
 
-For more information about the `@SuperBuilder` annotation, see the official [Lombok documentation](https://projectlombok.org/features/experimental/SuperBuilder).
+有关 `@SuperBuilder` 注解的更多信息，请参阅 [Lombok 官方文档](https://projectlombok.org/features/experimental/SuperBuilder)。
 
-## Kotlin Multiplatform: new DSL to replace Gradle's Application plugin
+## Kotlin 多平台引入替代 Gradle Application 插件的新 DSL {id=kotlin-multiplatform-new-dsl-to-replace-gradle-s-application-plugin}
 <primary-label ref="experimental-opt-in"/>
 
-Starting with Gradle 8.7, the [Application](https://docs.gradle.org/current/userguide/application_plugin.html) plugin is
-no longer compatible with the Kotlin Multiplatform Gradle plugin. Kotlin 2.1.20 introduces an Experimental
-DSL to achieve similar functionality. The new `executable {}` block configures execution tasks and Gradle
-[distributions](https://docs.gradle.org/current/userguide/distribution_plugin.html#distribution_plugin) for JVM targets.
+从 Gradle 8.7 开始，[Application](https://docs.gradle.org/current/userguide/application_plugin.html) 插件
+不再与 Kotlin 多平台 Gradle 插件兼容。Kotlin 2.1.20 引入了实验性
+DSL 来实现类似的功能。新的 `executable {}` 块可为 JVM 目标配置执行任务和 Gradle
+[发行包](https://docs.gradle.org/current/userguide/distribution_plugin.html#distribution_plugin)。
 
-Before the `executable {}` block in your build script, add the following `@OptIn` annotation:
+在构建脚本中的 `executable {}` 块之前添加以下 `@OptIn` 注解：
 
 ```kotlin
 @OptIn(ExperimentalKotlinGradlePluginApi::class)
 ```
 
-For example:
+例如：
 
 ```kotlin
 kotlin {
@@ -114,68 +120,68 @@ kotlin {
 }
 ```
 
-In this example, Gradle's [Distribution](https://docs.gradle.org/current/userguide/distribution_plugin.html#distribution_plugin)
-plugin is applied on the first `executable {}` block.
+在此示例中，Gradle 的 [Distribution](https://docs.gradle.org/current/userguide/distribution_plugin.html#distribution_plugin)
+插件会在第一个 `executable {}` 块处应用。
 
-If you run into any issues, report them in our [issue tracker](https://kotl.in/issue) or let us know in our [public Slack channel](https://kotlinlang.slack.com/archives/C19FD9681).
+如遇问题，请通过[问题跟踪器](https://kotl.in/issue)报告，或在[公开 Slack 频道](https://kotlinlang.slack.com/archives/C19FD9681)告知我们。
 
-## Kotlin/Native
+## Kotlin/Native {id=kotlin-native}
 
-### Support for Xcode 16.3
+### 支持 Xcode 16.3 {id=support-for-xcode-163}
 
-Starting with Kotlin **2.1.21**, the Kotlin/Native compiler supports Xcode 16.3 – the latest stable version of Xcode.
-Feel free to update your Xcode and continue working on your Kotlin projects for Apple operating systems.
+从 Kotlin **2.1.21** 开始，Kotlin/Native 编译器支持当时最新的 Xcode 稳定版 Xcode 16.3。
+你可以更新 Xcode，继续开发面向 Apple 操作系统的 Kotlin 项目。
 
-The 2.1.21 release also fixes the related [cinterop issue](https://youtrack.jetbrains.com/issue/KT-75781/) that caused
-compilation failures in Kotlin Multiplatform projects.
+2.1.21 版本还修复了相关的 [cinterop 问题](https://youtrack.jetbrains.com/issue/KT-75781/)，该问题曾导致
+Kotlin 多平台项目编译失败。
 
-### New inlining optimization {id=kotlin-native-new-inlining-optimization}
+### 新的内联优化 {id=kotlin-native-new-inlining-optimization}
 <primary-label ref="experimental-opt-in"/>
 
-Kotlin 2.1.20 introduces a new inlining optimization pass, which comes before the actual code generation phase.
+Kotlin 2.1.20 在实际生成代码之前新增了一轮内联优化。
 
-The new inlining pass in the Kotlin/Native compiler should perform better than the standard LLVM inliner and improve the
-runtime performance of the generated code.
+Kotlin/Native 编译器新增的这轮内联优化预计比标准 LLVM 内联器表现更好，并能提升
+生成代码的运行时性能。
 
-The new inlining pass is currently [Experimental](components-stability.md#stability-levels-explained). To try it out,
-use the following compiler option:
+新的内联优化目前处于[实验阶段](components-stability.md#stability-levels-explained)。如需试用，
+请使用以下编译器选项：
 
 ```none
 -Xbinary=preCodegenInlineThreshold=40
 ```
 
-Our experiments show that setting the threshold to 40 tokens (code units parsed by the compiler) provides a reasonable
-compromise for compilation optimization. According to our benchmarks, this gives an overall performance improvement
-of 9.5%. Of course, you can try out other values, too.
+我们的实验表明，将阈值设为 40 个词法单元（token，即编译器解析的代码单元），可以在编译优化方面
+取得较好的平衡。基准测试显示，整体性能因此提升了
+9.5%。当然，你也可以尝试其他值。
 
-If you experience increased binary size or compilation time, please report such issues via [YouTrack](https://kotl.in/issue).
+如果发现二进制文件变大或编译时间变长，请通过 [YouTrack](https://kotl.in/issue) 报告。
 
 ## Kotlin/Wasm {id=kotlin-wasm}
 
-This release improves Kotlin/Wasm debugging and property usage. Custom formatters now work out of the box in development
-builds, while DWARF debugging facilitates code inspection. Additionally, the Provider API simplifies property usage in
-Kotlin/Wasm and Kotlin/JS.
+本次发布改进了 Kotlin/Wasm 的调试体验和属性用法。开发构建现在默认启用自定义格式化器，
+DWARF 调试支持让代码检查更加方便。此外，Provider API 简化了
+Kotlin/Wasm 和 Kotlin/JS 中的属性使用方式。
 
-### Custom formatters enabled by default
+### 默认启用自定义格式化器 {id=custom-formatters-enabled-by-default}
 
-Before, you had to [manually configure](whatsnew21.md#improved-debugging-experience-for-kotlin-wasm) custom formatters
-to improve debugging in web browsers when working with Kotlin/Wasm code.
+以前，在 Web 浏览器中调试 Kotlin/Wasm 代码时，需要[手动配置](whatsnew21.md#improved-debugging-experience-for-kotlin-wasm)自定义格式化器
+来改善调试体验。
 
-In this release, custom formatters are enabled by default in development builds, so you don't need additional Gradle
-configurations.
+在此版本中，开发构建默认启用自定义格式化器，因此无须添加额外的 Gradle
+配置。
 
-To use this feature, you only need to ensure that custom formatters are enabled in your browser's developer tools:
+要使用此功能，只需确保在浏览器的开发者工具中启用了自定义格式化器：
 
-* In Chrome DevTools, find the custom formatters checkbox in **Settings | Preferences | Console**:
+* 在 Chrome DevTools 中，找到 **Settings | Preferences | Console** 下的自定义格式化器复选框：
 
-  ![Enable custom formatters in Chrome](wasm-custom-formatters-chrome.png){width=400}
+  ![在 Chrome 中启用自定义格式化器](wasm-custom-formatters-chrome.png){width=400}
 
-* In Firefox DevTools, find the custom formatters checkbox in **Settings | Advanced settings**:
+* 在 Firefox DevTools 中，找到 **Settings | Advanced settings** 下的自定义格式化器复选框：
 
-  ![Enable custom formatters in Firefox](wasm-custom-formatters-firefox.png){width=400}
+  ![在 Firefox 中启用自定义格式化器](wasm-custom-formatters-firefox.png){width=400}
 
-This change primarily affects Kotlin/Wasm development builds. If you have specific requirements for production builds,
-you need to adjust your Gradle configuration accordingly. To do so, add the following compiler option to the `wasmJs {}` block:
+此变更主要影响 Kotlin/Wasm 的开发构建。如果你对生产构建有特定要求，
+需要相应调整 Gradle 配置。为此，请在 `wasmJs {}` 块中添加以下编译器选项：
 
 ```kotlin
 // build.gradle.kts
@@ -190,115 +196,114 @@ kotlin {
 }
 ```
 
-### Support for DWARF to debug Kotlin/Wasm code
+### 支持使用 DWARF 调试 Kotlin/Wasm 代码 {id=support-for-dwarf-to-debug-kotlinwasm-code}
 
-Kotlin 2.1.20 introduces support for DWARF (debugging with arbitrary record format) in Kotlin/Wasm.
+Kotlin 2.1.20 为 Kotlin/Wasm 引入了 DWARF（Debugging With Arbitrary Record Format）支持。
 
-With this change, the Kotlin/Wasm compiler is able to embed DWARF data into the generated WebAssembly (Wasm) binary.
-Many debuggers and virtual machines can read this data to provide insights into the compiled code.
+Kotlin/Wasm 编译器现在可以将 DWARF 数据嵌入生成的 WebAssembly（Wasm）二进制文件。
+许多调试器和虚拟机可以读取这些数据，帮助你了解编译后的代码。
 
-DWARF is mainly useful for debugging Kotlin/Wasm applications inside standalone Wasm virtual machines (VMs). To use this
-feature, the Wasm VM and debugger must support DWARF.
+DWARF 主要用于在独立的 Wasm 虚拟机（VM）中调试 Kotlin/Wasm 应用。要使用
+此功能，Wasm 虚拟机和调试器都必须支持 DWARF。
 
-With DWARF support, you can step through Kotlin/Wasm applications, inspect variables, and gain code insights. To enable
-this feature, use the following compiler option:
+有了 DWARF 支持，你可以单步执行 Kotlin/Wasm 应用，检查变量，了解代码的运行情况。要启用
+此功能，请使用以下编译器选项：
 
 ```bash
 -Xwasm-generate-dwarf
 ```
-### Migration to Provider API for Kotlin/Wasm and Kotlin/JS properties
+### 将 Kotlin/Wasm 和 Kotlin/JS 的属性迁移到 Provider API {id=migration-to-provider-api-for-kotlinwasm-and-kotlinjs-properties}
 
-Previously, properties in Kotlin/Wasm and Kotlin/JS extensions were mutable (`var`) and assigned directly in build scripts:
+以前，Kotlin/Wasm 和 Kotlin/JS 扩展中的属性都是可变属性（`var`），可以直接在构建脚本中赋值：
 
 ```kotlin
 the<NodeJsExtension>().version = "2.0.0"
 ```
 
-Now, properties are exposed through the [Provider API](https://docs.gradle.org/current/userguide/properties_providers.html),
-and you must use the `.set()` function to assign values:
+现在，这些属性通过 [Provider API](https://docs.gradle.org/current/userguide/properties_providers.html) 公开，
+你需要使用 `.set()` 函数赋值：
 
 ```kotlin
 the<NodeJsEnvSpec>().version.set("2.0.0")
 ```
 
-The Provider API ensures that values are lazily computed and properly integrated with task dependencies, improving build
-performance.
+Provider API 确保属性值按需计算，并与任务依赖关系正确集成，从而提高构建
+性能。
 
-With this change, direct property assignments are deprecated in favor of `*EnvSpec` classes,
-such as `NodeJsEnvSpec` and `YarnRootEnvSpec`.
+这次变更弃用了直接为属性赋值的方式，请改用 `*EnvSpec` 类，
+如 `NodeJsEnvSpec` 和 `YarnRootEnvSpec`。
 
-Additionally, several alias tasks have been removed to avoid confusion:
+此外，为避免混淆，我们还移除了多个任务别名：
 
-| Deprecated task        | Replacement                                                     |
+| 已弃用的任务 | 替代任务 |
 |------------------------|-----------------------------------------------------------------|
 | `wasmJsRun`            | `wasmJsBrowserDevelopmentRun`                                   |
 | `wasmJsBrowserRun`     | `wasmJsBrowserDevelopmentRun`                                   |
 | `wasmJsNodeRun`        | `wasmJsNodeDevelopmentRun`                                      |
-| `wasmJsBrowserWebpack` | `wasmJsBrowserProductionWebpack` or `wasmJsBrowserDistribution` |
+| `wasmJsBrowserWebpack` | `wasmJsBrowserProductionWebpack` 或 `wasmJsBrowserDistribution` |
 | `jsRun`                | `jsBrowserDevelopmentRun`                                       |
 | `jsBrowserRun`         | `jsBrowserDevelopmentRun`                                       |
 | `jsNodeRun`            | `jsNodeDevelopmentRun`                                          |
-| `jsBrowserWebpack`     | `jsBrowserProductionWebpack` or `jsBrowserDistribution`         |
+| `jsBrowserWebpack` | `jsBrowserProductionWebpack` 或 `jsBrowserDistribution` |
 
-If you only use Kotlin/JS or Kotlin/Wasm in build scripts, no action is required as Gradle automatically handles assignments.
+如果你只在构建脚本中使用 Kotlin/JS 或 Kotlin/Wasm，Gradle 会自动处理赋值，无须采取任何措施。
 
-However, if you maintain a plugin based on the Kotlin Gradle Plugin, and your plugin does not apply `kotlin-dsl`,
-you must update property assignments to use the `.set()` function.
+但是，如果你维护的插件基于 Kotlin Gradle 插件，而且没有应用 `kotlin-dsl`，
+则必须将属性赋值改为使用 `.set()` 函数。
 
 ## Gradle
 
-Kotlin 2.1.20 is fully compatible with Gradle 7.6.3 through 8.11. You can also use Gradle versions up to the latest Gradle
-release. However, be aware that doing so may result in deprecation warnings, and some new Gradle features might not work.
+Kotlin 2.1.20 与 Gradle 7.6.3 至 8.11 完全兼容。你也可以使用更高版本的 Gradle，直至最新
+版本。不过，这样做可能会触发弃用警告，且某些新的 Gradle 功能可能无法正常工作。
 
-This version of Kotlin includes compatibility of Kotlin Gradle plugins with Gradle's Isolated Projects as well as support
-for custom Gradle publication variants.
+此版本的 Kotlin 让 Kotlin Gradle 插件兼容 Gradle 的隔离项目功能，还支持
+自定义 Gradle 发布变体。
 
-### Kotlin Gradle plugins compatible with Gradle's Isolated Projects
+### Kotlin Gradle 插件兼容 Gradle 的隔离项目功能 {id=kotlin-gradle-plugins-compatible-with-gradle-s-isolated-projects}
 <primary-label ref="experimental-opt-in"/>
 
-> This feature is currently in a pre-Alpha state in Gradle. JS and Wasm targets are not supported at the moment.
-> Use it only with Gradle version 8.10 or higher and solely for evaluation purposes.
+> 该功能在 Gradle 中尚处于 pre-Alpha 阶段，目前不支持 JS 和 Wasm 目标。
+> 请仅在 Gradle 8.10 或更高版本中使用此功能，且仅用于评估。
 >
 {style="warning"}
 
-Since Kotlin 2.1.0, you've been able to [preview Gradle's Isolated Projects feature](whatsnew21.md#preview-gradle-s-isolated-projects-in-kotlin-multiplatform)
-in your projects.
+从 Kotlin 2.1.0 起，你就可以在项目中[试用 Gradle 的隔离项目（Isolated Projects）功能](whatsnew21.md#preview-gradle-s-isolated-projects-in-kotlin-multiplatform)。
 
-Previously, you had to configure the Kotlin Gradle plugin to make your project compatible with the Isolated Projects
-feature before you could try it out. In Kotlin 2.1.20, this additional step is no longer necessary.
+以前，试用隔离项目功能前，必须先配置 Kotlin Gradle 插件，让项目兼容
+该功能。从 Kotlin 2.1.20 开始，无须再执行这一步。
 
-Now, to enable the Isolated Projects feature, you only need to [set the system property](https://docs.gradle.org/current/userguide/isolated_projects.html#how_do_i_use_it).
+现在，只需[设置系统属性](https://docs.gradle.org/current/userguide/isolated_projects.html#how_do_i_use_it)即可启用隔离项目功能。
 
-Gradle's Isolated Projects feature is supported in Kotlin Gradle plugins for both multiplatform projects and projects
-that contain only the JVM or Android target.
+Kotlin Gradle 插件在多平台项目以及仅包含 JVM 或 Android 目标的项目中
+均支持 Gradle 的隔离项目功能。
 
-Specifically for multiplatform projects, if you notice problems with your Gradle build after upgrading, you can opt out
-of the new Kotlin Gradle plugin behavior by adding:
+对于多平台项目，如果升级后发现 Gradle 构建存在问题，可以添加以下配置，
+停用 Kotlin Gradle 插件的新行为：
 
 ```none
 kotlin.kmp.isolated-projects.support=disable
 ```
 
-However, if you use this Gradle property in your multiplatform project, you can't use the Isolated Projects feature.
+不过，在多平台项目中使用此 Gradle 属性后，就无法使用隔离项目功能。
 
-Let us know about your experience with this feature in [YouTrack](https://youtrack.jetbrains.com/issue/KT-57279/Support-Gradle-Project-Isolation-Feature-for-Kotlin-Multiplatform).
+欢迎在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-57279/Support-Gradle-Project-Isolation-Feature-for-Kotlin-Multiplatform) 上分享你使用此功能的体验。
 
-### Support for adding custom Gradle publication variants
+### 支持添加自定义 Gradle 发布变体 {id=support-for-adding-custom-gradle-publication-variants}
 <primary-label ref="experimental-opt-in"/>
 
-Kotlin 2.1.20 introduces support for adding custom [Gradle publication variants](https://docs.gradle.org/current/userguide/variant_attributes.html).
-This feature is available for multiplatform projects and projects targeting the JVM.
+Kotlin 2.1.20 支持添加自定义 [Gradle 发布变体](https://docs.gradle.org/current/userguide/variant_attributes.html)。
+此功能适用于多平台项目和以 JVM 为目标的项目。
 
-> You cannot modify existing Gradle variants with this feature.
+> 此功能不能用于修改现有 Gradle 变体。
 >
 {style="note"}
 
-This feature is [Experimental](components-stability.md#stability-levels-explained).
-To opt in, use the `@OptIn(ExperimentalKotlinGradlePluginApi::class)` annotation.
+此功能处于[实验阶段](components-stability.md#stability-levels-explained)。
+要选择加入，请使用 `@OptIn(ExperimentalKotlinGradlePluginApi::class)` 注解。
 
-To add a custom Gradle publication variant, invoke the `adhocSoftwareComponent()` function, which returns an instance of
+要添加自定义 Gradle 发布变体，请调用 `adhocSoftwareComponent()` 函数。该函数返回一个
 [`AdhocComponentWithVariants`](https://docs.gradle.org/current/javadoc/org/gradle/api/component/AdhocComponentWithVariants.html)
-that you can configure in the Kotlin DSL:
+实例，你可以在 Kotlin DSL 中配置它：
 
 ```kotlin
 plugins {
@@ -322,26 +327,26 @@ kotlin {
 }
 ```
 
-> For more information on variants, see Gradle's [Customizing publishing guide](https://docs.gradle.org/current/userguide/publishing_customization.html).
+> 有关变体的更多信息，请参阅 Gradle 的[自定义发布指南](https://docs.gradle.org/current/userguide/publishing_customization.html)。
 >
 {style="tip"}
 
-## Standard library
+## 标准库 {id=standard-library}
 
-This release brings new Experimental features to the standard library: common atomic types, improved support for UUIDs,
-and new time-tracking functionality.
+本次发布为标准库引入了新的实验性功能，包括公共原子类型、改进的 UUID 支持
+和新的时间跟踪功能。
 
-### Common atomic types
+### 公共原子类型 {id=common-atomic-types}
 <primary-label ref="experimental-opt-in"/>
 
-In Kotlin 2.1.20, we are introducing common atomic types in the standard library's `kotlin.concurrent.atomics`
-package, enabling shared, platform-independent code for thread-safe operations. This simplifies development for Kotlin
-Multiplatform projects by removing the need to duplicate atomic-dependent logic across source sets.
+Kotlin 2.1.20 在标准库的 `kotlin.concurrent.atomics`
+包中引入了公共原子类型，方便你编写与平台无关的共享代码来执行线程安全的操作。这样，
+Kotlin 多平台项目无须在多个源码集中重复编写依赖原子操作的逻辑，简化了开发。
 
-The `kotlin.concurrent.atomics` package and its properties are [Experimental](components-stability.md#stability-levels-explained).
-To opt in, use the `@OptIn(ExperimentalAtomicApi::class)` annotation or the compiler option `-opt-in=kotlin.ExperimentalAtomicApi`.
+`kotlin.concurrent.atomics` 包及其属性处于[实验阶段](components-stability.md#stability-levels-explained)。
+要选择加入，请使用 `@OptIn(ExperimentalAtomicApi::class)` 注解或编译器选项 `-opt-in=kotlin.ExperimentalAtomicApi`。
 
-Here's an example that shows how you can use `AtomicInt` to safely count processed items across multiple threads:
+以下示例展示了如何使用 `AtomicInt` 安全地统计多个线程已处理的项目数：
 
 ```kotlin
 // Imports the necessary libraries
@@ -375,12 +380,12 @@ suspend fun main() {
 ```
 {validate="false" kotlin-runnable="true" kotlin-min-compiler-version="2.1.20"}
 
-To enable seamless interoperability between Kotlin's atomic types and Java's [`java.util.concurrent.atomic`](https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/atomic/package-summary.html)
-atomic types, the API provides the `.asJavaAtomic()` and `.asKotlinAtomic()` extension functions. On the JVM, Kotlin
-atomics and Java atomics are the same types in runtime, so you can transform Java atomics into Kotlin atomics and vice
-versa without any overhead.
+为方便 Kotlin 原子类型与 Java 的 [`java.util.concurrent.atomic`](https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/atomic/package-summary.html)
+原子类型互操作，API 提供了 `.asJavaAtomic()` 和 `.asKotlinAtomic()` 扩展函数。在 JVM 上，Kotlin
+原子类型和 Java 原子类型在运行时是同一类型，因此
+两者可以相互转换，不会产生任何额外开销。
 
-Here's an example that shows how Kotlin and Java atomic types can work together:
+以下示例展示了如何配合使用 Kotlin 和 Java 的原子类型：
 
 ```kotlin
 // Imports the necessary libraries
@@ -405,31 +410,31 @@ fun main() {
 ```
 {validate="false" kotlin-runnable="true" kotlin-min-compiler-version="2.1.20"}
 
-### Changes in UUID parsing, formatting, and comparability
+### UUID 解析、格式化和可比较性的变化 {id=changes-in-uuid-parsing-formatting-and-comparability}
 <primary-label ref="experimental-opt-in"/>
 
-The JetBrains team continues to improve the support for UUIDs [introduced to the standard library in 2.0.20](whatsnew2020.md#support-for-uuids-in-the-common-kotlin-standard-library).
+JetBrains 团队将继续改进[标准库在 2.0.20 中引入的 UUID 支持](whatsnew2020.md#support-for-uuids-in-the-common-kotlin-standard-library)。
 
-Previously, the `parse()` function only accepted UUIDs in the hex-and-dash format. With Kotlin 2.1.20,
-you can use `parse()` for _both_ the hex-and-dash and the plain hexadecimal (without dashes) formats.
+此前，`parse()` 函数只接受带连字符的十六进制格式的 UUID。从 Kotlin 2.1.20 开始，
+`parse()` 可以解析带连字符和不带连字符的_两种_十六进制格式。
 
-We've also introduced functions specific to operations with the hex-and-dash format in this release:
+本次发布还引入了专门处理带连字符的十六进制格式的函数：
 
-* `parseHexDash()` parses UUIDs from the hex-and-dash format.
-* `toHexDashString()` converts a `Uuid` into a `String` in the hex-and-dash format (mirroring the functionality of `toString()`).
+* `parseHexDash()` 从带连字符的十六进制格式解析 UUID。
+* `toHexDashString()` 将 `Uuid` 转换为带连字符的十六进制格式的 `String`（功能与 `toString()` 相同）。
 
-These functions work similarly to [`parseHex()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.uuid/-uuid/-companion/parse-hex.html)
-and [`toHexString()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.uuid/-uuid/to-hex-string.html), which were
-introduced earlier for the hexadecimal format. Explicit naming for parsing and formatting functionality should improve
-code clarity and your overall experience with UUIDs.
+这些函数的用法类似于 [`parseHex()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.uuid/-uuid/-companion/parse-hex.html)
+和 [`toHexString()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.uuid/-uuid/to-hex-string.html)。后两个函数
+是之前为纯十六进制格式引入的。明确区分解析和格式化函数的名称，有助于
+提升代码的可读性和 UUID 的使用体验。
 
-UUIDs in Kotlin are now `Comparable`. Starting with Kotlin 2.1.20, you can directly compare and sort values of the `Uuid`
-type. This enables the use of the `<` and `>` operators and standard library extensions available exclusively for
-`Comparable` types or their collections (such as `sorted()`), and it also allows passing UUIDs to any functions or APIs
-that require the `Comparable` interface.
+Kotlin 的 UUID 现在实现了 `Comparable` 接口。从 Kotlin 2.1.20 开始，你可以直接比较 `Uuid`
+类型的值并对其排序。你可以使用 `<` 和 `>` 运算符，以及仅适用于
+`Comparable` 类型或其集合的标准库扩展（如 `sorted()`），也可以将 UUID 传给任何
+要求实现 `Comparable` 接口的函数或 API。
 
-Remember that the UUID support in the standard library is still [Experimental](components-stability.md#stability-levels-explained).
-To opt in, use the `@OptIn(ExperimentalUuidApi::class)` annotation or the compiler option `-opt-in=kotlin.uuid.ExperimentalUuidApi`:
+请注意，标准库对 UUID 的支持仍处于[实验阶段](components-stability.md#stability-levels-explained)。
+要选择加入，请使用 `@OptIn(ExperimentalUuidApi::class)` 注解或编译器选项 `-opt-in=kotlin.uuid.ExperimentalUuidApi`：
 
 ```kotlin
 import kotlin.uuid.ExperimentalUuidApi
@@ -460,32 +465,32 @@ fun main() {
 ```
 {validate="false" kotlin-runnable="true" kotlin-min-compiler-version="2.1.20"}
 
-### New time tracking functionality
+### 新的时间跟踪功能 {id=new-time-tracking-functionality}
 <primary-label ref="experimental-opt-in"/>
 
-Starting with Kotlin 2.1.20, the standard library provides the ability to represent a moment in time. This functionality
-was previously only available in [`kotlinx-datetime`](https://kotlinlang.org/api/kotlinx-datetime/), an official Kotlin
-library.
+从 Kotlin 2.1.20 开始，标准库支持表示某个时间点。此前，
+只有 Kotlin 官方库 [`kotlinx-datetime`](https://kotlinlang.org/api/kotlinx-datetime/) 提供
+这项功能。
 
-The `kotlinx.datetime.Clock` interface
-is introduced to the standard library as [`kotlin.time.Clock`](https://kotlinlang.org/api/core/2.1/kotlin-stdlib/kotlin.time/-clock/) and the `kotlinx.datetime.Instant`
-class as [`kotlin.time.Instant`](https://kotlinlang.org/api/core/2.1/kotlin-stdlib/kotlin.time/-instant/). These concepts naturally align with the `time` package in the standard library because
-they're only concerned with moments in time compared to a more complex calendar and timezone functionality that remains
-in `kotlinx-datetime`.
+标准库引入了 `kotlinx.datetime.Clock` 接口，
+将其命名为 [`kotlin.time.Clock`](https://kotlinlang.org/api/core/2.1/kotlin-stdlib/kotlin.time/-clock/)，并将 `kotlinx.datetime.Instant`
+类引入为 [`kotlin.time.Instant`](https://kotlinlang.org/api/core/2.1/kotlin-stdlib/kotlin.time/-instant/)。这些概念很适合放在标准库的 `time` 包中，因为
+它们只涉及时间点。更复杂的日历和时区功能仍由
+`kotlinx-datetime` 提供。
 
-`Instant` and `Clock` are useful when you need precise time tracking without considering time zones or dates. For example,
-you can use them to log events with timestamps, measure durations between two points in time, and obtain the current
-moment for system processes.
+如果你需要精确跟踪时间，无须考虑时区或日期，`Instant` 和 `Clock` 就很有用。例如，
+可以用它们记录带时间戳的事件、测量两个时间点之间的时长，或为系统进程
+获取当前时刻。
 
-To provide interoperability with other languages, additional converter functions are available:
+为了与其他语言互操作，还提供了以下转换函数：
 
-* [`.toKotlinInstant()`](https://kotlinlang.org/api/core/2.1/kotlin-stdlib/kotlin.time/to-kotlin-instant.html) converts a time value to a `kotlin.time.Instant` instance.
-* [`.toJavaInstant()`](https://kotlinlang.org/api/core/2.1/kotlin-stdlib/kotlin.time/to-java-instant.html) converts the `kotlin.time.Instant` value to a `java.time.Instant` value.
-* [`Instant.toJSDate()`](https://kotlinlang.org/api/core/2.1/kotlin-stdlib/kotlin.time/to-j-s-date.html) converts the `kotlin.time.Instant` value to an instance of the JS `Date` class. This conversion
-  is not precise; JS uses millisecond precision to represent dates, while Kotlin allows for nanosecond resolution.
+* [`.toKotlinInstant()`](https://kotlinlang.org/api/core/2.1/kotlin-stdlib/kotlin.time/to-kotlin-instant.html) 将时间值转换为 `kotlin.time.Instant` 实例。
+* [`.toJavaInstant()`](https://kotlinlang.org/api/core/2.1/kotlin-stdlib/kotlin.time/to-java-instant.html) 将 `kotlin.time.Instant` 值转换为 `java.time.Instant` 值。
+* [`Instant.toJSDate()`](https://kotlinlang.org/api/core/2.1/kotlin-stdlib/kotlin.time/to-j-s-date.html) 将 `kotlin.time.Instant` 值转换为 JS 的 `Date` 类实例。此转换
+  会损失精度，因为 JS 表示日期时的精度为毫秒，而 Kotlin 可精确到纳秒。
 
-The new time features of the standard library are still [Experimental](components-stability.md#stability-levels-explained).
-To opt in, use the `@OptIn(ExperimentalTime::class)` annotation:
+标准库的新时间功能仍处于[实验阶段](components-stability.md#stability-levels-explained)。
+要选择加入，请使用 `@OptIn(ExperimentalTime::class)` 注解：
 
 ```kotlin
 import kotlin.time.*
@@ -506,98 +511,98 @@ fun main() {
 ```
 {validate="false" kotlin-runnable="true" kotlin-min-compiler-version="2.1.20"}
 
-For more information on the implementation, see this [KEEP proposal](https://github.com/Kotlin/KEEP/pull/387/files).
+实现详情见这份 [KEEP 提案](https://github.com/Kotlin/KEEP/pull/387/files)。
 
-## Compose compiler
+## Compose 编译器 {id=compose-compiler}
 
-In 2.1.20, the Compose compiler relaxes some restrictions on `@Composable` functions introduced in previous releases.
-In addition, the Compose compiler Gradle plugin is set to include source information by default, aligning the behavior
-on all platforms with Android.
+在 2.1.20 中，Compose 编译器放宽了先前版本对 `@Composable` 函数施加的部分限制。
+此外，Compose 编译器 Gradle 插件现在默认包含源代码信息，使所有平台的行为
+与 Android 保持一致。
 
-### Support for parameters with default values in open `@Composable` functions
+### 支持在 open `@Composable` 函数中使用带默认值的形参 {id=support-for-parameters-with-default-values-in-open-composable-functions}
 
-The compiler previously restricted parameters with default values in open `@Composable` functions due to incorrect compiler output,
-which would result in crashes at runtime. The underlying issue is now resolved, and parameters with default values are fully supported
-when used with Kotlin 2.1.20 or newer.
+以前，编译器会限制在 open `@Composable` 函数中使用带默认值的形参，因为生成的代码有误，
+会在运行时崩溃。该问题现已解决，使用 Kotlin 2.1.20 或更高版本时，
+这类形参已获得完整支持。
 
-Compose compiler allowed parameters with default values in open functions before [version 1.5.8](https://developer.android.com/jetpack/androidx/releases/compose-compiler#1.5.8),
-so the support depends on project configuration:
+Compose 编译器在 [1.5.8 版本](https://developer.android.com/jetpack/androidx/releases/compose-compiler#1.5.8)之前允许在 open 函数中使用带默认值的形参，
+因此具体的支持情况取决于项目配置：
 
-* If an open composable function is compiled with Kotlin version 2.1.20 or newer, the compiler generates correct wrappers
-  for parameters with default values. This includes wrappers compatible with pre-1.5.8 binaries, meaning that downstream libraries
-  will also be able to use this open function.
-* If the open composable function is compiled with Kotlin older than 2.1.20, Compose uses a compatibility mode, which
-  might result in runtime crashes. When using the compatibility mode, the compiler emits a warning to highlight potential
-  problems.
+* 如果使用 Kotlin 2.1.20 或更高版本编译 open 可组合函数，编译器会为带默认值的形参生成正确的包装函数。
+  这些包装函数中包含与 1.5.8 之前的二进制文件兼容的版本，因此下游库
+  也能使用该 open 函数。
+* 如果使用低于 2.1.20 的 Kotlin 版本编译 open 可组合函数，Compose 会采用兼容模式，
+  可能导致运行时崩溃。使用兼容模式时，编译器会发出警告，提示
+  潜在问题。
 
-### Final overridden functions are allowed to be restartable
+### 允许 final 重写函数重新启动 {id=final-overridden-functions-are-allowed-to-be-restartable}
 
-Virtual functions (overrides of `open` and `abstract`, including interfaces) [were forced to be non-restartable with the 2.1.0 release](whatsnew21.md#changes-to-open-and-overridden-composable-functions).
-This restriction is now relaxed for functions that are members of final classes or are `final` themselves – they will
-be restarted or skipped as usual.
+在 [2.1.0 版本中，虚函数被强制设为不可重启](whatsnew21.md#changes-to-open-and-overridden-composable-functions)。这里的虚函数指对 `open` 和 `abstract` 函数的重写，包括接口中的函数。
+现在，如果函数是 final 类的成员或本身标记为 `final`，就不再受此限制，
+可以照常重启或跳过。
 
-You might observe some behavior changes in affected functions after upgrading to Kotlin 2.1.20. To force non-restartable
-logic from the previous version, apply the `@NonRestartableComposable` annotation to the function.
+升级到 Kotlin 2.1.20 后，受影响函数的行为可能会有所变化。若要强制保留前一版本
+不可重启的行为，请为函数添加 `@NonRestartableComposable` 注解。
 
-### `ComposableSingletons` removed from public API
+### 从公开 API 中移除 `ComposableSingletons` {id=composablesingletons-removed-from-public-api}
 
-`ComposableSingletons` is a class created by the Compose compiler when optimizing `@Composable` lambdas. Lambdas that
-do not capture any parameters are allocated once and cached in a property of the class, saving allocations during runtime.
-The class is generated with internal visibility and is only intended for optimizing lambdas inside a compilation unit
-(usually a file).
+`ComposableSingletons` 是 Compose 编译器在优化 `@Composable` lambda 表达式时创建的类。对于
+不捕获任何形参的 lambda 表达式，编译器只分配一次实例，并将其缓存在该类的属性中，从而减少运行时的内存分配。
+生成的类具有内部可见性，仅用于优化编译单元
+（通常是一个文件）内部的 lambda 表达式。
 
-However, this optimization was also applied to `inline` function bodies, which resulted in singleton lambda instances
-leaking into the public API. To fix this problem, starting with 2.1.20, `@Composable` lambdas are no longer optimized
-into singletons inside inline functions. At the same time, the Compose compiler will continue generating singleton classes
-and lambdas for inline functions to support binary compatibility for modules that were compiled under the previous model.
+然而，这项优化此前也应用于 `inline` 函数体，导致 lambda 单例
+暴露在公开 API 中。为解决此问题，从 2.1.20 开始，内联函数中的 `@Composable` lambda 表达式
+不再优化为单例。同时，为了与采用旧模式编译的模块保持二进制兼容，
+Compose 编译器仍会为内联函数生成单例类和 lambda 表达式。
 
-### Source information included by default
+### 默认包含源代码信息 {id=source-information-included-by-default}
 
-The Compose compiler Gradle plugin already has the [including source information](https://kotlinlang.org/api/kotlin-gradle-plugin/compose-compiler-gradle-plugin/org.jetbrains.kotlin.compose.compiler.gradle/-compose-compiler-gradle-plugin-extension/include-source-information.html)
-feature enabled by default on Android. Starting with Kotlin 2.1.20, this feature will be enabled by default on all platforms.
+Compose 编译器 Gradle 插件在 Android 上已默认启用[包含源代码信息](https://kotlinlang.org/api/kotlin-gradle-plugin/compose-compiler-gradle-plugin/org.jetbrains.kotlin.compose.compiler.gradle/-compose-compiler-gradle-plugin-extension/include-source-information.html)
+功能。从 Kotlin 2.1.20 开始，所有平台都将默认启用该功能。
 
-Remember to check if you set this option using `freeCompilerArgs`. This method can cause the build to fail when used
-alongside the plugin, due to an option being effectively set twice.
+请检查你是否已通过 `freeCompilerArgs` 设置此选项。如果同时使用该插件，
+选项实际上会被设置两次，可能导致构建失败。
 
-## Breaking changes and deprecations
+## 破坏性变更和弃用项 {id=breaking-changes-and-deprecations}
 
-* To align Kotlin Multiplatform with upcoming changes in Gradle, we are phasing out the `withJava()` function.
-  [Java source sets are now created by default](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html#java-source-sets-created-by-default). If you use the [Java test fixtures](https://docs.gradle.org/current/userguide/java_testing.html#sec:java_test_fixtures) Gradle plugin,
-  upgrade directly to [Kotlin 2.1.21](releases.md#release-details) to avoid compatibility issues.
-* The JetBrains team is proceeding with the deprecation of the `kotlin-android-extensions` plugin. If you try to use it
-  in your project, you'll now get a configuration error, and no plugin code will be executed.
-* The legacy `kotlin.incremental.classpath.snapshot.enabled` property has been removed from the Kotlin Gradle plugin.
-  The property used to provide an opportunity to fall back to a built-in ABI snapshot on the JVM. The plugin now uses
-  other methods to detect and avoid unnecessary recompilations, making the property obsolete.
+* 为了让 Kotlin 多平台适应 Gradle 即将引入的变更，我们正在逐步淘汰 `withJava()` 函数。
+  [现在默认创建 Java 源码集](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html#java-source-sets-created-by-default)。如果使用 [Java 测试夹具](https://docs.gradle.org/current/userguide/java_testing.html#sec:java_test_fixtures) Gradle 插件，
+  请直接升级到 [Kotlin 2.1.21](releases.md#release-history)，避免兼容性问题。
+* JetBrains 团队正在继续推进 `kotlin-android-extensions` 插件的弃用工作。如果尝试在
+  项目中使用该插件，现在会出现配置错误，且不会执行任何插件代码。
+* Kotlin Gradle 插件已移除旧版 `kotlin.incremental.classpath.snapshot.enabled` 属性。
+  以前，这个属性可用于在 JVM 上回退到内置 ABI 快照。现在，插件采用
+  其他方法识别并避免不必要的重新编译，因此不再需要该属性。
 
-## Documentation updates
+## 文档更新 {id=documentation-updates}
 
-The Kotlin documentation has received some notable changes:
+Kotlin 文档有以下值得关注的变化：
 
-### Revamped and new pages
+### 改版和新增的页面 {id=revamped-and-new-pages}
 
-* [Kotlin roadmap](roadmap.md) – see the updated list of Kotlin's priorities on language and ecosystem evolution.
-* [Gradle best practices](gradle-best-practices.md) page – learn essential best practices for optimizing your Gradle
-  builds and improving performance.
-* [Compose Multiplatform and Jetpack Compose](https://kotlinlang.org/docs/multiplatform/compose-multiplatform-and-jetpack-compose.html)
-  – an overview of the relation between the two UI frameworks.
-* [Kotlin Multiplatform and Flutter](https://kotlinlang.org/docs/multiplatform/kotlin-multiplatform-flutter.html)
-  – see the comparison of two popular cross-platform frameworks.
-* [Interoperability with C](native-c-interop.md) – explore the details of Kotlin's interoperability with C.
-* [Numbers](numbers.md) – learn about different Kotlin types for representing numbers.
+* [Kotlin 路线图](roadmap.md)介绍了 Kotlin 语言和生态系统演进的最新优先事项。
+* [Gradle 最佳实践](gradle-best-practices.md)介绍了优化 Gradle
+  构建和提升性能的关键做法。
+* [Compose 多平台和 Jetpack Compose](https://kotlinlang.org/docs/multiplatform/compose-multiplatform-and-jetpack-compose.html)
+   概述了这两个 UI 框架的关系。
+* [Kotlin 多平台和 Flutter](https://kotlinlang.org/docs/multiplatform/kotlin-multiplatform-flutter.html)
+  比较了这两个热门的跨平台框架。
+* [与 C 互操作](native-c-interop.md)详细介绍了 Kotlin 与 C 的互操作性。
+* [数字](numbers.md)介绍了 Kotlin 中表示数字的各种类型。
 
-### New and updated tutorials
+### 新增和更新的教程 {id=new-and-updated-tutorials}
 
-* [Publish your library to Maven Central](https://kotlinlang.org/docs/multiplatform/multiplatform-publish-libraries.html)
-  – learn how to publish KMP library artifacts to the most popular Maven repository.
-* [Kotlin/Native as a dynamic library](native-dynamic-libraries.md) – create a dynamic Kotlin library.
-* [Kotlin/Native as an Apple framework](apple-framework.md) – create your own framework and use Kotlin/Native code from
-  Swift/Objective-C applications on macOS and iOS.
+* [将库发布到 Maven Central](https://kotlinlang.org/docs/multiplatform/multiplatform-publish-libraries.html)
+  介绍了如何将 KMP 库构件发布到最常用的 Maven 仓库。
+* [将 Kotlin/Native 用作动态库](native-dynamic-libraries.md)介绍了如何创建 Kotlin 动态库。
+* [将 Kotlin/Native 用作 Apple 框架](apple-framework.md)介绍了如何创建自己的框架，并在 macOS 和 iOS 的
+  Swift/Objective-C 应用中使用 Kotlin/Native 代码。
 
-## How to update to Kotlin 2.1.20
+## 如何更新到 Kotlin 2.1.20 {id=how-to-update-to-kotlin-2120}
 
-Starting from IntelliJ IDEA 2023.3 and Android Studio Iguana (2023.2.1) Canary 15, the Kotlin plugin is distributed as a
-bundled plugin included in your IDE. This means that you can't install the plugin from JetBrains Marketplace anymore.
+从 IntelliJ IDEA 2023.3 和 Android Studio Iguana (2023.2.1) Canary 15 开始，Kotlin 插件
+随 IDE 一同发布。这意味着你无法再从 JetBrains Marketplace 安装该插件。
 
-To update to the new Kotlin version, [change the Kotlin version](releases.md#update-to-a-new-kotlin-version)
-to 2.1.20 in your build scripts.
+要更新到新版 Kotlin，请在构建脚本中[将 Kotlin 版本](releases.md#update-to-a-new-kotlin-version)
+改为 2.1.20。

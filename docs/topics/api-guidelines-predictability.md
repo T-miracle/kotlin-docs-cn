@@ -1,35 +1,27 @@
-[//]: # (title: Predictability)
+[//]: # (title: 可预测性)
 
-To design a robust and user-friendly Kotlin library, it's essential to anticipate common use cases, allow for extensibility, and enforce proper usage.
-Following best practices for default settings, error handling, and state management ensures a seamless experience
-for users while maintaining the integrity and quality of the library.
+要设计健壮、易用的 Kotlin 库，需要预先考虑常见的使用场景，留出扩展空间，并通过 API 约束用户的使用方式。妥善设置默认值、处理错误和管理状态，既能让用户顺利完成任务，也有助于保持库的设计完整性和质量。
 
-## Do the right thing by default
+## 让默认行为符合预期 {id=do-the-right-thing-by-default}
 
-Your library should anticipate the "happy path" for each use case, and provide default settings accordingly.
-Users should not need to supply default values for the library to function correctly.
+针对每种使用场景，先想清楚在一切顺利时用户通常会怎样操作，再据此设置默认值。即使用户没有手动填写这些值，库也应该能正常工作。
 
-For example, when using the [Ktor `HttpClient`](https://ktor.io/docs/client-create-new-application.html) the most common
-use case is sending a GET request to the server.
-This can be accomplished using the code below, where only essential information needs to be specified:
+例如，使用 [Ktor 的 `HttpClient`](https://ktor.io/docs/client-create-new-application.html) 时，最常见的需求是向服务器发送 GET 请求。只需提供必要的信息即可完成这项任务。
 
 ```kotlin
 val client = HttpClient(CIO)
 val response: HttpResponse = client.get("https://ktor.io/")
 ```
 
-It's not necessary to provide values for mandatory HTTP headers or custom event handlers for possible status codes in the response.
+用户无需手动填写必需的 HTTP 请求头，也无需为响应中可能出现的各种状态码自定义事件处理器。
 
-If there is no obvious "happy path" for a use case or if a parameter should have a default value but there is no non-contentious option,
-it likely indicates a flaw in the requirement analysis.
+如果某个场景没有明显的常规操作流程，或者某个参数应该有默认值，却找不到一个大家都能接受的选项，就可能需要重新分析需求。
 
-## Allow opportunities for extension
+## 留出扩展空间 {id=allow-opportunities-for-extension}
 
-When the correct choice cannot be anticipated, allow users to specify their preferred approach.
-Your library should also let the user supply their own approach or use a third-party extension.
+如果无法预先判断哪种做法最合适，就让用户自行选择。库也应该允许用户提供自己的实现或使用第三方扩展。
 
-For example, with the [Ktor `HttpClient`](https://ktor.io/docs/client-serialization.html), users are encouraged to install
-support for content negotiation when configuring the client, and to specify their preferred serialization formats:
+例如，使用 [Ktor 的 `HttpClient`](https://ktor.io/docs/client-serialization.html) 时，建议用户在配置客户端时安装内容协商插件，并指定希望使用的序列化格式。
 
 ```kotlin
 val client = HttpClient(CIO) {
@@ -42,21 +34,17 @@ val client = HttpClient(CIO) {
 }
 ```
 
-Users can choose which plugins to install or create their own using the [separate API for defining client plugins](https://ktor.io/docs/client-custom-plugins.html).
+用户可以自行选择安装哪些插件，也可以通过[专门用于定义客户端插件的 API](https://ktor.io/docs/client-custom-plugins.html) 创建自己的插件。
 
-Additionally, users can define extension functions and properties for types in the library.
-As a library author, you can make this easier by [designing with extensions](api-guidelines-readability.md#use-extension-functions-and-properties) in mind,
-and ensuring your library's types have clear core concepts.
+此外，用户还可以为库中的类型定义扩展函数和扩展属性。作为库作者，你可以在[设计时就考虑扩展的需求](api-guidelines-readability.md#use-extension-functions-and-properties)，并确保每种类型所表达的核心概念都很清晰，方便用户编写扩展。
 
-## Prevent unwanted and invalid extensions
+## 避免不符合设计意图或无效的扩展 {id=prevent-unwanted-and-invalid-extensions}
 
-Users should not be able to extend your library in ways that violate its original design or are impossible within the rules of the problem domain.
+限制库的扩展方式，避免用户通过扩展违背原有设计，或构造出违反领域规则的情况。
 
-For example, when marshaling data to and from JSON, only six types are supported in the output format:
-`object`, `array`, `number`, `string`, `boolean`, and `null`.
+例如，在数据与 JSON 之间转换时，JSON 格式只支持六种值，分别是 `object`、`array`、`number`、`string`、`boolean` 和 `null`。
 
-If you create an open class or interface called `JsonElement`, users could create invalid derived types, like `JsonDate`.
-Instead, you can make the `JsonElement` interface sealed and provide an implementation for each type:
+如果你将 `JsonElement` 定义为开放类或普通接口，用户就能定义 `JsonDate` 这样的无效子类型。可以将 `JsonElement` 声明为密封接口，再为每种合法的值提供一个实现。
 
 ```kotlin
 sealed interface JsonElement
@@ -69,26 +57,19 @@ class JsonString(val value: String) : JsonElement
 object JsonNull : JsonElement
 ```
 
-Sealed types also enable the compiler to ensure your `when` expressions are exhaustive, without requiring an `else` statement,
-improving readability and consistency.
+使用密封类型后，即使没有 `else` 分支，编译器也能检查 `when` 表达式是否穷尽了所有情况。这有助于提高代码的可读性和一致性。
 
-## Avoid exposing mutable state
+## 避免暴露可变状态 {id=avoid-exposing-mutable-state}
 
-When managing multiple values, your API should, whenever possible, accept and/or return read-only collections.
-Mutable collections are not thread-safe and introduce complexity and unpredictability into your library.
+处理多个值时，API 应尽量使用只读集合作为参数类型或返回类型。普通的可变集合不保证线程安全，还会使库的行为更复杂、更难预测。
 
-For example, if a user modifies a mutable collection returned from an API entry point,
-it will be unclear whether they are modifying the implementation's structure or a copy.
-Similarly, if users can modify the values within a collection after passing it to a library, it will be unclear whether
-this affects the implementation.
+例如，用户修改 API 返回的可变集合时，可能无法判断自己改动的是库内部的数据结构还是它的副本。同样，如果用户把集合传给库后仍能修改其中的值，他们也很难判断这些改动是否会影响库的内部行为。
 
-Since arrays are mutable collections, avoid using them in your API.
-If arrays must be used, make defensive copies before sharing data with users. This ensures your data structures remain unmodified.
+数组的元素可以修改，因此应尽量避免在 API 中使用数组。如果必须使用，请先进行防御性复制，再与用户共享数据，防止内部数据结构被意外修改。
 
-This policy of making defensive copies is automatically performed by the compiler for `vararg` arguments.
-When using the spread operator to pass an existing array where a `vararg` argument is expected, a copy of your array is automatically created.
+使用展开运算符将已有数组传给 `vararg` 参数时，编译器会自动进行防御性复制。
 
-This behavior is demonstrated in the following example:
+在下面的示例中，修改原数组不会改变 `demo()` 返回的数组。
 
 ```kotlin
 fun main() {
@@ -107,12 +88,11 @@ fun main() {
 }
 ```
 
-## Validate inputs and state
+## 验证输入和状态 {id=validate-inputs-and-state}
 
-Ensure that your library is used correctly by validating inputs and existing state before implementation proceeds.
-Use the [`require`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/require.html) function to verify inputs and the [`check`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/check.html) function to validate existing state.
+为了确保调用方式正确，请在执行实际操作之前验证输入和当前状态。用 [`require`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/require.html) 验证输入，用 [`check`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/check.html) 验证当前状态。
 
-The `require` function throws an [`IllegalArgumentException`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-illegal-argument-exception/#kotlin.IllegalArgumentException) if its condition is `false`, causing the function to fail immediately with an appropriate error message:
+当条件为 `false` 时，`require` 会抛出 [`IllegalArgumentException`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-illegal-argument-exception/#kotlin.IllegalArgumentException)，立即中止函数执行并给出相应的错误消息。
 
 ```kotlin
 fun saveUser(username: String, password: String) {
@@ -130,13 +110,9 @@ fun saveUser(username: String, password: String) {
 
 ```
 
-Error messages should include relevant inputs to help users determine the cause of the failure, as shown above by the
-error message for usernames that contain invalid characters, which includes the incorrect username.
-An exception to this practice is when including a value in the error message could reveal information that might be used
-maliciously as part of a security exploit, which is why the error message for the password's length does not include the password input.
+错误消息应包含有助于用户定位问题的输入值。例如，上面的用户名包含非法字符时，错误消息会显示用户输入的名称。如果显示某个值可能泄露敏感信息，让攻击者有机可乘，就应省略该值。因此，提示密码长度不足的消息中没有包含密码本身。
 
-Similarly, the `check` function throws an [`IllegalStateException`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-illegal-state-exception/#kotlin.IllegalStateException) if its condition is `false`.
-Use this function to verify the state of an instance, as shown in the example below:
+同样，当条件为 `false` 时，`check` 会抛出 [`IllegalStateException`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-illegal-state-exception/#kotlin.IllegalStateException)。可以用它检查实例的状态，例如在结算之前检查购物车是否为空。
 
 ```kotlin
 class ShoppingCart {
@@ -155,8 +131,6 @@ class ShoppingCart {
 }
 ```
 
-## Next step
+## 下一步 {id=next-step}
 
-In the next part of the guide, you'll learn about debuggability.
-
-[Proceed to the next part](api-guidelines-debuggability.md)
+下一节将介绍如何提高库的[可调试性](api-guidelines-debuggability.md)。

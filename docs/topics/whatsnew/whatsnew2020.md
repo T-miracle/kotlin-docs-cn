@@ -1,41 +1,41 @@
-[//]: # (title: What's new in Kotlin 2.0.20)
+[//]: # (title: Kotlin 2.0.20 新特性)
 
-_[Released: August 22, 2024](releases.md#release-details)_
+<web-summary>阅读 Kotlin 2.0.20 发布说明，了解语言新特性、Kotlin Multiplatform、JVM、Native、JS 和 Wasm 的更新，以及对 Gradle 和 Maven 构建工具的支持。</web-summary>
 
-The Kotlin 2.0.20 release is out! This version includes performance improvements and bug fixes for Kotlin 2.0.0, where we
-announced the Kotlin K2 compiler as Stable. Here are some additional highlights from this release:
+_[发布日期：2024 年 8 月 22 日](releases.md#release-history)_
 
-* [The data class copy function to have the same visibility as the constructor](#data-class-copy-function-to-have-the-same-visibility-as-constructor)
-* [Static accessors for source sets from the default target hierarchy are now available in multiplatform projects](#static-accessors-for-source-sets-from-the-default-target-hierarchy)
-* [Concurrent marking for Kotlin/Native has been made possible in the garbage collector](#concurrent-marking-in-garbage-collector)
-* [The `@ExperimentalWasmDsl` annotation in Kotlin/Wasm has a new location](#new-location-of-experimentalwasmdsl-annotation)
-* [Support has been added for Gradle versions 8.6–8.8](#gradle)
-* [A new option allows sharing JVM artifacts between Gradle projects as class files](#option-to-share-jvm-artifacts-between-projects-as-class-files)
-* [The Compose compiler has been updated](#compose-compiler)
-* [Support for UUIDs has been added to the common Kotlin standard library](#support-for-uuids-in-the-common-kotlin-standard-library)
+Kotlin 2.0.20 已发布！我们在 Kotlin 2.0.0 中宣布 Kotlin K2 编译器进入稳定阶段，此版本在其基础上改进了性能并修复了一些缺陷。此版本还有以下亮点：
 
-## IDE support
+* [数据类的 copy 函数将与构造函数具有相同的可见性](#data-class-copy-function-to-have-the-same-visibility-as-constructor)
+* [多平台项目为默认目标层次结构中的源码集提供静态访问器](#static-accessors-for-source-sets-from-the-default-target-hierarchy)
+* [Kotlin/Native 垃圾回收器支持并发标记](#concurrent-marking-in-garbage-collector)
+* [Kotlin/Wasm 中的 `@ExperimentalWasmDsl` 注解移至新位置](#new-location-of-experimentalwasmdsl-annotation)
+* [新增对 Gradle 8.6–8.8 的支持](#gradle)
+* [新增选项，支持在 Gradle 项目间以类文件的形式共享 JVM 构件](#option-to-share-jvm-artifacts-between-projects-as-class-files)
+* [Compose 编译器更新](#compose-compiler)
+* [Kotlin 通用标准库新增对 UUID 的支持](#support-for-uuids-in-the-common-kotlin-standard-library)
 
-The Kotlin plugins that support 2.0.20 are bundled in the latest IntelliJ IDEA and Android Studio.
-You don't need to update the Kotlin plugin in your IDE.
-All you need to do is to change the Kotlin version to 2.0.20 in your build scripts.
+> 有关 Kotlin 发布周期的信息，请参阅 [Kotlin 发布流程](releases.md)。
+>
+{style="tip"}
 
-See [Update to a new release](releases.md#update-to-a-new-kotlin-version) for details.
+## IDE 支持 {id=ide-support}
 
-## Language
+最新版 IntelliJ IDEA 和 Android Studio 已内置支持 2.0.20 的 Kotlin 插件。
+你无需在 IDE 中更新 Kotlin 插件，
+只需在构建脚本中将 Kotlin 版本改为 2.0.20。
 
-Kotlin 2.0.20 begins to introduce changes to improve consistency in data classes and replace the Experimental context 
-receivers feature.
+详情请参阅[更新到新版本](releases.md#update-to-a-new-kotlin-version)。
 
-### Data class copy function to have the same visibility as constructor
+## 语言 {id=language}
 
-Currently, if you create a data class using a `private` constructor, the automatically generated `copy()` function doesn't
-have the same visibility. This can cause problems later in your code. In future Kotlin releases, we will introduce the
-behavior that the default visibility of the `copy()` function is the same as the constructor. This change will be
-introduced gradually to help you migrate your code as smoothly as possible.
+Kotlin 2.0.20 开始逐步引入一些变更，以提高数据类行为的一致性，并替换仍处于实验阶段的上下文接收者特性。
 
-Our migration plan starts with Kotlin 2.0.20, which issues warnings in your code where the visibility will
-change in the future. For example:
+### 数据类的 copy 函数将与构造函数具有相同的可见性 {id=data-class-copy-function-to-have-the-same-visibility-as-constructor}
+
+目前，如果使用 `private` 构造函数创建数据类，自动生成的 `copy()` 函数的可见性与构造函数并不相同。这可能导致后续代码出现问题。在未来的 Kotlin 版本中，`copy()` 函数的默认可见性将与构造函数一致。为了让代码迁移尽可能顺利，我们将逐步引入这一变更。
+
+迁移计划从 Kotlin 2.0.20 开始实施。编译器会在代码中可见性即将发生变化的位置发出警告。例如：
 
 ```kotlin
 // Triggers a warning in 2.0.20
@@ -54,34 +54,26 @@ fun main() {
 }
 ```
 
-For the latest information about our migration plan, see the corresponding issue in [YouTrack](https://youtrack.jetbrains.com/issue/KT-11914).
+有关迁移计划的最新信息，请参阅 [YouTrack](https://youtrack.jetbrains.com/issue/KT-11914) 中的对应问题。
 
-To give you more control over this behavior, in Kotlin 2.0.20 we've introduced two annotations:
+为了让你更灵活地控制此行为，Kotlin 2.0.20 引入了两个注解：
 
-* `@ConsistentCopyVisibility` to opt in to the behavior now before we make it the default in a later release.
-* `@ExposedCopyVisibility` to opt out of the behavior and suppress warnings at the declaration site.
-  Note that even with this annotation, the compiler still reports warnings when the `copy()` function is called.
+* `@ConsistentCopyVisibility` 用于提前启用新行为。我们会在后续版本中将其设为默认行为。
+* `@ExposedCopyVisibility` 用于停用新行为，并抑制声明处的警告。
+  请注意，即使添加此注解，编译器在调用 `copy()` 函数时仍会发出警告。
 
-If you want to opt in to the new behavior already in 2.0.20 for a whole module rather than in individual classes,
-you can use the `-Xconsistent-data-class-copy-visibility` compiler option.
-This option has the same effect as adding the `@ConsistentCopyVisibility` annotation to all data classes in a module.
+如果希望在 2.0.20 中为整个模块提前启用新行为，省去逐个配置类的步骤，可以使用编译器选项 `-Xconsistent-data-class-copy-visibility`。
+此选项等效于为模块中的所有数据类添加 `@ConsistentCopyVisibility` 注解。
 
-### Phased replacement of context receivers with context parameters
+### 逐步用上下文参数替代上下文接收者 {id=phased-replacement-of-context-receivers-with-context-parameters}
 
-In Kotlin 1.6.20, we introduced [context receivers](whatsnew1620.md#prototype-of-context-receivers-for-kotlin-jvm) as an
-[Experimental](components-stability.md#stability-levels-explained) feature. After listening to community feedback, we've
-decided not to continue with this approach and will take a different direction.
+在 Kotlin 1.6.20 中，我们引入了[上下文接收者](whatsnew1620.md#prototype-of-context-receivers-for-kotlin-jvm)这一[实验性](components-stability.md#stability-levels-explained)特性。听取社区反馈后，我们决定放弃这一方案，转向其他方向。
 
-In future Kotlin releases, context receivers will be replaced by context parameters. Context parameters are still in the
-design phase, and you can find the proposal in the [KEEP](https://github.com/Kotlin/KEEP/blob/context-parameters/proposals/context-parameters.md).
+在未来的 Kotlin 版本中，上下文参数将替代上下文接收者。上下文参数仍处于设计阶段，你可以在 [KEEP](https://github.com/Kotlin/KEEP/blob/context-parameters/proposals/context-parameters.md) 中查看提案。
 
-Since the implementation of context parameters requires significant changes to the compiler, we've decided not to support
-context receivers and context parameters simultaneously. This decision greatly simplifies the implementation and minimizes
-the risk of unstable behavior.
+由于实现上下文参数需要大幅修改编译器，我们决定不同时支持上下文接收者和上下文参数。这大大简化了实现，也尽可能降低了出现不稳定行为的风险。
 
-We understand that context receivers are already being used by a large number of developers. Therefore, we will begin 
-gradually removing support for context receivers. Our migration plan starts with Kotlin 2.0.20, where warnings are issued
-in your code when context receivers are used with the `-Xcontext-receivers` compiler option. For example:
+我们知道，许多开发者已经在使用上下文接收者，因此会逐步移除对它的支持。迁移计划从 Kotlin 2.0.20 开始实施。如果你通过编译器选项 `-Xcontext-receivers` 启用了上下文接收者，编译器会在代码中使用该特性的位置发出警告。例如：
 
 ```kotlin
 class MyContext
@@ -93,16 +85,16 @@ fun someFunction() {
 }
 ```
 
-This warning will become an error in future Kotlin releases.
+在未来的 Kotlin 版本中，此警告将升级为错误。
 
-If you use context receivers in your code, we recommend that you migrate your code to use either of the following:
+如果代码中使用了上下文接收者，我们建议迁移到以下方案之一：
 
-* Explicit parameters.
+* 显式参数。
 
    <table>
       <tr>
-          <td>Before</td>
-          <td>After</td>
+          <td>迁移前</td>
+          <td>迁移后</td>
       </tr>
       <tr>
    <td>
@@ -127,12 +119,12 @@ If you use context receivers in your code, we recommend that you migrate your co
    </tr>
    </table>
 
-* Extension member functions (if possible).
+* 成员扩展函数（如适用）。
 
    <table>
       <tr>
-          <td>Before</td>
-          <td>After</td>
+          <td>迁移前</td>
+          <td>迁移后</td>
       </tr>
       <tr>
    <td>
@@ -164,27 +156,22 @@ If you use context receivers in your code, we recommend that you migrate your co
    </tr>
    </table>
 
-Alternatively, you can wait until the Kotlin release where context parameters are supported in the compiler. Note that 
-context parameters will initially be introduced as an Experimental feature.
+你也可以等到 Kotlin 编译器支持上下文参数后再迁移。请注意，上下文参数最初将作为实验性特性引入。
 
 ## Kotlin Multiplatform
 
-Kotlin 2.0.20 brings improvements to source set management in multiplatform projects as well as deprecates compatibility
-with some Gradle Java plugins due to recent changes in Gradle.
+Kotlin 2.0.20 改进了多平台项目的源码集管理。此外，由于 Gradle 近期的变更，此版本还弃用了对部分 Gradle Java 插件的兼容性支持。
 
-### Static accessors for source sets from the default target hierarchy
+### 默认目标层次结构中源码集的静态访问器 {id=static-accessors-for-source-sets-from-the-default-target-hierarchy}
 
-Since Kotlin 1.9.20, the [default hierarchy template](https://kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html#default-hierarchy-template)
-is automatically applied to all Kotlin Multiplatform projects.
-And for all of the source sets from the default hierarchy template, the Kotlin Gradle plugin provided type-safe accessors.
-That way, you could finally access source sets for all the specified targets without having to use `by getting` or `by creating` constructs.
+从 Kotlin 1.9.20 开始，所有 Kotlin Multiplatform 项目都会自动应用[默认层次结构模板](https://kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html#default-hierarchy-template)。
+Kotlin Gradle 插件为默认层次结构模板中的所有源码集提供了类型安全的访问器。
+因此，你可以直接访问所有已指定目标平台的源码集，无需使用 `by getting` 或 `by creating` 结构。
 
-Kotlin 2.0.20 aims to improve your IDE experience even further. It now provides static accessors in
-the `sourceSets {}` block for all the source sets from the default hierarchy template.
-We believe this change will make accessing source sets by name easier and more predictable.
+为进一步改善 IDE 体验，Kotlin 2.0.20 在 `sourceSets {}` 块中为默认层次结构模板中的所有源码集提供了静态访问器。
+我们相信，这一变化会让按名称访问源码集更简单，结果也更可预测。
 
-Each such source set now has a detailed KDoc comment with a sample and a diagnostic message with a warning
-in case you try to access the source set without declaring the corresponding target first:
+现在，每个此类源码集都有包含示例的详细 KDoc 注释。如果你没有先声明相应的目标平台就尝试访问源码集，还会看到一条诊断警告：
 
 ```kotlin
 kotlin {
@@ -208,58 +195,49 @@ kotlin {
 }
 ```
 
-![Accessing the source sets by name](accessing-sourse-sets.png){width=700}
+![按名称访问源码集](accessing-sourse-sets.png){width=700}
 
-Learn more about the [hierarchical project structure in Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html).
+详细了解 [Kotlin Multiplatform 的分层项目结构](https://kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html)。
 
-### Deprecated compatibility with Kotlin Multiplatform Gradle plugin and Gradle Java plugins
+### 弃用 Kotlin Multiplatform Gradle 插件与 Gradle Java 插件的兼容性支持 {id=deprecated-compatibility-with-kotlin-multiplatform-gradle-plugin-and-gradle-java-plugins}
 
-In Kotlin 2.0.20, we introduce a deprecation warning when you apply the Kotlin Multiplatform Gradle plugin
-and any of the following Gradle Java plugins to the same project: [Java](https://docs.gradle.org/current/userguide/java_plugin.html),
-[Java Library](https://docs.gradle.org/current/userguide/java_library_plugin.html), and [Application](https://docs.gradle.org/current/userguide/application_plugin.html).
-The warning also appears when another Gradle plugin in your multiplatform project applies a Gradle Java plugin.
-For example, the [Spring Boot Gradle Plugin](https://docs.spring.io/spring-boot/gradle-plugin/index.html) automatically
-applies the Application plugin.
+在 Kotlin 2.0.20 中，如果你在同一项目中同时应用 Kotlin Multiplatform Gradle 插件和以下任一 Gradle Java 插件，就会收到弃用警告：[Java](https://docs.gradle.org/current/userguide/java_plugin.html)、[Java Library](https://docs.gradle.org/current/userguide/java_library_plugin.html) 和 [Application](https://docs.gradle.org/current/userguide/application_plugin.html)。
+如果多平台项目中的其他 Gradle 插件应用了 Gradle Java 插件，也会触发此警告。
+例如，[Spring Boot Gradle 插件](https://docs.spring.io/spring-boot/gradle-plugin/index.html)会自动应用 Application 插件。
 
-We've added this deprecation warning due to fundamental compatibility issues between Kotlin Multiplatform's project model
-and Gradle's Java ecosystem plugins. Gradle's Java ecosystem plugins currently don't take into account that other plugins may:
+我们添加此弃用警告，是因为 Kotlin Multiplatform 项目模型与 Gradle 的 Java 生态系统插件之间存在根本性的兼容问题。Gradle 的 Java 生态系统插件目前未考虑到其他插件可能会：
 
-* Also publish or compile for the JVM target in a different way than the Java ecosystem plugins.
-* Have two different JVM targets in the same project, such as JVM and Android.
-* Have a complex multiplatform project structure with potentially multiple non-JVM targets.
+* 以不同于 Java 生态系统插件的方式为 JVM 目标平台发布或编译代码。
+* 在同一项目中包含两个不同的 JVM 目标平台，例如 JVM 和 Android。
+* 采用复杂的多平台项目结构，其中可能包含多个非 JVM 目标平台。
 
-Unfortunately, Gradle doesn't currently provide any API to address these issues.
+遗憾的是，Gradle 目前未提供任何 API 来解决这些问题。
 
-We previously used some workarounds in Kotlin Multiplatform to help with the integration of Java ecosystem plugins.
-However, these workarounds never truly solved the compatibility issues, and since the release of Gradle 8.8, these workarounds
-are no longer possible. For more information, see our [YouTrack issue](https://youtrack.jetbrains.com/issue/KT-66542/Gradle-JVM-target-with-withJava-produces-a-deprecation-warning).
+以前，我们在 Kotlin Multiplatform 中采用了一些变通方案来集成 Java 生态系统插件。
+但这些方案始终没有真正解决兼容性问题，而且自 Gradle 8.8 发布后便不再可行。详情请参阅 [YouTrack 问题](https://youtrack.jetbrains.com/issue/KT-66542/Gradle-JVM-target-with-withJava-produces-a-deprecation-warning)。
 
-While we don't yet know exactly how to resolve this compatibility problem, we are committed to continuing support for
-some form of Java source compilation in your Kotlin Multiplatform projects. At a minimum, we will support the compilation
-of Java sources and using Gradle's [`java-base`](https://docs.gradle.org/current/javadoc/org/gradle/api/plugins/JavaBasePlugin.html)
-plugin within your multiplatform projects.
+虽然目前还没有解决这一兼容性问题的确切方案，但我们承诺继续以某种方式支持在 Kotlin Multiplatform 项目中编译 Java 源码。至少，我们会支持在多平台项目中编译 Java 源码以及使用 Gradle 的 [`java-base`](https://docs.gradle.org/current/javadoc/org/gradle/api/plugins/JavaBasePlugin.html) 插件。
 
-In the meantime, if you see this deprecation warning in your multiplatform project, we recommend that you:
-1. Determine whether you actually need the Gradle Java plugin in your project. If not, consider removing it.
-2. Check if the Gradle Java plugin is only used for a single task. If so, you might be able to remove the plugin without
-   much effort. For example, if the task uses a Gradle Java plugin to create a Javadoc JAR file, you can define the Javadoc
-   task manually instead.
+在此期间，如果在多平台项目中看到此弃用警告，我们建议你：
+1. 确认项目是否确实需要 Gradle Java 插件。如果不需要，可以考虑移除。
+2. 检查是否只有一个任务使用该 Gradle Java 插件。如果是，移除插件可能
+   并不费力。例如，如果任务使用 Gradle Java 插件来创建 Javadoc JAR 文件，
+   可以改为手动定义 Javadoc 任务。
 
-Otherwise, if you want to use both the Kotlin Multiplatform Gradle plugin and these Gradle plugins for
-Java in your multiplatform project, we recommend that you:
+如果仍希望在多平台项目中同时使用 Kotlin Multiplatform Gradle 插件和这些
+Gradle Java 插件，我们建议你：
 
-1. Create a separate subproject in your multiplatform project.
-2. In the separate subproject, apply the Gradle plugin for Java.
-3. In the separate subproject, add a dependency on your parent multiplatform project.
+1. 在多平台项目中创建单独的子项目。
+2. 在该子项目中应用 Gradle Java 插件。
+3. 在该子项目中添加对多平台父项目的依赖。
 
-> The separate subproject must **not** be a multiplatform project, and you must only use it to set up a dependency on your multiplatform project.
+> 单独创建的子项目**不得**是多平台项目，并且只能用于设置对多平台项目的依赖。
 >
 {style="warning"}
 
-For example, you have a multiplatform project called `my-main-project` and you want
-to use the [Application](https://docs.gradle.org/current/userguide/application_plugin.html) Gradle plugin to run a JVM application.
+假设你有一个名为 `my-main-project` 的多平台项目，希望使用 [Application](https://docs.gradle.org/current/userguide/application_plugin.html) Gradle 插件运行 JVM 应用。
 
-Once you've created a subproject, let's call it `subproject-A`, your parent project structure should look like this:
+创建子项目（这里命名为 `subproject-A`）后，父项目的结构应如下所示：
 
 ```text
 .
@@ -271,7 +249,7 @@ Once you've created a subproject, let's call it `subproject-A`, your parent proj
         └── Main.java
 ```
 
-In your subproject's `build.gradle.kts` file, apply the Application plugin in the `plugins {}` block:
+在子项目 `build.gradle.kts` 文件的 `plugins {}` 块中应用 Application 插件：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -294,7 +272,7 @@ plugins {
 </tab>
 </tabs>
 
-In your subproject's `build.gradle.kts` file, add a dependency on your parent multiplatform project:
+在子项目的 `build.gradle.kts` 文件中添加对多平台父项目的依赖：
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -318,118 +296,107 @@ dependencies {
 </tabs>
 
 
-Your parent project is now set up to work with both plugins.
+现在，父项目已经配置好，可以配合这两个插件使用。
 
 ## Kotlin/Native
 
-Kotlin/Native receives improvements in the garbage collector and for calling Kotlin suspending functions from Swift/Objective-C.
+Kotlin/Native 改进了垃圾回收器，以及从 Swift/Objective-C 调用 Kotlin 挂起函数的方式。
 
-### Concurrent marking in garbage collector
+### 垃圾回收器支持并发标记 {id=concurrent-marking-in-garbage-collector}
 
-In Kotlin 2.0.20, the JetBrains team takes another step toward improving Kotlin/Native runtime performance.
-We've added experimental support for concurrent marking in the garbage collector (GC).
+在 Kotlin 2.0.20 中，JetBrains 团队进一步改进了 Kotlin/Native 的运行时性能。
+我们为垃圾回收器（GC）添加了对并发标记的实验性支持。
 
-By default, application threads must be paused when GC is marking objects in the heap. This greatly affects the duration
-of the GC pause time, which is important for the performance of latency-critical applications, such as UI applications
-built with Compose Multiplatform.
+默认情况下，GC 标记堆中的对象时必须暂停应用线程。这会显著影响 GC 暂停时长，而暂停时长对于延迟敏感型应用的性能至关重要，例如使用 Compose Multiplatform 构建的界面应用。
 
-Now, the marking phase of the garbage collection can be run simultaneously with application threads.
-This should significantly shorten the GC pause time and help improve app responsiveness.
+现在，垃圾回收的标记阶段可以与应用线程并发执行。
+这有望显著缩短 GC 暂停时间，提高应用的响应速度。
 
-#### How to enable
+#### 如何启用 {id=how-to-enable}
 
-The feature is currently [Experimental](components-stability.md#stability-levels-explained).
-To enable it, set the following option in your `gradle.properties` file:
+此功能目前处于[实验阶段](components-stability.md#stability-levels-explained)。
+要启用它，请在 `gradle.properties` 文件中设置以下选项：
 
 ```none
 kotlin.native.binary.gc=cms
 ```
 
-Please report any problems to our issue tracker [YouTrack](https://kotl.in/issue).
+如遇问题，请在我们的问题跟踪系统 [YouTrack](https://kotl.in/issue) 中报告。
 
-### Support for bitcode embedding removed
+### 移除对嵌入位码的支持 {id=support-for-bitcode-embedding-removed}
 
-Starting with Kotlin 2.0.20, the Kotlin/Native compiler no longer supports bitcode embedding.
-Bitcode embedding was deprecated in Xcode 14 and removed in Xcode 15 for all Apple targets.
+从 Kotlin 2.0.20 开始，Kotlin/Native 编译器不再支持嵌入位码（bitcode）。
+Xcode 14 已弃用位码嵌入功能，Xcode 15 则为所有 Apple 目标平台移除了此功能。
 
-Now, the `embedBitcode` parameter for the framework configuration,
-as well as the `-Xembed-bitcode` and `-Xembed-bitcode-marker` command line arguments are deprecated.
+现在，框架配置中的 `embedBitcode` 参数以及 `-Xembed-bitcode` 和 `-Xembed-bitcode-marker` 命令行参数都已弃用。
 
-If you still use earlier versions of Xcode but want to upgrade to Kotlin 2.0.20,
-disable bitcode embedding in your Xcode projects.
+如果你仍在使用旧版 Xcode，但希望升级到 Kotlin 2.0.20，请在 Xcode 项目中禁用位码嵌入功能。
 
-### Changes to GC performance monitoring with signposts
+### 使用 signpost 监控 GC 性能的变更 {id=changes-to-gc-performance-monitoring-with-signposts}
 
-Kotlin 2.0.0 made it possible to monitor the performance of the Kotlin/Native garbage collector
-(GC) through Xcode Instruments. Instruments include the signposts tool, which can show GC pauses as events.
-This comes in handy when checking GC-related freezes in your iOS apps.
+从 Kotlin 2.0.0 开始，可以使用 Xcode Instruments 监控 Kotlin/Native 垃圾回收器（GC）的性能。Instruments 中的 signpost 工具可以将 GC 暂停显示为事件。
+这便于你排查 iOS 应用中与 GC 有关的卡顿。
 
-The feature was enabled by default, but unfortunately,
-it sometimes led to crashes when the application was run simultaneously with Xcode Instruments.
-Starting with Kotlin 2.0.20, it requires an explicit opt-in with the following compiler option:
+以前，此功能默认启用，但在应用与 Xcode Instruments 同时运行时，有时会导致崩溃。
+从 Kotlin 2.0.20 开始，需要通过以下编译器选项显式启用此功能：
 
 ```none
 -Xbinary=enableSafepointSignposts=true
 ```
 
-Learn more about GC performance analysis in the [documentation](native-memory-manager.md#monitor-gc-performance).
+在[文档](native-memory-manager.md#monitor-gc-performance)中详细了解如何分析 GC 性能。
 
-### Ability to call Kotlin suspending functions from Swift/Objective-C on non-main threads
+### 支持在非主线程上从 Swift/Objective-C 调用 Kotlin 挂起函数 {id=ability-to-call-kotlin-suspending-functions-from-swiftobjective-c-on-non-main-threads}
 
-Previously, Kotlin/Native had a default restriction, limiting the ability to call Kotlin suspending functions from Swift
-and Objective-C to only the main thread. Kotlin 2.0.20 lifts that limitation, allowing you to run Kotlin
-`suspend` functions from Swift/Objective-C on any thread.
+以前，Kotlin/Native 默认只允许在主线程上从 Swift 和 Objective-C 调用 Kotlin 挂起函数。Kotlin 2.0.20 取消了这一限制，现在可以在任意线程上从 Swift/Objective-C 运行 Kotlin 的 `suspend` 函数。
 
-If you've previously switched the default behavior for non-main threads with the `kotlin.native.binary.objcExportSuspendFunctionLaunchThreadRestriction=none`
-binary option, you can now remove it from your `gradle.properties` file.
+如果你曾使用二进制选项 `kotlin.native.binary.objcExportSuspendFunctionLaunchThreadRestriction=none` 更改非主线程的默认行为，现在可以从 `gradle.properties` 文件中移除此选项。
 
 ## Kotlin/Wasm
 
-In Kotlin 2.0.20, Kotlin/Wasm continues the migration towards named exports and relocates the `@ExperimentalWasmDsl` annotation.
+在 Kotlin 2.0.20 中，Kotlin/Wasm 继续向具名导出迁移，并调整了 `@ExperimentalWasmDsl` 注解的位置。
 
-### Error in default export usage
+### 使用默认导出时报错 {id=error-in-default-export-usage}
 
-As part of the migration towards named exports, a warning message was previously printed to the console when using a default
-import for Kotlin/Wasm exports in JavaScript.
+作为向具名导出迁移的一部分，以前在 JavaScript 中通过默认导入使用 Kotlin/Wasm 导出的内容时，控制台会打印警告消息。
 
-To fully support named exports, this warning has now been upgraded to an error. If you use a default import, you encounter
-the following error message:
+为了全面支持具名导出，此警告现已升级为错误。如果使用默认导入，你会看到以下错误消息：
 
 ```text
 Do not use default import. Use the corresponding named import instead.
 ```
 
-This change is part of a deprecation cycle to migrate towards named exports. Here's what you can expect during each phase:
+此变更属于向具名导出迁移的弃用周期。各阶段的变化如下：
 
-* **In version 2.0.0**: A warning message is printed to the console, explaining that exporting entities via default exports is deprecated.
-* **In version 2.0.20**: An error occurs, requesting the use of the corresponding named import.
-* **In version 2.1.0**: The use of default imports is completely removed.
+* **2.0.0 版**：控制台会打印警告消息，说明通过默认导出方式导出实体的做法已弃用。
+* **2.0.20 版**：出现错误，要求改用相应的具名导入。
+* **2.1.0 版**：彻底移除对默认导入的支持。
 
-### New location of ExperimentalWasmDsl annotation
+### ExperimentalWasmDsl 注解的新位置 {id=new-location-of-experimentalwasmdsl-annotation}
 
-Previously, the `@ExperimentalWasmDsl` annotation for WebAssembly (Wasm) features was placed in this location within the
-Kotlin Gradle plugin:
+以前，WebAssembly（Wasm）功能的 `@ExperimentalWasmDsl` 注解位于
+Kotlin Gradle 插件中的以下位置：
 
 ```Kotlin
 org.jetbrains.kotlin.gradle.targets.js.dsl.ExperimentalWasmDsl
 ```
 
-In 2.0.20, the `@ExperimentalWasmDsl` annotation has been relocated to:
+在 2.0.20 中，`@ExperimentalWasmDsl` 注解已移至：
 
 ```Kotlin
 org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 ```
 
-The previous location is now deprecated and might lead to build failures with unresolved references.
+原位置现已弃用，继续使用可能导致引用无法解析，进而使构建失败。
 
-To reflect the new location of the `@ExperimentalWasmDsl` annotation, update the import statement in your Gradle build scripts.
-Use an explicit import for the new `@ExperimentalWasmDsl` location:
+请更新 Gradle 构建脚本中的导入语句，使其指向 `@ExperimentalWasmDsl` 注解的新位置。
+从新位置显式导入 `@ExperimentalWasmDsl`：
 
 ```kotlin
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 ```
 
-Alternatively, remove this star import statement from the old package:
+或者，移除以下从旧包导入的星号导入语句：
 
 ```kotlin
 import org.jetbrains.kotlin.gradle.targets.js.dsl.*
@@ -437,22 +404,18 @@ import org.jetbrains.kotlin.gradle.targets.js.dsl.*
 
 ## Kotlin/JS
 
-Kotlin/JS introduces some Experimental features to support static members in JavaScript and to create Kotlin collections from JavaScript.
+Kotlin/JS 引入了一些实验性功能，支持在 JavaScript 中使用静态成员以及创建 Kotlin 集合。
 
-### Support for using Kotlin static members in JavaScript
+### 支持在 JavaScript 中使用 Kotlin 静态成员 {id=support-for-using-kotlin-static-members-in-javascript}
 
-> This feature is [Experimental](components-stability.md#stability-levels-explained). It may be dropped or changed at any time.
-> Use it only for evaluation purposes. We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-18891/JS-provide-a-way-to-declare-static-members-JsStatic).
+> 此功能处于[实验阶段](components-stability.md#stability-levels-explained)，随时可能被移除或更改。
+> 请仅用于评估。欢迎在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-18891/JS-provide-a-way-to-declare-static-members-JsStatic) 中反馈使用体验。
 >
 {style="warning"}
 
-Starting with Kotlin 2.0.20, you can use the `@JsStatic` annotation. It works similarly to [@JvmStatic](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvm-static/)
-and instructs the compiler to generate additional static methods for the target declaration. This helps you use static
-members from your Kotlin code directly in JavaScript.
+从 Kotlin 2.0.20 开始，可以使用 `@JsStatic` 注解。它与 [@JvmStatic](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-jvm-static/) 类似，会指示编译器为目标声明额外生成静态方法。这样，你就可以在 JavaScript 中直接使用 Kotlin 代码中的静态成员。
 
-You can use the `@JsStatic` annotation for functions defined in named objects, as well as in companion objects declared
-inside classes and interfaces. The compiler generates both a static method of the object and an instance method in the
-object itself. For example:
+你可以为具名对象中定义的函数添加 `@JsStatic` 注解，也可以为类和接口的伴生对象中定义的函数添加此注解。编译器会同时生成静态方法和对象自身的实例方法。例如：
 
 ```kotlin
 class C {
@@ -464,7 +427,7 @@ class C {
 }
 ```
 
-Now, `callStatic()` is static in JavaScript while `callNonStatic()` is not:
+现在，在 JavaScript 中，`callStatic()` 是静态方法，而 `callNonStatic()` 是实例方法：
 
 ```javascript
 C.callStatic();              // Works, accessing the static function
@@ -473,25 +436,21 @@ C.Companion.callStatic();    // Instance method remains
 C.Companion.callNonStatic(); // The only way it works
 ```
 
-It's also possible to apply the `@JsStatic` annotation to a property of an object or a companion object, making its getter
-and setter methods static members in that object or the class containing the companion object.
+还可以为对象或伴生对象的属性添加 `@JsStatic` 注解，使其 getter 和 setter 方法成为该对象或包含该伴生对象的类的静态成员。
 
-### Ability to create Kotlin collections from JavaScript
+### 支持在 JavaScript 中创建 Kotlin 集合 {id=ability-to-create-kotlin-collections-from-javascript}
 
-> This feature is [Experimental](components-stability.md#stability-levels-explained). It may be dropped or changed at any time.
-> Use it only for evaluation purposes. We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-69133/Kotlin-JS-Add-support-for-collection-instantiation-in-JavaScript).
+> 此功能处于[实验阶段](components-stability.md#stability-levels-explained)，随时可能被移除或更改。
+> 请仅用于评估。欢迎在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-69133/Kotlin-JS-Add-support-for-collection-instantiation-in-JavaScript) 中反馈使用体验。
 >
 {style="warning"}
 
-Kotlin 2.0.0 introduced the ability to export Kotlin collections to JavaScript (and TypeScript). Now, the JetBrains team
-is taking another step to improve collection interoperability. Starting with Kotlin 2.0.20, it's possible to
-create Kotlin collections directly from the JavaScript/TypeScript side.
+Kotlin 2.0.0 引入了将 Kotlin 集合导出到 JavaScript（以及 TypeScript）的功能。现在，JetBrains 团队进一步改进了集合的互操作性。从 Kotlin 2.0.20 开始，可以直接在 JavaScript/TypeScript 端创建 Kotlin 集合。
 
-You can create Kotlin collections from JavaScript and pass them as arguments to the exported constructors or functions.
-As soon as you mention a collection inside an exported declaration, Kotlin generates a factory for the collection that
-is available in JavaScript/TypeScript.
+你可以在 JavaScript 中创建 Kotlin 集合，并将其作为实参传给导出的构造函数或普通函数。
+只要导出声明中包含某个集合类型，Kotlin 就会为该集合生成可在 JavaScript/TypeScript 中使用的工厂。
 
-Take a look at the following exported function:
+请看以下导出的函数：
 
 ```kotlin
 // Kotlin
@@ -499,8 +458,8 @@ Take a look at the following exported function:
 fun consumeMutableMap(map: MutableMap<String, Int>)
 ```
 
-Since the `MutableMap` collection is mentioned, Kotlin generates an object with a factory method available from JavaScript/TypeScript.
-This factory method then creates a `MutableMap` from a JavaScript `Map`:
+由于该函数使用了 `MutableMap` 集合，Kotlin 会生成一个对象，其中包含可在 JavaScript/TypeScript 中调用的工厂方法。
+该工厂方法可以根据 JavaScript 的 `Map` 创建 `MutableMap`：
 
 ```javascript
 // JavaScript
@@ -512,109 +471,89 @@ consumeMutableMap(
 )
 ```
 
-This feature is available for the `Set`, `Map`, and `List` Kotlin collection types and their mutable counterparts.
+此功能适用于 Kotlin 的 `Set`、`Map`、`List` 集合类型及其对应的可变集合类型。
 
 ## Gradle
 
-Kotlin 2.0.20 is fully compatible with Gradle 6.8.3 through 8.6. Gradle 8.7 and 8.8 are also supported, with only one 
-exception: If you use the Kotlin Multiplatform Gradle plugin, you may see deprecation warnings in your multiplatform projects
-calling the `withJava()` function in the JVM target. We plan to fix this issue as soon as possible.
+Kotlin 2.0.20 完全兼容 Gradle 6.8.3 至 8.6。它也支持 Gradle 8.7 和 8.8，只有一个例外：如果使用 Kotlin Multiplatform Gradle 插件，在多平台项目的 JVM 目标平台中调用 `withJava()` 函数时可能会看到弃用警告。我们计划尽快解决这个问题。
 
-For more information, see the issue in [YouTrack](https://youtrack.jetbrains.com/issue/KT-66542/Gradle-JVM-target-with-withJava-produces-a-deprecation-warning).
+详情请参阅 [YouTrack](https://youtrack.jetbrains.com/issue/KT-66542/Gradle-JVM-target-with-withJava-produces-a-deprecation-warning) 中的相关问题。
 
-You can also use Gradle versions up to the latest Gradle release, but if you do, keep in mind that you might encounter 
-deprecation warnings or some new Gradle features might not work.
+你也可以使用更新的 Gradle 版本，最高可用到最新版，但可能会看到弃用警告，或遇到部分 Gradle 新功能无法正常工作的情况。
 
-This version brings changes such as beginning the deprecation process for the old incremental compilation approach based
-on JVM history files, as well as a new way of sharing JVM artifacts between projects.
+此版本开始弃用基于 JVM 历史文件的旧版增量编译方式，还引入了在项目间共享 JVM 构件的新方式。
 
-### Deprecated incremental compilation based on JVM history files
+### 弃用基于 JVM 历史文件的增量编译 {id=deprecated-incremental-compilation-based-on-jvm-history-files}
 
-In Kotlin 2.0.20, the incremental compilation approach based on JVM history files is deprecated in favor of
-the new incremental compilation approach that has been enabled by default since Kotlin 1.8.20.
+Kotlin 2.0.20 弃用了基于 JVM 历史文件的增量编译方式，改用自 Kotlin 1.8.20 起默认启用的新方案。
 
-The incremental compilation approach based on JVM history files suffered from limitations,
-such as not working with [Gradle's build cache](https://docs.gradle.org/current/userguide/build_cache.html)
-and not supporting compilation avoidance.
-In contrast, the new incremental compilation approach overcomes these limitations and has performed well since its introduction.
+基于 JVM 历史文件的增量编译有一些限制，例如无法配合 [Gradle 构建缓存](https://docs.gradle.org/current/userguide/build_cache.html)使用，也不支持编译规避（compilation avoidance）。
+新的增量编译方式克服了这些限制，自推出以来一直表现良好。
 
-Given that the new incremental compilation approach has been used by default for the last two major Kotlin releases,
-the `kotlin.incremental.useClasspathSnapshot` Gradle property is deprecated in Kotlin 2.0.20.
-Therefore, if you use it to opt out, you will see a deprecation warning.
+考虑到最近两个 Kotlin 大版本都已默认采用新的增量编译方式，Kotlin 2.0.20 弃用了 Gradle 属性 `kotlin.incremental.useClasspathSnapshot`。
+因此，如果使用该属性停用新的增量编译方式，你会看到弃用警告。
 
-### Option to share JVM artifacts between projects as class files
+### 在项目间以类文件的形式共享 JVM 构件的选项 {id=option-to-share-jvm-artifacts-between-projects-as-class-files}
 
-> This feature is [Experimental](components-stability.md#stability-levels-explained).
-> It may be dropped or changed at any time. Use it only for evaluation purposes.
-> We would appreciate your feedback on it in [YouTrack](https://youtrack.jetbrains.com/issue/KT-61861/Gradle-Kotlin-compilations-depend-on-packed-artifacts).
-> Opt-in is required (see details below).
+> 此功能处于[实验阶段](components-stability.md#stability-levels-explained)，
+> 随时可能被移除或更改。请仅用于评估。
+> 欢迎在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-61861/Gradle-Kotlin-compilations-depend-on-packed-artifacts) 中反馈使用体验。
+> 使用时需选择加入（详见下文）。
 >
 {style="warning"}
 
-In Kotlin 2.0.20, we introduce a new approach that changes the way the outputs of Kotlin/JVM compilations,
-such as JAR files, are shared between projects. With this approach, Gradle's `apiElements` configuration now has a secondary
-variant that provides access to the directory containing compiled `.class` files. When configured, your project uses this
-directory instead of requesting the compressed JAR artifact during compilation. This reduces the number of times JAR files
-are compressed and decompressed, especially for incremental builds.
+Kotlin 2.0.20 引入了在项目间共享 Kotlin/JVM 编译输出（如 JAR 文件）的新方式。Gradle 的 `apiElements` 配置现在有一个次级变体，可以访问包含已编译 `.class` 文件的目录。配置后，项目在编译期间会直接使用该目录，无需请求压缩后的 JAR 构件。这样可以减少压缩和解压 JAR 文件的次数，在增量构建时尤为明显。
 
-Our testing shows that this new approach can provide build performance improvements for Linux and macOS hosts.
-However, on Windows hosts, we have seen a degradation in performance due to how Windows handles I/O operations when working with files.
+我们的测试表明，这种新方式可以提升 Linux 和 macOS 主机上的构建性能。
+不过，受 Windows 处理文件 I/O 操作方式的影响，我们观察到 Windows 主机上的构建性能有所下降。
 
-To try this new approach, add the following property to your `gradle.properties` file:
+要试用这种新方式，请将以下属性添加到 `gradle.properties` 文件中：
 
 ```none
 kotlin.jvm.addClassesVariant=true
 ```
 
-By default, this property is set to `false` and the `apiElements` variant in Gradle requests the compressed JAR artifact.
+默认情况下，该属性为 `false`，Gradle 中的 `apiElements` 变体会请求压缩后的 JAR 构件。
 
-> Gradle has a related property that you can use in your Java-only projects to only expose the compressed JAR artifact
-> during compilation **instead** of the directories containing compiled `.class` files:
+> Gradle 提供了一个相关属性，可用于纯 Java 项目。它让项目在编译期间**只**公开压缩后的 JAR 构件，不公开包含已编译 `.class` 文件的目录：
 >
 > ```none
 > org.gradle.java.compile-classpath-packaging=true
 > ```
 >
-> For more information on this property and its purpose,
-> see Gradle's documentation on the [Significant build performance drop on Windows for huge multi-projects](https://docs.gradle.org/current/userguide/java_library_plugin.html#sub:java_library_known_issues_windows_performance).
+> 有关此属性及其用途的更多信息，请参阅 Gradle 文档中的[大型多项目构建在 Windows 上性能显著下降](https://docs.gradle.org/current/userguide/java_library_plugin.html#sub:java_library_known_issues_windows_performance)。
 >
 {style="note"}
 
-We would appreciate your feedback on this new approach. Have you noticed any performance improvements while using it?
-Let us know by adding a comment in [YouTrack](https://youtrack.jetbrains.com/issue/KT-61861/Gradle-Kotlin-compilations-depend-on-packed-artifacts).
+欢迎反馈使用这种新方式的体验。你是否注意到性能有所提升？
+请在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-61861/Gradle-Kotlin-compilations-depend-on-packed-artifacts) 中留言告诉我们。
 
-### Aligned dependency behavior of Kotlin Gradle plugin with java-test-fixtures plugin
+### 使 Kotlin Gradle 插件的依赖传递行为与 java-test-fixtures 插件保持一致 {id=aligned-dependency-behavior-of-kotlin-gradle-plugin-with-java-test-fixtures-plugin}
 
-Prior to Kotlin 2.0.20, if you used the [`java-test-fixtures` plugin](https://docs.gradle.org/current/userguide/java_testing.html#sec:java_test_fixtures)
-in your project, there was a difference between Gradle and the Kotlin Gradle plugin in how dependencies were propagated. 
+在 Kotlin 2.0.20 之前，如果项目使用了 [`java-test-fixtures` 插件](https://docs.gradle.org/current/userguide/java_testing.html#sec:java_test_fixtures)，Gradle 与 Kotlin Gradle 插件在依赖传递方式上存在差异。
 
-The Kotlin Gradle plugin propagated dependencies:
+Kotlin Gradle 插件按以下方式传递依赖：
 
-* From the `java-test-fixtures` plugin's `implementation` and `api` dependency types to the `test` source set compilation classpath.
-* From the main source set's `implementation` and `api` dependency types to the `java-test-fixtures` plugin's source set compilation classpath. 
+* 将 `java-test-fixtures` 插件的 `implementation` 和 `api` 类型依赖传递到 `test` 源码集的编译类路径。
+* 将主源码集的 `implementation` 和 `api` 类型依赖传递到 `java-test-fixtures` 插件的源码集的编译类路径。
 
-However, Gradle only propagated dependencies in the `api` dependency types.
+而 Gradle 仅传递 `api` 类型的依赖。
 
-This difference in behavior led to some projects finding resource files multiple times in the classpath. 
+这种行为差异导致某些项目在类路径中多次找到同一个资源文件。
 
-As of Kotlin 2.0.20, the Kotlin Gradle plugin's behavior is aligned with Gradle's `java-test-fixtures` plugin so this 
-problem no longer occurs for this or other Gradle plugins.
+从 Kotlin 2.0.20 开始，Kotlin Gradle 插件的行为与 Gradle 的 `java-test-fixtures` 插件保持一致，使用该插件或其他 Gradle 插件时都不会再出现此问题。
 
-As a result of this change, some dependencies in the `test` and `testFixtures` source sets may no longer be accessible.
-If this happens, either change the dependency declaration type from `implementation` to `api` or add a new dependency 
-declaration on the affected source set.
+受此变更影响，`test` 和 `testFixtures` 源码集中的部分依赖项可能无法再访问。
+如果遇到这种情况，请将依赖声明的类型从 `implementation` 改为 `api`，或为受影响的源码集添加新的依赖声明。
 
-### Added task dependency for rare cases when the compile task lacks one on an artifact
+### 补上少数情况下编译任务缺失的构件生成任务依赖 {id=added-task-dependency-for-rare-cases-when-the-compile-task-lacks-one-on-an-artifact}
 
-Prior to 2.0.20, we found that there were scenarios where a compile task was missing a task dependency for one
-of its artifact inputs. This meant that the result of the dependent compile task was unstable, as sometimes the artifact
-had been generated in time, but sometimes, it hadn't.
+在 2.0.20 之前，我们发现在某些情况下，编译任务未声明对生成某个输入构件的任务的依赖。由于该构件有时能及时生成，有时却不能，依赖它的编译任务结果并不稳定。
 
-To fix this issue, the Kotlin Gradle plugin now automatically adds the required task dependency in these scenarios.
+为解决此问题，Kotlin Gradle 插件现在会在这些情况下自动添加所需的任务依赖。
 
-In very rare cases, we've found that this new behavior can cause a circular dependency error.
-For example, if you have multiple compilations where one compilation can see all internal declarations of the other,
-and the generated artifact relies on the output of both compilation tasks, you could see an error like:
+我们发现，在极少数情况下，这一新行为可能引发循环依赖错误。
+例如，如果存在多个编译单元，其中一个能看到另一个的所有内部声明，并且生成的构件依赖这两个编译任务的输出，就可能看到如下错误：
 
 ```none
 FAILURE: Build failed with an exception.
@@ -627,40 +566,35 @@ Circular dependency between the following tasks:
 (*) - details omitted (listed previously)
 ```
 
-To fix this circular dependency error, we've added a Gradle property: `archivesTaskOutputAsFriendModule`.
+为了解决此循环依赖错误，我们新增了 Gradle 属性 `archivesTaskOutputAsFriendModule`。
 
-By default, this property is set to `true` to track the task dependency. To disable the use of the artifact in the compilation
-task, so that no task dependency is required, add the following in your `gradle.properties` file:
+此属性默认为 `true`，用于跟踪任务依赖。要让编译任务不再使用该构件，从而不再需要此任务依赖，请将以下内容添加到 `gradle.properties` 文件中：
 
 ```kotlin
 kotlin.build.archivesTaskOutputAsFriendModule=false
 ```
 
-For more information, see the issue in [YouTrack](https://youtrack.jetbrains.com/issue/KT-69330).
+详情请参阅 [YouTrack](https://youtrack.jetbrains.com/issue/KT-69330) 中的相关问题。
 
-## Compose compiler
+## Compose 编译器 {id=compose-compiler}
 
-In Kotlin 2.0.20, the Compose compiler gets a few improvements.
+Kotlin 2.0.20 对 Compose 编译器做了多项改进。
 
-### Fix for the unnecessary recompositions issue introduced in 2.0.0
+### 修复 2.0.0 中引入的不必要重组问题 {id=fix-for-the-unnecessary-recompositions-issue-introduced-in-200}
 
-Compose compiler 2.0.0 has an issue where it sometimes incorrectly infers the stability of types in multiplatform projects
-with non-JVM targets. This can lead to unnecessary (or even endless) recompositions. We strongly recommended updating
-your Compose apps made for Kotlin 2.0.0 to version 2.0.10 or newer.
+在包含非 JVM 目标平台的多平台项目中，Compose 编译器 2.0.0 有时会错误推断类型的稳定性，导致不必要的重组，甚至无限重组。对于使用 Kotlin 2.0.0 开发的 Compose 应用，我们强烈建议将 Compose 编译器更新到 2.0.10 或更高版本。
 
-If your app is built with Compose compiler 2.0.10 or newer but uses dependencies built with version 2.0.0,
-these older dependencies may still cause recomposition issues.
-To prevent this, update your dependencies to versions built with the same Compose compiler as your app.
+即便你的应用是用 Compose 编译器 2.0.10 或更高版本构建的，如果使用了 2.0.0 版构建的依赖项，这些旧依赖项仍可能导致重组问题。
+为避免此问题，请将依赖项更新到使用与应用相同版本的 Compose 编译器构建的版本。
 
-### New way to configure compiler options
+### 配置编译器选项的新方式 {id=new-way-to-configure-compiler-options}
 
-We've introduced a new option configuration mechanism to avoid the churn of top-level parameters.
-It's harder for the Compose compiler team to test things out by creating or removing top-level entries for the `composeCompiler {}` block.
-So, options such as strong skipping mode and non-skipping group optimizations are now enabled through the `featureFlags` property.
-This property will be used to test new Compose compiler options that will eventually become default.
+我们引入了新的选项配置机制，以避免频繁变动顶层参数。
+在 `composeCompiler {}` 块中反复增删顶层配置项，给 Compose 编译器团队的测试工作带来了困难。
+因此，强跳过模式、不可跳过组优化等选项现在改为通过 `featureFlags` 属性启用。
+此属性将用于测试将来会默认启用的 Compose 编译器新选项。
 
-This change has also been applied to the Compose compiler Gradle plugin. To configure feature flags going forward,
-use the following syntax (this code will flip all of the default values):
+这一变更也已应用于 Compose 编译器 Gradle 插件。今后请使用以下语法配置功能标志（这段代码会将所有默认值取反）：
 
 ```kotlin
 composeCompiler {
@@ -672,49 +606,44 @@ composeCompiler {
 }
 ```
 
-Or, if you are configuring the Compose compiler directly, use the following syntax:
+如果直接配置 Compose 编译器，请使用以下语法：
 
 ```text
 -P plugin:androidx.compose.compiler.plugins.kotlin:featureFlag=IntrinsicRemember
 ```
 
-The `enableIntrinsicRemember`, `enableNonSkippingGroupOptimization`, and `enableStrongSkippingMode` properties have been therefore deprecated.
+因此，`enableIntrinsicRemember`、`enableNonSkippingGroupOptimization` 和 `enableStrongSkippingMode` 属性均已弃用。
 
-We would appreciate any feedback you have on this new approach in [YouTrack](https://youtrack.jetbrains.com/issue/KT-68651/Compose-provide-a-single-place-in-extension-to-configure-all-compose-flags).
+欢迎在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-68651/Compose-provide-a-single-place-in-extension-to-configure-all-compose-flags) 中反馈对这一新方式的看法。
 
-### Strong skipping mode enabled by default
+### 默认启用强跳过模式 {id=strong-skipping-mode-enabled-by-default}
 
-Strong skipping mode for the Compose compiler is now enabled by default.
+Compose 编译器现在默认启用强跳过模式。
 
-Strong skipping mode is a Compose compiler configuration option that changes the rules for what composables can be skipped.
-With strong skipping mode enabled, composables with unstable parameters can now also be skipped.
-Strong skipping mode also automatically remembers lambdas used in composable functions,
-so you should no longer need to wrap your lambdas with `remember` to avoid recomposition.
+强跳过模式是 Compose 编译器的一项配置选项，它改变了判断哪些可组合函数可以跳过的规则。
+启用强跳过模式后，带有不稳定参数的可组合函数也可以跳过。
+强跳过模式还会自动记住可组合函数中使用的 Lambda 表达式，因此通常无需再用 `remember` 包装 Lambda 表达式来避免重组。
 
-For more details, see the [strong skipping mode documentation](https://developer.android.com/develop/ui/compose/performance/stability/strongskipping).
+详情请参阅[强跳过模式文档](https://developer.android.com/develop/ui/compose/performance/stability/strongskipping)。
 
-### Composition trace markers enabled by default
+### 默认启用组合跟踪标记 {id=composition-trace-markers-enabled-by-default}
 
-The `includeTraceMarkers` option is now set to `true` by default in the Compose compiler Gradle plugin to match the default value
-in the compiler plugin. This allows you to see composable functions in the Android Studio system trace profiler. For details
-about composition tracing, see this [Android Developers blog post](https://medium.com/androiddevelopers/jetpack-compose-composition-tracing-9ec2b3aea535).
+Compose 编译器 Gradle 插件中的 `includeTraceMarkers` 选项现在默认为 `true`，与编译器插件中的默认值一致。这样，你就可以在 Android Studio 的系统跟踪分析器中看到可组合函数。有关组合跟踪的详情，请参阅这篇 [Android Developers 博文](https://medium.com/androiddevelopers/jetpack-compose-composition-tracing-9ec2b3aea535)。
 
-### Non-skipping group optimizations
+### 不可跳过组优化 {id=non-skipping-group-optimizations}
 
-This release includes a new compiler option: when enabled, non-skippable and non-restartable composable functions will no
-longer generate a group around the body of the composable. This leads to fewer allocations and thus to improved performance.
-This option is experimental and disabled by default but can be enabled with the feature flag `OptimizeNonSkippingGroups`
-as shown [above](#new-way-to-configure-compiler-options).
+此版本新增了一个编译器选项。启用后，对于既不可跳过又不可重启的可组合函数，编译器不再在函数体外围生成组。这样可以减少内存分配，从而提升性能。
+这是一个默认禁用的实验性选项，可以按[上文](#new-way-to-configure-compiler-options)所示使用 `OptimizeNonSkippingGroups` 功能标志启用。
 
-This feature flag is now ready for wider testing. Any issues found when enabling the feature can be filed on the [Google issue tracker](https://goo.gle/compose-feedback).
+此功能标志已可供更广泛的测试。如果启用此功能后遇到问题，请在 [Google 问题跟踪系统](https://goo.gle/compose-feedback)中报告。
 
-### Support for default parameters in abstract composable functions
+### 抽象可组合函数支持默认参数 {id=support-for-default-parameters-in-abstract-composable-functions}
 
-You can now add default parameters to abstract composable functions.
+现在可以为抽象可组合函数添加默认参数。
 
-Previously, the Compose compiler would report an error when attempting to do this even though it is valid Kotlin code.
-We've now added support for this in the Compose compiler, and the restriction has been removed.
-This is especially useful for including default `Modifier` values:
+以前，尽管这是合法的 Kotlin 代码，但 Compose 编译器会报错。
+现在，Compose 编译器已支持这种写法，原有的限制也已解除。
+这在为 `Modifier` 提供默认值时尤其有用：
 
 ```kotlin
 abstract class Composables {
@@ -723,32 +652,30 @@ abstract class Composables {
 }
 ```
 
-Default parameters for open composable functions are still restricted in 2.0.20. This restriction will be
-addressed in future releases.
+在 2.0.20 中，为开放的可组合函数设置默认参数仍有限制。我们会在未来的版本中解决这一问题。
 
-## Standard library
+## 标准库 {id=standard-library}
 
-The standard library now supports universally unique identifiers as an Experimental feature and includes some changes to
-Base64 decoding.
+标准库新增了对通用唯一标识符的实验性支持，还调整了
+Base64 解码行为。
 
-### Support for UUIDs in the common Kotlin standard library
+### Kotlin 通用标准库支持 UUID {id=support-for-uuids-in-the-common-kotlin-standard-library}
 
-> This feature is [Experimental](components-stability.md#stability-levels-explained).
-> To opt in, use the `@ExperimentalUuidApi` annotation or the compiler option `-opt-in=kotlin.uuid.ExperimentalUuidApi`.
+> 此功能处于[实验阶段](components-stability.md#stability-levels-explained)。
+> 要选择加入，请使用 `@ExperimentalUuidApi` 注解或编译器选项 `-opt-in=kotlin.uuid.ExperimentalUuidApi`。
 >
 {style="warning"}
 
-Kotlin 2.0.20 introduces a class for representing [UUIDs (universally unique identifiers)](https://en.wikipedia.org/wiki/Universally_unique_identifier)
-in the common Kotlin standard library to address the challenge of uniquely identifying items.
+为解决唯一标识各个对象的问题，Kotlin 2.0.20 在通用标准库中引入了一个用于表示 [UUID（通用唯一标识符）](https://en.wikipedia.org/wiki/Universally_unique_identifier)的类。
 
-Additionally, this feature provides APIs for the following UUID-related operations:
+此功能还提供了用于执行以下 UUID 相关操作的 API：
 
-* Generating UUIDs.
-* Parsing UUIDs from and formatting them to their string representations.
-* Creating UUIDs from specified 128-bit values.
-* Accessing the 128 bits of a UUID.
+* 生成 UUID。
+* 从字符串解析 UUID，以及将 UUID 格式化为字符串。
+* 根据指定的 128 位值创建 UUID。
+* 访问 UUID 的 128 个比特位。
 
-The following code example demonstrates these operations:
+以下代码示例演示了这些操作：
 
 ```kotlin
 // Constructs a byte array for UUID creation
@@ -782,8 +709,7 @@ println(uuid1 == randomUuid)
 // false
 ```
 
-To maintain compatibility with APIs that use `java.util.UUID`, there are two extension functions in Kotlin/JVM for converting
-between `java.util.UUID` and `kotlin.uuid.Uuid`: `.toJavaUuid()` and `.toKotlinUuid()`. For example:
+为了兼容使用 `java.util.UUID` 的 API，Kotlin/JVM 提供了 `.toJavaUuid()` 和 `.toKotlinUuid()` 两个扩展函数，用于在 `java.util.UUID` 和 `kotlin.uuid.Uuid` 之间转换。例如：
 
 ```kotlin
 val kotlinUuid = Uuid.parseHex("550e8400e29b41d4a716446655440000")
@@ -795,28 +721,23 @@ val javaUuid = java.util.UUID.fromString("550e8400-e29b-41d4-a716-446655440000")
 val kotlinUuid = javaUuid.toKotlinUuid()
 ```
 
-This feature and the provided APIs simplify multiplatform software development by allowing code sharing among multiple 
-platforms. UUIDs are also ideal in environments where generating unique identifiers is difficult.
+这项功能及其 API 支持在多个平台之间共享代码，简化了多平台软件开发。UUID 也非常适合难以生成唯一标识符的环境。
 
-Some example use cases involving UUIDs include:
+UUID 的典型应用场景包括：
 
-* Assigning unique IDs to database records.
-* Generating web session identifiers.
-* Any scenario requiring unique identification or tracking.
+* 为数据库记录分配唯一 ID。
+* 生成 Web 会话标识符。
+* 其他需要唯一标识或跟踪对象的场景。
 
-### Support for minLength in HexFormat
+### HexFormat 支持 minLength {id=support-for-minlength-in-hexformat}
 
-> The [`HexFormat`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-hex-format/) class and its properties are
-> [Experimental](components-stability.md#stability-levels-explained).
-> To opt in, use the `@OptIn(ExperimentalStdlibApi::class)` annotation or the compiler
-> option `-opt-in=kotlin.ExperimentalStdlibApi`.
+> [`HexFormat`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-hex-format/) 类及其属性处于[实验阶段](components-stability.md#stability-levels-explained)。
+> 要选择加入，请使用 `@OptIn(ExperimentalStdlibApi::class)` 注解或编译器选项 `-opt-in=kotlin.ExperimentalStdlibApi`。
 >
 {style="warning"}
 
-Kotlin 2.0.20 adds a new `minLength` property to the [`NumberHexFormat`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-hex-format/-number-hex-format/) class,
-accessed through [`HexFormat.number`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-hex-format/number.html).
-This property lets you specify the minimum number of digits in hexadecimal representations of numeric values, enabling padding with
-zeros to meet the required length. Additionally, leading zeros can be trimmed using the `removeLeadingZeros` property:
+Kotlin 2.0.20 为 [`NumberHexFormat`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-hex-format/-number-hex-format/) 类新增了 `minLength` 属性，可通过 [`HexFormat.number`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/-hex-format/number.html) 访问。
+你可以使用此属性指定数值的十六进制表示的最小位数，位数不足时在前面补零。此外，还可以使用 `removeLeadingZeros` 属性移除前导零：
 
 ```kotlin
 fun main() {
@@ -829,46 +750,42 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="2.0" id="kotlin-2-0-20-minlength-hexformat" validate="false"}
 
-The `minLength` property does not affect parsing. However, parsing now allows hex strings to have more digits than the type's
-width if the extra leading digits are zeros.
+`minLength` 属性不影响解析。不过，现在解析时允许十六进制字符串的位数超出类型的宽度，前提是前面多出的数字全为零。
 
-### Changes to the Base64's decoder behavior
+### Base64 解码器行为变更 {id=changes-to-the-base64-s-decoder-behavior}
 
-> The
-> [`Base64` class](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.io.encoding/-base64/) and its
-> related features are [Experimental](components-stability.md#stability-levels-explained).
-> To opt in, use the `@OptIn(ExperimentalEncodingApi::class)`
-> annotation or the compiler option `-opt-in=kotlin.io.encoding.ExperimentalEncodingApi`.
+> [`Base64` 类](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.io.encoding/-base64/)及其相关功能处于[实验阶段](components-stability.md#stability-levels-explained)。
+> 要选择加入，请使用 `@OptIn(ExperimentalEncodingApi::class)` 注解或编译器选项 `-opt-in=kotlin.io.encoding.ExperimentalEncodingApi`。
 >
 {style="warning"}
 
-Two changes were introduced to the Base64 decoder's behavior in Kotlin 2.0.20:
+Kotlin 2.0.20 对 Base64 解码器的行为做了两项调整：
 
-* [The Base64 decoder now requires padding](#the-base64-decoder-now-requires-padding)
-* [A `withPadding` function has been added for padding configuration](#withpadding-function-for-padding-configuration)
+* [Base64 解码器现在要求使用填充](#the-base64-decoder-now-requires-padding)
+* [新增用于配置填充的 `withPadding` 函数](#withpadding-function-for-padding-configuration)
 
-#### The Base64 decoder now requires padding
+#### Base64 解码器现在要求使用填充 {id=the-base64-decoder-now-requires-padding}
 
-The Base64 encoder now adds padding by default, and the decoder requires padding and prohibits non-zero pad bits when decoding.
+Base64 编码器现在默认添加填充，解码器则要求输入包含必要的填充，并禁止填充位为非零值。
 
-#### withPadding function for padding configuration
+#### 使用 withPadding 函数配置填充 {id=withpadding-function-for-padding-configuration}
 
-A new `.withPadding()` function has been introduced to give users control over the padding behavior of Base64 encoding and decoding:
+新增的 `.withPadding()` 函数让你可以控制 Base64 编码和解码时的填充行为：
 
 ```kotlin
 val base64 = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)
 ```
 
-This function enables the creation of `Base64` instances with different padding options:
+使用此函数可以创建具有不同填充选项的 `Base64` 实例：
 
-| `PaddingOption`    | On encode    | On decode           |
+| `PaddingOption` | 编码时 | 解码时 |
 |--------------------|--------------|---------------------|
-| `PRESENT`          | Add padding  | Padding is required |
-| `ABSENT`           | Omit padding | No padding allowed  |
-| `PRESENT_OPTIONAL` | Add padding  | Padding is optional |
-| `ABSENT_OPTIONAL`  | Omit padding | Padding is optional |
+| `PRESENT` | 添加填充 | 必须有填充 |
+| `ABSENT` | 省略填充 | 不允许有填充 |
+| `PRESENT_OPTIONAL` | 添加填充 | 填充可选 |
+| `ABSENT_OPTIONAL` | 省略填充 | 填充可选 |
 
-You can create `Base64` instances with different padding options and use them to encode and decode data:
+你可以创建具有不同填充选项的 `Base64` 实例，用它们对数据进行编码和解码：
 
 ```kotlin
 import kotlin.io.encoding.Base64
@@ -903,21 +820,19 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="2.0" id="kotlin-2-0-20-base64-decoder" validate="false"}
 
-## Documentation updates
+## 文档更新 {id=documentation-updates}
 
-The Kotlin documentation has received some notable changes:
+Kotlin 文档有以下重要更新：
 
-* Improved [Standard input page](standard-input.md) - Learn how to use Java Scanner and `readln()`.
-* Improved [K2 compiler migration guide](k2-compiler-migration-guide.md) - Learn about performance improvements, compatibility with Kotlin libraries and what to do with your custom compiler plugins.
-* Improved [Exceptions page](exceptions.md) - Learn about exceptions, how to throw and catch them.
-* Improved [Test code using JUnit in JVM - tutorial](jvm-test-using-junit.md) - Learn how to create tests using JUnit.
-* Improved [Interoperability with Swift/Objective-C page](native-objc-interop.md) - Learn how to use Kotlin declarations in Swift/Objective-C code and Objective-C declarations in Kotlin code.
-* Improved [Swift package export setup page](https://kotlinlang.org/docs/multiplatform/multiplatform-spm-export.html) - Learn how to set up Kotlin/Native output that can be consumed by a Swift package manager dependency.
+* 改进了[标准输入页面](standard-input.md)——了解如何使用 Java Scanner 和 `readln()`。
+* 改进了 [K2 编译器迁移指南](k2-compiler-migration-guide.md)——了解性能改进、与 Kotlin 库的兼容性，以及如何处理自定义编译器插件。
+* 改进了[异常页面](exceptions.md)——了解异常以及如何抛出和捕获异常。
+* 改进了[在 JVM 上使用 JUnit 测试代码的教程](jvm-test-using-junit.md)——学习如何使用 JUnit 创建测试。
+* 改进了[与 Swift/Objective-C 互操作的页面](native-objc-interop.md)——了解如何在 Swift/Objective-C 代码中使用 Kotlin 声明，以及如何在 Kotlin 代码中使用 Objective-C 声明。
+* 改进了 [Swift 包导出配置页面](https://kotlinlang.org/docs/multiplatform/multiplatform-spm-export.html)——了解如何配置 Kotlin/Native 输出，使其可供 Swift 包管理器的依赖项使用。
 
-## Install Kotlin 2.0.20
+## 安装 Kotlin 2.0.20 {id=install-kotlin-2020}
 
-Starting from IntelliJ IDEA 2023.3 and Android Studio Iguana (2023.2.1) Canary 15, the Kotlin plugin is distributed as a
-bundled plugin included in your IDE. This means that you can't install the plugin from JetBrains Marketplace anymore.
+从 IntelliJ IDEA 2023.3 和 Android Studio Iguana（2023.2.1）Canary 15 开始，Kotlin 插件作为内置插件随 IDE 一起分发。因此，你无法再从 JetBrains Marketplace 安装该插件。
 
-To update to the new Kotlin version, [change the Kotlin version](releases.md#update-to-a-new-kotlin-version)
-to 2.0.20 in your build scripts.
+要更新到新版 Kotlin，请在构建脚本中将 [Kotlin 版本改为](releases.md#update-to-a-new-kotlin-version) 2.0.20。

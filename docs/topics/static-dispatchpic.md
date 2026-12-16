@@ -1,11 +1,26 @@
 # 静态分派
 
-静态分派（Static Dispatch），也被称为早期绑定或编译时绑定，是指在程序的编译阶段确定调用哪个方法或函数。
-在静态分派中，编译器能够根据方法的参数类型、数量或其他静态信息来确定要调用的具体方法。
+如果编译器根据声明的类型就能确定调用哪个函数，这种调用方式就称为**静态分派**。Kotlin 在选择扩展函数时，依据的是扩展接收者的静态类型。
 
-静态分派通常发生在重载（Overloading）的情况下，即一个类中有多个同名方法，但参数类型或数量不同。
-编译器在编译时能够根据调用时提供的参数信息，静态地确定调用哪个版本的方法。
+```kotlin
+open class Shape {
+    open fun name() = "Shape"
+}
 
-这与动态分派（Dynamic Dispatch）相对，动态分派是在程序运行时根据对象的实际类型来确定调用哪个方法。
+class Circle : Shape() {
+    override fun name() = "Circle"
+}
 
-Java 中的方法重载是静态分派，而方法覆盖（重写）是动态分派。
+fun Shape.describe() = "Shape extension"
+fun Circle.describe() = "Circle extension"
+
+fun main() {
+    val shape: Shape = Circle()
+    println(shape.describe()) // Shape extension
+    println(shape.name())     // Circle
+}
+```
+
+虽然 `shape` 引用的是 `Circle` 实例，但变量声明的类型是 `Shape`，所以编译器选择了 `Shape.describe()`。
+
+调用可重写的成员函数 `name()` 时，运行时会根据对象的实际类型选择 `Circle` 的实现。这称为**动态分派**。

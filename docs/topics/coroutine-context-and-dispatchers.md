@@ -1,32 +1,25 @@
 <!--- TEST_NAME DispatcherGuideTest -->
 <contribute-url>https://github.com/Kotlin/kotlinx.coroutines/edit/master/docs/topics/</contribute-url>
 
-[//]: # (title: Coroutine context and dispatchers)
+[//]: # (title: 协程上下文与调度器)
 
-Coroutines always execute in some context represented by a value of the 
-[CoroutineContext](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.coroutines/-coroutine-context/) 
-type, defined in the Kotlin standard library.
+协程总是在某个上下文中执行。协程上下文由 Kotlin 标准库定义的 [CoroutineContext](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.coroutines/-coroutine-context/) 类型的值表示。
 
-The coroutine context is a set of various elements. The main elements are the [Job] of the coroutine, 
-which we've seen before, and its dispatcher, which is covered in this section.
+协程上下文由多种元素组成，主要包括前面介绍过的协程 [Job] 和本节将介绍的调度器。
 
-## Dispatchers and threads
+## 调度器与线程 {id="dispatchers-and-threads"}
 
-The coroutine context includes a _coroutine dispatcher_ (see [CoroutineDispatcher]) that determines what thread or threads 
-the corresponding coroutine uses for its execution. The coroutine dispatcher can confine coroutine execution 
-to a specific thread, dispatch it to a thread pool, or let it run unconfined. 
+协程上下文中的 _协程调度器_（参阅 [CoroutineDispatcher]）决定协程在哪些线程上运行。它可以将协程限制在特定线程上执行，也可以将协程分派到线程池，或让它不受特定线程的限制。
 
-All coroutine builders like [launch] and [async] accept an optional 
-[CoroutineContext](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.coroutines/-coroutine-context/) 
-parameter that can be used to explicitly specify the dispatcher for the new coroutine and other context elements. 
+[launch] 和 [async] 等协程构建器都接收一个可选的 [CoroutineContext](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.coroutines/-coroutine-context/) 参数，可以用它显式指定新协程的调度器和其他上下文元素。
 
-Try the following example:
+试着运行下面的示例。
 
 ```kotlin
 import kotlinx.coroutines.*
 
-fun main() = runBlocking<Unit> {
 //sampleStart
+fun main() = runBlocking<Unit> {
     launch { // context of the parent, main runBlocking coroutine
         println("main runBlocking      : I'm working in thread ${Thread.currentThread().name}")
     }
@@ -39,16 +32,16 @@ fun main() = runBlocking<Unit> {
     launch(newSingleThreadContext("MyOwnThread")) { // will get its own new thread
         println("newSingleThreadContext: I'm working in thread ${Thread.currentThread().name}")
     }
-//sampleEnd    
 }
+//sampleEnd
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-context-01.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-01.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-01.kt).
 >
 {style="note"}
 
-It produces the following output (maybe in different order):
+输出如下，具体顺序可能有所不同。
 
 ```text
 Unconfined            : I'm working in thread main
@@ -59,38 +52,25 @@ main runBlocking      : I'm working in thread main
 
 <!--- TEST LINES_START_UNORDERED -->
 
-When `launch { ... }` is used without parameters, it inherits the context (and thus dispatcher)
-from the [CoroutineScope] it is being launched from. In this case, it inherits the
-context of the main `runBlocking` coroutine which runs in the `main` thread. 
+使用 `launch { ... }` 时，如果没有传入其他参数，新协程会继承启动它的 [CoroutineScope] 的上下文，包括其中的调度器。本例中，继承的是在 `main` 线程上运行的主协程 `runBlocking` 的上下文。
 
-[Dispatchers.Unconfined] is a special dispatcher that also appears to run in the `main` thread, but it is,
-in fact, a different mechanism that is explained later.
+[Dispatchers.Unconfined] 是一种特殊的调度器。使用它时，协程看起来也在 `main` 线程上运行，但底层机制有所不同，稍后会详细介绍。
 
-The default dispatcher is used when no other dispatcher is explicitly specified in the scope.
-It is represented by [Dispatchers.Default] and uses a shared background pool of threads.
+如果作用域没有显式指定其他调度器，就会使用默认调度器 [Dispatchers.Default]，它使用共享的后台线程池。
   
-[newSingleThreadContext] creates a thread for the coroutine to run. 
-A dedicated thread is a very expensive resource. 
-In a real application it must be either released, when no longer needed, using the [close][ExecutorCoroutineDispatcher.close] 
-function, or stored in a top-level variable and reused throughout the application.  
+[newSingleThreadContext] 为协程创建一个专用线程。专用线程的资源开销很大，在实际应用中，必须在不再需要时调用 [close][ExecutorCoroutineDispatcher.close] 释放它，或将创建的调度器保存在顶层变量中，供整个应用复用。
 
-## Unconfined vs confined dispatcher
+## 受限调度器与非受限调度器 {id="unconfined-vs-confined-dispatcher"}
  
-The [Dispatchers.Unconfined] coroutine dispatcher starts a coroutine in the caller thread, but only until the
-first suspension point. After suspension it resumes the coroutine in the thread that is fully determined by the
-suspending function that was invoked. The unconfined dispatcher is appropriate for coroutines which neither
-consume CPU time nor update any shared data (like UI) confined to a specific thread. 
+使用非受限调度器 [Dispatchers.Unconfined] 时，协程会在调用方线程上启动并运行到首次挂起。挂起之后，协程在哪个线程上恢复完全取决于所调用的挂起函数。这种调度器适合不执行 CPU 密集型计算，也不更新必须由特定线程访问的共享数据（例如 UI 状态）的协程。
 
-On the other side, the dispatcher is inherited from the outer [CoroutineScope] by default. 
-The default dispatcher for the [runBlocking] coroutine, in particular,
-is confined to the invoker thread, so inheriting it has the effect of confining execution to
-this thread with predictable FIFO scheduling.
+默认情况下，协程会继承外层 [CoroutineScope] 的调度器。例如，[runBlocking] 默认将执行限制在调用方线程上。继承它的调度器后，协程也会在该线程上按可预测的先进先出顺序调度。
 
 ```kotlin
 import kotlinx.coroutines.*
 
-fun main() = runBlocking<Unit> {
 //sampleStart
+fun main() = runBlocking<Unit> {
     launch(Dispatchers.Unconfined) { // not confined -- will work with main thread
         println("Unconfined      : I'm working in thread ${Thread.currentThread().name}")
         delay(500)
@@ -101,16 +81,16 @@ fun main() = runBlocking<Unit> {
         delay(1000)
         println("main runBlocking: After delay in thread ${Thread.currentThread().name}")
     }
-//sampleEnd    
 }
+//sampleEnd
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-context-02.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-02.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-02.kt).
 >
 {style="note"}
 
-Produces the output: 
+输出如下。
  
 ```text
 Unconfined      : I'm working in thread main
@@ -121,63 +101,51 @@ main runBlocking: After delay in thread main
 
 <!--- TEST LINES_START -->
  
-So, the coroutine with the context inherited from `runBlocking {...}` continues to execute
-in the `main` thread, while the unconfined one resumes in the default executor thread that the [delay]
-function is using.
+从 `runBlocking {...}` 继承上下文的协程继续在 `main` 线程上执行，而使用非受限调度器的协程则在 [delay] 函数使用的默认执行器线程上恢复执行。
 
-> The unconfined dispatcher is an advanced mechanism that can be helpful in certain corner cases where
-> dispatching of a coroutine for its execution later is not needed or produces undesirable side-effects,
-> because some operation in a coroutine must be performed right away. 
-> The unconfined dispatcher should not be used in general code. 
+> 非受限调度器是一种高级机制，只适用于少数特殊场景。例如，某项操作必须立即执行，推迟调度没有必要或可能产生不良副作用。常规代码中应避免使用非受限调度器。
 >
 {style="note"}
 
-## Debugging coroutines and threads
+## 调试协程与线程 {id="debugging-coroutines-and-threads"}
 
-Coroutines can suspend on one thread and resume on another thread. 
-Even with a single-threaded dispatcher it might be hard to
-figure out what the coroutine was doing, where, and when if you don't have special tooling. 
+协程可能在一个线程上挂起，又在另一个线程上恢复执行。即使使用单线程调度器，如果没有专门的工具，也很难弄清楚某个协程在什么时候、什么位置执行了哪些操作。
 
-### Debugging with IDEA
+### 使用 IntelliJ IDEA 调试 {id="debugging-with-idea"}
 
-The Coroutine Debugger of the Kotlin plugin simplifies debugging coroutines in IntelliJ IDEA.
+Kotlin 插件提供的协程调试器可以简化在 IntelliJ IDEA 中调试协程的过程。
 
-> Debugging works for versions 1.3.8 or later of `kotlinx-coroutines-core`.
+> 调试功能支持 `kotlinx-coroutines-core` 1.3.8 及更高版本。
 >
 {style="note"}
 
-The **Debug** tool window contains the **Coroutines** tab. In this tab, you can find information about both currently running and suspended coroutines. 
-The coroutines are grouped by the dispatcher they are running on.
+**Debug** 工具窗口中的 **Coroutines** 标签页会显示正在运行和已经挂起的协程，并按各自的调度器分组。
 
-![Debugging coroutines](coroutine-idea-debugging-1.png){width=700}
+![调试协程](coroutine-idea-debugging-1.png){width=700}
 
-With the coroutine debugger, you can:
-* Check the state of each coroutine.
-* See the values of local and captured variables for both running and suspended coroutines.
-* See a full coroutine creation stack, as well as a call stack inside the coroutine. The stack includes all frames with 
-variable values, even those that would be lost during standard debugging.
-* Get a full report that contains the state of each coroutine and its stack. To obtain it, right-click inside the **Coroutines** tab, and then click **Get Coroutines Dump**.
+协程调试器支持以下操作。
+* 检查每个协程的状态。
+* 查看运行中和已挂起的协程的局部变量及捕获变量的值。
+* 查看创建协程时的完整调用栈，以及协程内部的调用栈。栈中包含所有栈帧及对应的变量值，包括常规调试时可能丢失的信息。
+* 获取每个协程的状态和调用栈的完整报告。在 **Coroutines** 标签页中点击鼠标右键，选择 **Get Coroutines Dump**。
 
-To start coroutine debugging, you just need to set breakpoints and run the application in debug mode.
+设置断点并以调试模式运行应用，即可开始调试协程。
 
-Learn more about coroutines debugging in the [tutorial](https://kotlinlang.org/docs/tutorials/coroutines/debug-coroutines-with-idea.html).
+更多信息请参阅[协程调试教程](https://kotlinlang.org/docs/tutorials/coroutines/debug-coroutines-with-idea.html)。
 
-### Debugging using logging
+### 使用日志调试 {id="debugging-using-logging"}
 
-Another approach to debugging applications with 
-threads without Coroutine Debugger is to print the thread name in the log file on each log statement. This feature is universally supported
-by logging frameworks. When using coroutines, the thread name alone does not give much of a context, so 
-`kotlinx.coroutines` includes debugging facilities to make it easier. 
+不使用协程调试器时，调试多线程应用的另一种方式是在每条日志中记录线程名。日志框架普遍支持这一功能。但使用协程时，仅凭线程名很难了解执行上下文，因此 `kotlinx.coroutines` 还提供了辅助调试功能。
 
-Run the following code with `-Dkotlinx.coroutines.debug` JVM option:
+添加 JVM 选项 `-Dkotlinx.coroutines.debug` 并运行以下代码。
 
 ```kotlin
 import kotlinx.coroutines.*
 
 fun log(msg: String) = println("[${Thread.currentThread().name}] $msg")
 
-fun main() = runBlocking<Unit> {
 //sampleStart
+fun main() = runBlocking<Unit> {
     val a = async {
         log("I'm computing a piece of the answer")
         6
@@ -187,19 +155,16 @@ fun main() = runBlocking<Unit> {
         7
     }
     log("The answer is ${a.await() * b.await()}")
-//sampleEnd    
 }
+//sampleEnd
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-context-03.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-03.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-03.kt).
 >
 {style="note"}
 
-There are three coroutines. The main coroutine (#1) inside `runBlocking` 
-and two coroutines computing the deferred values `a` (#2) and `b` (#3).
-They are all executing in the context of `runBlocking` and are confined to the main thread.
-The output of this code is:
+这里有三个协程，分别是 `runBlocking` 中的主协程（#1），以及异步计算 `a`（#2）和 `b`（#3）的两个协程。它们都在 `runBlocking` 的上下文中执行，并且只能在主线程上运行。代码输出如下。
 
 ```text
 [main @coroutine#2] I'm computing a piece of the answer
@@ -209,18 +174,16 @@ The output of this code is:
 
 <!--- TEST FLEXIBLE_THREAD -->
 
-The `log` function prints the name of the thread in square brackets, and you can see that it is the `main`
-thread with the identifier of the currently executing coroutine appended to it. This identifier 
-is consecutively assigned to all created coroutines when the debugging mode is on.
+`log` 函数在方括号中打印线程名。可以看到，线程名 `main` 后附有当前执行的协程的标识符。开启调试模式后，系统会按创建顺序为所有协程分配连续的标识符。
 
-> Debugging mode is also turned on when JVM is run with `-ea` option.
-> You can read more about debugging facilities in the documentation of the [DEBUG_PROPERTY_NAME] property.
+> 使用 `-ea` 选项运行 JVM 也会开启调试模式。
+> 有关调试功能的更多信息，请参阅 [DEBUG_PROPERTY_NAME] 属性的文档。
 >
 {style="note"}
 
-## Jumping between threads
+## 在线程之间切换 {id="jumping-between-threads"}
 
-Run the following code with the `-Dkotlinx.coroutines.debug` JVM option (see [debug](#debugging-coroutines-and-threads)):
+使用 JVM 选项 `-Dkotlinx.coroutines.debug` 运行以下代码（参阅[调试协程与线程](#debugging-coroutines-and-threads)）。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -242,19 +205,15 @@ fun main() {
 }
 ```
 <!--- KNIT example-context-04.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-04.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-04.kt).
 >
 {style="note"}
 
-The example above demonstrates new techniques in coroutine usage.
+这个示例展示了两种使用协程的技巧。
 
-The first technique shows how to use [runBlocking] with a specified context.  
-The second technique involves calling [withContext],
-which may suspend the current coroutine and switch to a new context—provided the new context differs from the existing one.
-Specifically, if you specify a different [CoroutineDispatcher], extra dispatches are required:
-the block is scheduled on the new dispatcher, and once it finishes, execution returns to the original dispatcher.
+第一种是为 [runBlocking] 指定上下文。第二种是调用 [withContext]，当指定的上下文与当前上下文不同时，它可能挂起当前协程并切换到新上下文。具体来说，指定不同的 [CoroutineDispatcher] 会触发额外的调度。代码块会被安排到新调度器上执行，执行完毕后再回到原调度器。
 
-As a result, the output of the above code is:
+因此，以上代码的输出如下。
 
 ```text
 [Ctx1 @coroutine#1] Started in ctx1
@@ -264,13 +223,11 @@ As a result, the output of the above code is:
 
 <!--- TEST -->
 
-The example above uses the `use` function from the Kotlin standard library
-to properly release thread resources created by [newSingleThreadContext] when they're no longer needed.
+示例使用 Kotlin 标准库的 `use` 函数，确保 [newSingleThreadContext] 创建的线程资源在不再需要时得到释放。
 
-## Job in the context
+## 上下文中的 Job {id="job-in-the-context"}
 
-The coroutine's [Job] is part of its context, and can be retrieved from it 
-using the `coroutineContext[Job]` expression:
+协程的 [Job] 是其上下文的一部分，可以用 `coroutineContext[Job]` 表达式获取。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -283,11 +240,11 @@ fun main() = runBlocking<Unit> {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-context-05.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-05.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-05.kt).
 > 
 {style="note"}
 
-In [debug mode](#debugging-coroutines-and-threads), it outputs something like this:
+在[调试模式](#debugging-coroutines-and-threads)下，输出类似如下。
 
 ```
 My job is "coroutine#1":BlockingCoroutine{Active}@6d311334
@@ -295,25 +252,18 @@ My job is "coroutine#1":BlockingCoroutine{Active}@6d311334
 
 <!--- TEST lines.size == 1 && lines[0].startsWith("My job is \"coroutine#1\":BlockingCoroutine{Active}@") -->
 
-Note that [isActive] in [CoroutineScope] is just a convenient shortcut for
-`coroutineContext[Job]?.isActive == true`.
+[isActive] 是 [CoroutineScope] 提供的属性，可以方便地检查当前任务是否处于活动状态。对于包含 `Job` 的上下文，它相当于 `coroutineContext[Job]?.isActive == true`。
 
-## Children of a coroutine
+## 子协程 {id="children-of-a-coroutine"}
 
-When a coroutine is launched in the [CoroutineScope] of another coroutine,
-it inherits its context via [CoroutineScope.coroutineContext] and 
-the [Job] of the new coroutine becomes
-a _child_ of the parent coroutine's job. When the parent coroutine is cancelled, all its children
-are recursively cancelled, too. 
+在另一个协程的 [CoroutineScope] 中启动新协程时，新协程会通过 [CoroutineScope.coroutineContext] 继承其上下文。新协程的 [Job] 会成为父协程任务的 _子任务_。如果父协程被取消，其所有子协程也会被递归取消。
 
-However, this parent-child relation can be explicitly overridden in one of two ways:
+有两种方式可以显式改变这种父子关系。
 
-1. When a different scope is explicitly specified when launching a coroutine (for example, `GlobalScope.launch`), 
-it does not inherit a `Job` from the parent scope.
-2. When a different `Job` object is passed as the context for the new coroutine (as shown in the example below), 
-it overrides the `Job` of the parent scope.
+1. 启动协程时显式指定其他作用域，例如使用 `GlobalScope.launch`。新协程不会继承原父作用域的 `Job`。
+2. 将另一个 `Job` 对象作为新协程的上下文传入，如下例所示。它会覆盖父作用域的 `Job`。
    
-In both cases, the launched coroutine is not tied to the scope it was launched from and operates independently.
+在这两种情况下，新协程都可以独立于发起调用的作用域运行。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -345,11 +295,11 @@ fun main() = runBlocking<Unit> {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-context-06.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-06.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-06.kt).
 >
 {style="note"}
 
-The output of this code is:
+代码输出如下。
 
 ```text
 job1: I run in my own Job and execute independently!
@@ -360,11 +310,9 @@ job1: I am not affected by cancellation of the request
 
 <!--- TEST -->
 
-## Parental responsibilities 
+## 父协程的职责 {id="parental-responsibilities"}
 
-A parent coroutine always waits for the completion of all its children.
-A parent does not have to explicitly track
-all the children it launches, and it does not have to use [Job.join] to wait for them at the end:
+父协程总会等待所有子协程完成。它无需显式跟踪自己启动的所有子协程，也不必在最后逐个调用 [Job.join] 等待它们结束。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -388,11 +336,11 @@ fun main() = runBlocking<Unit> {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-context-07.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-07.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-07.kt).
 >
 {style="note"}
 
-The result is going to be:
+运行结果如下。
 
 ```text
 request: I'm done and I don't explicitly join my children that are still active
@@ -404,15 +352,11 @@ Now processing of the request is complete
 
 <!--- TEST -->
 
-## Naming coroutines for debugging
+## 为协程命名以便调试 {id="naming-coroutines-for-debugging"}
 
-Automatically assigned ids are good when coroutines log often and you just need to correlate log records
-coming from the same coroutine. However, when a coroutine is tied to the processing of a specific request
-or doing some specific background task, it is better to name it explicitly for debugging purposes.
-The [CoroutineName] context element serves the same purpose as the thread name. It is included in the thread name that
-is executing this coroutine when the [debugging mode](#debugging-coroutines-and-threads) is turned on.
+如果协程频繁记录日志，而你只需关联来自同一协程的记录，自动分配的标识符通常就够用了。如果协程负责处理特定请求或执行某项后台任务，显式命名会更便于调试。[CoroutineName] 上下文元素的作用类似于线程名。开启[调试模式](#debugging-coroutines-and-threads)后，执行该协程的线程名中会包含协程名。
 
-The following example demonstrates this concept:
+下面的示例展示了这种用法。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -439,11 +383,11 @@ fun main() = runBlocking(CoroutineName("main")) {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-context-08.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-08.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-08.kt).
 >
 {style="note"}
 
-The output it produces with `-Dkotlinx.coroutines.debug` JVM option is similar to:
+添加 JVM 选项 `-Dkotlinx.coroutines.debug` 后，输出类似如下。
  
 ```text
 [main @main#1] Started main coroutine
@@ -454,11 +398,9 @@ The output it produces with `-Dkotlinx.coroutines.debug` JVM option is similar t
 
 <!--- TEST FLEXIBLE_THREAD -->
 
-## Combining context elements
+## 组合上下文元素 {id="combining-context-elements"}
 
-Sometimes we need to define multiple elements for a coroutine context. We can use the `+` operator for that.
-For example, we can launch a coroutine with an explicitly specified dispatcher and an explicitly specified 
-name at the same time: 
+可以使用 `+` 运算符为协程上下文指定多个元素。例如，启动协程时可以同时显式指定调度器和协程名。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -473,11 +415,11 @@ fun main() = runBlocking<Unit> {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-context-09.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-09.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-09.kt).
 >
 {style="note"}
 
-The output of this code with the `-Dkotlinx.coroutines.debug` JVM option is: 
+添加 JVM 选项 `-Dkotlinx.coroutines.debug` 后，代码输出如下。
 
 ```text
 I'm working in thread DefaultDispatcher-worker-1 @test#2
@@ -485,24 +427,11 @@ I'm working in thread DefaultDispatcher-worker-1 @test#2
 
 <!--- TEST FLEXIBLE_THREAD -->
 
-## Coroutine scope
+## 协程作用域 {id="coroutine-scope"}
 
-Let us put our knowledge about contexts, children, and jobs together.
-Assume that our application has an object with a lifecycle, but that object is not a coroutine.
-For example,
-we are writing an Android application, 
-and launching various coroutines in the context of an Android activity
-to perform asynchronous operations to fetch and update data,
-do animations, etc. These coroutines must be cancelled when the activity is destroyed
-to avoid memory leaks.
-We, of course, can manipulate contexts and jobs manually to tie the lifecycles of the activity 
-and its coroutines, but `kotlinx.coroutines` provides an abstraction encapsulating that: [CoroutineScope].
-You should be already familiar with the coroutine scope as all coroutine builders are declared as extensions on it. 
+下面结合上下文、子协程和任务的知识，考虑如何管理与某个对象的生命周期相关联的协程。假设我们正在开发 Android 应用，需要在某个 Activity 的上下文中启动多个协程，异步获取和更新数据、执行动画等。为避免内存泄漏，必须在 Activity 被销毁时取消这些协程。可以手动管理上下文和任务，将协程与 Activity 的生命周期关联起来。`kotlinx.coroutines` 提供了封装这种关联的抽象，即 [CoroutineScope]。前面介绍的协程构建器就是它的扩展函数。
 
-We manage the lifecycles of our coroutines by creating an instance of [CoroutineScope] tied to 
-the lifecycle of our activity. A `CoroutineScope` instance can be created by the [CoroutineScope()] or [MainScope()]
-factory functions. The former creates a general-purpose scope, while the latter creates a scope for UI applications and uses
-[Dispatchers.Main] as the default dispatcher:
+我们创建一个与 Activity 生命周期绑定的 [CoroutineScope] 实例，用它管理协程的生命周期。可以通过 [CoroutineScope()] 或 [MainScope()] 工厂函数创建实例。前者创建通用作用域，后者为 UI 应用创建作用域，默认使用 [Dispatchers.Main] 作为调度器。
 
 ```kotlin
 class Activity {
@@ -514,8 +443,7 @@ class Activity {
     // to be continued ...
 ```
 
-Now, we can launch coroutines in the scope of this `Activity` using the defined `mainScope`.
-For the demo, we launch ten coroutines that delay for a different time:
+现在可以通过定义好的 `mainScope` 在这个 `Activity` 的作用域中启动协程。为了演示，这里启动十个延迟时长各不相同的协程。
 
 ```kotlin
     // class Activity continues
@@ -531,10 +459,7 @@ For the demo, we launch ten coroutines that delay for a different time:
 } // class Activity ends
 ``` 
 
-In our main function we create the activity, call our test `doSomething` function, and destroy the activity after 500ms.
-This cancels all the coroutines that were launched from `doSomething`.
-We can see that because after the destruction 
-of the activity, no more messages are printed, even if we wait a little longer.
+在主函数中创建 Activity，调用测试函数 `doSomething`，500 毫秒后销毁 Activity。这会取消 `doSomething` 启动的所有协程。销毁 Activity 后，即使再等一会儿，也不会打印任何新消息。
 
 <!--- CLEAR -->
 
@@ -573,11 +498,11 @@ fun main() = runBlocking<Unit> {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-context-10.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-10.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-10.kt).
 >
 {style="note"}
 
-The output of this example is:
+示例输出如下。
 
 ```text
 Launched coroutines
@@ -588,24 +513,20 @@ Destroying activity!
 
 <!--- TEST -->
 
-As you can see, only the first two coroutines print a message and the others are cancelled 
-by a single invocation of [`mainScope.cancel()`][CoroutineScope.cancel] in `Activity.destroy()`.
+可以看到，只有前两个协程打印了消息。在 `Activity.destroy()` 中只调用一次 [`mainScope.cancel()`][CoroutineScope.cancel]，就取消了其余所有协程。
 
-> Note that Android has first-party support for coroutine scope in all entities with the lifecycle.
-> See [the corresponding documentation](https://developer.android.com/topic/libraries/architecture/coroutines#lifecyclescope).
+> Android 为具有生命周期的组件提供了内置的协程作用域支持。
+> 详情请参阅[相关文档](https://developer.android.com/topic/libraries/architecture/coroutines#lifecyclescope)。
 >
 {style="note"}
 
-### Thread-local data
+### 线程局部数据 {id="thread-local-data"}
 
-Sometimes it is convenient to be able to pass some thread-local data to or between coroutines. 
-However, since they are not bound to any particular thread, this will likely lead to boilerplate if done manually.
+有时需要将线程局部数据传入协程，或在协程之间传递这些数据。由于协程不绑定到特定线程，手动处理往往需要编写大量重复代码。
 
-For [`ThreadLocal`](https://docs.oracle.com/javase/8/docs/api/java/lang/ThreadLocal.html), 
-the [asContextElement] extension function is here for the rescue. It creates an additional context element 
-which keeps the value of the given `ThreadLocal` and restores it every time the coroutine switches its context.
+对于 [`ThreadLocal`](https://docs.oracle.com/javase/8/docs/api/java/lang/ThreadLocal.html)，可以使用扩展函数 [asContextElement]。它会创建一个额外的上下文元素，用于保存给定 `ThreadLocal` 的值，并在每次协程切换上下文时恢复该值。
 
-It is easy to demonstrate it in action:
+下面通过示例观察它的工作方式。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -628,15 +549,11 @@ fun main() = runBlocking<Unit> {
 ```  
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 <!--- KNIT example-context-11.kt -->
-> You can get the full code [here](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-11.kt).
+> 查看[完整代码](https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-core/jvm/test/guide/example-context-11.kt).
 >
 {style="note"}
 
-In this example, we launch a new coroutine in a background thread pool using [Dispatchers.Default], so
-it works on different threads from the thread pool, but it still has the value of the thread local variable
-that we specified using `threadLocal.asContextElement(value = "launch")`,
-no matter which thread the coroutine is executed on.
-Thus, the output (with [debug](#debugging-coroutines-and-threads)) is:
+本例通过 [Dispatchers.Default] 在后台线程池中启动新协程。虽然协程可能在线程池的不同线程上执行，但无论在哪个线程上，都能访问通过 `threadLocal.asContextElement(value = "launch")` 指定的线程局部变量值。因此，开启[调试模式](#debugging-coroutines-and-threads)后，输出如下。
 
 ```text
 Pre-main, current thread: Thread[main @coroutine#1,5,main], thread local value: 'main'
@@ -647,24 +564,13 @@ Post-main, current thread: Thread[main @coroutine#1,5,main], thread local value:
 
 <!--- TEST FLEXIBLE_THREAD -->
 
-It's easy to forget to set the corresponding context element. The thread-local variable accessed from the coroutine may
-then have an unexpected value if the thread running the coroutine is different.
-To avoid such situations, it is recommended to use the [ensurePresent] method
-and fail-fast on improper usages.
+如果忘记设置相应的上下文元素，协程切换到其他线程后，访问到的线程局部变量值可能不符合预期。建议使用 [ensurePresent] 方法，在用法有误时立即报错。
 
-`ThreadLocal` has first-class support and can be used with any primitive `kotlinx.coroutines` provides.
-It has one key limitation, though: when a thread-local is mutated, a new value is not propagated to the coroutine caller 
-(because a context element cannot track all `ThreadLocal` object accesses), and the updated value is lost on the next suspension.
-Use [withContext] to update the value of the thread-local in a coroutine, see [asContextElement] for more details. 
+`kotlinx.coroutines` 对 `ThreadLocal` 提供了内置支持，可以将它与库中的任何原语一起使用。不过有一项重要限制。直接修改线程局部变量后，新值不会传播给协程的调用方，因为上下文元素无法跟踪对 `ThreadLocal` 对象的每一次访问。下次挂起后，修改的值可能丢失。请使用 [withContext] 更新协程中的线程局部变量值，详情请参阅 [asContextElement]。
 
-Alternatively, a value can be stored in a mutable box like `class Counter(var i: Int)`, which is, in turn, 
-stored in a thread-local variable.
-However, in this case, you are fully responsible to synchronize 
-potentially concurrent modifications to the variable in this mutable box.
+也可以将值保存在可变对象中，例如 `class Counter(var i: Int)`，再将该对象存入线程局部变量。此时，如果多个协程可能并发修改对象中的变量，就需要自行负责同步。
 
-For advanced usage, for example, for integration with logging MDC, transactional contexts or any other libraries
-that internally use thread-locals for passing data, see the documentation of the [ThreadContextElement] interface 
-that should be implemented. 
+对于更高级的用法，例如与日志 MDC、事务上下文或其他在内部通过线程局部变量传递数据的库集成，请参阅需要实现的 [ThreadContextElement] 接口的文档。
 
 <!--- MODULE kotlinx-coroutines-core -->
 <!--- INDEX kotlinx.coroutines -->

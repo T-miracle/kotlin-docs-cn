@@ -1,48 +1,44 @@
-[//]: # (title: Debugging Kotlin/Native)
+[//]: # (title: 调试 Kotlin/Native)
 
-The Kotlin/Native compiler can generate binaries with debug information, as well as create debug symbol files for [symbolicating
-crash reports](#debug-ios-applications).
+Kotlin/Native 编译器可以生成包含调试信息的二进制文件，也可以创建用于[符号化崩溃报告](#debug-ios-applications)的调试符号文件。
 
-The debug information is compatible with the [DWARF 2](https://dwarfstd.org/download.html) specification, so modern debugger
-tools, like LLDB and GDB can:
+调试信息兼容 [DWARF 2](https://dwarfstd.org/download.html) 规范，因此 LLDB 和 GDB 等现代调试器可以执行以下操作。
 
-* [Set breakpoints](#set-breakpoints)
-* [Use stepping](#use-stepping)
-* [Inspect variable and type information](#inspect-variables)
+* [设置断点](#set-breakpoints)
+* [单步执行](#use-stepping)
+* [检查变量和类型信息](#inspect-variables)
 
-> Supporting the DWARF 2 specification means that the debugger tool recognizes Kotlin as C89, because before the DWARF 5
-> specification, there is no identifier for the Kotlin language type in the specification.
+> 由于 DWARF 5 之前的规范没有为 Kotlin 语言定义标识符，调试器在使用 DWARF 2 规范时会将 Kotlin 识别为 C89。
 >
 {style="note"}
 
-## Generate binaries with debug information
+## 生成包含调试信息的二进制文件 {id="generate-binaries-with-debug-information"}
 
-When debugging in IntelliJ IDEA, Android Studio, or Xcode, binaries with debug information are generated automatically
-(unless the build is configured differently).
+在 IntelliJ IDEA、Android Studio 或 Xcode 中调试时，除非另有构建配置，否则会自动生成包含调试信息的二进制文件。
 
-You can enable debugging manually and produce binaries that include debug information by:
+也可以通过以下方式手动启用调试，生成包含调试信息的二进制文件。
 
-* **Using Gradle tasks**. To get debug binaries, use `linkDebug*` Gradle tasks, for example:
+* **使用 Gradle 任务**。要获取调试版二进制文件，请执行 `linkDebug*` Gradle 任务。例如：
 
   ```bash
   ./gradlew linkDebugFrameworkNative
   ```
 
-  The tasks differ depending on the binary type (for example, `linkDebugSharedNative`) or your target (for example, `linkDebugExecutableMacosArm64`).
+  任务名取决于二进制文件类型（例如 `linkDebugSharedNative`）或目标平台（例如 `linkDebugExecutableMacosArm64`）。
 
-* **Using the command-line compiler**. In the command line, compile your Kotlin/Native binary with the `-g` option:
+* **使用命令行编译器**。在命令行中编译 Kotlin/Native 二进制文件时添加 `-g` 选项。
 
   ```bash
   kotlinc-native hello.kt -g -o terminator
   ```
 
-Then launch your debugger tool. For example:
+然后启动调试器。例如：
 
 ```bash
 lldb terminator.kexe
 ```
 
-The debugger outputs:
+调试器的输出如下。
 
 ```bash
 $ cat - > hello.kt
@@ -78,36 +74,36 @@ Process 28473 stopped
 (lldb)
 ```
 
-## Set breakpoints
+## 设置断点 {id="set-breakpoints"}
 
-Modern debuggers provide several ways to set a breakpoint. See below for a tool-by-tool breakdown:
+现代调试器提供了多种设置断点的方式。下面按调试器分别介绍。
 
 ### LLDB
 
-* By name:
+* 按名称设置：
 
   ```bash
   (lldb) b -n kfun:main(kotlin.Array<kotlin.String>)
   Breakpoint 4: where = terminator.kexe`kfun:main(kotlin.Array<kotlin.String>) + 4 at hello.kt:2, address = 0x00000001000012e4
   ```
 
-  `-n` is optional, it's applied by default.
+  `-n` 是可选参数，默认使用该选项。
 
-* By location (filename, line number):
+* 按位置设置（文件名和行号）：
 
   ```bash
   (lldb) b -f hello.kt -l 1
   Breakpoint 1: where = terminator.kexe`kfun:main(kotlin.Array<kotlin.String>) + 4 at hello.kt:2, address = 0x00000001000012e4
   ```
 
-* By address:
+* 按地址设置：
 
   ```bash
   (lldb) b -a 0x00000001000012e4
   Breakpoint 2: address = 0x00000001000012e4
   ```
 
-* By regex. You might find it useful for debugging generated artifacts, like a lambda (with the `#` symbol in the name):
+* 按正则表达式设置。这种方式适合调试编译器生成的代码，例如名称中包含 `#` 符号的 Lambda 表达式。
 
   ```bash
   (lldb) b -r main\(
@@ -117,7 +113,7 @@ Modern debuggers provide several ways to set a breakpoint. See below for a tool-
 
 ### GDB
 
-* By regex:
+* 按正则表达式设置：
 
   ```bash
   (gdb) rbreak main(
@@ -125,7 +121,7 @@ Modern debuggers provide several ways to set a breakpoint. See below for a tool-
   struct ktype:kotlin.Unit &kfun:main(kotlin.Array<kotlin.String>);
   ```
 
-* By name is _not_ possible because `:` is a separator for the breakpoint by location:
+* _无法_ 按名称设置，因为按位置设置断点时使用 `:` 作为分隔符。
 
   ```bash
   (gdb) b kfun:main(kotlin.Array<kotlin.String>)
@@ -134,14 +130,14 @@ Modern debuggers provide several ways to set a breakpoint. See below for a tool-
   Breakpoint 1 (kfun:main(kotlin.Array<kotlin.String>)) pending
   ```
 
-* By location:
+* 按位置设置：
 
   ```bash
   (gdb) b hello.kt:1
   Breakpoint 2 at 0x100001704: file /Users/minamoto/ws/.git-trees/hello.kt, line 1.
   ```
 
-* By address:
+* 按地址设置：
 
   ```bash
   (gdb) b *0x100001704
@@ -149,13 +145,13 @@ Modern debuggers provide several ways to set a breakpoint. See below for a tool-
   Breakpoint 3 at 0x100001704: file /Users/minamoto/ws/.git-trees/hello.kt, line 2.
   ```
 
-## Use stepping
+## 单步执行 {id="use-stepping"}
 
-Stepping through functions works mostly the same way as for C/C++ programs.
+单步执行函数的方式与调试 C/C++ 程序基本相同。
 
-## Inspect variables
+## 检查变量 {id="inspect-variables"}
 
-Variable inspection for `var` variables works out of the box for both primitive and non-primitive types:
+无论是基本类型还是非基本类型，都可以直接检查用 `var` 声明的变量。
 
 ```bash
 $ cat -n main.kt
@@ -195,21 +191,15 @@ Process 4985 launched: './program.kexe' (x86_64)
 (int32_t) p->x = 1
 ```
 
-## Debug iOS applications
+## 调试 iOS 应用 {id="debug-ios-applications"}
 
-Debugging iOS applications sometimes involves analyzing crash reports in detail. Crash reports typically require
-symbolication, the process of translating memory addresses into readable source code locations.
+调试 iOS 应用有时需要详细分析崩溃报告。崩溃报告通常需要进行符号化，即将内存地址转换为可读的源码位置。
 
-To symbolicate addresses in Kotlin code (for example, for stack trace elements corresponding to Kotlin code), you need a
-special debug symbol (`.dSYM`) file. This file maps memory addresses in crash reports with actual locations in the source
-code, such as functions or line numbers.
+要对 Kotlin 代码的地址进行符号化（例如处理堆栈跟踪中对应 Kotlin 代码的条目），需要专用的调试符号文件（`.dSYM`）。该文件将崩溃报告中的内存地址映射到实际的源码位置，例如函数名或行号。
 
-The Kotlin/Native compiler generates `.dSYM` files for release (optimized) binaries on Apple platforms by default.
-When building in Xcode, the IDE looks for `.dSYM` files in standard locations and uses them automatically for symbolication.
-Xcode automatically detects `.dSYM` files in projects created from IntelliJ IDEA templates.
+在 Apple 平台上，Kotlin/Native 编译器默认会为发布版（经过优化的）二进制文件生成 `.dSYM` 文件。使用 Xcode 构建时，IDE 会在标准位置查找 `.dSYM` 文件，并自动用它们进行符号化。对于通过 IntelliJ IDEA 模板创建的项目，Xcode 也会自动检测其中的 `.dSYM` 文件。
 
-On other platforms, you can add debug information into the produced binaries (which increases their size)
-using the `-Xadd-light-debug` compiler option:
+在其他平台上，可以使用编译器选项 `-Xadd-light-debug` 将调试信息添加到生成的二进制文件中，但这会增大文件体积。
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -240,9 +230,13 @@ kotlin {
 </tab>
 </tabs>
 
-For more information about crash reports, see the [Apple documentation](https://developer.apple.com/documentation/xcode/diagnosing-issues-using-crash-reports-and-device-logs).
+有关崩溃报告的更多信息，请参阅[Apple 文档](https://developer.apple.com/documentation/xcode/diagnosing-issues-using-crash-reports-and-device-logs)。
 
-## Known issues
+## 已知问题 {id="known-issues"}
 
-* Performance of Python bindings.
-* Expression evaluation in debugger tools is not supported, and currently there are no plans for implementing it.
+* Python 绑定存在性能问题。
+* 调试器不支持表达式求值，目前也没有实现此功能的计划。
+
+## 后续步骤 {id="what-s-next"}
+
+[了解如何改进 iOS 代码中未处理的 Kotlin 异常的崩溃报告](native-faq.md#how-do-i-get-better-crash-reports-for-ios)

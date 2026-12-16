@@ -1,6 +1,6 @@
-[//]: # (title: Collections in Java and Kotlin)
+[//]: # (title: Java 和 Kotlin 中的集合)
 
-<web-summary>Learn how to migrate from Java collections to Kotlin collections. This guide covers such data structures as Kotlin and Java Lists, ArrayLists, Maps, Sets, and others.</web-summary>
+<web-summary>了解如何从 Java 集合迁移到 Kotlin 集合。本指南介绍 Java 和 Kotlin 中的 List、ArrayList、Map 和 Set 等数据结构。</web-summary>
 
 _集合_（_Collections_）是包含变量数量（可能为零）并且对解决问题有意义的项目的元素集，通常用于进行各种操作。 
 本指南解释并比较了 Java 和 Kotlin 中的集合概念和操作。
@@ -26,7 +26,7 @@ Sebastian Aigner 的 [视频](https://www.youtube.com/watch?v=F8jj7e-_jFA)，他
 
 | 描述 | 常见操作 | 更多 Kotlin 替代方法 |
 |-------------|-----------|---------------------|
-| 添加一个元素或多个元素 | `add()`，`addAll()` | 使用 [`plusAssign`(`+=`) 运算符](collection-plus-minus.md)：`collection += element`，`collection += anotherCollection`。 |
+| 添加一个元素或多个元素 | `add()`，`addAll()` | 使用 [`plusAssign`(`+=`) 运算符](collection-combine.md#add-and-remove-elements)：`collection += element`，`collection += anotherCollection`。 |
 | 检查集合是否包含某个元素或多个元素 | `contains()`，`containsAll()` | 使用 [`in` 关键字](collection-elements.md#check-element-existence) 来调用 `contains()` 的运算符形式：`element in collection`。 |
 | 检查集合是否为空 | `isEmpty()` | 使用 [`isNotEmpty()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/is-not-empty.html) 来检查集合是否非空。 |
 | 根据条件移除元素 | `removeIf()` | |
@@ -39,12 +39,12 @@ Sebastian Aigner 的 [视频](https://www.youtube.com/watch?v=F8jj7e-_jFA)，他
 
 | 描述 | 常见操作 | 更多 Kotlin 替代方法 |
 |-------------|-----------|---------------------|
-| 添加一个元素或多个元素 | `put()`，`putAll()`，`putIfAbsent()` | 在 Kotlin 中，`map[key] = value` 的行为与 `put(key, value)` 相同。此外，你可以使用 [`plusAssign`(`+=`) 运算符](collection-plus-minus.md)：`map += Pair(key, value)` 或 `map += anotherMap`。 |
+| 添加一个元素或多个元素 | `put()`，`putAll()`，`putIfAbsent()` | 在 Kotlin 中，`map[key] = value` 的行为与 `put(key, value)` 相同。此外，你可以使用 [`plusAssign`(`+=`) 运算符](collection-combine.md#add-and-remove-elements)：`map += Pair(key, value)` 或 `map += anotherMap`。 |
 | 替换一个元素或多个元素 | `put()`，`replace()`，`replaceAll()` | 使用索引运算符 `map[key] = value` 替代 `put()` 和 `replace()`。 |
 | 获取一个元素 | `get()` | 使用索引运算符获取元素：`map[index]`。 |
 | 检查映射是否包含某个元素或多个元素 | `containsKey()`，`containsValue()` | 使用 [`in` 关键字](collection-elements.md#check-element-existence) 来调用 `contains()` 的运算符形式：`element in map`。 |
 | 检查映射是否为空 | `isEmpty()` | 使用 [`isNotEmpty()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/is-not-empty.html) 来检查映射是否非空。 |
-| 移除一个元素 | `remove(key)`，`remove(key, value)` | 使用 [`minusAssign`(`-=`) 运算符](collection-plus-minus.md)：`map -= key`。 |
+| 移除一个元素 | `remove(key)`，`remove(key, value)` | 使用 [`minusAssign`(`-=`) 运算符](collection-combine.md#add-and-remove-elements)：`map -= key`。 |
 | 移除映射中的所有元素 | `clear()` | |
 | 从映射中获取流 | `stream()`（针对条目、键或值） | |
 
@@ -86,7 +86,7 @@ Sebastian Aigner 的 [视频](https://www.youtube.com/watch?v=F8jj7e-_jFA)，他
 |-------------|------|--------|
 | 将列表按自然顺序排序 | `sort(null)` | `sort()` |
 | 将列表按降序排序 | `sort(comparator)` | `sortDescending()` |
-| 从列表中移除一个元素 | `remove(index)`，`remove(element)` | `removeAt(index)`，`remove(element)` 或 [`collection -= element`](collection-plus-minus.md) |
+| 从列表中移除一个元素 | `remove(index)`，`remove(element)` | `removeAt(index)`，`remove(element)` 或 [`collection -= element`](collection-combine.md#add-and-remove-elements) |
 | 用某个特定值填充列表中的所有元素 | `Collections.fill()` | [`fill()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/fill.html) |
 | 获取列表中的唯一元素 | `stream().distinct().toList()` | [`distinct()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/distinct.html) |
 
@@ -96,7 +96,7 @@ Sebastian Aigner 的 [视频](https://www.youtube.com/watch?v=F8jj7e-_jFA)，他
 * [`aggregate()`](collection-grouping.md) – 根据条件分组。
 * [`takeLast()`，`takeLastWhile()`，`dropLast()`，`dropLastWhile()`](collection-parts.md#take-and-drop) – 根据谓词获取或丢弃元素。
 * [`slice()`，`chunked()`，`windowed()`](collection-parts.md) – 获取集合的部分。
-* [加 (`+`) 和减 (`-`) 运算符](collection-plus-minus.md) – 添加或移除元素。
+* [加 (`+`) 和减 (`-`) 运算符](collection-combine.md#add-and-remove-elements) – 添加或移除元素。
 
 如果你想深入了解 `zip()`，`chunked()`，`windowed()` 和其他操作，可以观看这段由 Sebastian Aigner
 制作的关于 Kotlin 中高级集合操作的视频：
@@ -196,13 +196,13 @@ fun main() {
 ```
 {kotlin-runnable="true" id="covariance-kotlin"}
 
-了解更多关于 [集合类型](collections-overview.md#collection-types) 的内容。
+了解更多关于 [集合类型](collection-types.md) 的内容。
 
 ## 区间和数列 {id=ranges-and-progressions}
 
 在 Kotlin 中，你可以使用 [区间](ranges.md) 创建一个范围。
 例如，`Version(1, 11)..Version(1, 30)` 包含了从 `1.11` 到 `1.30` 的所有版本。
-你可以使用 `in` 操作符检查某个版本是否在区间内：`Version(0, 9) in versionRange`。
+你可以使用 `in` 运算符检查某个版本是否在区间内：`Version(0, 9) in versionRange`。
 
 在 Java 中，你需要手动检查 `Version` 是否满足上下边界条件：
 
@@ -267,12 +267,12 @@ fun main() {
 ```
 {kotlin-runnable="true" id="ranges-kotlin"}
 
-当您需要排除其中一个边界时，例如检查版本是否大于或等于 (`>=`) 最低版本
+当你需要排除其中一个边界时，例如检查版本是否大于或等于 (`>=`) 最低版本
 且小于 (`<`) 最高版本，这些闭区间就派不上用场了。
 
 ## 多条件比较 {id=comparison-by-several-criteria}
 
-在 Java 中，要通过多个条件比较对象，您可以使用 [`Comparator`](https://docs.oracle.com/javase/8/docs/api/java/util/Comparator.html)
+在 Java 中，要通过多个条件比较对象，你可以使用 [`Comparator`](https://docs.oracle.com/javase/8/docs/api/java/util/Comparator.html)
 接口中的 [`comparing()`](https://docs.oracle.com/javase/8/docs/api/java/util/Comparator.html#comparing-java.util.function.Function-)  
 和 [`thenComparingX()`](https://docs.oracle.com/javase/8/docs/api/java/util/Comparator.html#thenComparing-java.util.Comparator-) 方法。
 例如，要按姓名和年龄比较人员：
@@ -311,7 +311,7 @@ public void comparePersons() {
 ```
 {id="comparison-java"}
 
-在 Kotlin 中，您只需枚举需要比较的字段：
+在 Kotlin 中，只需依次列出要比较的字段：
 
 ```kotlin
 data class Person(
@@ -421,9 +421,7 @@ numbers.forEach { (k, v) -> println("Key = $k, Value = $v") }
 ```
 {id="traverse-map-kotlin"}
 
-## 获取可能为空的集合中的第一项和最后一项 {id=获取可能为空的集合中的第一项和最后一项}
-
-## 获取集合首尾元素 {id=get-first-and-last-elements}
+## 获取可能为空的集合中的第一项和最后一项 {id=get-the-first-and-the-last-items-of-a-possibly-empty-collection}
 
 在 Java 中，可以通过检查集合大小并使用索引安全地获取首尾元素：
 
@@ -438,17 +436,15 @@ if (list.size() > 0) {
 ```
 {id="list-get-first-last-java"}
 
-对于 [`Deque`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Deque.html) 及其子类，
-还可以使用 [`getFirst()`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Deque.html#getFirst())
-和 [`getLast()`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Deque.html#getLast()) 方法：
+在 JDK 21 及更高版本中，还可以使用 [`getFirst()`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedCollection.html#getFirst()) 和 [`getLast()`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedCollection.html#getLast()) 方法。所有 [`SequencedCollection`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedCollection.html) 实现都提供这两个方法，包括所有 `List` 实现以及 `LinkedHashSet` 等其他集合。以下以 `ArrayList` 为例：
 
 ```java
 // Java
-var deque = new ArrayDeque<>();
+var list = new ArrayList<>();
 //...
-if (deque.size() > 0) {
-    System.out.println(deque.getFirst());  // 获取队首元素
-    System.out.println(deque.getLast());  // 获取队尾元素
+if (!list.isEmpty()) {
+    System.out.println(list.getFirst());
+    System.out.println(list.getLast());
 }
 ```
 {id="deque-get-first-last-java"}
@@ -456,7 +452,7 @@ if (deque.size() > 0) {
 在 Kotlin 中，提供了专门的
 [`firstOrNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/first-or-null.html)
 和 [`lastOrNull()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/last-or-null.html) 方法。
-结合使用 [Elvis 操作符](null-safety.md#elvis-operator)，可以立即根据方法结果执行后续操作。
+结合使用 [Elvis 运算符](null-safety.md#elvis-operator)，可以立即根据方法结果执行后续操作。
 例如使用 `firstOrNull()`：
 
 ```kotlin
@@ -578,7 +574,7 @@ fun main() {
 ### 按类型过滤元素 {id=filter-elements-by-type}
 
 在 Java 中，要按类型过滤元素并对其执行操作，你需要使用
-[`instanceof`](https://docs.oracle.com/en/java/javase/17/language/pattern-matching-instanceof-operator.html) 操作符检查类型，然后进行类型转换：
+[`instanceof`](https://docs.oracle.com/en/java/javase/17/language/pattern-matching-instanceof-operator.html) 运算符检查类型，然后进行类型转换：
 
 ```java
 // Java
@@ -672,7 +668,7 @@ public void zip() {
 ```
 {id="zip-elements-java"}
 
-如果需要进行比简单打印元素对更复杂的操作，可以使用 [记录类](https://blogs.oracle.com/javamagazine/post/records-come-to-java)。
+如果需要进行比简单打印元素对更复杂的操作，可以使用 [记录类](https://docs.oracle.com/en/java/javase/17/language/records.html)。
 在上例中，记录类可以是 `record AnimalDescription(String animal, String color) {}`。
 
 在 Kotlin 中，使用 [`zip()`](collection-transformations.md#zip) 函数实现相同功能：

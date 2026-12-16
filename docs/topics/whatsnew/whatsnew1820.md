@@ -1,63 +1,65 @@
-[//]: # (title: What's new in Kotlin 1.8.20)
+[//]: # (title: Kotlin 1.8.20 新特性)
 
-_[Released: 25 April 2023](releases.md#release-details)_
+<web-summary>阅读 Kotlin 1.8.20 发布说明，了解语言新特性、Kotlin Multiplatform、JVM、Native、JS 和 Wasm 的更新，以及对 Gradle 和 Maven 构建工具的支持。</web-summary>
 
-The Kotlin 1.8.20 release is out and here are some of its biggest highlights:
+_[发布日期：2023 年 4 月 25 日](releases.md#release-history)_
 
-* [New Kotlin K2 compiler updates](#new-kotlin-k2-compiler-updates)
-* [New experimental Kotlin/Wasm target](#new-kotlin-wasm-target)
-* [New JVM incremental compilation by default in Gradle](#new-jvm-incremental-compilation-by-default-in-gradle)
-* [Update for Kotlin/Native targets](#update-for-kotlin-native-targets)
-* [Preview of Gradle composite builds in Kotlin Multiplatform](#preview-of-gradle-composite-builds-support-in-kotlin-multiplatform)
-* [Improved output for Gradle errors in Xcode](#improved-output-for-gradle-errors-in-xcode)
-* [Experimental support for the AutoCloseable interface in the standard library](#support-for-the-autocloseable-interface)
-* [Experimental support for Base64 encoding in the standard library](#support-for-base64-encoding)
+Kotlin 1.8.20 已发布。以下是此版本的主要亮点。
 
-You can also find a short overview of the changes in this video:
+* [新版 Kotlin K2 编译器的更新](#new-kotlin-k2-compiler-updates)
+* [新增实验性 Kotlin/Wasm 目标](#new-kotlin-wasm-target)
+* [Gradle 默认启用新的 JVM 增量编译机制](#new-jvm-incremental-compilation-by-default-in-gradle)
+* [Kotlin/Native 目标更新](#update-for-kotlin-native-targets)
+* [Kotlin Multiplatform 对 Gradle 复合构建的预览支持](#preview-of-gradle-composite-builds-support-in-kotlin-multiplatform)
+* [改进 Xcode 中的 Gradle 错误输出](#improved-output-for-gradle-errors-in-xcode)
+* [标准库提供对 AutoCloseable 接口的实验性支持](#support-for-the-autocloseable-interface)
+* [标准库提供对 Base64 编码的实验性支持](#support-for-base64-encoding)
 
-<video src="https://www.youtube.com/v/R1JpkpPzyBU" title="What's new in Kotlin 1.8.20"/>
+也可以观看以下视频，快速了解这些变化。
 
-## IDE support
+<video src="https://www.youtube.com/v/R1JpkpPzyBU" title="Kotlin 1.8.20 新特性"/>
 
-The Kotlin plugins that support 1.8.20 are available for:
+> 有关 Kotlin 发布周期的信息，请参见 [Kotlin 发布流程](releases.md)。
+>
+{style="tip"}
 
-| IDE            | Supported versions            |
+## IDE 支持 {id=ide-support}
+
+以下 IDE 可使用支持 Kotlin 1.8.20 的 Kotlin 插件。
+
+| IDE | 支持的版本 |
 |----------------|-------------------------------|
 | IntelliJ IDEA  | 2022.2.x, 2022.3.x,  2023.1.x |
 | Android Studio | Flamingo (222)                |
 
-> To download Kotlin artifacts and dependencies properly, [configure Gradle settings](#configure-gradle-settings)
-> to use the Maven Central repository.
+> 为了正确下载 Kotlin 制品和依赖项，请[配置 Gradle](#configure-gradle-settings) 以使用 Maven Central 仓库。
 >
 {style="warning"}
 
-## New Kotlin K2 compiler updates
+## 新版 Kotlin K2 编译器的更新 {id=new-kotlin-k2-compiler-updates}
 
-The Kotlin team continues to stabilize the K2 compiler. As mentioned in
-the [Kotlin 1.7.0 announcement](whatsnew17.md#new-kotlin-k2-compiler-for-the-jvm-in-alpha), it's still in **Alpha**.
-This release introduces further improvements on the road to [K2 Beta](https://youtrack.jetbrains.com/issue/KT-52604).
+Kotlin 团队持续改进 K2 编译器的稳定性。如 [Kotlin 1.7.0 发布公告](whatsnew17.md#new-kotlin-k2-compiler-for-the-jvm-in-alpha)所述，K2 仍处于 **Alpha** 阶段。此版本又做了多项改进，向 [K2 Beta 版](https://youtrack.jetbrains.com/issue/KT-52604)迈进了一步。
 
-Starting with this 1.8.20 release, the Kotlin K2 compiler:
+从 1.8.20 版本开始，Kotlin K2 编译器有以下更新。
 
-* Has a preview version of the serialization plugin.
-* Provides Alpha support for the [JS IR compiler](js-ir-compiler.md).
-* Introduces the future release of
-  the [new language version, Kotlin 2.0](https://blog.jetbrains.com/kotlin/2023/02/k2-kotlin-2-0/).
+* 提供序列化插件的预览版。
+* 提供对 [JS IR 编译器](js-ir-compiler.md)的 Alpha 阶段支持。
+* 引入即将发布的[新语言版本 Kotlin 2.0](https://blog.jetbrains.com/kotlin/2023/02/k2-kotlin-2-0/)。
 
-Learn more about the new compiler and its benefits in the following videos:
+通过以下视频进一步了解新编译器及其优势。
 
-* [What Everyone Must Know About The NEW Kotlin K2 Compiler](https://www.youtube.com/watch?v=iTdJJq_LyoY)
-* [The New Kotlin K2 Compiler: Expert Review](https://www.youtube.com/watch?v=db19VFLZqJM)
+* [关于 新版 Kotlin K2 编译器，你需要知道的事](https://www.youtube.com/watch?v=iTdJJq_LyoY)
+* [专家评析 新版 Kotlin K2 编译器](https://www.youtube.com/watch?v=db19VFLZqJM)
 
-### How to enable the Kotlin K2 compiler
+### 如何启用 Kotlin K2 编译器 {id=how-to-enable-the-kotlin-k2-compiler}
 
-To enable and test the Kotlin K2 compiler, use the new language version with the following compiler option:
+要启用并测试 Kotlin K2 编译器，请通过以下编译器选项使用新语言版本。
 
 ```bash
 -language-version 2.0
 ```
 
-You can specify it in your `build.gradle(.kts)` file:
+可以在 `build.gradle(.kts)` 文件中指定该选项。
 
 ```kotlin
 kotlin {
@@ -69,49 +71,37 @@ kotlin {
 }
 ```
 
-The previous `-Xuse-k2` compiler option has been deprecated.
+之前的编译器选项 `-Xuse-k2` 已弃用。
 
-> The Alpha version of the new K2 compiler only works with JVM and JS IR projects.
-> It doesn't support Kotlin/Native or any of the multiplatform projects yet.
+> 新版 K2 编译器的 Alpha 版仅适用于 JVM 和 JS IR 项目，尚不支持 Kotlin/Native 或任何多平台项目。
 >
 {style="warning"}
 
-### Leave your feedback on the new K2 compiler
+### 反馈 新版 K2 编译器的使用体验 {id=leave-your-feedback-on-the-new-k2-compiler}
 
-We would appreciate any feedback you may have!
+欢迎提出任何反馈！
 
-* Provide your feedback directly to K2 developers on Kotlin
-  Slack – [get an invite](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up?_gl=1*ju6cbn*_ga*MTA3MTk5NDkzMC4xNjQ2MDY3MDU4*_ga_9J976DJZ68*MTY1ODMzNzA3OS4xMDAuMS4xNjU4MzQwODEwLjYw)
-  and join the [#k2-early-adopters](https://kotlinlang.slack.com/archives/C03PK0PE257) channel.
-* Report any problems you faced with the new K2 compiler
-  on [our issue tracker](https://kotl.in/issue).
-* [Enable the **Send usage statistics** option](https://www.jetbrains.com/help/idea/settings-usage-statistics.html) to
-  allow JetBrains to collect anonymous data about K2 usage.
+* 通过 Kotlin Slack 直接向 K2 开发者反馈。请先[获取邀请](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up?_gl=1*ju6cbn*_ga*MTA3MTk5NDkzMC4xNjQ2MDY3MDU4*_ga_9J976DJZ68*MTY1ODMzNzA3OS4xMDAuMS4xNjU4MzQwODEwLjYw)，再加入 [#k2-early-adopters](https://kotlinlang.slack.com/archives/C03PK0PE257) 频道。
+* 在[问题跟踪系统](https://kotl.in/issue)中报告使用 新版 K2 编译器时遇到的问题。
+* [启用 **Send usage statistics** 选项](https://www.jetbrains.com/help/idea/settings-usage-statistics.html)，允许 JetBrains 收集有关 K2 使用情况的匿名数据。
 
-## Language
+## 语言 {id=language}
 
-As Kotlin continues to evolve, we're introducing preview versions for new language features in 1.8.20:
+随着 Kotlin 不断发展，我们在 1.8.20 中提供了以下语言新特性的预览版。
 
-* [A modern and performant replacement of the Enum class values function](#a-modern-and-performant-replacement-of-the-enum-class-values-function)
-* [Data objects for symmetry with data classes](#preview-of-data-objects-for-symmetry-with-data-classes)
-* [Lifting restrictions on secondary constructors with bodies in inline classes](#preview-of-lifting-restriction-on-secondary-constructors-with-bodies-in-inline-classes)
+* [用更现代、更高效的方式替代枚举类的 values 函数](#a-modern-and-performant-replacement-of-the-enum-class-values-function)
+* [与数据类相呼应的数据对象](#preview-of-data-objects-for-symmetry-with-data-classes)
+* [放宽对内联类中带函数体的次构造函数的限制](#preview-of-lifting-restriction-on-secondary-constructors-with-bodies-in-inline-classes)
 
-### A modern and performant replacement of the Enum class values function
+### 用更现代、更高效的方式替代枚举类的 values 函数 {id=a-modern-and-performant-replacement-of-the-enum-class-values-function}
 
-> This feature is [Experimental](components-stability.md#stability-levels-explained).
-> It may be dropped or changed at any time. Opt-in is required (see details below). Use it only for evaluation purposes.
-> We would appreciate your feedback on it in [YouTrack](https://kotl.in/issue).
+> 此功能处于[实验阶段](components-stability.md#stability-levels-explained)，随时可能移除或更改。使用前需要选择加入（详见下文），请仅用于评估。欢迎在 [YouTrack](https://kotl.in/issue) 上反馈意见。
 >
 {style="warning"}
 
-Enum classes have a synthetic `values()` function, which returns an array of defined enum constants. However, using an
-array can lead to [hidden performance issues](https://github.com/Kotlin/KEEP/blob/master/proposals/enum-entries.md#examples-of-performance-issues)
-in Kotlin and Java. In addition, most of the APIs use collections, which require eventual conversion. To fix these
-problems, we've introduced the `entries` property for Enum classes, which should be used instead of the `values()`
-function. When called, the `entries` property returns a pre-allocated immutable list of defined enum constants.
+枚举类有一个由编译器合成的 `values()` 函数，返回一个包含所有已定义枚举常量的数组。不过，在 Kotlin 和 Java 中使用数组可能会带来[潜在的性能问题](https://github.com/Kotlin/KEEP/blob/master/proposals/enum-entries.md#examples-of-performance-issues)。此外，大多数 API 使用集合，最终还需要进行转换。为了解决这些问题，我们为枚举类引入了 `entries` 属性，用来替代 `values()` 函数。访问 `entries` 属性时，会返回一个预先分配的不可变列表，其中包含所有已定义的枚举常量。
 
-> The `values()` function is still supported, but we recommend that you use the `entries` property
-> instead.
+> 我们仍支持 `values()` 函数，但建议改用 `entries` 属性。
 >
 {style="tip"}
 
@@ -127,10 +117,9 @@ fun findByRgb(rgb: String): Color? = Color.entries.find { it.rgb == rgb }
 ```
 {validate="false"}
 
-#### How to enable the entries property
+#### 如何启用 entries 属性 {id=how-to-enable-the-entries-property}
 
-To try this feature out, opt in with `@OptIn(ExperimentalStdlibApi)` and enable the `-language-version 1.9` compiler
-option. In a Gradle project, you can do so by adding the following to your `build.gradle(.kts)` file:
+要试用此功能，请通过 `@OptIn(ExperimentalStdlibApi::class)` 选择加入，并启用编译器选项 `-language-version 1.9`。在 Gradle 项目中，可以将以下内容添加到 `build.gradle(.kts)` 文件中。
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -162,18 +151,15 @@ tasks
 </tab>
 </tabs>
 
-> Starting with IntelliJ IDEA 2023.1, if you have opted in to this feature, the appropriate IDE
-> inspection will notify you about converting from `values()` to `entries` and offer a quick-fix.
+> 从 IntelliJ IDEA 2023.1 开始，如果已选择加入此功能，IDE 中的相应检查会提示你将 `values()` 改为 `entries`，并提供快速修复。
 >
 {style="tip"}
 
-For more information on the proposal, see the [KEEP note](https://github.com/Kotlin/KEEP/blob/master/proposals/enum-entries.md).
+有关此提案的详细信息，请参见 [KEEP 说明](https://github.com/Kotlin/KEEP/blob/master/proposals/enum-entries.md)。
 
-### Preview of data objects for symmetry with data classes
+### 与数据类相呼应的数据对象预览 {id=preview-of-data-objects-for-symmetry-with-data-classes}
 
-Data objects allow you to declare objects with singleton semantics and a clean `toString()` representation. In this
-snippet, you can see how adding the `data` keyword to an object declaration improves the readability of its `toString()`
-output:
+使用数据对象可以声明具有单例语义且 `toString()` 输出简洁的对象。以下代码展示了在对象声明中添加 `data` 关键字如何改善 `toString()` 输出的可读性。
 
 ```kotlin
 package org.example
@@ -186,10 +172,7 @@ fun main() {
 }
 ```
 
-Especially for `sealed` hierarchies (like a `sealed class` or `sealed interface` hierarchy), `data objects` are an
-excellent fit because they can be used conveniently alongside `data class` declarations. In this snippet,
-declaring `EndOfFile` as a `data object` instead of a plain `object` means that it will get a pretty `toString` without
-the need to override it manually. This maintains symmetry with the accompanying data class definitions.
+数据对象（`data object`）可以方便地与 `data class` 声明配合使用，因此尤其适合 `sealed` 层次结构（例如 `sealed class` 或 `sealed interface` 层次结构）。在以下代码中，将 `EndOfFile` 声明为 `data object` 而非常规 `object`，就能得到易读的 `toString` 输出，无需手动重写该函数。这样就与同一层次结构中的数据类定义保持了一致。
 
 ```kotlin
 sealed interface ReadResult
@@ -203,15 +186,13 @@ fun main() {
 }
 ```
 
-#### Semantics of data objects
+#### 数据对象的语义 {id=semantics-of-data-objects}
 
-Since their first preview version in [Kotlin 1.7.20](whatsnew1720.md#improved-string-representations-for-singletons-and-sealed-class-hierarchies-with-data-objects),
-the semantics of data objects have been refined. The compiler now automatically generates a number of convenience
-functions for them:
+自 [Kotlin 1.7.20](whatsnew1720.md#improved-string-representations-for-singletons-and-sealed-class-hierarchies-with-data-objects) 首次推出数据对象预览版以来，我们进一步完善了其语义。编译器现在会自动为数据对象生成一些便捷函数。
 
 ##### toString
 
-The `toString()` function of a data object returns the simple name of the object:
+数据对象的 `toString()` 函数返回对象的简单名称。
 
 ```kotlin
 data object MyDataObject {
@@ -223,17 +204,11 @@ fun main() {
 }
 ```
 
-##### equals and hashCode
+##### equals 和 hashCode {id=equals-and-hashcode}
 
-The `equals()` function for a `data object` ensures that all objects that have the type of your `data object` are
-considered equal. In most cases, you will only have a single instance of your data object at runtime (after all,
-a `data object` declares a singleton). However, in the edge case where another object of the same type is generated at
-runtime (for example, via platform reflection through `java.lang.reflect`, or by using a JVM serialization library that
-uses this API under the hood), this ensures that the objects are treated as equal.
+`data object` 的 `equals()` 函数确保所有与该 `data object` 类型相同的对象都被视为相等。通常，运行时只会有一个数据对象实例，毕竟 `data object` 声明的是单例。但在极少数情况下，运行时可能会创建同一类型的另一个对象，例如通过 `java.lang.reflect` 使用平台反射，或使用底层调用该 API 的 JVM 序列化库。即便如此，这些对象也会被视为相等。
 
-Make sure to only compare `data objects` structurally (using the `==` operator) and never by reference (the `===`
-operator). This helps avoid pitfalls when more than one instance of a data object exists at runtime. The following
-snippet illustrates this specific edge case:
+比较数据对象（`data object`）时，务必只比较结构是否相等（使用 `==` 运算符），切勿比较引用是否相等（使用 `===` 运算符）。这样可以避免在运行时存在多个数据对象实例的情况下出错。以下代码展示了这种特殊情况。
 
 ```kotlin
 import java.lang.reflect.Constructor
@@ -261,27 +236,21 @@ fun createInstanceViaReflection(): MySingleton {
 }
 ```
 
-The behavior of the generated `hashCode()` function is consistent with that of the `equals()` function, so that all
-runtime instances of a `data object` have the same hash code.
+生成的 `hashCode()` 函数与 `equals()` 函数行为一致，因此同一 `data object` 的所有运行时实例都具有相同的哈希码。
 
-##### No copy and componentN functions for data objects
+##### 数据对象没有 copy 和 componentN 函数 {id=no-copy-and-componentn-functions-for-data-objects}
 
-While `data object` and `data class` declarations are often used together and have some similarities, there are some
-functions that are not generated for a `data object`:
+虽然 `data object` 和 `data class` 声明经常一起使用，也有一些相似之处，但编译器不会为 `data object` 生成以下函数。
 
-Because a `data object` declaration is intended to be used as a singleton object, no `copy()` function is generated.
-The singleton pattern restricts the instantiation of a class to a single instance, and allowing copies of the instance to be
-created would violate that restriction.
+由于 `data object` 用来声明单例对象，编译器不会生成 `copy()` 函数。单例模式要求一个类只能有一个实例，允许创建实例的副本就会违反这一限制。
 
-Also, unlike a `data class`, a `data object` does not have any data properties. Since attempting to destructure such an
-object would not make sense, no `componentN()` functions are generated.
+此外，与 `data class` 不同，`data object` 没有任何数据属性。解构这样的对象没有意义，因此编译器不会生成 `componentN()` 函数。
 
-We would appreciate your feedback on this feature in [YouTrack](https://youtrack.jetbrains.com/issue/KT-4107).
+欢迎在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-4107) 上反馈对该功能的意见。
 
-#### How to enable the data objects preview
+#### 如何启用数据对象预览 {id=how-to-enable-the-data-objects-preview}
 
-To try this feature out, enable the `-language-version 1.9` compiler option. In a Gradle project, you can do so by
-adding the following to your `build.gradle(.kts)` file:
+要试用此功能，请启用编译器选项 `-language-version 1.9`。在 Gradle 项目中，可以将以下内容添加到 `build.gradle(.kts)` 文件中。
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -313,22 +282,17 @@ tasks
 </tab>
 </tabs>
 
-### Preview of lifting restriction on secondary constructors with bodies in inline classes
+### 预览内联类中带函数体的次构造函数 {id=preview-of-lifting-restriction-on-secondary-constructors-with-bodies-in-inline-classes}
 
-> This feature is [Experimental](components-stability.md#stability-levels-explained). It may be dropped or changed at any time.
-> Opt-in is required (see details below). Use it only for evaluation purposes. We would appreciate your feedback on it in [YouTrack](https://kotl.in/issue).
+> 此功能处于[实验阶段](components-stability.md#stability-levels-explained)，随时可能移除或更改。使用前需要选择加入（详见下文），请仅用于评估。欢迎在 [YouTrack](https://kotl.in/issue) 上反馈意见。
 >
 {style="warning"}
 
-Kotlin 1.8.20 lifts restrictions on the use of secondary constructors with bodies
-in [inline classes](inline-classes.md).
+Kotlin 1.8.20 放宽了在[内联类](inline-classes.md)中使用带函数体的次构造函数的限制。
 
-Inline classes used to allow only a public primary constructor without `init` blocks or secondary constructors to have
-clear initialization semantics. As a result, it was impossible to encapsulate underlying values or create an inline
-class that would represent some constrained values.
+为了让初始化语义清晰，内联类最初只允许有一个公开的主构造函数，不能有 `init` 块或次构造函数。因此，无法封装底层值，也无法创建表示受约束值的内联类。
 
-These issues were fixed when Kotlin 1.4.30 lifted restrictions on `init` blocks. Now we're taking it a step further and
-allowing secondary constructors with bodies in preview mode:
+Kotlin 1.4.30 取消了对 `init` 块的限制，解决了上述问题。现在我们更进一步，在预览模式下允许使用带函数体的次构造函数。
 
 ```kotlin
 @JvmInline
@@ -349,10 +313,9 @@ value class Person(private val fullName: String) {
 }
 ```
 
-#### How to enable secondary constructors with bodies
+#### 如何启用带函数体的次构造函数 {id=how-to-enable-secondary-constructors-with-bodies}
 
-To try this feature out, enable the `-language-version 1.9` compiler option. In a Gradle project, you can do so by
-adding the following to your `build.gradle(.kts)`:
+要试用此功能，请启用编译器选项 `-language-version 1.9`。在 Gradle 项目中，可以将以下内容添加到 `build.gradle(.kts)` 中。
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -385,39 +348,30 @@ tasks
 </tabs>
 
 
-We encourage you to try this feature out and submit all reports in [YouTrack](https://kotl.in/issue) to help us make it
-the default in Kotlin 1.9.0.
+欢迎试用此功能并在 [YouTrack](https://kotl.in/issue) 上提交问题报告，帮助我们在 Kotlin 1.9.0 中默认启用该功能。
 
-Learn more about the development of Kotlin inline classes in [this KEEP](https://github.com/Kotlin/KEEP/blob/master/proposals/inline-classes.md).
+有关 Kotlin 内联类的演进历程，请参见[此 KEEP 提案](https://github.com/Kotlin/KEEP/blob/master/proposals/inline-classes.md)。
 
-## New Kotlin/Wasm target {id=new-kotlin-wasm-target}
+## 新增 Kotlin/Wasm 目标 {id=new-kotlin-wasm-target}
 
-Kotlin/Wasm (Kotlin WebAssembly) goes [Experimental](components-stability.md#stability-levels-explained) in this
-release. The Kotlin team finds [WebAssembly](https://webassembly.org/) to be a promising technology and wants to find
-better ways for you to use it and get all of the benefits of Kotlin.
+Kotlin/Wasm（Kotlin WebAssembly）在此版本中进入[实验阶段](components-stability.md#stability-levels-explained)。Kotlin 团队看好 [WebAssembly](https://webassembly.org/) 的发展前景，希望找到更好的方式，让你在使用它的同时充分发挥 Kotlin 的优势。
 
-WebAssembly binary format is independent of the platform because it runs using its own virtual machine. Almost all modern
-browsers already support WebAssembly 1.0. To set up the environment to run WebAssembly, you only need to enable an
-experimental garbage collection mode that Kotlin/Wasm targets. You can find detailed instructions
-here: [How to enable Kotlin/Wasm](#how-to-enable-kotlin-wasm).
+WebAssembly 使用自己的虚拟机运行，因此其二进制格式与平台无关。几乎所有现代浏览器都已支持 WebAssembly 1.0。配置 WebAssembly 运行环境时，只需启用 Kotlin/Wasm 所依赖的实验性垃圾回收模式。详细步骤请参见[如何启用 Kotlin/Wasm](#how-to-enable-kotlin-wasm)。
 
-We want to highlight the following advantages of the new Kotlin/Wasm target:
+新的 Kotlin/Wasm 目标有以下几项突出优势。
 
-* Faster compilation speed compared to the `wasm32` Kotlin/Native target, since Kotlin/Wasm doesn't have to use LLVM.
-* Easier interoperability with JS and integration with browsers compared to the `wasm32` target, thanks to the [Wasm garbage collection](https://github.com/WebAssembly/gc).
-* Potentially faster application startup compared to Kotlin/JS and JavaScript because Wasm has a compact and
-  easy-to-parse bytecode.
-* Improved application runtime performance compared to Kotlin/JS and JavaScript because Wasm is a statically typed language.
+* Kotlin/Wasm 无需使用 LLVM，因此编译速度比 Kotlin/Native 的 `wasm32` 目标更快。
+* 借助 [Wasm 垃圾回收](https://github.com/WebAssembly/gc)，与 `wasm32` 目标相比，Kotlin/Wasm 更易于与 JS 互操作并与浏览器集成。
+* Wasm 字节码紧凑且易于解析，因此应用的启动速度可能比使用 Kotlin/JS 和 JavaScript 时更快。
+* Wasm 是静态类型语言，因此应用的运行时性能优于 Kotlin/JS 和 JavaScript。
 
-Starting with the 1.8.20 release, you can use Kotlin/Wasm in your experimental projects.
-We provide the Kotlin standard library (`stdlib`) and test library (`kotlin.test`) for Kotlin/Wasm out of the box.
-IDE support will be added in future releases.
+从 1.8.20 版本开始，可以在实验性项目中使用 Kotlin/Wasm。我们为 Kotlin/Wasm 提供了开箱即用的 Kotlin 标准库（`stdlib`）和测试库（`kotlin.test`）。后续版本将增加 IDE 支持。
 
-[Learn more about Kotlin/Wasm in this YouTube video](https://www.youtube.com/watch?v=-pqz9sKXatw).
+[观看此 YouTube 视频，进一步了解 Kotlin/Wasm](https://www.youtube.com/watch?v=-pqz9sKXatw)。
 
-### How to enable Kotlin/Wasm {id=how-to-enable-kotlin-wasm}
+### 如何启用 Kotlin/Wasm {id=how-to-enable-kotlin-wasm}
 
-To enable and test Kotlin/Wasm, update your `build.gradle.kts` file:
+要启用并测试 Kotlin/Wasm，请更新 `build.gradle.kts` 文件。
 
 ```kotlin
 plugins {
@@ -443,66 +397,62 @@ kotlin {
 }
 ```
 
-> Check out the [GitHub repository with Kotlin/Wasm examples](https://github.com/Kotlin/kotlin-wasm-examples).
+> 查看[包含 Kotlin/Wasm 示例的 GitHub 仓库](https://github.com/Kotlin/kotlin-wasm-examples)。
 >
 {style="tip"}
 
-To run a Kotlin/Wasm project, you need to update the settings of the target environment:
+要运行 Kotlin/Wasm 项目，需要更新目标环境的设置。
 
 <tabs>
 <tab title="Chrome">
 
-* For version 109:
+* 对于 109 版
 
-  Run the application with the `--js-flags=--experimental-wasm-gc` command line argument.
+  使用命令行参数 `--js-flags=--experimental-wasm-gc` 运行应用。
 
-* For version 110 or later:
+* 对于 110 及更高版本
 
-    1. Go to `chrome://flags/#enable-webassembly-garbage-collection` in your browser.
-    2. Enable **WebAssembly Garbage Collection**.
-    3. Relaunch your browser.
+    1. 在浏览器中打开 `chrome://flags/#enable-webassembly-garbage-collection`。
+    2. 启用 **WebAssembly Garbage Collection**。
+    3. 重启浏览器。
 
 </tab>
 <tab title="Firefox">
 
-For version 109 or later:
+对于 109 及更高版本
 
-1. Go to `about:config` in your browser.
-2. Enable `javascript.options.wasm_function_references` and `javascript.options.wasm_gc` options.
-3. Relaunch your browser.
+1. 在浏览器中打开 `about:config`。
+2. 启用 `javascript.options.wasm_function_references` 和 `javascript.options.wasm_gc` 选项。
+3. 重启浏览器。
 
 </tab>
 <tab title="Edge">
 
-For version 109 or later:
+对于 109 及更高版本
 
-Run the application with the `--js-flags=--experimental-wasm-gc` command line argument.
+使用命令行参数 `--js-flags=--experimental-wasm-gc` 运行应用。
 
 </tab>
 </tabs>
 
-### Leave your feedback on Kotlin/Wasm
+### 反馈 Kotlin/Wasm 的使用体验 {id=leave-your-feedback-on-kotlinwasm}
 
-We would appreciate any feedback you may have!
+欢迎提出任何反馈！
 
-* Provide your feedback directly to developers in Kotlin Slack – [get an invite](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up?_gl=1*ju6cbn*_ga*MTA3MTk5NDkzMC4xNjQ2MDY3MDU4*_ga_9J976DJZ68*MTY1ODMzNzA3OS4xMDAuMS4xNjU4MzQwODEwLjYw)
-  and join the [#webassembly](https://kotlinlang.slack.com/archives/CDFP59223) channel.
-* Report any problems you faced with Kotlin/Wasm on [this YouTrack issue](https://youtrack.jetbrains.com/issue/KT-56492).
+* 通过 Kotlin Slack 直接向开发者反馈。请先[获取邀请](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up?_gl=1*ju6cbn*_ga*MTA3MTk5NDkzMC4xNjQ2MDY3MDU4*_ga_9J976DJZ68*MTY1ODMzNzA3OS4xMDAuMS4xNjU4MzQwODEwLjYw)，再加入 [#webassembly](https://kotlinlang.slack.com/archives/CDFP59223) 频道。
+* 在[此 YouTrack 问题](https://youtrack.jetbrains.com/issue/KT-56492)下报告使用 Kotlin/Wasm 时遇到的问题。
 
 ## Kotlin/JVM
 
-Kotlin 1.8.20 introduces a [preview of Java synthetic property references](#preview-of-java-synthetic-property-references)
-and [support for the JVM IR backend in the kapt stub generating task by default](#support-for-the-jvm-ir-backend-in-kapt-stub-generating-task-by-default).
+Kotlin 1.8.20 提供了 [Java 合成属性引用的预览版](#preview-of-java-synthetic-property-references)，并[默认在 kapt 存根生成任务中支持 JVM IR 后端](#support-for-the-jvm-ir-backend-in-kapt-stub-generating-task-by-default)。
 
-### Preview of Java synthetic property references
+### Java 合成属性引用预览 {id=preview-of-java-synthetic-property-references}
 
-> This feature is [Experimental](components-stability.md#stability-levels-explained).
-> It may be dropped or changed at any time. Use it only for evaluation purposes.
-> We would appreciate your feedback on it in [YouTrack](https://kotl.in/issue).
+> 此功能处于[实验阶段](components-stability.md#stability-levels-explained)，随时可能移除或更改。请仅用于评估。欢迎在 [YouTrack](https://kotl.in/issue) 上反馈意见。
 >
 {style="warning"}
 
-Kotlin 1.8.20 introduces the ability to create references to Java synthetic properties, for example, for such Java code:
+Kotlin 1.8.20 支持创建对 Java 合成属性的引用。以下面的 Java 代码为例。
 
 ```java
 public class Person {
@@ -524,23 +474,21 @@ public class Person {
 }
 ```
 
-Kotlin has always allowed you to write `person.age`, where `age` is a synthetic property.
-Now, you can also create references to `Person::age` and `person::age`. All the same works for `name`, as well.
+Kotlin 一直允许使用 `person.age` 这样的写法，其中 `age` 是合成属性。现在还可以创建 `Person::age` 和 `person::age` 这样的引用。对 `name` 也可以使用相同的写法。
 
 ```kotlin
 val persons = listOf(Person("Jack", 11), Person("Sofie", 12), Person("Peter", 11))
-    persons
-        // Call a reference to Java synthetic property:
-        .sortedBy(Person::age)
-        // Call Java getter via the Kotlin property syntax:
-        .forEach { person -> println(person.name) }
+persons
+    // Call a reference to Java synthetic property:
+    .sortedBy(Person::age)
+    // Call Java getter via the Kotlin property syntax:
+    .forEach { person -> println(person.name) }
 ```
 {validate="false"}
 
-#### How to enable Java synthetic property references
+#### 如何启用 Java 合成属性引用 {id=how-to-enable-java-synthetic-property-references}
 
-To try this feature out, enable the `-language-version 1.9` compiler option.
-In a Gradle project, you can do so by adding the following to your `build.gradle(.kts)`:
+要试用此功能，请启用编译器选项 `-language-version 1.9`。在 Gradle 项目中，可以将以下内容添加到 `build.gradle(.kts)` 中。
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -572,30 +520,27 @@ tasks
 </tab>
 </tabs>
 
-### Support for the JVM IR backend in kapt stub generating task by default
+### kapt 存根生成任务默认支持 JVM IR 后端 {id=support-for-the-jvm-ir-backend-in-kapt-stub-generating-task-by-default}
 
-In Kotlin 1.7.20, we introduced [support for the JVM IR backend in the kapt stub generating task](whatsnew1720.md#support-for-the-jvm-ir-backend-in-kapt-stub-generating-task). Starting with this release, this support works by default. You no longer need to specify `kapt.use.jvm.ir=true` in your `gradle.properties` to enable it.
-We would appreciate your feedback on this feature in [YouTrack](https://youtrack.jetbrains.com/issue/KT-49682).
+在 Kotlin 1.7.20 中，我们[为 kapt 存根生成任务添加了对 JVM IR 后端的支持](whatsnew1720.md#support-for-the-jvm-ir-backend-in-kapt-stub-generating-task)。从此版本开始，默认启用这项支持，无需再在 `gradle.properties` 中指定 `kapt.use.jvm.ir=true`。欢迎在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-49682) 上反馈对该功能的意见。
 
 ## Kotlin/Native
 
-Kotlin 1.8.20 includes changes to supported Kotlin/Native targets, interoperability with Objective-C, and improvements to the CocoaPods Gradle plugin, among other updates:
+Kotlin 1.8.20 更新了 Kotlin/Native 支持的目标，改进了与 Objective-C 的互操作性和 CocoaPods Gradle 插件，还带来了其他更新。
 
-* [Update for Kotlin/Native targets](#update-for-kotlin-native-targets)
-* [Deprecation of the legacy memory manager](#deprecation-of-the-legacy-memory-manager)
-* [Support for Objective-C headers with @import directives](#support-for-objective-c-headers-with-import-directives)
-* [Support for link-only mode in the Cocoapods Gradle plugin](#support-for-the-link-only-mode-in-cocoapods-gradle-plugin)
-* [Import Objective-C extensions as class members in UIKit](#import-objective-c-extensions-as-class-members-in-uikit)
-* [Reimplementation of compiler cache management in the compiler](#reimplementation-of-compiler-cache-management-in-the-compiler)
-* [Deprecation of `useLibraries()` in Cocoapods Gradle plugin](#deprecation-of-uselibraries-in-cocoapods-gradle-plugin)
+* [Kotlin/Native 目标更新](#update-for-kotlin-native-targets)
+* [弃用旧版内存管理器](#deprecation-of-the-legacy-memory-manager)
+* [支持含 @import 指令的 Objective-C 头文件](#support-for-objective-c-headers-with-import-directives)
+* [CocoaPods Gradle 插件支持仅链接模式](#support-for-the-link-only-mode-in-cocoapods-gradle-plugin)
+* [将 UIKit 中的 Objective-C 扩展导入为类成员](#import-objective-c-extensions-as-class-members-in-uikit)
+* [在编译器中重新实现编译器缓存管理](#reimplementation-of-compiler-cache-management-in-the-compiler)
+* [弃用 CocoaPods Gradle 插件中的 `useLibraries()`](#deprecation-of-uselibraries-in-cocoapods-gradle-plugin)
   
-### Update for Kotlin/Native targets {id=update-for-kotlin-native-targets}
+### Kotlin/Native 目标更新 {id=update-for-kotlin-native-targets}
   
-The Kotlin team decided to revisit the list of targets supported by Kotlin/Native, split them into tiers,
-and deprecate some of them starting with Kotlin 1.8.20. See the [Kotlin/Native target support](native-target-support.md)
-section for the full list of supported and deprecated targets.
+Kotlin 团队决定重新审视 Kotlin/Native 支持的目标列表，将目标划分为不同的支持级别，并从 Kotlin 1.8.20 开始弃用部分目标。有关受支持和已弃用目标的完整列表，请参见 [Kotlin/Native 目标支持](native-target-support.md)。
 
-The following targets have been deprecated with Kotlin 1.8.20 and will be removed in 1.9.20:
+以下目标在 Kotlin 1.8.20 中已弃用，将在 1.9.20 中移除。
 
 * `iosArm32`
 * `watchosX86`
@@ -605,47 +550,31 @@ The following targets have been deprecated with Kotlin 1.8.20 and will be remove
 * `linuxMips32`
 * `linuxMipsel32`
 
-As for the remaining targets, there are now three tiers of support depending on how well a target is supported and
-tested in the Kotlin/Native compiler. A target can be moved to a different tier. For example, we'll do our best to
-provide full support for `iosArm64` in the future, as it is important
-for [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform/get-started.html).
+其余目标根据 Kotlin/Native 编译器对它们的支持和测试程度分为三个级别。目标的支持级别可能会调整。例如，鉴于 `iosArm64` 对 [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform/get-started.html) 的重要性，我们将尽力在未来提供全面支持。
 
-If you're a library author, these target tiers can help you decide which targets to test on CI tools and which ones to
-skip. The Kotlin team will use the same approach when developing official Kotlin libraries,
-like [kotlinx.coroutines](coroutines-guide.md).
+如果你是库作者，可根据这些级别决定在 CI 工具中测试哪些目标、跳过哪些目标。Kotlin 团队开发 [kotlinx.coroutines](coroutines-guide.md) 等 Kotlin 官方库时也会采用同样的做法。
 
-Check out our [blog post](https://blog.jetbrains.com/kotlin/2023/02/update-regarding-kotlin-native-targets/) to learn
-more about the reasons for these changes.
+请阅读我们的[博客文章](https://blog.jetbrains.com/kotlin/2023/02/update-regarding-kotlin-native-targets/)，详细了解这些变更的原因。
 
-### Deprecation of the legacy memory manager
+### 弃用旧版内存管理器 {id=deprecation-of-the-legacy-memory-manager}
 
-Starting with 1.8.20, the legacy memory manager is deprecated and will be removed in 1.9.20.
-The [new memory manager](native-memory-manager.md) was enabled by default in 1.7.20 and has been receiving further
-stability updates and performance improvements.
+旧版内存管理器从 1.8.20 开始弃用，将在 1.9.20 中移除。[新版内存管理器](native-memory-manager.md)从 1.7.20 开始默认启用，之后我们一直在改进其稳定性和性能。
 
-If you're still using the legacy memory manager, remove the `kotlin.native.binary.memoryModel=strict` option from
-your `gradle.properties` and follow our [Migration guide](native-migration-guide.md) to make the necessary changes.
+如果仍在使用旧版内存管理器，请从 `gradle.properties` 中移除 `kotlin.native.binary.memoryModel=strict` 选项，并按照[迁移指南](native-migration-guide.md)进行必要的修改。
 
-The new memory manager doesn't support the `wasm32` target. This target is also
-deprecated [starting with this release](#update-for-kotlin-native-targets) and will be removed in 1.9.20.
+新版内存管理器不支持 `wasm32` 目标。该目标也已[从此版本开始](#update-for-kotlin-native-targets)弃用，将在 1.9.20 中移除。
 
-### Support for Objective-C headers with @import directives
+### 支持含 @import 指令的 Objective-C 头文件 {id=support-for-objective-c-headers-with-import-directives}
 
-> This feature is [Experimental](components-stability.md#stability-levels-explained).
-> It may be dropped or changed at any time. Opt-in is required (see details below). Use it only for evaluation purposes.
-> We would appreciate your feedback on it in [YouTrack](https://kotl.in/issue).
+> 此功能处于[实验阶段](components-stability.md#stability-levels-explained)，随时可能移除或更改。使用前需要选择加入（详见下文），请仅用于评估。欢迎在 [YouTrack](https://kotl.in/issue) 上反馈意见。
 >
 {style="warning"}
 
-Kotlin/Native can now import Objective-C headers with `@import` directives. This feature is useful for consuming Swift
-libraries that have auto-generated Objective-C headers or classes of CocoaPods dependencies written in Swift.
+Kotlin/Native 现在可以导入含 `@import` 指令的 Objective-C 头文件。使用带有自动生成的 Objective-C 头文件的 Swift 库，或使用 CocoaPods 依赖中以 Swift 编写的类时，这项功能很实用。
 
-Previously, the cinterop tool failed to analyze headers that depended on Objective-C modules via the `@import`
-directive. The reason was that it lacked support for the `-fmodules` option.
+此前，cinterop 工具不支持 `-fmodules` 选项，因而无法分析通过 `@import` 指令依赖 Objective-C 模块的头文件。
 
-Starting with Kotlin 1.8.20, you can use Objective-C headers with `@import`. To do so, pass the `-fmodules` option to
-the compiler in the definition file as `compilerOpts`. If you use [CocoaPods integration](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html), specify
-the cinterop option in the configuration block of the `pod()` function like this:
+从 Kotlin 1.8.20 开始，可以使用含 `@import` 的 Objective-C 头文件。为此，请在定义文件中通过 `compilerOpts` 将 `-fmodules` 选项传给编译器。如果使用 [CocoaPods 集成](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html)，请在 `pod()` 函数的配置块中按以下方式指定 cinterop 选项。
 
 ```kotlin
 kotlin {
@@ -664,19 +593,15 @@ kotlin {
 }
 ```
 
-This was a [highly awaited feature](https://youtrack.jetbrains.com/issue/KT-39120), and we welcome your feedback about it in [YouTrack](https://kotl.in/issue) to help us make it the default in future releases.
+这是一项[备受期待的功能](https://youtrack.jetbrains.com/issue/KT-39120)。欢迎在 [YouTrack](https://kotl.in/issue) 上反馈意见，帮助我们在未来版本中默认启用此功能。
 
-### Support for the link-only mode in Cocoapods Gradle plugin
+### CocoaPods Gradle 插件支持仅链接模式 {id=support-for-the-link-only-mode-in-cocoapods-gradle-plugin}
 
-With Kotlin 1.8.20, you can use Pod dependencies with dynamic frameworks only for linking,
-without generating cinterop bindings. This may come in handy when cinterop bindings are already generated.
+从 Kotlin 1.8.20 开始，可以仅在链接动态框架时使用 Pod 依赖，而不生成 cinterop 绑定。如果已经生成了 cinterop 绑定，这项功能就能派上用场。
 
-Consider a project with 2 modules, a library and an app. The library depends on a Pod but doesn't produce a framework,
-only a `.klib`. The app depends on the library and produces a dynamic framework.
-In this case, you need to link this framework with the Pods that the library depends on,
-but you don't need cinterop bindings because they are already generated for the library.
+假设项目有两个模块，一个库和一个应用。库依赖某个 Pod，但只生成 `.klib`，不生成框架。应用依赖该库并生成动态框架。这时，需要将该框架与库所依赖的 Pod 链接起来，但由于已为库生成了 cinterop 绑定，因此无需再次生成。
 
-To enable the feature, use the `linkOnly` option or a builder property when adding a dependency on a Pod:
+要启用此功能，请在添加 Pod 依赖时使用 `linkOnly` 选项或相应的构建器属性。
 
 ```kotlin
 cocoapods {
@@ -689,75 +614,59 @@ cocoapods {
 }
 ```
 
-> If you use this option with static frameworks, it will remove the Pod dependency entirely because Pods are not used
-> for static framework linking.
+> 如果对静态框架使用此选项，Pod 依赖将被完全移除，因为静态框架链接时不会使用 Pod。
 >
 {style="note"}
 
-### Import Objective-C extensions as class members in UIKit
+### 将 UIKit 中的 Objective-C 扩展导入为类成员 {id=import-objective-c-extensions-as-class-members-in-uikit}
 
-Since Xcode 14.1, some methods from Objective-C classes have been moved to category members. That led to the generation
-of a different Kotlin API, and these methods were imported as Kotlin extensions instead of methods.
+从 Xcode 14.1 开始，部分 Objective-C 类的方法移入了分类（category），成为分类成员。这改变了生成的 Kotlin API，这些方法被导入为 Kotlin 扩展，而非成员方法。
 
-You may have experienced issues resulting from this when overriding methods using UIKit. For example, it became
-impossible to override `drawRect()` or `layoutSubviews()` methods when subclassing a UIVIew in Kotlin.
+在使用 UIKit 重写方法时，你可能遇到过由此引发的问题。例如，在 Kotlin 中创建 UIView 的子类时，无法再重写 `drawRect()` 或 `layoutSubviews()` 方法。
 
-Since 1.8.20, category members that are declared in the same headers as NSView and UIView classes are imported as
-members of these classes. This means that the methods subclassing from NSView and UIView can be easily overridden, like
-any other method.
+从 1.8.20 开始，与 NSView 或 UIView 类在同一头文件中声明的分类成员会被导入为相应类的成员。因此，在 NSView 和 UIView 的子类中可以像重写其他方法一样轻松地重写这些方法。
 
-If everything goes well, we're planning to enable this behavior by default for all of the Objective-C classes.
+如果一切顺利，我们计划对所有 Objective-C 类默认启用此行为。
 
-### Reimplementation of compiler cache management in the compiler
+### 在编译器中重新实现编译器缓存管理 {id=reimplementation-of-compiler-cache-management-in-the-compiler}
 
-To speed up the evolution of compiler caches, we've moved compiler cache management from the Kotlin Gradle plugin to the
-Kotlin/Native compiler. This unblocks work on several important improvements, including those to do with compilation
-times and compiler cache flexibility.
+为了加快编译器缓存机制的演进，我们将编译器缓存管理从 Kotlin Gradle 插件移至 Kotlin/Native 编译器中。这为多项重要改进铺平了道路，包括缩短编译时间和提高编译器缓存的灵活性。
 
-If you encounter some problem and need to return to the old behavior, use the `kotlin.native.cacheOrchestration=gradle`
-Gradle property.
+如果遇到问题，需要恢复原有行为，请使用 Gradle 属性 `kotlin.native.cacheOrchestration=gradle`。
 
-We would appreciate your feedback on this [in YouTrack](https://kotl.in/issue).
+欢迎[在 YouTrack 上](https://kotl.in/issue)反馈意见。
 
-### Deprecation of useLibraries() in Cocoapods Gradle plugin
+### 弃用 CocoaPods Gradle 插件中的 useLibraries() {id=deprecation-of-uselibraries-in-cocoapods-gradle-plugin}
 
-Kotlin 1.8.20 starts the deprecation cycle of the `useLibraries()` function used in
-the [CocoaPods integration](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html) for static libraries.
+Kotlin 1.8.20 开始逐步弃用 [CocoaPods 集成](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html)中用于静态库的 `useLibraries()` 函数。
 
-We introduced the `useLibraries()` function to allow dependencies on Pods containing static libraries. With time, this
-case has become very rare. Most of the Pods are distributed by sources, and Objective-C frameworks or XCFrameworks are a
-common choice for binary distribution.
+最初引入 `useLibraries()` 函数是为了支持依赖包含静态库的 Pod。如今这种情况已很少见。大多数 Pod 都以源码形式分发，而二进制分发通常采用 Objective-C 框架或 XCFramework。
 
-Since this function is unpopular and it creates issues that complicate the development of the Kotlin CocoaPods Gradle
-plugin, we've decided to deprecate it.
+由于该函数很少有人使用，而且引发的问题增加了 Kotlin CocoaPods Gradle 插件的开发难度，我们决定将其弃用。
 
-For more information on frameworks and XCFrameworks, see [Build final native binaries](https://kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html).
+有关框架和 XCFramework 的详细信息，请参见[构建最终的原生二进制文件](https://kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html)。
 
 ## Kotlin Multiplatform
 
-Kotlin 1.8.20 strives to improve the developer experience with the following updates to Kotlin Multiplatform:
+为了改善开发体验，Kotlin 1.8.20 为 Kotlin Multiplatform 带来了以下更新。
 
-* [New approach for setting up source set hierarchy](#new-approach-to-source-set-hierarchy)
-* [Preview of Gradle composite builds support in Kotlin Multiplatform](#preview-of-gradle-composite-builds-support-in-kotlin-multiplatform)
-* [Improved output for Gradle errors in Xcode](#improved-output-for-gradle-errors-in-xcode)
+* [设置源码集层次结构的新方式](#new-approach-to-source-set-hierarchy)
+* [Kotlin Multiplatform 对 Gradle 复合构建的预览支持](#preview-of-gradle-composite-builds-support-in-kotlin-multiplatform)
+* [改进 Xcode 中的 Gradle 错误输出](#improved-output-for-gradle-errors-in-xcode)
 
-### New approach to source set hierarchy
+### 设置源码集层次结构的新方式 {id=new-approach-to-source-set-hierarchy}
 
-> The new approach to source set hierarchy is [Experimental](components-stability.md#stability-levels-explained).
-> It may be changed in future Kotlin releases without prior notice. Opt-in is required (see the details below).
-> We would appreciate your feedback in [YouTrack](https://kotl.in/issue).
+> 这种设置源码集层次结构的新方式处于[实验阶段](components-stability.md#stability-levels-explained)，在未来的 Kotlin 版本中可能发生变化，恕不另行通知。使用前需要选择加入（详见下文）。欢迎在 [YouTrack](https://kotl.in/issue) 上反馈意见。
 >
 {style="warning"}
 
-Kotlin 1.8.20 offers a new way of setting up source set hierarchy in your multiplatform projects − the default target
-hierarchy. The new approach is intended to replace target shortcuts like `ios`, which have their [design flaws](#why-replace-shortcuts).
+Kotlin 1.8.20 为多平台项目提供了一种设置源码集层次结构的新方式，即默认目标层次结构。我们希望用这种方式取代 `ios` 等存在[设计缺陷](#why-replace-shortcuts)的目标快捷配置。
 
-The idea behind the default target hierarchy is simple: You explicitly declare all the targets to which your project
-compiles, and the Kotlin Gradle plugin automatically creates shared source sets based on the specified targets.
+默认目标层次结构的原理很简单。你只需显式声明项目要编译到的所有目标，Kotlin Gradle 插件就会根据这些目标自动创建共享源码集。
 
-#### Set up your project
+#### 设置项目 {id=set-up-your-project}
 
-Consider this example of a simple multiplatform mobile app:
+以下面这个简单的多平台移动应用为例。
 
 ```kotlin
 @OptIn(ExperimentalKotlinGradlePluginApi::class)
@@ -771,156 +680,110 @@ kotlin {
 }
 ```
 
-You can think of the default target hierarchy as a template for all possible targets and their shared source sets. When
-you declare the final targets `android`, `iosArm64`, and `iosSimulatorArm64` in your code, the Kotlin Gradle plugin
-finds suitable shared source sets from the template and creates them for you. The resulting hierarchy looks like this:
+可以把默认目标层次结构看作涵盖所有可能的目标及其共享源码集的模板。在代码中声明 `android`、`iosArm64` 和 `iosSimulatorArm64` 这几个最终目标后，Kotlin Gradle 插件会从模板中找到合适的共享源码集并为你创建它们。最终得到的层次结构如下图所示。
 
-![An example of using the default target hierarchy](default-hierarchy-example.svg){thumbnail="true" width="350" thumbnail-same-file="true"}
+![使用默认目标层次结构的示例](default-hierarchy-example.svg){thumbnail="true" width="350" thumbnail-same-file="true"}
 
-Green source sets are actually created and present in the project, while gray ones from the default template are
-ignored. As you can see, the Kotlin Gradle plugin hasn't created the `watchos` source set, for example, because there
-are no watchOS targets in the project.
+绿色表示项目中实际创建的源码集，灰色表示默认模板中被忽略的源码集。例如，由于项目中没有 watchOS 目标，Kotlin Gradle 插件就没有创建 `watchos` 源码集。
 
-If you add a watchOS target, such as `watchosArm64`, the `watchos` source set is created, and the code from
-the `apple`, `native`, and `common` source sets is compiled to `watchosArm64`, as well.
+如果添加 `watchosArm64` 等 watchOS 目标，插件就会创建 `watchos` 源码集，并将 `apple`、`native` 和 `common` 源码集中的代码也编译到 `watchosArm64`。
 
-You can find the complete scheme for the default target hierarchy in the [documentation](https://kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html#default-hierarchy-template).
+默认目标层次结构的完整示意图见[文档](https://kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html#default-hierarchy-template)。
 
-> In this example, the `apple` and `native` source sets compile only to the `iosArm64` and `iosSimulatorArm64` targets.
-> Therefore, despite their names, they have access to the full iOS API.
-> This might be counter-intuitive for source sets like `native`, as you may expect that only APIs available on all
-> native targets are accessible in this source set. This behavior may change in the future.
+> 在这个示例中，`apple` 和 `native` 源码集只会编译到 `iosArm64` 和 `iosSimulatorArm64` 目标。因此，尽管名称看起来适用范围更广，这两个源码集都能访问完整的 iOS API。对于 `native` 之类的源码集，这可能有违直觉，因为你可能认为它只能访问所有原生目标都支持的 API。这种行为未来可能发生变化。
 >
 {style="note"}
 
-#### Why replace shortcuts {collapsible="true" collapsible="true"}
+#### 为什么要替换快捷配置 {collapsible="true" id=why-replace-shortcuts}
 
-Creating source sets hierarchies can be verbose, error-prone, and unfriendly for beginners. Our previous solution was to
-introduce shortcuts like `ios` that create a part of the hierarchy for you. However, working with shortcuts proved they
-have a big design flaw: they're difficult to change.
+创建源码集层次结构可能需要大量配置，容易出错，对初学者也不够友好。我们之前的解决方案是引入 `ios` 等快捷配置，自动创建一部分层次结构。但实践表明，快捷配置有一个很大的设计缺陷，就是难以更改。
 
-Take the `ios` shortcut, for example. It creates only the `iosArm64` and `iosX64` targets, which can be confusing and
-may lead to issues when working on an M1-based host that requires the `iosSimulatorArm64` target as well. However,
-adding the `iosSimulatorArm64` target can be a very disruptive change for user projects:
+以 `ios` 快捷配置为例，它只创建 `iosArm64` 和 `iosX64` 两个目标。这可能令人困惑，在搭载 M1 芯片的主机上开发时还可能引发问题，因为这些主机还需要 `iosSimulatorArm64` 目标。然而，直接在快捷配置中添加 `iosSimulatorArm64` 目标可能会给用户项目带来很大影响。
 
-* All dependencies used in the `iosMain` source set have to support the `iosSimulatorArm64` target; otherwise, the
-  dependency resolution fails.
-* Some native APIs used in `iosMain` may disappear when adding a new target (though this is unlikely in the case
-  of `iosSimulatorArm64`).
-* In some cases, such as when writing a small pet project on your Intel-based MacBook, you might not even need this
-  change.
+* `iosMain` 源码集中使用的所有依赖项都必须支持 `iosSimulatorArm64` 目标，否则依赖解析就会失败。
+* 添加新目标后，`iosMain` 中使用的某些原生 API 可能不再可用（不过，添加 `iosSimulatorArm64` 时不太可能出现这种情况）。
+* 某些情况下，例如在搭载 Intel 处理器的 MacBook 上开发个人小项目时，你可能根本不需要这项改动。
 
-It became clear that shortcuts didn't solve the problem of configuring hierarchies, which is why we stopped adding new
-shortcuts at some point.
+事实证明，快捷配置没能解决层次结构配置的问题，因此我们后来停止添加新的快捷配置。
 
-The default target hierarchy may look similar to shortcuts at first glance, but they have a crucial distinction: **users
-have to explicitly specify the set of targets**. This set defines how your project is compiled and published and how it
-participates in dependency resolution. Since this set is fixed, changes to the default configuration from the Kotlin
-Gradle plugin should cause significantly less distress in the ecosystem, and it will be much easier to provide
-tooling-assisted migration.
+默认目标层次结构乍看与快捷配置相似，但两者有一个关键区别，即**用户必须显式指定目标集合**。这个集合决定项目的编译与发布方式，以及项目如何参与依赖解析。由于目标集合是固定的，Kotlin Gradle 插件默认配置的变化对整个生态系统的影响应该会显著减小，借助工具辅助迁移也会容易得多。
 
-#### How to enable the default hierarchy
+#### 如何启用默认层次结构 {id=how-to-enable-the-default-hierarchy}
 
-This new feature is [Experimental](components-stability.md#stability-levels-explained). For Kotlin Gradle build scripts,
-you need to opt in with `@OptIn(ExperimentalKotlinGradlePluginApi::class)`.
+这项新功能处于[实验阶段](components-stability.md#stability-levels-explained)。在 Kotlin Gradle 构建脚本中，需要通过 `@OptIn(ExperimentalKotlinGradlePluginApi::class)` 选择加入。
 
-For more information, see [Hierarchical project structure](https://kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html#default-hierarchy-template).
+详情请参见[分层项目结构](https://kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html#default-hierarchy-template)。
 
-#### Leave feedback
+#### 提供反馈 {id=leave-feedback}
 
-This is a significant change to multiplatform projects. We would appreciate your [feedback](https://kotl.in/issue) to
-help make it even better.
+对多平台项目而言，这是一项重大变更。欢迎[反馈意见](https://kotl.in/issue)，帮助我们进一步完善它。
 
-### Preview of Gradle composite builds support in Kotlin Multiplatform
+### Kotlin Multiplatform 对 Gradle 复合构建的预览支持 {id=preview-of-gradle-composite-builds-support-in-kotlin-multiplatform}
 
-> This feature has been supported in Gradle builds since Kotlin Gradle Plugin 1.8.20. For IDE support, use IntelliJ IDEA
-> 2023.1 Beta 2 (231.8109.2) or later and the Kotlin Gradle plugin 1.8.20 with any Kotlin IDE plugin.
+> 从 Kotlin Gradle 插件 1.8.20 开始，Gradle 构建已支持此功能。要在 IDE 中使用此功能，请使用 IntelliJ IDEA 2023.1 Beta 2 (231.8109.2) 或更高版本，搭配 Kotlin Gradle 插件 1.8.20 和任意版本的 Kotlin IDE 插件。
 >
 {style="note"}
 
-Starting with 1.8.20, Kotlin Multiplatform supports [Gradle composite builds](https://docs.gradle.org/current/userguide/composite_builds.html).
-Composite builds allow you to include builds of separate projects or parts of the same project into a single build.
+从 1.8.20 开始，Kotlin Multiplatform 支持 [Gradle 复合构建](https://docs.gradle.org/current/userguide/composite_builds.html)。复合构建可以将不同项目的构建或同一项目中不同部分的构建合并到一次构建中。
 
-Due to some technical challenges, using Gradle composite builds with Kotlin Multiplatform was only partially supported.
-Kotlin 1.8.20 contains a preview of the improved support that should work with a larger variety of projects.
-To try it out, add the following option to your `gradle.properties`:
+由于一些技术难题，Kotlin Multiplatform 此前仅部分支持 Gradle 复合构建。Kotlin 1.8.20 提供了改进版支持的预览，预计可以适用于更多类型的项目。要试用此功能，请将以下选项添加到 `gradle.properties` 中。
 
 ```none
 kotlin.mpp.import.enableKgpDependencyResolution=true
 ```
 
-This option enables a preview of the new import mode. Besides the support for composite builds, it provides a smoother
-import experience in multiplatform projects, as we've included major bug fixes and improvements to make the import more
-stable.
+此选项会启用新导入模式的预览版。除了支持复合构建外，我们还修复了一些重要问题，并做了多项改进，让多平台项目的导入过程更加稳定顺畅。
 
-#### Known issues
+#### 已知问题 {id=known-issues}
 
-It's still a preview version that needs further stabilization, and you might encounter some issues with import along the
-way. Here are some known issues we're planning to fix before the final release of Kotlin 1.8.20:
+目前仍是预览版，稳定性有待进一步提升，导入时可能会遇到一些问题。以下是我们计划在 Kotlin 1.8.20 正式发布之前修复的已知问题。
 
-* There's no Kotlin 1.8.20 plugin available for IntelliJ IDEA 2023.1 EAP yet. Despite that, you can still set the Kotlin
-  Gradle plugin version to 1.8.20 and try out composite builds in this IDE.
-* If your projects include builds with a specified `rootProject.name`, composite builds may fail to resolve the Kotlin metadata.
-  For the workaround and details, see this [Youtrack issue](https://youtrack.jetbrains.com/issue/KT-56536).
+* 目前尚未提供适用于 IntelliJ IDEA 2023.1 EAP 的 Kotlin 1.8.20 插件。不过，仍可将 Kotlin Gradle 插件版本设为 1.8.20，在此 IDE 中试用复合构建。
+* 如果项目包含指定了 `rootProject.name` 的构建，复合构建可能无法解析 Kotlin 元数据。临时解决方案及详情请参见[此 YouTrack 问题](https://youtrack.jetbrains.com/issue/KT-56536)。
 
-We encourage you to try it out and submit all reports on [YouTrack](https://kotl.in/issue) to help us make it the
-default in Kotlin 1.9.0.
+欢迎试用此功能并在 [YouTrack](https://kotl.in/issue) 上提交问题报告，帮助我们在 Kotlin 1.9.0 中默认启用该功能。
 
-### Improved output for Gradle errors in Xcode
+### 改进 Xcode 中的 Gradle 错误输出 {id=improved-output-for-gradle-errors-in-xcode}
 
-If you had issues building your multiplatform projects in Xcode, you might have encountered a "Command
-PhaseScriptExecution failed with a nonzero exit code" error.
-This message signals that the Gradle invocation has failed, but it's not very helpful when trying to detect the problem.
+在 Xcode 中构建多平台项目遇到问题时，你可能见过“Command PhaseScriptExecution failed with a nonzero exit code”这条错误消息。它表明调用 Gradle 失败，但对定位问题帮助不大。
 
-Starting with Kotlin 1.8.20, Xcode can parse the output from the Kotlin/Native compiler. Furthermore, in case the
-Gradle build fails, you'll see an additional error message from the root cause exception in Xcode. In most cases,
-it'll help to identify the root problem.
+从 Kotlin 1.8.20 开始，Xcode 可以解析 Kotlin/Native 编译器的输出。此外，Gradle 构建失败时，Xcode 中还会显示引发此次失败的根异常的错误消息。在大多数情况下，这有助于查明问题的根源。
 
-![Improved output for Gradle errors in Xcode](xcode-gradle-output.png){width=700}
+![改进 Xcode 中的 Gradle 错误输出](xcode-gradle-output.png){width=700}
 
-The new behavior is enabled by default for the standard Gradle tasks for Xcode integration,
-like `embedAndSignAppleFrameworkForXcode` that can connect the iOS framework from your multiplatform project to the iOS
-application in Xcode. It can also be enabled (or disabled) with the `kotlin.native.useXcodeMessageStyle` Gradle property.
+用于集成 Xcode 的标准 Gradle 任务默认启用此行为。例如，`embedAndSignAppleFrameworkForXcode` 任务可以将多平台项目中的 iOS 框架连接到 Xcode 中的 iOS 应用。也可以通过 Gradle 属性 `kotlin.native.useXcodeMessageStyle` 启用或禁用此行为。
 
 ## Kotlin/JavaScript
 
-Kotlin 1.8.20 changes the ways TypeScript definitions can be generated. It also includes a change designed to improve
-your debugging experience:
+Kotlin 1.8.20 改变了生成 TypeScript 定义的方式，还改进了调试体验。
 
-* [Removal of Dukat integration from the Gradle plugin](#removal-of-dukat-integration-from-gradle-plugin)
-* [Kotlin variable and function names in source maps](#kotlin-variable-and-function-names-in-source-maps)
-* [Opt in for generation of TypeScript definition files](#opt-in-for-generation-of-typescript-definition-files)
+* [从 Gradle 插件中移除 Dukat 集成](#removal-of-dukat-integration-from-gradle-plugin)
+* [在源码映射中保留 Kotlin 变量名和函数名](#kotlin-variable-and-function-names-in-source-maps)
+* [选择启用 TypeScript 定义文件生成](#opt-in-for-generation-of-typescript-definition-files)
 
-### Removal of Dukat integration from Gradle plugin
+### 从 Gradle 插件中移除 Dukat 集成 {id=removal-of-dukat-integration-from-gradle-plugin}
 
-In Kotlin 1.8.20, we've removed our [Experimental](components-stability.md#stability-levels-explained) Dukat
-integration from the Kotlin/JavaScript Gradle plugin. The Dukat integration supported the automatic conversion of
-TypeScript declaration files (`.d.ts`) into Kotlin external declarations.
+在 Kotlin 1.8.20 中，我们从 Kotlin/JavaScript Gradle 插件中移除了[实验性](components-stability.md#stability-levels-explained)的 Dukat 集成。此集成能够自动将 TypeScript 声明文件（`.d.ts`）转换为 Kotlin 外部声明。
 
-You can still convert TypeScript declaration files (`.d.ts`) into Kotlin external declarations by using
-our [Dukat tool](https://github.com/Kotlin/dukat) instead.
+仍可使用 [Dukat 工具](https://github.com/Kotlin/dukat)将 TypeScript 声明文件（`.d.ts`）转换为 Kotlin 外部声明。
 
-> The Dukat tool is [Experimental](components-stability.md#stability-levels-explained).
-> It may be dropped or changed at any time.
+> Dukat 工具处于[实验阶段](components-stability.md#stability-levels-explained)，随时可能移除或更改。
 >
 {style="warning"}
 
-### Kotlin variable and function names in source maps
+### 在源码映射中保留 Kotlin 变量名和函数名 {id=kotlin-variable-and-function-names-in-source-maps}
 
-To help with debugging, we've introduced the ability to add the names that you declared in Kotlin code for variables and
-functions into your source maps. Prior to 1.8.20, these weren't available in source maps, so in the debugger, you always
-saw the variable and function names of the generated JavaScript.
+为了方便调试，现在可以将 Kotlin 代码中声明的变量名和函数名添加到源码映射中。在 1.8.20 之前，源码映射中没有这些名称，因此调试器中看到的总是生成的 JavaScript 代码中的变量名和函数名。
 
-You can configure what is added by using `sourceMapNamesPolicy` in your Gradle file `build.gradle.kts`, or
-the `-source-map-names-policy` compiler option. The table below lists the possible settings:
+可以通过 Gradle 文件 `build.gradle.kts` 中的 `sourceMapNamesPolicy` 或编译器选项 `-source-map-names-policy` 配置要添加的内容。下表列出了可用的设置。
 
-| Setting                 | Description                                                   | Example output                    |
+| 设置 | 说明 | 输出示例 |
 |-------------------------|---------------------------------------------------------------|-----------------------------------|
-| `simple-names`          | Variable names and simple function names are added. (Default) | `main`                            |
-| `fully-qualified-names` | Variable names and fully qualified function names are added.  | `com.example.kjs.playground.main` |
-| `no`                    | No variable or function names are added.                      | N/A                               |
+| `simple-names` | 添加变量名和函数的简单名称（默认）。 | `main` |
+| `fully-qualified-names` | 添加变量名和函数的完全限定名。 | `com.example.kjs.playground.main` |
+| `no` | 不添加变量名或函数名。 | 不适用 |
 
-See below for an example configuration in a `build.gradle.kts` file:
+以下是 `build.gradle.kts` 文件中的配置示例。
 
 ```kotlin
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile>().configureEach {
@@ -929,23 +792,17 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile>().configureEa
 ```
 {validate="false"}
 
-Debugging tools like those provided in Chromium-based browsers can pick up the original Kotlin names from your source
-map to improve the readability of your stack trace. Happy debugging!
+调试工具（例如基于 Chromium 的浏览器提供的调试工具）可以从源码映射中提取原始 Kotlin 名称，使堆栈跟踪更易读。祝你调试顺利！
 
-> The addition of variable and function names in source maps is [Experimental](components-stability.md#stability-levels-explained).
-> It may be dropped or changed at any time.
+> 在源码映射中添加变量名和函数名的功能处于[实验阶段](components-stability.md#stability-levels-explained)，随时可能移除或更改。
 >
 {style="warning"}
 
-### Opt in for generation of TypeScript definition files
+### 选择启用 TypeScript 定义文件生成 {id=opt-in-for-generation-of-typescript-definition-files}
 
-Previously, if you had a project that produced executable files (`binaries.executable()`), the Kotlin/JS IR compiler
-collected any top-level declarations marked with `@JsExport` and automatically generated TypeScript definitions in
-a `.d.ts` file.
+此前，如果项目会生成可执行文件（`binaries.executable()`），Kotlin/JS IR 编译器就会收集所有标有 `@JsExport` 的顶层声明，并自动在 `.d.ts` 文件中生成 TypeScript 定义。
 
-As this isn't useful for every project, we've changed the behavior in Kotlin 1.8.20. If you want to generate TypeScript
-definitions, you have to explicitly configure this in your Gradle build file. Add `generateTypeScriptDefinitions()` to
-your `build.gradle.kts.file` in the [`js` section](js-project-setup.md#execution-environments). For example:
+由于有些项目不需要此功能，我们在 Kotlin 1.8.20 中更改了这一行为。如果要生成 TypeScript 定义，必须在 Gradle 构建文件中显式配置。请在 `build.gradle.kts` 文件的 [`js` 部分](js-project-setup.md#execution-environments)添加 `generateTypeScriptDefinitions()`。例如，配置如下。
 
 ```kotlin
 kotlin {
@@ -959,100 +816,79 @@ kotlin {
 ```
 {validate="false"}
 
-> The generation of TypeScript definitions (`d.ts`)
-> is [Experimental](components-stability.md#stability-levels-explained). It may be dropped or changed at any time.
+> 生成 TypeScript 定义（`d.ts`）的功能处于[实验阶段](components-stability.md#stability-levels-explained)，随时可能移除或更改。
 >
 {style="warning"}
 
 ## Gradle
 
-Kotlin 1.8.20 is fully compatible with Gradle 6.8 through 7.6 except for some [special cases in the Multiplatform plugin](https://youtrack.jetbrains.com/issue/KT-55751).
-You can also use Gradle versions up to the latest Gradle release, but if you do,
-keep in mind that you might encounter deprecation warnings or some new Gradle features might not work.
+除了[多平台插件中的一些特殊情况](https://youtrack.jetbrains.com/issue/KT-55751)外，Kotlin 1.8.20 完全兼容 Gradle 6.8 至 7.6。你也可以使用更新的 Gradle 版本，直至最新版，但可能会遇到弃用警告，某些 Gradle 新功能也可能无法使用。
 
-This version brings the following changes:
+此版本带来了以下变更。
 
-* [New alignment of Gradle plugins' versions](#new-gradle-plugins-versions-alignment)
-* [New JVM incremental compilation by default in Gradle](#new-jvm-incremental-compilation-by-default-in-gradle)
-* [Precise backup of compilation tasks' outputs](#precise-backup-of-compilation-tasks-outputs)
-* [Lazy Kotlin/JVM task creation for all Gradle versions](#lazy-kotlin-jvm-tasks-creation-for-all-gradle-versions)
-* [Non-default location of compile tasks' destinationDirectory](#non-default-location-of-compile-tasks-destinationdirectory)
-* [Ability to opt-out from reporting compiler arguments to an HTTP statistics service](#ability-to-opt-out-from-reporting-compiler-arguments-to-an-http-statistics-service)
+* [Gradle 插件版本对齐的新机制](#new-gradle-plugins-versions-alignment)
+* [Gradle 默认启用新的 JVM 增量编译机制](#new-jvm-incremental-compilation-by-default-in-gradle)
+* [精确备份编译任务的输出](#precise-backup-of-compilation-tasks-outputs)
+* [所有 Gradle 版本都支持惰性创建 Kotlin/JVM 任务](#lazy-kotlin-jvm-tasks-creation-for-all-gradle-versions)
+* [为编译任务的 destinationDirectory 指定非默认位置](#non-default-location-of-compile-tasks-destinationdirectory)
+* [可选择不向 HTTP 统计服务报告编译器参数](#ability-to-opt-out-from-reporting-compiler-arguments-to-an-http-statistics-service)
 
-### New Gradle plugins versions alignment
+### Gradle 插件版本对齐的新机制 {id=new-gradle-plugins-versions-alignment}
 
-Gradle provides a way to ensure dependencies that must work together are always [aligned in their versions](https://docs.gradle.org/current/userguide/dependency_version_alignment.html#aligning_versions_natively_with_gradle).
-Kotlin 1.8.20 adopted this approach, too. It works by default so that you don't need to change or update your
-configuration to enable it. In addition, you no longer need to resort to [this workaround for resolving Kotlin Gradle plugins' transitive dependencies](whatsnew18.md#resolution-of-kotlin-gradle-plugins-transitive-dependencies).
+Gradle 提供了一种确保必须协同工作的依赖项始终[保持版本对齐](https://docs.gradle.org/current/userguide/dependency_version_alignment.html#aligning_versions_natively_with_gradle)的方法。Kotlin 1.8.20 也采用了这种方法，并默认启用，无需更改或更新配置。此外，也无需再使用[这一解析 Kotlin Gradle 插件传递依赖的临时解决方案](whatsnew18.md#resolution-of-kotlin-gradle-plugins-transitive-dependencies)。
 
-We would appreciate your feedback on this feature in [YouTrack](https://youtrack.jetbrains.com/issue/KT-54691).
+欢迎在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-54691) 上反馈对该功能的意见。
 
-### New JVM incremental compilation by default in Gradle
+### Gradle 默认启用新的 JVM 增量编译机制 {id=new-jvm-incremental-compilation-by-default-in-gradle}
 
-The new approach to incremental compilation, which [has been available since Kotlin 1.7.0](whatsnew17.md#a-new-approach-to-incremental-compilation),
-now works by default. You no longer need to specify `kotlin.incremental.useClasspathSnapshot=true` in your `gradle.properties` to
-enable it.
+[从 Kotlin 1.7.0 开始提供](whatsnew17.md#a-new-approach-to-incremental-compilation)的新增量编译机制现在默认启用，无需再在 `gradle.properties` 中指定 `kotlin.incremental.useClasspathSnapshot=true`。
 
-We would appreciate your feedback on this. You can [file an issue](https://kotl.in/issue) in YouTrack.
+欢迎在 YouTrack 中[提交问题](https://kotl.in/issue)，向我们反馈意见。
 
-### Precise backup of compilation tasks' outputs
+### 精确备份编译任务的输出 {id=precise-backup-of-compilation-tasks-outputs}
 
-> Precise backup of compilation tasks' outputs is [Experimental](components-stability.md#stability-levels-explained).
-> To use it, add `kotlin.compiler.preciseCompilationResultsBackup=true` to `gradle.properties`.
-> We would appreciate your feedback on it in [YouTrack](https://kotl.in/issue/experimental-ic-optimizations).
+> 精确备份编译任务输出的功能处于[实验阶段](components-stability.md#stability-levels-explained)。要使用此功能，请将 `kotlin.compiler.preciseCompilationResultsBackup=true` 添加到 `gradle.properties` 中。欢迎在 [YouTrack](https://kotl.in/issue/experimental-ic-optimizations) 上反馈意见。
 >
 {style="warning"}
 
-Starting with Kotlin 1.8.20, you can enable precise backup, whereby only those classes that Kotlin recompiles in
-the [incremental compilation](gradle-compilation-and-caches.md#incremental-compilation) will be backed up.
-Both full and precise backups help to run builds incrementally again after compilation errors. Precise backup also saves
-build time compared to full backup. Full backup may take **noticeable** build time in large projects or if many tasks are
-making backups, especially if a project is located on a slow HDD.
+从 Kotlin 1.8.20 开始，可以启用精确备份，只备份 Kotlin 在[增量编译](gradle-compilation-and-caches.md#incremental-compilation)中重新编译的类。全量备份和精确备份都能帮助你在出现编译错误后重新进行增量构建。与全量备份相比，精确备份还能节省构建时间。对于大型项目或有大量任务执行备份的项目，全量备份可能占用**相当可观**的构建时间，尤其是当项目位于速度较慢的机械硬盘上时。
 
-This optimization is Experimental. You can enable it by adding the `kotlin.compiler.preciseCompilationResultsBackup`
-Gradle property to the `gradle.properties` file:
+这项优化处于实验阶段。要启用它，请在 `gradle.properties` 文件中添加 Gradle 属性 `kotlin.compiler.preciseCompilationResultsBackup`。
 
 ```none
 kotlin.compiler.preciseCompilationResultsBackup=true
 ```
 
-#### Example of precise backup usage in JetBrains {collapsible="true" collapsible="true"}
+#### JetBrains 使用精确备份的示例 {collapsible="true" id=example-of-precise-backup-usage-in-jetbrains}
 
-In the following charts, you can see examples of using precise backup compared to full backup:
+下列图表展示了精确备份与全量备份的对比。
 
-![Comparison of full and precise backups](comparison-of-full-and-precise-backups.png){width=700}
+![全量备份与精确备份对比](comparison-of-full-and-precise-backups.png){width=700}
 
-The first and second charts show how precise backup in the Kotlin project affects building the Kotlin Gradle plugin:
+前两张图展示了在 Kotlin 项目中进行以下两种改动后，精确备份对构建 Kotlin Gradle 插件的影响。
 
-1. After making a small [ABI](https://en.wikipedia.org/wiki/Application_binary_interface) change – adding a new public
-   method – to a module that lots of modules depend on.
-2. After making a small non-ABI change – adding a private function – to a module that no other modules depend on.
+1. 在许多模块都依赖的模块中添加一个新的公开方法，对 [ABI](https://en.wikipedia.org/wiki/Application_binary_interface) 做小幅改动。
+2. 在没有其他模块依赖的模块中添加一个私有函数，做一处不影响 ABI 的小改动。
 
-The third chart shows how precise backup in the [Space](https://www.jetbrains.com/space/) project affects building a web
-frontend after a small non-ABI change – adding a private function – to a Kotlin/JS module that lots of modules depend
-on.
+第三张图展示了在 [Space](https://www.jetbrains.com/space/) 项目中，对许多模块都依赖的 Kotlin/JS 模块做一处不影响 ABI 的小改动（添加一个私有函数）后，精确备份对构建 Web 前端的影响。
 
-These measurements were performed on a computer with the Apple M1 Max CPU; different computers will yield slightly
-different results. The factors affecting performance include but are not limited to:
+这些测量是在配备 Apple M1 Max 处理器的计算机上完成的。不同计算机的结果会略有差异。影响性能的因素包括但不限于以下几点。
 
-* How warm the [Kotlin daemon](gradle-compilation-and-caches.md#the-kotlin-daemon-and-how-to-use-it-with-gradle) and
-  the [Gradle daemon](https://docs.gradle.org/current/userguide/gradle_daemon.html) are.
-* How fast or slow the disk is.
-* The CPU model and how busy it is.
-* Which modules are affected by the changes and how big these modules are.
-* Whether the changes are ABI or non-ABI.
+* [Kotlin 守护进程](gradle-compilation-and-caches.md#the-kotlin-daemon-and-how-to-use-it-with-gradle)和 [Gradle 守护进程](https://docs.gradle.org/current/userguide/gradle_daemon.html)的预热程度。
+* 磁盘的读写速度。
+* CPU 的型号和繁忙程度。
+* 受改动影响的模块及其规模。
+* 改动是否影响 ABI。
 
-#### Evaluating optimizations with build reports {collapsible="true" collapsible="true"}
+#### 通过构建报告评估优化效果 {collapsible="true" id=evaluating-optimizations-with-build-reports}
 
-To estimate the impact of the optimization on your computer for your project and your scenarios,
-you can use [Kotlin build reports](gradle-compilation-and-caches.md#build-reports).
-Enable reports in the text file format by adding the following property to your `gradle.properties` file:
+要评估这项优化在你的计算机、项目和使用场景中的效果，可以使用 [Kotlin 构建报告](gradle-compilation-and-caches.md#build-reports)。请将以下属性添加到 `gradle.properties` 文件中，启用文本文件格式的报告。
 
 ```none
 kotlin.build.report.output=file
 ```
 
-Here is an example of a relevant part of the report before enabling precise backup:
+以下是启用精确备份之前的报告片段示例。
 
 ```none
 Task ':kotlin-gradle-plugin:compileCommonKotlin' finished in 0.59 s
@@ -1064,7 +900,7 @@ Time metrics:
 <...>
 ```
 
-And here is an example of a relevant part of the report after enabling precise backup:
+以下是启用精确备份之后的报告片段示例。
 
 ```none
 Task ':kotlin-gradle-plugin:compileCommonKotlin' finished in 0.46 s
@@ -1080,22 +916,19 @@ Time metrics:
 <...>
 ```
 
-### Lazy Kotlin/JVM tasks creation for all Gradle versions
+### 所有 Gradle 版本都支持惰性创建 Kotlin/JVM 任务
 {id=lazy-kotlin-jvm-tasks-creation-for-all-gradle-versions}
 
-For projects with the `org.jetbrains.kotlin.gradle.jvm` plugin on Gradle 7.3+, the Kotlin Gradle plugin no longer
-creates and configures the task `compileKotlin` eagerly. On lower Gradle versions, it simply registers all the tasks and
-doesn't configure them on a dry run. The same behavior is now in place when using Gradle 7.3+.
+对于在 Gradle 7.3 及更高版本上使用 `org.jetbrains.kotlin.gradle.jvm` 插件的项目，Kotlin Gradle 插件不再立即创建和配置 `compileKotlin` 任务。在较低版本的 Gradle 上，插件在试运行时只注册所有任务，不会配置它们。现在 Gradle 7.3 及更高版本也采用相同的行为。
 
-### Non-default location of compile tasks' destinationDirectory
+### 为编译任务的 destinationDirectory 指定非默认位置 {id=non-default-location-of-compile-tasks-destinationdirectory}
 
-Update your build script with some additional code if you do one of the following:
+如果进行了以下任一操作，需要在构建脚本中补充一些代码。
 
-* Override the Kotlin/JVM `KotlinJvmCompile`/`KotlinCompile` task's `destinationDirectory` location.
-* Use a deprecated Kotlin/JS/Non-IR [variant](gradle-plugin-variants.md) and override the `Kotlin2JsCompile`
-  task's `destinationDirectory`.
+* 更改了 Kotlin/JVM 的 `KotlinJvmCompile`/`KotlinCompile` 任务的 `destinationDirectory` 位置。
+* 使用已弃用的 Kotlin/JS/Non-IR [变体](gradle-plugin-variants.md)，并更改了 `Kotlin2JsCompile` 任务的 `destinationDirectory`。
 
-You need to explicitly add `sourceSets.main.kotlin.classesDirectories` to `sourceSets.main.outputs` in your JAR file:
+打包 JAR 文件时，需要显式将 `sourceSets.main.kotlin.classesDirectories` 添加到 `sourceSets.main.outputs` 中。
 
 ```groovy
 tasks.jar(type: Jar) {
@@ -1104,42 +937,33 @@ tasks.jar(type: Jar) {
 }
 ```
 
-### Ability to opt-out from reporting compiler arguments to an HTTP statistics service
+### 可选择不向 HTTP 统计服务报告编译器参数 {id=ability-to-opt-out-from-reporting-compiler-arguments-to-an-http-statistics-service}
 
-You can now control whether the Kotlin Gradle plugin should include compiler arguments in HTTP [build reports](gradle-compilation-and-caches.md#build-reports).
-Sometimes, you might not need the plugin to report these arguments.  If a project contains many modules,
-its compiler arguments in the report can be very heavy and not that helpful. There is now a way to disable it and thus save memory.
-In your `gradle.properties` or `local.properties`, use the `kotlin.build.report.include_compiler_arguments=(true|false)` property.
+现在可以控制 Kotlin Gradle 插件是否在通过 HTTP 发送的[构建报告](gradle-compilation-and-caches.md#build-reports)中包含编译器参数。有时无需报告这些参数。例如，项目包含大量模块时，编译器参数可能占据报告的大量篇幅，却提供不了多少有用信息。现在可以关闭此功能以节省内存。请在 `gradle.properties` 或 `local.properties` 中使用 `kotlin.build.report.include_compiler_arguments=(true|false)` 属性进行设置。
 
-We would appreciate your feedback on this feature on [YouTrack](https://youtrack.jetbrains.com/issue/KT-55323/).
+欢迎在 [YouTrack](https://youtrack.jetbrains.com/issue/KT-55323/) 上反馈对该功能的意见。
 
-## Standard library
+## 标准库 {id=standard-library}
 
-Kotlin 1.8.20 adds a variety of new features, including some that are particularly useful for Kotlin/Native development:
+Kotlin 1.8.20 新增了多项功能，其中一些对 Kotlin/Native 开发尤其有用。
 
-* [Support for the AutoCloseable interface](#support-for-the-autocloseable-interface)
-* [Support for Base64 encoding and decoding](#support-for-base64-encoding)
-* [Support for @Volatile in Kotlin/Native](#support-for-volatile-in-kotlin-native)
-* [Bug fix for stack overflow when using regex in Kotlin/Native](#bug-fix-for-stack-overflow-when-using-regex-in-kotlin-native)
+* [支持 AutoCloseable 接口](#support-for-the-autocloseable-interface)
+* [支持 Base64 编码和解码](#support-for-base64-encoding)
+* [Kotlin/Native 支持 @Volatile](#support-for-volatile-in-kotlin-native)
+* [修复 Kotlin/Native 中使用正则表达式时的栈溢出问题](#bug-fix-for-stack-overflow-when-using-regex-in-kotlin-native)
 
-### Support for the AutoCloseable interface
+### 支持 AutoCloseable 接口 {id=support-for-the-autocloseable-interface}
 
-> The new `AutoCloseable` interface is [Experimental](components-stability.md#stability-levels-explained), and to use it
-> you need to opt in with `@OptIn(ExperimentalStdlibApi::class)` or the compiler argument `-opt-in=kotlin.ExperimentalStdlibApi`.
+> 新的 `AutoCloseable` 接口处于[实验阶段](components-stability.md#stability-levels-explained)，使用前需要通过 `@OptIn(ExperimentalStdlibApi::class)` 或编译器参数 `-opt-in=kotlin.ExperimentalStdlibApi` 选择加入。
 >
 
 {style="warning"}
 
-The `AutoCloseable` interface has been added to the common standard library so that you can use one common interface for
-all libraries to close resources. In Kotlin/JVM, the `AutoCloseable` interface is an alias
-for [`java.lang.AutoClosable`](https://docs.oracle.com/javase/8/docs/api/java/lang/AutoCloseable.html).
+通用标准库新增了 `AutoCloseable` 接口，使你可以通过统一的接口关闭各个库中的资源。在 Kotlin/JVM 中，`AutoCloseable` 接口是 [`java.lang.AutoCloseable`](https://docs.oracle.com/javase/8/docs/api/java/lang/AutoCloseable.html) 的别名。
 
-In addition, the extension function `use()` is now included, which executes a given block function on the selected
-resource and then closes it down correctly, whether an exception is thrown or not.
+此外，还新增了扩展函数 `use()`，它对选定的资源执行给定的代码块，无论是否抛出异常，之后都会正确关闭资源。
 
-There is no public class in the common standard library that implements the `AutoCloseable` interface. In the example
-below, we define the `XMLWriter` interface and assume that there is a resource that implements it. For example, this
-resource could be a class that opens a file, writes XML content, and then closes it.
+通用标准库中没有实现 `AutoCloseable` 接口的公开类。在以下示例中，我们定义了 `XMLWriter` 接口，并假设有一个资源实现了该接口。例如，这个资源可以是一个负责打开文件、写入 XML 内容并关闭文件的类。
 
 ```kotlin
 interface XMLWriter : AutoCloseable {
@@ -1175,26 +999,19 @@ fun writeBooksTo(writer: XMLWriter) {
 ```
 {validate="false"}
 
-### Support for Base64 encoding
+### 支持 Base64 编码 {id=support-for-base64-encoding}
 
-> The new encoding and decoding functionality is [Experimental](components-stability.md#stability-levels-explained),
-> and to use it, you need to opt in with `@OptIn(ExperimentalEncodingApi::class)` or the
-> compiler argument `-opt-in=kotlin.io.encoding.ExperimentalEncodingApi`.
+> 新的编码和解码功能处于[实验阶段](components-stability.md#stability-levels-explained)，使用前需要通过 `@OptIn(ExperimentalEncodingApi::class)` 或编译器参数 `-opt-in=kotlin.io.encoding.ExperimentalEncodingApi` 选择加入。
 >
 {style="warning"}
 
-We've added support for Base64 encoding and decoding. We provide 3 class instances, each using different encoding
-schemes and displaying different behaviors. Use the `Base64.Default` instance for the standard [Base64 encoding scheme](https://www.rfc-editor.org/rfc/rfc4648#section-4).
+我们新增了对 Base64 编码和解码的支持，并提供三个实例，各自采用不同的编码方案，行为也有所不同。对于标准的 [Base64 编码方案](https://www.rfc-editor.org/rfc/rfc4648#section-4)，请使用 `Base64.Default` 实例。
 
-Use the `Base64.UrlSafe` instance for the ["URL and Filename safe"](https://www.rfc-editor.org/rfc/rfc4648#section-5)
-encoding scheme.
+对于[适用于 URL 和文件名](https://www.rfc-editor.org/rfc/rfc4648#section-5)的编码方案，请使用 `Base64.UrlSafe` 实例。
 
-Use the `Base64.Mime` instance for the [MIME](https://www.rfc-editor.org/rfc/rfc2045#section-6.8) encoding scheme. When
-you use the `Base64.Mime` instance, all encoding functions insert a line separator every 76 characters. In the case of
-decoding, any illegal characters are skipped and don't throw an exception.
+对于 [MIME](https://www.rfc-editor.org/rfc/rfc2045#section-6.8) 编码方案，请使用 `Base64.Mime` 实例。使用 `Base64.Mime` 实例时，所有编码函数都会每隔 76 个字符插入一个换行符。解码时会跳过所有非法字符，不会抛出异常。
 
-> The `Base64.Default` instance is the companion object of the `Base64` class. As a result, you can call its functions
-> via `Base64.encode()` and  `Base64.decode()` instead of `Base64.Default.encode()` and `Base64.Default.decode()`.
+> `Base64.Default` 实例是 `Base64` 类的伴生对象。因此，可以直接调用 `Base64.encode()` 和 `Base64.decode()`，无需写成 `Base64.Default.encode()` 和 `Base64.Default.decode()`。
 >
 {style="tip"}
 
@@ -1215,34 +1032,25 @@ Base64.UrlSafe.decode("Zm9vYmFy") // foobarBytes
 ```
 {validate="false"}
 
-You can use additional functions to encode or decode bytes into an existing buffer, as well as to append the encoding
-result to a provided `Appendable` type object.
+还可以使用其他函数将字节编码或解码到已有的缓冲区中，或将编码结果追加到指定的 `Appendable` 类型对象中。
 
-In Kotlin/JVM, we've also added the extension functions `encodingWith()` and `decodingWith()` to enable you to perform
-Base64 encoding and decoding with input and output streams.
+在 Kotlin/JVM 中，我们还添加了扩展函数 `encodingWith()` 和 `decodingWith()`，支持使用输入流和输出流进行 Base64 编码和解码。
 
-### Support for @Volatile in Kotlin/Native {id=support-for-volatile-in-kotlin-native}
+### Kotlin/Native 支持 @Volatile {id=support-for-volatile-in-kotlin-native}
 
-> `@Volatile` in Kotlin/Native is [Experimental](components-stability.md#stability-levels-explained).
-> It may be dropped or changed at any time. Opt-in is required (see details below).
-> Use it only for evaluation purposes. We would appreciate your feedback on it in [YouTrack](https://kotl.in/issue).
+> Kotlin/Native 中的 `@Volatile` 处于[实验阶段](components-stability.md#stability-levels-explained)，随时可能移除或更改。使用前需要选择加入（详见下文），请仅用于评估。欢迎在 [YouTrack](https://kotl.in/issue) 上反馈意见。
 >
 {style="warning"}
 
-If you annotate a `var` property with `@Volatile`, then the backing field is marked so that any reads or writes to this
-field are atomic, and writes are always made visible to other threads.
+如果用 `@Volatile` 标注 `var` 属性，编译器就会标记其幕后字段，使对该字段的每次读写操作都具有原子性，且写入结果始终对其他线程可见。
 
-Prior to 1.8.20, the [`kotlin.jvm.Volatile` annotation](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-volatile/)
-was available in the common standard library. However, this annotation is only effective in the JVM.
-If you use it in Kotlin/Native, it is ignored, which can lead to errors.
+在 1.8.20 之前，通用标准库已提供 [`kotlin.jvm.Volatile` 注解](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.jvm/-volatile/)。不过，此注解仅在 JVM 上生效。在 Kotlin/Native 中使用时，它会被忽略，可能导致错误。
 
-In 1.8.20, we've introduced a common annotation, `kotlin.concurrent.Volatile`, that you can use in both the JVM and
-Kotlin/Native.
+在 1.8.20 中，我们引入了通用注解 `kotlin.concurrent.Volatile`，它在 JVM 和 Kotlin/Native 上都能使用。
 
-#### How to enable
+#### 如何启用 {id=how-to-enable}
 
-To try this feature out, opt in with `@OptIn(ExperimentalStdlibApi)` and enable the `-language-version 1.9` compiler
-option. In a Gradle project, you can do so by adding the following to your `build.gradle(.kts)` file:
+要试用此功能，请通过 `@OptIn(ExperimentalStdlibApi::class)` 选择加入，并启用编译器选项 `-language-version 1.9`。在 Gradle 项目中，可以将以下内容添加到 `build.gradle(.kts)` 文件中。
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -1274,35 +1082,28 @@ tasks
 </tab>
 </tabs>
 
-### Bug fix for stack overflow when using regex in Kotlin/Native
+### 修复 Kotlin/Native 中使用正则表达式时的栈溢出问题
 {id=bug-fix-for-stack-overflow-when-using-regex-in-kotlin-native}
 
-In previous versions of Kotlin, a crash could occur if your regex input contained a large number of characters,
-even when the regex pattern was very simple. In 1.8.20, this issue has been resolved.
-For more information, see [KT-46211](https://youtrack.jetbrains.com/issue/KT-46211).
+在早期 Kotlin 版本中，如果正则表达式的输入包含大量字符，即便匹配模式很简单，也可能导致崩溃。此问题已在 1.8.20 中解决。详情请参见 [KT-46211](https://youtrack.jetbrains.com/issue/KT-46211)。
 
-## Serialization updates
+## 序列化更新 {id=serialization-updates}
 
-Kotlin 1.8.20 comes with [Alpha support for the Kotlin K2 compiler](#prototype-serialization-compiler-plugin-for-kotlin-k2-compiler)
-and [prohibits serializer customization via companion object](#prohibit-implicit-serializer-customization-via-companion-object).
+Kotlin 1.8.20 提供了[对 Kotlin K2 编译器的 Alpha 阶段支持](#prototype-serialization-compiler-plugin-for-kotlin-k2-compiler)，并开始[限制通过伴生对象自定义序列化器](#prohibit-implicit-serializer-customization-via-companion-object)。
 
-### Prototype serialization compiler plugin for Kotlin K2 compiler
+### 适用于 Kotlin K2 编译器的序列化编译器插件原型 {id=prototype-serialization-compiler-plugin-for-kotlin-k2-compiler}
 
-> Support for the serialization compiler plugin for K2 is in
-> [Alpha](components-stability.md#stability-levels-explained). To use it,
-> [enable the Kotlin K2 compiler](#how-to-enable-the-kotlin-k2-compiler).
+> K2 对序列化编译器插件的支持处于 [Alpha 阶段](components-stability.md#stability-levels-explained)。要使用这项功能，请[启用 Kotlin K2 编译器](#how-to-enable-the-kotlin-k2-compiler)。
 >
 {style="warning"}
 
-Starting with 1.8.20, the serialization compiler plugin works with the Kotlin K2 compiler.
-Give it a try and [share your feedback with us](#leave-your-feedback-on-the-new-k2-compiler)!
+从 1.8.20 开始，序列化编译器插件可与 Kotlin K2 编译器配合使用。欢迎试用并[向我们反馈意见](#leave-your-feedback-on-the-new-k2-compiler)！
 
-### Prohibit implicit serializer customization via companion object
+### 禁止通过伴生对象隐式自定义序列化器 {id=prohibit-implicit-serializer-customization-via-companion-object}
 
-Currently, it is possible to declare a class as serializable with the `@Serializable` annotation and, at the same time,
-declare a custom serializer with the `@Serializer` annotation on its companion object.
+目前，可以用 `@Serializable` 注解将类声明为可序列化的，同时在该类的伴生对象上使用 `@Serializer` 注解声明自定义序列化器。
 
-For example:
+例如，以下代码就采用了这种写法。
 
 ```kotlin
 import kotlinx.serialization.*
@@ -1316,13 +1117,11 @@ class Foo(val a: Int) {
 }
 ```
 
-In this case, it's not clear from the `@Serializable` annotation which serializer is used. In actual fact, class `Foo`
-has a custom serializer.
+这时，从 `@Serializable` 注解看不出具体使用的是哪个序列化器。实际上，`Foo` 类使用了自定义序列化器。
 
-To prevent this kind of confusion, in Kotlin 1.8.20 we've introduced a compiler warning for when this scenario is
-detected. The warning includes a possible migration path to resolve this issue.
+为避免这种混淆，Kotlin 1.8.20 中的编译器在检测到这种情况时会发出警告，并在警告中提供一种可行的迁移方案。
 
-If you use such constructs in your code, we recommend updating them to the below:
+如果代码中有这种写法，建议按以下方式修改。
 
 ```kotlin
 import kotlinx.serialization.*
@@ -1336,40 +1135,33 @@ class Foo(val a: Int) {
 }
 ```
 
-With this approach, it is clear that the `Foo` class uses the custom serializer declared in the companion object. For
-more information, see our [YouTrack ticket](https://youtrack.jetbrains.com/issue/KT-54441).
+这样就可以清楚地看出，`Foo` 类使用的是在伴生对象中声明的自定义序列化器。详情请参见[此 YouTrack 问题](https://youtrack.jetbrains.com/issue/KT-54441)。
 
-> In Kotlin 2.0, we plan to promote the compile warning to a compiler error. We recommend
-> that you migrate your code if you see this warning.
+> 我们计划在 Kotlin 2.0 中将这一编译器警告升级为错误。如果看到此警告，建议迁移代码。
 >
 {style="tip"}
 
-## Documentation updates
+## 文档更新 {id=documentation-updates}
 
-The Kotlin documentation has received some notable changes:
+Kotlin 文档有以下重要更新。
 
-* [Get started with Spring Boot and Kotlin](jvm-get-started-spring-boot.md) – create a simple application with a
-  database and learn more about the features of Spring Boot and Kotlin.
-* [Scope functions](scope-functions.md) – learn how to simplify your code with useful scope functions from the standard
-  library.
-* [CocoaPods integration](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html) – set up an environment to work with CocoaPods.
+* [Spring Boot 和 Kotlin 入门](jvm-get-started-spring-boot.md)带你创建一个使用数据库的简单应用，进一步了解 Spring Boot 和 Kotlin 的特性。
+* [作用域函数](scope-functions.md)介绍如何使用标准库中的实用作用域函数简化代码。
+* [CocoaPods 集成](https://kotlinlang.org/docs/multiplatform/multiplatform-cocoapods-overview.html)介绍如何配置使用 CocoaPods 的环境。
 
-## Install Kotlin 1.8.20
+## 安装 Kotlin 1.8.20 {id=install-kotlin-1820}
 
-### Check the IDE version
+### 检查 IDE 版本 {id=check-the-ide-version}
 
-[IntelliJ IDEA](https://www.jetbrains.com/idea/download/) 2022.2 and 2022.3 automatically suggest updating the Kotlin
-plugin to version 1.8.20. IntelliJ IDEA 2023.1 has the built-in Kotlin plugin 1.8.20.
+[IntelliJ IDEA](https://www.jetbrains.com/idea/download/) 2022.2 和 2022.3 会自动提示将 Kotlin 插件更新到 1.8.20。IntelliJ IDEA 2023.1 已内置 Kotlin 插件 1.8.20。
 
-Android Studio Flamingo (222) and Giraffe (223) will support Kotlin 1.8.20 in the next releases.
+Android Studio Flamingo (222) 和 Giraffe (223) 将在后续版本中支持 Kotlin 1.8.20。
 
-The new command-line compiler is available for download on
-the [GitHub release page](https://github.com/JetBrains/kotlin/releases/tag/v1.8.20).
+可在 [GitHub 发布页面](https://github.com/JetBrains/kotlin/releases/tag/v1.8.20)下载新版命令行编译器。
 
-### Configure Gradle settings
+### 配置 Gradle {id=configure-gradle-settings}
 
-To download Kotlin artifacts and dependencies properly, update your `settings.gradle(.kts)` file
-to use the Maven Central repository:
+为了正确下载 Kotlin 制品和依赖项，请更新 `settings.gradle(.kts)` 文件以使用 Maven Central 仓库。
 
 ```kotlin
 pluginManagement {
@@ -1380,4 +1172,4 @@ pluginManagement {
 }
 ```
 
-If the repository is not specified, Gradle uses the sunset JCenter repository that could lead to issues with Kotlin artifacts.
+如果未指定仓库，Gradle 会使用已经停止服务的 JCenter 仓库，可能导致获取 Kotlin 制品时出现问题。

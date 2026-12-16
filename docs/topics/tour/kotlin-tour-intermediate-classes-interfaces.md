@@ -2,41 +2,22 @@
 
 <no-index/>
 
-<tldr>  
-    <p><img src="icon-1-done.svg" width="20" alt="第一步" /> <a href="kotlin-tour-intermediate-extension-functions.md">扩展函数</a><br />  
-        <img src="icon-2-done.svg" width="20" alt="第二步" /> <a href="kotlin-tour-intermediate-scope-functions.md">作用域函数</a><br />  
-        <img src="icon-3-done.svg" width="20" alt="第三步" /> <a href="kotlin-tour-intermediate-lambdas-receiver.md">带接收者的 Lambda 表达式</a><br />   
-        <img src="icon-4.svg" width="20" alt="第四步" /> <strong>类和接口</strong><br />  
-        <img src="icon-5-todo.svg" width="20" alt="第五步" /> <a href="kotlin-tour-intermediate-objects.md">对象</a><br />  
-        <img src="icon-6-todo.svg" width="20" alt="第六步" /> <a href="kotlin-tour-intermediate-open-special-classes.md">开放类和特殊类</a><br />  
-        <img src="icon-7-todo.svg" width="20" alt="第七步" /> <a href="kotlin-tour-intermediate-properties.md">属性</a><br />  
-        <img src="icon-8-todo.svg" width="20" alt="第八步" /> <a href="kotlin-tour-intermediate-null-safety.md">空安全</a><br />  
-        <img src="icon-9-todo.svg" width="20" alt="第九步" /> <a href="kotlin-tour-intermediate-libraries-and-apis.md">库和 API</a></p>  
-</tldr>  
 
-在初学者教程中，你学习了如何使用类和数据类来存储数据并维护一组可以在代码中共享的特性。
-最终，你会希望创建一个层次结构，以便在项目中高效共享代码。
-本章解释了 Kotlin 提供的共享代码的选项，以及它们如何使你的代码更安全、更易于维护。
+在初级之旅中，你学习了如何用类和数据类存储数据、描述对象的共同特征。随着项目不断扩展，你可能希望通过类型层次结构复用代码。本章将介绍 Kotlin 中几种复用代码的方式，以及它们如何帮助你提高代码的安全性和可维护性。
 
 ## 类继承 {id=class-inheritance}
 
-在前一章中，我们介绍了如何使用扩展函数在不修改原始源代码的情况下，对类进行功能扩展。
-但当你正在处理更复杂的场景，需要在不同类之间共享代码时，仅靠扩展函数就显得不够用了。
-在这种情况下，可以使用 类继承 来解决问题。
+此前，我们介绍了如何在不修改类源码的情况下，通过扩展函数为类增加功能。如果多个类需要共享更复杂的实现，可以考虑使用**类继承**。
 
-默认情况下，Kotlin 中的类是不能被继承的。
-Kotlin 之所以这样设计，是为了防止意外继承，从而让你的类更容易维护、行为更可控。
+Kotlin 中的类默认不能被继承。这样可以避免意料之外的继承关系，让类更易于维护，行为也更可预测。
 
-Kotlin 的类只支持**单继承**，也就是说，同一时间只能继承**一个类**。
-被继承的那个类称为**父类**。
+Kotlin 的类只支持**单继承**，即一个类最多只能有一个直接超类。被继承的类称为**超类**，继承它的类称为**子类**。
 
-父类还可以再继承另一个类（祖父类），从而形成一个层级结构。
-在 Kotlin 的类层级结构顶部，是一个公共父类：`Any`。所有类最终都会继承自 `Any` 类：
+超类也可以继承其他类，从而形成层次结构。Kotlin 类层次结构的根是 `Any`。所有类都直接或间接继承自 `Any`：
 
 ![一个以 Any 类型为顶层的类层级结构示例](any-type-class.png){width="200"}
 
-`Any` 类 会自动 提供 `toString()` 函数 作为 成员函数。
-因此，你可以在任意自定义类中使用这个继承而来的函数。例如：
+`Any` 提供了成员函数 `toString()`，因此你可以在任何自定义类中使用这个继承来的函数。例如：
 
 ```kotlin
 class Car(val make: String, val model: String, val numberOfDoors: Int)
@@ -57,32 +38,28 @@ fun main() {
 
 ### 抽象类 {id=abstract-classes}
 
-抽象类默认是可以被继承的。
-抽象类的目的在于提供一些成员，让其他类去继承或实现。
-因此，抽象类可以有构造函数，但你不能直接创建它的实例。
-在子类中，你需要使用`override`关键字来定义父类中属性和函数的具体行为。
-通过这种方式，可以说子类“重写”了父类的成员。
+抽象类允许其他类继承或实现它的成员。它可以有构造函数，但不能直接实例化。在子类中，使用 `override` 关键字为继承来的属性和函数提供具体实现，这称为**重写**。
 
 > 当你为继承而来的函数或属性定义具体行为时，这被称为一次**实现**。
 > 
 {style="tip"}
 
-抽象类既可以包含**有实现**的函数和属性，也可以包含**没有实现**的函数和属性，后者被称为抽象函数和抽象属性。
+抽象类既可以包含已有实现的函数和属性，也可以包含没有实现的**抽象函数**和**抽象属性**。
 
-要创建一个抽象类，需要使用`abstract`关键字：
+使用 `abstract` 关键字声明抽象类：
 
 ```kotlin
 abstract class Animal
 ```
 
-要声明**没有实现**的函数或属性，同样需要使用`abstract`关键字：
+声明没有实现的函数或属性时，也要使用 `abstract` 关键字：
 
 ```kotlin
 abstract fun makeSound()
 abstract val sound: String
 ```
 
-例如，假设你希望创建一个名为`Product`的抽象类，用它派生出子类来定义不同的产品分类：
+假设你想声明一个抽象类 `Product`，再通过它的子类表示不同类别的产品：
 
 ```kotlin
 abstract class Product(val name: String, var price: Double) {
@@ -98,11 +75,11 @@ abstract class Product(val name: String, var price: Double) {
 
 在这个抽象类中：
 
-* 构造函数包含两个参数，分别表示产品的`name`和`price`。
+* 构造函数接收两个参数，分别表示产品名称 `name` 和价格 `price`。
 * 定义了一个抽象属性，用字符串表示产品分类。
 * 定义了一个函数，用于输出产品的相关信息。
 
-现在为电子产品创建一个子类。在子类中为`category`属性定义实现之前，必须使用`override`关键字：
+现在为电子产品创建一个子类，使用 `override` 关键字为 `category` 属性提供具体实现：
 
 ```kotlin
 class Electronic(name: String, price: Double, val warranty: Int) : Product(name, price) {
@@ -110,11 +87,11 @@ class Electronic(name: String, price: Double, val warranty: Int) : Product(name,
 }
 ```
 
-`Electronic`类的特点如下：
+`Electronic` 类具有以下特点：
 
-* 继承自`Product`抽象类。
-* 构造函数中新增了一个参数`warranty`，用于表示电子产品特有的保修期。
-* 重写了`category`属性，并将其值设置为字符串`"Electronic"`。
+* 继承自抽象类 `Product`。
+* 构造函数新增了参数 `warranty`，表示电子产品的保修期。
+* 重写了 `category` 属性，将其值设为 `"Electronic"`。
 
 现在，你可以像下面这样使用这些类：
 
@@ -145,25 +122,23 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-abstract-class"}
 
-尽管抽象类非常适合用这种方式来共享代码，但它们也有局限性，因为Kotlin中的类只支持单继承。
-如果你需要从多个来源继承行为，应当考虑使用接口。
+抽象类适合共享代码，但 Kotlin 的类只支持单继承。如果需要从多个来源继承行为，可以考虑使用接口。
 
 ## 接口 {id=interfaces}
 
 接口与类类似，但也存在一些区别：
 
-* 你不能创建接口的实例。接口没有构造函数或类头。
-* 接口中的函数和属性默认都是可继承的。在Kotlin中，我们称它们是“open”的。
-* 如果你没有为函数提供实现，就不需要将它们标记为`abstract`。
+* 接口没有构造函数，不能直接实例化。
+* 接口中可继承的函数和属性默认允许重写，即具有 `open` 的效果。
+* 没有提供实现的函数默认为抽象函数，无需显式标记为 `abstract`。
 
-与抽象类类似，接口用于定义一组函数和属性，供类在之后去继承和实现。
-这种方式可以让你关注接口所描述的抽象能力，而不是具体的实现细节。使用接口可以让你的代码：
+和抽象类一样，接口可以定义一组供其他类继承和实现的函数与属性。接口让你可以专注于类型具备哪些能力，暂时不必考虑实现细节。使用接口有以下好处：
 
-* 更加模块化，通过隔离不同的部分，使它们可以独立演进。
-* 更容易理解，将相关的函数组织成一个内聚的集合。
-* 更容易测试，因为你可以在测试时快速用 mock 替换具体实现。
+* 提高模块化程度，让不同模块可以独立演进。
+* 将相关函数组织在一起，让代码更易理解。
+* 方便测试，可以在测试时用模拟对象替换具体实现。
 
-要声明一个接口，需要使用`interface`关键字：
+使用 `interface` 关键字声明接口：
 
 ```kotlin
 interface PaymentMethod
@@ -171,11 +146,9 @@ interface PaymentMethod
 
 ### 接口实现 {id=interface-implementation}
 
-接口支持多继承，因此一个类可以同时实现多个接口。
-首先来看一个类只实现**一个**接口的场景。
+一个类可以同时实现多个接口。我们先看只实现一个接口的情况。
 
-要创建一个实现接口的类，需要在类头后面加上冒号，然后写上要实现的接口名称。
-接口名称后面不需要使用括号`()`，因为接口没有构造函数：
+在类名和构造参数之后加上冒号，再写出要实现的接口名。由于接口没有构造函数，接口名后无需加圆括号 `()`：
 
 ```kotlin
 class CreditCardPayment : PaymentMethod
@@ -204,22 +177,21 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-interface-inheritance"}
 
-In the example:
+在这个例子中：
 
-* `PaymentMethod` is an interface that has an `initiatePayment()` function without an implementation.
-* `CreditCardPayment` is a class that implements the `PaymentMethod` interface.
-* The `CreditCardPayment` class overrides the inherited `initiatePayment()` function.
-* `paymentMethod` is an instance of the `CreditCardPayment` class.
-* The overridden `initiatePayment()` function is called on the `paymentMethod` instance with a parameter of `100.0`.
+* 接口 `PaymentMethod` 声明了 `initiatePayment()` 函数，但没有提供实现。
+* `CreditCardPayment` 类实现了 `PaymentMethod` 接口。
+* `CreditCardPayment` 类重写了继承来的 `initiatePayment()` 函数。
+* `paymentMethod` 是 `CreditCardPayment` 类的实例。
+* 在 `paymentMethod` 实例上调用重写后的 `initiatePayment()` 函数，传入实参 `100.0`。
 
-To create a class that implements **multiple** interfaces, add a colon after your class header followed by the name of the interfaces
-that you want to implement separated by a comma:
+如果要让一个类实现**多个**接口，请在类头的冒号后依次写出接口名，用逗号分隔：
 
 ```kotlin
 class CreditCardPayment : PaymentMethod, PaymentType
 ```
 
-For example:
+例如：
 
 ```kotlin
 interface PaymentMethod {
@@ -251,29 +223,27 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-interface-multiple-inheritance"}
 
-In the example:
+在这个例子中：
 
-* `PaymentMethod` is an interface that has the `initiatePayment()` function without an implementation.
-* `PaymentType` is an interface that has the `paymentType` property that isn't initialized.
-* `CreditCardPayment` is a class that implements the `PaymentMethod` and `PaymentType` interfaces.
-* The `CreditCardPayment` class overrides the inherited `initiatePayment()` function and the `paymentType` property.
-* `paymentMethod` is an instance of the `CreditCardPayment` class.
-* The overridden `initiatePayment()` function is called on the `paymentMethod` instance with a parameter of `100.0`.
-* The overridden `paymentType` property is accessed on the `paymentMethod` instance.
+* 接口 `PaymentMethod` 声明了 `initiatePayment()` 函数，但没有提供实现。
+* 接口 `PaymentType` 声明了 `paymentType` 属性，但没有给出初始值。
+* `CreditCardPayment` 类同时实现了 `PaymentMethod` 和 `PaymentType` 接口。
+* `CreditCardPayment` 类重写了继承来的 `initiatePayment()` 函数和 `paymentType` 属性。
+* `paymentMethod` 是 `CreditCardPayment` 类的实例。
+* 在该实例上调用重写后的 `initiatePayment()` 函数，传入实参 `100.0`。
+* 通过该实例访问重写后的 `paymentType` 属性。
 
-For more information about interfaces and interface inheritance, see [Interfaces](interfaces.md).
+有关接口和接口继承的更多信息，请参阅[接口](interfaces.md)。
 
-## Delegation
+## 委托 {id=delegation}
 
-Interfaces are useful, but if your interface contains many functions, its child classes can end up with a lot of 
-boilerplate code. If you only want to override a small part of a class's behavior, you need to repeat yourself a lot.
+接口很有用，但如果接口包含大量函数，实现它的类中就可能出现许多样板代码。即使只想重写某个类的一小部分行为，也要重复编写大量代码。
 
-> Boilerplate code is a chunk of code that is reused with little or no alteration in multiple parts of a software project.
+> 样板代码指的是在项目的多个位置重复使用、几乎无需修改的代码。
 > 
 {style="tip"}
 
-For example, let's say that you have an interface called `DrawingTool` that contains a number of functions and one property
-called `color`:
+假设有一个名为 `DrawingTool` 的接口，其中包含若干函数和一个名为 `color` 的属性：
 
 ```kotlin
 interface DrawingTool {
@@ -284,8 +254,7 @@ interface DrawingTool {
 }
 ```
 
-You create a class called `PenTool` which implements the `DrawingTool` interface and provides implementations for all of
-its members:
+你创建了 `PenTool` 类来实现 `DrawingTool` 接口，并为接口的所有成员提供了实现：
 
 ```kotlin
 class PenTool : DrawingTool {
@@ -305,11 +274,9 @@ class PenTool : DrawingTool {
 }
 ```
 
-You want to create a class like `PenTool` with the same behavior but a different `color` value. 
-One approach is to create a new class that expects an object implementing the `DrawingTool` interface as a parameter,
-like a `PenTool` class instance. Then, inside the class, you can override the `color` property.
+现在，你想创建一个新类，让它的行为与 `PenTool` 相同，只有 `color` 的值不同。一种做法是让新类接收一个实现了 `DrawingTool` 接口的对象作为参数，例如 `PenTool` 实例，然后在新类中重写 `color` 属性。
 
-But in this scenario, you need to add implementations for each member of the `DrawingTool` interface:
+但这样一来，你就得为 `DrawingTool` 接口的每个成员提供实现：
 
 ```kotlin
 interface DrawingTool {
@@ -373,22 +340,19 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-interface-non-delegation"}
 
-You can see that if you have a large number of member functions in the `DrawingTool` interface, the amount of boilerplate
-code in the `CanvasSession` class can be large. However, there is an alternative.
+如果 `DrawingTool` 接口有很多成员函数，`CanvasSession` 类中就会出现大量样板代码。还有一种更简洁的写法。
 
-In Kotlin, you can delegate the interface implementation to a class instance using the `by` keyword. For example:
+在 Kotlin 中，你可以用 `by` 关键字将接口的实现委托给一个类实例。例如：
 
 ```kotlin
 class CanvasSession(val tool: DrawingTool) : DrawingTool by tool
 ```
 
-Here, `tool` is the name of the `PenTool` class instance where the implementations of member functions are delegated to.
+这里，`tool` 指向一个 `PenTool` 实例，成员函数的调用会转发给它。
 
-Now you don't have to add implementations for the member functions in the `CanvasSession` class. The compiler does
-this for you automatically from the `PenTool` class. This saves you from having to write a lot of boilerplate code. Instead,
-you add code only for the behavior you want to change for your child class. 
+现在，编译器会自动生成将调用转发给 `PenTool` 实例的代码。你无需在 `CanvasSession` 类中逐一实现这些成员函数，只需为想要改变的行为编写代码。
 
-For example, if you want to change the value of the `color` property:
+例如，如果只想改变 `color` 属性的值，可以这样写：
 
 ```kotlin
 interface DrawingTool {
@@ -442,32 +406,25 @@ fun main() {
 ```
 {kotlin-runnable="true" id="kotlin-tour-interface-delegation"}
 
-If you want to, you can also override the behavior of an inherited member function in the `CanvasSession` class, but now
-you don't have to add new lines of code for every inherited member function.
+你仍然可以在 `CanvasSession` 类中重写任意一个继承来的成员函数，无需为其他成员函数编写额外的代码。
 
-For more information, see [Delegation](delegation.md).
+详情请参阅[委托](delegation.md)。
 
-## Practice
+## 练习 {id=practice completion-point="true"}
 
-### Exercise 1 {initial-collapse-state="collapsed" collapsible="true" id="classes-interfaces-exercise-1"}
+<deflist appearance="clear" collapsible="true" numbered="true">
+<def title="用抽象类实现智能设备" id="classes-interfaces-exercise-1">
 
-Imagine you're working on a smart home system. A smart home typically has different types of devices that all have some
-basic features but also unique behaviors. In the code sample below, complete the `abstract` class called `SmartDevice` 
-so that the child class `SmartLight` can compile successfully.
+假设你在开发一个智能家居系统。各类设备既有共同的基本功能，也有各自独特的行为。请补全以下代码中的抽象类（`abstract`）`SmartDevice`，让子类 `SmartLight` 能够通过编译。
 
-Then, create another child class called `SmartThermostat` that inherits from the `SmartDevice` class and implements 
-`turnOn()` and `turnOff()` functions that return print statements describing which thermostat is heating or turned off.
-Finally, add another function called `adjustTemperature()` that accepts a temperature measurement as an input and prints:
+接着创建另一个继承自 `SmartDevice` 的子类 `SmartThermostat`。实现 `turnOn()` 和 `turnOff()` 函数，分别输出哪台恒温器正在加热、哪台已关闭。最后添加 `adjustTemperature()` 函数，接收一个温度值并输出以下内容：
 `$name thermostat set to $temperature°C.`
 
 <deflist collapsible="true">
-    <def title="Hint">
-        In the <code>SmartDevice</code> class, add the <code>turnOn()</code> and <code>turnOff()</code> functions so that 
-        you can override their behavior later in the <code>SmartThermostat</code> class.
+    <def title="提示">
+        在 <code>SmartDevice</code> 类中添加 <code>turnOn()</code> 和 <code>turnOff()</code> 函数，以便在 <code>SmartThermostat</code> 类中重写它们。
     </def>
 </deflist>
-
-|--|--|
 
 ```kotlin
 abstract class // Write your code here
@@ -507,9 +464,8 @@ fun main() {
     // Bedroom Thermostat thermostat is now off.
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-classes-interfaces-exercise-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/SmartDeviceTest.kt" validate="false" id="kotlin-tour-classes-interfaces-exercise-1"}
 
-|---|---|
 ```kotlin
 abstract class SmartDevice(val name: String) {
     abstract fun turnOn()
@@ -564,27 +520,24 @@ fun main() {
     // Bedroom Thermostat thermostat is now off.
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-classes-interfaces-solution-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/SmartDeviceTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-classes-interfaces-solution-1"}
 
-### Exercise 2 {initial-collapse-state="collapsed" collapsible="true" id="classes-interfaces-exercise-2"}
+</def>
+<def title="实现媒体接口" id="classes-interfaces-exercise-2">
 
-Create an interface called `Media` that you can use to implement specific media classes like `Audio`, `Video`, or 
-`Podcast`. Your interface must include:
+创建一个名为 `Media` 的接口，供 `Audio`、`Video`、`Podcast` 等具体媒体类实现。接口必须包含以下成员：
 
-* A property called `title` to represent the title of the media.
-* A function called `play()` to play the media.
+* 表示媒体标题的 `title` 属性。
+* 播放媒体的 `play()` 函数。
 
-Then, create a class called `Audio` that implements the `Media` interface. The `Audio` class must use the `title` property
-in its constructor as well as have an additional property called `composer` that has `String` type. In the class, implement
-the `play()` function to print the following: `"Playing audio: $title, composed by $composer"`.
+然后创建实现 `Media` 接口的 `Audio` 类。在构造函数中声明 `title` 属性，并增加一个类型为 `String` 的 `composer` 属性。实现 `play()` 函数，输出 `"Playing audio: $title, composed by $composer"`。
 
 <deflist collapsible="true">
-    <def title="Hint">
-        You can use the <code>override</code> keyword in class headers to implement a property from an interface in the constructor.
+    <def title="提示">
+        可以在类头中使用 <code>override</code> 关键字，直接在构造函数中实现接口声明的属性。
     </def>
 </deflist>
 
-|---|---|
 ```kotlin
 interface // Write your code here
 
@@ -596,9 +549,8 @@ fun main() {
    // Playing audio: Symphony No. 5, composed by Beethoven
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-classes-interfaces-exercise-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/AudioTest.kt" validate="false" id="kotlin-tour-classes-interfaces-exercise-2"}
 
-|---|---|
 ```kotlin
 interface Media {
     val title: String
@@ -617,26 +569,23 @@ fun main() {
    // Playing audio: Symphony No. 5, composed by Beethoven
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-classes-interfaces-solution-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/AudioTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-classes-interfaces-solution-2"}
 
-### Exercise 3 {initial-collapse-state="collapsed" collapsible="true" id="classes-interfaces-exercise-3"}
+</def>
+<def title="结合使用接口和抽象类" id="classes-interfaces-exercise-3">
 
-You're building a payment processing system for an e-commerce application. Each payment method needs to be able to 
-authorize a payment and process a transaction. Some payments also need to be able to process refunds.
+你正在为电商应用构建支付处理系统。每种支付方式都必须支持支付授权和交易处理，有些还需要支持退款。
 
-1. In the `Refundable` interface, add a function called `refund()` to process refunds.
+1. 在 `Refundable` 接口中添加用于处理退款的 `refund()` 函数。
 
-2. In the `PaymentMethod` abstract class:
-   * Add a function called `authorize()` that takes an amount and prints a message containing the amount.
-   * Add an abstract function called `processPayment()` that also takes an amount.
+2. 在抽象类 `PaymentMethod` 中：
+   * 添加 `authorize()` 函数，接收一个金额并输出一条包含该金额的消息。
+   * 添加抽象函数 `processPayment()`，同样接收一个金额。
 
-3. Create a class called `CreditCard` that implements the `Refundable` interface and `PaymentMethod` abstract class.
-In this class, add implementations for the `refund()` and `processPayment()` functions so that they print the following 
-statements:
+3. 创建一个继承抽象类 `PaymentMethod` 并实现接口 `Refundable` 的 `CreditCard` 类。在该类中实现 `refund()` 和 `processPayment()` 函数，让它们分别输出以下内容：
    * `"Refunding $amount to the credit card."`
    * `"Processing credit card payment of $amount."`
 
-|---|---|
 ```kotlin
 interface Refundable {
     // Write your code here
@@ -659,9 +608,8 @@ fun main() {
     // Refunding $50.0 to the credit card.
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-classes-interfaces-exercise-3"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/CreditCardTest.kt" validate="false" id="kotlin-tour-classes-interfaces-exercise-3"}
 
-|---|---|
 ```kotlin
 interface Refundable {
     fun refund(amount: Double)
@@ -696,25 +644,20 @@ fun main() {
     // Refunding $50.0 to the credit card.
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-classes-interfaces-solution-3"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/CreditCardTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-classes-interfaces-solution-3"}
 
-### Exercise 4 {initial-collapse-state="collapsed" collapsible="true" id="classes-interfaces-exercise-4"}
+</def>
+<def title="通过接口委托自定义行为" id="classes-interfaces-exercise-4">
 
-You have a simple messaging app that has some basic functionality, but you want to add some functionality for 
-_smart_ messages without significantly duplicating your code.
+你有一个具备基本功能的即时通信应用。现在想为它添加 _智能_ 消息功能，同时尽量避免重复代码。
 
-In the code below, define a class called `SmartMessenger` that inherits from the `Messenger` interface but delegates 
-the implementation to an instance of the `BasicMessenger` class. 
+在下面的代码中定义一个名为 `SmartMessenger` 的类，让它实现 `Messenger` 接口，并将接口的实现委托给 `BasicMessenger` 类的一个实例。
 
-In the `SmartMessenger` class, override the `sendMessage()` function to send smart messages. The function must accept
-a `message` as an input and return a printed statement: `"Sending a smart message: $message"`. In addition, call the 
-`sendMessage()` function from the `BasicMessenger` class and prefix the message with `[smart]`.
+在 `SmartMessenger` 类中重写 `sendMessage()` 函数以发送智能消息。该函数接收参数 `message`，输出 `"Sending a smart message: $message"`，然后给消息加上 `[smart]` 前缀，并调用 `BasicMessenger` 的 `sendMessage()` 函数发送消息。
 
-> You don't need to rewrite the `receiveMessage()` function in the `SmartMessenger` class.
+> 无需在 `SmartMessenger` 类中重写 `receiveMessage()` 函数。
 > 
 {style="note"}
-
-|--|--|
 
 ```kotlin
 interface Messenger {
@@ -747,9 +690,8 @@ fun main() {
     // Sending message: [smart] Hello from SmartMessenger!
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-classes-interfaces-exercise-4"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/SmartMessengerTest.kt" validate="false" id="kotlin-tour-classes-interfaces-exercise-4"}
 
-|---|---|
 ```kotlin
 interface Messenger {
     fun sendMessage(message: String)
@@ -786,8 +728,18 @@ fun main() {
     // Sending message: [smart] Hello from SmartMessenger!
 }
 ```
-{initial-collapse-state="collapsed" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-classes-interfaces-solution-4"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/intermediate/SmartMessengerTest.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-classes-interfaces-solution-4"}
 
-## Next step
+</def>
+</deflist>
 
-[Intermediate: Objects](kotlin-tour-intermediate-objects.md)
+<seealso></seealso>
+
+<list columns="2" id="tour-nav">
+  <li>
+    <a as="button" href="kotlin-tour-intermediate-lambdas-receiver.md" mode="outline" icon="arrow-left" icon-position="left">上一步</a>
+  </li>
+  <li>
+    <a as="button" href="kotlin-tour-intermediate-objects.md" mode="classic" icon="arrow-right" icon-position="right">下一步</a>
+  </li>
+</list>

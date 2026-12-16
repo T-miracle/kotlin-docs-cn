@@ -1,42 +1,29 @@
-[//]: # (title: 集合)
+[//]: # (title: 初级：集合)
 
 <no-index/>
 
-<tldr>
-    <p><img src="icon-1-done.svg" width="20" alt="第一步" /> <a href="kotlin-tour-hello-world.md">Hello world</a><br />
-        <img src="icon-2-done.svg" width="20" alt="第二步" /> <a href="kotlin-tour-basic-types.md">基本类型</a><br />
-        <img src="icon-3.svg" width="20" alt="第三步" /> <strong>集合</strong><br />
-        <img src="icon-4-todo.svg" width="20" alt="第四步" /> <a href="kotlin-tour-control-flow.md">控制流</a><br />
-        <img src="icon-5-todo.svg" width="20" alt="第五步" /> <a href="kotlin-tour-functions.md">函数</a><br />
-        <img src="icon-6-todo.svg" width="20" alt="第六步" /> <a href="kotlin-tour-classes.md">类</a><br />
-        <img src="icon-7-todo.svg" width="20" alt="最后一步" /> <a href="kotlin-tour-null-safety.md">空值安全</a></p>
-</tldr>
 
-在编程中，将数据分组到结构中以便后续处理是非常有用的。
-Kotlin 为此提供了专门的集合类型。
+编程时，经常需要把一组相关数据组织在一起，方便后续处理。Kotlin 为此提供了专门的集合类型。
 
-Kotlin 提供了以下几种集合来分组元素：
+常用的集合类型如下：
 
 | **集合类型** | **描述**                     |
 |----------|----------------------------|
-| 列表       | 有序的元素集合                    |
-| 集合       | 唯一的无序元素集合                  |
-| 映射       | 键值对集合，其中键是唯一的，并且每个键只映射到一个值 |
+| 列表（List） | 元素有序，允许重复 |
+| 集（Set） | 元素不重复，接口不保证顺序 |
+| 映射（Map） | 一组键值对，每个键唯一且只对应一个值 |
 
-每种集合类型可以是可变的或只读的。
+每种集合类型都有只读和可变两种接口。
 
 ## 列表 {id=list}
 
-列表按添加的顺序存储元素，并允许重复的元素。
+列表按顺序存储元素，允许出现重复的值。
 
-要创建只读列表 ([`List`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-list/))，使用
-[`listOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/list-of.html) 函数。
+要创建只读列表（[`List`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-list/)），请使用 [`listOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/list-of.html) 函数。
 
-要创建可变列表 ([`MutableList`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-mutable-list.html))，使用
-[`mutableListOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/mutable-list-of.html) 函数。
+要创建可变列表（[`MutableList`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-mutable-list.html)），请使用 [`mutableListOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/mutable-list-of.html) 函数。
 
-在创建列表时，Kotlin 可以推断存储元素的类型。
-要显式声明类型，请在列表声明后添加尖括号 `<>` 中的类型：
+创建列表时，Kotlin 可以推断元素的类型。也可以在列表类型名称后的尖括号 `<>` 中显式指定元素类型：
 
 ```kotlin
 fun main() { 
@@ -53,19 +40,19 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-lists-declaration"}
+{kotlin-runnable="true" id="kotlin-tour-lists-declaration"}
 
-> 为了防止不必要的修改，您可以通过将可变列表赋值给 `List` 来创建一个只读视图：
-> 
+> 为了避免意外修改，可以把可变列表赋给类型为 `List` 的变量，得到该列表的只读视图：
+>
 > ```kotlin
 >     val shapes: MutableList<String> = mutableListOf("triangle", "square", "circle")
 >     val shapesLocked: List<String> = shapes
 > ```
-> 这也称为 **类型转换**。
-> 
+> 这种向上转换不会复制列表。通过原变量修改列表时，只读视图也会反映这些变化。
+>
 {style="tip"}
 
-列表是有序的，因此要访问列表中的项，请使用 [索引访问操作符](operator-overloading.md#indexed-access-operator) `[]`：
+列表中的元素有序，因此可以使用[索引访问运算符](operator-overloading.md#indexed-access-operator) `[]` 按位置读取元素：
 
 ```kotlin
 fun main() { 
@@ -76,7 +63,7 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-list-access"}
+{kotlin-runnable="true" id="kotlin-tour-list-access"}
 
 要获取列表中的第一个或最后一个元素，分别使用 [`.first()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/first.html) 和
 [`.last()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/last.html) 函数：
@@ -90,15 +77,12 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-list-first"}
+{kotlin-runnable="true" id="kotlin-tour-list-first"}
 
-> [`.first()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/first.html) 和 [`.last()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/last.html)
-> 函数是 **扩展** 函数的示例。
-> 要在对象上调用扩展函数，在对象后面写上函数名称并附加一个点 `.`。
+> [`.first()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/first.html) 和 [`.last()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/last.html) 都是**扩展函数**。调用时，先写对象，再写点号 `.` 和函数调用。
 >
-> 扩展函数的详细内容已在 [中级教程](kotlin-tour-intermediate-extension-functions.md#extension-functions) 中讲解。
-> 目前你只需要知道如何调用它们即可。
-> 
+> [中级教程](kotlin-tour-intermediate-extension-functions.md#extension-functions)会详细介绍扩展函数。目前只需了解如何调用即可。
+>
 {style="note"}
 
 要获取列表中元素的数量，使用 [`.count()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/count.html) 函数：
@@ -112,9 +96,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-list-count"}
+{kotlin-runnable="true" id="kotlin-tour-list-count"}
 
-要检查某项是否在列表中，使用 [`in` 操作符](operator-overloading.md#in-operator)：
+要检查列表是否包含某个元素，请使用 [`in` 运算符](operator-overloading.md#in-operator)：
 
 ```kotlin
 fun main() {
@@ -125,7 +109,7 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-list-in"}
+{kotlin-runnable="true" id="kotlin-tour-list-in"}
 
 要向可变列表中添加或移除元素，分别使用
 [`.add()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-mutable-list/add.html) 和
@@ -147,20 +131,17 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-list-add-remove"}
+{kotlin-runnable="true" id="kotlin-tour-list-add-remove"}
 
-## 集合 {id=set}
+## 集（Set） {id=set}
 
-与列表有序且允许重复元素不同，集合是 **无序的** 并且只存储 **唯一** 元素。
+集中的元素**不能重复**。与列表不同，`Set` 接口不保证元素的排列顺序。
 
-要创建只读集合 ([`Set`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-set/))，使用
-[`setOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/set-of.html) 函数。
+要创建只读集（[`Set`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-set/)），请使用 [`setOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/set-of.html) 函数。
 
-要创建可变集合 ([`MutableSet`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-mutable-set/))，使用
-[`mutableSetOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/mutable-set-of.html) 函数。
+要创建可变集（[`MutableSet`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-mutable-set/)），请使用 [`mutableSetOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/mutable-set-of.html) 函数。
 
-在创建集合时，Kotlin 可以推断存储元素的类型。
-要显式声明类型，请在集合声明后添加尖括号 `<>` 中的类型：
+创建集时，Kotlin 可以推断元素类型。也可以在类型名称后的尖括号 `<>` 中显式指定元素类型：
 
 ```kotlin
 fun main() {
@@ -175,11 +156,11 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-sets-declaration"}
+{kotlin-runnable="true" id="kotlin-tour-sets-declaration"}
 
-你可以在前面的示例中看到，由于集合只包含唯一的元素，重复的 `"cherry"` 项被丢弃了。
+在上例中，虽然传入了两次 `"cherry"`，但集只会保留其中一个。
 
-> 为了防止不必要的修改，你可以通过将可变集合赋值给 `Set` 来创建一个只读视图：
+> 可以将可变集赋给类型为 `Set` 的变量，获得只读视图，避免意外修改：
 >
 > ```kotlin
 >     val fruit: MutableSet<String> = mutableSetOf("apple", "banana", "cherry", "cherry")
@@ -188,11 +169,11 @@ fun main() {
 >
 {style="tip"}
 
-> 由于集合是 **无序的**，你无法按特定索引访问某个元素。
-> 
+> `Set` 接口没有定义元素的位置，因此不能像列表那样用索引运算符访问元素。
+>
 {style="note"}
 
-要获取集合中的元素数量，使用 [`.count()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/count.html) 函数：
+要获取集中元素的数量，请使用 [`.count()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/count.html) 函数：
 
 ```kotlin
 fun main() { 
@@ -203,9 +184,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-set-count"}
+{kotlin-runnable="true" id="kotlin-tour-set-count"}
 
-要检查某项是否在集合中，使用 [`in` 操作符](operator-overloading.md#in-operator)：
+要检查集是否包含某个元素，请使用 [`in` 运算符](operator-overloading.md#in-operator)：
 
 ```kotlin
 fun main() {
@@ -216,11 +197,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-set-in"}
+{kotlin-runnable="true" id="kotlin-tour-set-in"}
 
-要向可变集合中添加或移除元素，分别使用
-[`.add()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-mutable-set/add.html) 和
-[`.remove()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/remove.html) 函数：
+要向可变集添加元素或从中移除元素，请分别使用 [`.add()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-mutable-set/add.html) 和 [`.remove()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/remove.html) 函数：
 
 ```kotlin
 fun main() { 
@@ -234,30 +213,24 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-set-add-remove"}
+{kotlin-runnable="true" id="kotlin-tour-set-add-remove"}
 
 ## 映射 {id=map}
 
-映射将元素存储为键值对。通过引用键来访问值。
-你可以把映射想象成一个菜单。你可以通过找到你想吃的食物（键）来查找价格（值）。
-如果你想在不使用数字索引的情况下查找值，映射是很有用的，例如在列表中。
+映射以键值对的形式存储数据，允许你通过键查找值。比如，你可以把菜单看成一个映射，根据菜名（键）查找价格（值）。这样就不必像访问列表那样记住元素的数字索引。
 
-> * 映射中的每个键必须是唯一的，以便 Kotlin 能够理解你想要获取哪个值。
-> * 映射中可以有重复的值。
+> * 映射中的每个键都必须唯一，这样才能确定它所对应的值。
+> * 不同的键可以对应相同的值。
 >
 {style="note"}
 
-要创建只读映射 ([`Map`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-map/))，使用
-[`mapOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/map-of.html) 函数。
+要创建只读映射（[`Map`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-map/)），请使用 [`mapOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/map-of.html) 函数。
 
-要创建可变映射 ([`MutableMap`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-mutable-map/))，使用
-[`mutableMapOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/mutable-map-of.html) 函数。
+要创建可变映射（[`MutableMap`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-mutable-map/)），请使用 [`mutableMapOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/mutable-map-of.html) 函数。
 
-在创建映射时，Kotlin 可以推断存储元素的类型。
-要显式声明类型，请在映射声明后添加键和值的类型，在尖括号 `<>` 中，例如：`MutableMap<String, Int>`。
-其中键的类型为 `String`，值的类型为 `Int`。
+创建映射时，Kotlin 可以推断出键和值的类型。你也可以在类型名称后的尖括号 `<>` 中依次指定它们。例如，`MutableMap<String, Int>` 的键类型为 `String`，值类型为 `Int`。
 
-创建映射的最简单方法是使用 [`to`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/to.html) 来连接每个键及其相关值：
+创建映射时，最简单的方法是使用 [`to`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/to.html) 将键和对应的值组成键值对：
 
 ```kotlin
 fun main() {
@@ -274,9 +247,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-maps-declaration"}
+{kotlin-runnable="true" id="kotlin-tour-maps-declaration"}
 
-> 为了防止不必要的修改，你可以通过将可变映射赋值给 `Map` 来创建一个只读视图：
+> 可以将可变映射赋给类型为 `Map` 的变量，获得只读视图，避免意外修改：
 >
 > ```kotlin
 >     val juiceMenu: MutableMap<String, Int> = mutableMapOf("apple" to 100, "kiwi" to 190, "orange" to 100)
@@ -285,7 +258,7 @@ fun main() {
 >
 {style="tip"}
 
-要访问映射中的值，使用带有键的 [索引访问操作符](operator-overloading.md#indexed-access-operator) `[]`：
+要读取映射中某个键对应的值，请将键放在[索引访问运算符](operator-overloading.md#indexed-access-operator) `[]` 中：
 
 ```kotlin
 fun main() {
@@ -297,9 +270,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-map-access"}
+{kotlin-runnable="true" id="kotlin-tour-map-access"}
 
-> 如果你尝试使用一个不存在的键访问键值对，你将看到一个 `null` 值：
+> 如果映射中不存在这个键，查询结果就是 `null`：
 >
 > ```kotlin
 > fun main() {
@@ -311,13 +284,13 @@ fun main() {
 > //sampleEnd
 > }
 > ```
-> {kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-map-no-key" validate="false"}
-> 
-> 本教程将在 [空值安全](kotlin-tour-null-safety.md) 章节中解释空值。
-> 
+> {kotlin-runnable="true" id="kotlin-tour-map-no-key" validate="false"}
+>
+> [空安全](kotlin-tour-null-safety.md)一章将进一步介绍空值。
+>
 {style="note"}
 
-你也可以使用 [索引访问操作符](operator-overloading.md#indexed-access-operator) `[]` 来向可变映射中添加元素：
+也可以使用[索引访问运算符](operator-overloading.md#indexed-access-operator) `[]` 向可变映射添加键值对：
 
 ```kotlin
 fun main() {
@@ -329,7 +302,7 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-map-add-item"}
+{kotlin-runnable="true" id="kotlin-tour-map-add-item"}
 
 要从可变映射中移除元素，使用 [`.remove()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/remove.html) 函数：
 
@@ -343,7 +316,7 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-map-put-remove"}
+{kotlin-runnable="true" id="kotlin-tour-map-put-remove"}
 
 要获取映射中的元素数量，使用 [`.count()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/count.html) 函数：
 
@@ -357,7 +330,7 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-map-count"}
+{kotlin-runnable="true" id="kotlin-tour-map-count"}
 
 要检查映射中是否包含特定的键，使用 [`.containsKey()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/contains-key.html) 函数：
 
@@ -370,7 +343,7 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-map-contains-keys"}
+{kotlin-runnable="true" id="kotlin-tour-map-contains-keys"}
 
 要获取映射的键集合或值集合，分别使用 [`keys`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-map/keys.html)
 和 [`values`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-map/values.html) 属性：
@@ -386,18 +359,15 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-map-keys-values"}
+{kotlin-runnable="true" id="kotlin-tour-map-keys-values"}
 
-> [`keys`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-map/keys.html) 和
-> [`values`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-map/values.html) 是对象的 **属性** 示例。
-> 要访问对象的属性，在对象后面写属性名称，属性名称前加点 `.`。
+> [`keys`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-map/keys.html) 和 [`values`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-map/values.html) 都是对象的**属性**。要访问属性，先写对象，再写点号 `.` 和属性名。
 >
-> 属性在 [类](kotlin-tour-classes.md) 章节中有更详细的讨论。
-> 在本教程的这一阶段，你只需知道如何访问它们即可。
+> [类](kotlin-tour-classes.md)一章会详细介绍属性。目前只需了解如何访问属性即可。
 >
 {style="note"}
 
-要检查映射中是否存在某个键或值，使用 [`in` 操作符](operator-overloading.md#in-operator)：
+要检查某个键或值是否存在，可以使用 [`in` 运算符](operator-overloading.md#in-operator)：
 
 ```kotlin
 fun main() {
@@ -415,62 +385,62 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-map-in"}
+{kotlin-runnable="true" id="kotlin-tour-map-in"}
 
-有关集合的更多信息，请参阅 [集合](collections-overview.md)。
+详情请参阅[集合概览](collections-overview.md)。
 
-现在你了解了基本类型和如何管理集合，接下来可以探索在程序中使用的 [控制流](kotlin-tour-control-flow.md)。
+现在你已经了解了基本类型和集合的用法，接下来学习[控制流](kotlin-tour-control-flow.md)。
 
-## 练习 {id=practice}
+## 练习 {id=practice completion-point="true"}
 
-### 练习 1 {id=exercise-1 collapsible="true" collapsible="true"}
+<deflist appearance="clear" collapsible="true" numbered="true">
+<def title="统计两个列表的元素总数" id="collections-exercise-1">
 
-你有一个 “green” 数字列表和一个 “red” 数字列表。 完成代码以打印总共有多少个数字。
+给定两个数字列表 `greenNumbers` 和 `redNumbers`。请补全代码，输出两个列表中的数字总数。
 
-|---|---|
 ```kotlin
+// Keep these two lists as they are. Use them in main().
+val greenNumbers = listOf(1, 4, 23)
+val redNumbers = listOf(17, 2)
+
 fun main() {
-    val greenNumbers = listOf(1, 4, 23)
-    val redNumbers = listOf(17, 2)
     // 在这里写下你的代码
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-collections-exercise-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/CollectionsExercise1Test.kt" validate="false" id="kotlin-tour-collections-exercise-1"}
 
-|---|---|
 ```kotlin
+val greenNumbers = listOf(1, 4, 23)
+val redNumbers = listOf(17, 2)
+
 fun main() {
-    val greenNumbers = listOf(1, 4, 23)
-    val redNumbers = listOf(17, 2)
     val totalCount = greenNumbers.count() + redNumbers.count()
     println(totalCount)
 }
 ```
-{collapsible="true" collapsible="true" collapsed-title="示例解答" id="kotlin-tour-collections-solution-1"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/CollectionsExercise1Test.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-collections-solution-1"}
 
-### 练习 2 {id=exercise-2 collapsible="true" collapsible="true"}
+</def>
+<def title="检查是否支持请求的协议" id="collections-exercise-2">
 
-你有一组由服务器支持的协议。用户请求使用某个特定协议。
-完成程序以检查所请求的协议是否受支持（`isSupported` 必须是一个布尔值）。
+已知服务器支持的协议集合。请补全程序，判断服务器是否支持用户请求的协议（`isSupported` 必须是布尔值）。
 
-|---|---|
 ```kotlin
 fun main() {
     val SUPPORTED = setOf("HTTP", "HTTPS", "FTP")
     val requested = "smtp"
-    val isSupported = // 在这里写下你的代码
+    val isSupported = TODO() // Replace the TODO() function
     println("Support for $requested: $isSupported")
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-collections-exercise-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/CollectionsExercise2Test.kt" validate="false" id="kotlin-tour-collections-exercise-2"}
 
 <deflist collapsible="true" id="kotlin-tour-collections-exercise-2-hint">
     <def title="提示">
-        确保你以大写形式检查请求的协议。你可以使用 <a href="https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/uppercase.html"><code>.uppercase()</code></a> 函数来帮助你完成这个任务。
+        检查前先用 <a href="https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.text/uppercase.html"><code>.uppercase()</code></a> 函数将请求中的协议名转换为大写。
     </def>
 </deflist>
 
-|---|---|
 ```kotlin
 fun main() {
     val SUPPORTED = setOf("HTTP", "HTTPS", "FTP")
@@ -479,33 +449,44 @@ fun main() {
     println("Support for $requested: $isSupported")
 }
 ```
-{collapsible="true" collapsible="true" collapsed-title="示例解答" id="kotlin-tour-collections-solution-2"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/CollectionsExercise2Test.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-collections-solution-2"}
 
-### 练习 3 {id=exercise-3 collapsible="true" collapsible="true"}
+</def>
+<def title="用映射查找数字的英文拼写" id="collections-exercise-3">
 
-定义一个将 1 到 3 的整数与它们对应的拼写关联的映射。
-使用这个映射来拼写给定的数字。
+定义一个映射，将整数 1 到 3 分别与它们的英文拼写关联起来。使用这个映射查找给定数字的英文拼写。
 
-|---|---|
 ```kotlin
+// Replace the empty map. Keep the variable name as number2word.
+val number2word: Map<Int, String> = emptyMap()
+
 fun main() {
-    val number2word = // 在这里写下你的代码
     val n = 2
-    println("$n is spelt as '${<在这里写下你的代码>}'")
+    println("$n is spelled as '${number2word[n]}'")
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-collections-exercise-3"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/CollectionsExercise3Test.kt" validate="false" id="kotlin-tour-collections-exercise-3"}
 
-|---|---|
 ```kotlin
+val number2word = mapOf(1 to "one", 2 to "two", 3 to "three")
+
 fun main() {
-    val number2word = mapOf(1 to "one", 2 to "two", 3 to "three")
     val n = 2
-    println("$n is spelt as '${number2word[n]}'")
+    println("$n is spelled as '${number2word[n]}'")
 }
 ```
-{collapsible="true" collapsible="true" collapsed-title="示例解答" id="kotlin-tour-collections-solution-3"}
+{kotlin-runnable="true" kotlin-target-platform="exercise" kotlin-hidden-files="ExerciseUtils.kt,tour/basics/CollectionsExercise3Test.kt" initial-collapse-state="collapsed" collapsible="true" collapsed-title="参考答案" id="kotlin-tour-collections-solution-3"}
 
-## 下一步
+</def>
+</deflist>
 
-[控制流](kotlin-tour-control-flow.md)
+<seealso></seealso>
+
+<list columns="2" id="tour-nav">
+  <li>
+    <a as="button" href="kotlin-tour-basic-types.md" mode="outline" icon="arrow-left" icon-position="left">上一步</a>
+  </li>
+  <li>
+    <a as="button" href="kotlin-tour-control-flow.md" mode="classic" icon="arrow-right" icon-position="right">下一步</a>
+  </li>
+</list>

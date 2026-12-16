@@ -1,16 +1,16 @@
 <contribute-url>https://github.com/Kotlin/kotlinx.coroutines/edit/master/docs/topics/</contribute-url>
 
 
-[//]: # (title: Debug coroutines using IntelliJ IDEA – tutorial)
+[//]: # (title: 使用 IntelliJ IDEA 调试协程教程)
 
-This tutorial demonstrates how to create Kotlin coroutines and debug them using IntelliJ IDEA.
+本教程演示如何创建 Kotlin 协程，并使用 IntelliJ IDEA 调试它们。
 
-The tutorial assumes you have prior knowledge of the [coroutines](coroutines-guide.md) concept.
+开始之前，请确保你已了解[协程](coroutines-guide.md)的基本概念。
 
-## Create coroutines
+## 创建协程 {id="create-coroutines"}
 
-1. Open a Kotlin project in IntelliJ IDEA. If you don't have a project, [create one](jvm-get-started.md#create-a-project).
-2. To use the `kotlinx.coroutines` library in a Gradle project, add the following dependency to `build.gradle(.kts)`:
+1. 在 IntelliJ IDEA 中打开一个 Kotlin 项目。如果还没有项目，请先[创建项目](jvm-get-started.md#create-a-project)。
+2. 如果使用 Gradle，请在 `build.gradle(.kts)` 中添加以下依赖，以使用 `kotlinx.coroutines` 库。
 
    <tabs group="build-script">
    <tab title="Kotlin" group-key="kotlin">
@@ -33,18 +33,18 @@ The tutorial assumes you have prior knowledge of the [coroutines](coroutines-gui
    </tab>
    </tabs>
 
-   For other build systems, see instructions in the [`kotlinx.coroutines` README](https://github.com/Kotlin/kotlinx.coroutines#using-in-your-projects).
+   如果使用其他构建系统，请参阅 [`kotlinx.coroutines` README](https://github.com/Kotlin/kotlinx.coroutines#using-in-your-projects) 中的说明。
    
-3. Open the `Main.kt` file in `src/main/kotlin`.
+3. 打开 `src/main/kotlin` 下的 `Main.kt` 文件。
 
-    The `src` directory contains Kotlin source files and resources. The `Main.kt` file contains sample code that will print `Hello World!`.
+    `src` 目录包含 Kotlin 源文件和资源。`Main.kt` 中的示例代码会打印 `Hello World!`。
 
-4. Change code in the `main()` function:
+4. 修改 `main()` 函数中的代码。
 
-    * Use the [`runBlocking()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/run-blocking.html) block to wrap a coroutine.
-    * Use the [`async()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/async.html) function to create coroutines that compute deferred values `a` and `b`.
-    * Use the [`await()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-deferred/await.html) function to await the computation result.
-    * Use the [`println()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.io/println.html) function to print computing status and the result of multiplication to the output.
+    * 用 [`runBlocking()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/run-blocking.html) 代码块包裹协程代码。
+    * 用 [`async()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/async.html) 创建协程，分别执行 `a` 和 `b` 对应的异步计算。
+    * 用 [`await()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-deferred/await.html) 等待计算结果。
+    * 用 [`println()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.io/println.html) 打印计算状态和乘法结果。
 
     ```kotlin
     import kotlinx.coroutines.*
@@ -62,58 +62,55 @@ The tutorial assumes you have prior knowledge of the [coroutines](coroutines-gui
     }
     ```
 
-5. Build the code by clicking **Build Project**.
+5. 点击 **Build Project** 构建项目。
 
-    ![Build an application](flow-build-project.png)
+    ![构建应用](flow-build-project.png)
 
-## Debug coroutines
+## 调试协程 {id="debug-coroutines"}
 
-1. Set breakpoints at the lines with the `println()` function call:
+1. 在调用 `println()` 的各行设置断点。
 
-    ![Build a console application](coroutine-breakpoint.png)
+    ![在输出语句处设置断点](coroutine-breakpoint.png)
 
-2. Run the code in debug mode by clicking **Debug** next to the run configuration at the top of the screen.
+2. 点击屏幕顶部运行配置旁的 **Debug**，以调试模式运行代码。
 
-    ![Build a console application](flow-debug-project.png)
+    ![启动调试](flow-debug-project.png)
 
-    The **Debug** tool window appears: 
-    * The **Frames** tab contains the call stack.
-    * The **Variables** tab contains variables in the current context.
-    * The **Coroutines** tab contains information on running or suspended coroutines. It shows that there are three coroutines.
-    The first one has the **RUNNING** status, and the other two have the **CREATED** status.
+    此时会打开 **Debug** 工具窗口。
+    * **Frames** 标签页显示调用栈。
+    * **Variables** 标签页显示当前上下文中的变量。
+    * **Coroutines** 标签页显示正在运行或已经挂起的协程信息。这里共有三个协程，第一个处于 **RUNNING** 状态，另外两个处于 **CREATED** 状态。
 
-    ![Debug the coroutine](coroutine-debug-1.png)
+    ![查看三个协程的初始状态](coroutine-debug-1.png)
 
-3. Resume the debugger session by clicking **Resume Program** in the **Debug** tool window:
+3. 在 **Debug** 工具窗口中点击 **Resume Program**，继续执行程序。
 
-    ![Debug the coroutine](coroutine-debug-2.png)
+    ![第二个协程开始执行](coroutine-debug-2.png)
     
-    Now the **Coroutines** tab shows the following:
-    * The first coroutine has the **SUSPENDED** status – it is waiting for the values so it can multiply them.
-    * The second coroutine is calculating the `a` value – it has the **RUNNING** status.
-    * The third coroutine has the **CREATED** status and isn’t calculating the value of `b`.
+    此时，**Coroutines** 标签页中的状态如下。
+    * 第一个协程处于 **SUSPENDED** 状态，正在等待两个值就绪，以便将它们相乘。
+    * 第二个协程正在计算 `a` 的值，处于 **RUNNING** 状态。
+    * 第三个协程处于 **CREATED** 状态，尚未开始计算 `b` 的值。
 
-4. Resume the debugger session by clicking **Resume Program** in the **Debug** tool window:
+4. 再次点击 **Debug** 工具窗口中的 **Resume Program**。
 
-    ![Build a console application](coroutine-debug-3.png)
+    ![第三个协程开始执行](coroutine-debug-3.png)
 
-    Now the **Coroutines** tab shows the following:
-    * The first coroutine has the **SUSPENDED** status – it is waiting for the values so it can multiply them.
-    * The second coroutine has computed its value and disappeared.
-    * The third coroutine is calculating the value of `b` – it has the **RUNNING** status.
+    此时，**Coroutines** 标签页中的状态如下。
+    * 第一个协程仍处于 **SUSPENDED** 状态，正在等待两个值就绪，以便将它们相乘。
+    * 第二个协程已经完成计算，从列表中消失。
+    * 第三个协程正在计算 `b` 的值，处于 **RUNNING** 状态。
 
-Using IntelliJ IDEA debugger, you can dig deeper into each coroutine to debug your code.
+使用 IntelliJ IDEA 调试器可以进一步查看每个协程的详细信息，帮助调试代码。
 
-### Optimized-out variables
+### 被优化掉的变量 {id="optimized-out-variables"}
 
-If you use `suspend` functions, in the debugger, you might see the "was optimized out" text next to a variable's name:
+使用 `suspend` 函数时，调试器可能会在某些变量名旁显示 “was optimized out”。
 
-![Variable "a" was optimized out](variable-optimised-out.png){width=480}
+![变量 a 已被优化掉](variable-optimised-out.png){width=480}
 
-This text means that the variable's lifetime was decreased, and the variable doesn't exist anymore.
-It is difficult to debug code with optimized variables because you don't see their values.
-You can disable this behavior with the `-Xdebug` compiler option.
+这表示编译器缩短了变量的生命周期，该变量此时已不存在。由于无法查看变量值，调试这类代码比较困难。可以使用编译器选项 `-Xdebug` 禁用这项优化。
 
-> __Never use this flag in production__: `-Xdebug` can [cause memory leaks](https://youtrack.jetbrains.com/issue/KT-48678/Coroutine-debugger-disable-was-optimised-out-compiler-feature#focus=Comments-27-6015585.0-0).
+> __切勿在生产环境中使用此选项__，因为 `-Xdebug` 可能[导致内存泄漏](https://youtrack.jetbrains.com/issue/KT-48678/Coroutine-debugger-disable-was-optimised-out-compiler-feature#focus=Comments-27-6015585.0-0)。
 >
 {style="warning"}

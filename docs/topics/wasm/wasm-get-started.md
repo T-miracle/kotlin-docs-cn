@@ -1,113 +1,99 @@
-[//]: # (title: Get started with Kotlin/Wasm and Compose Multiplatform)
+[//]: # (title: Kotlin/Wasm 和 Compose Multiplatform 入门)
 
-<primary-label ref="beta"/> 
+<web-summary>在 IntelliJ IDEA 中使用 Kotlin/Wasm 和 Compose Multiplatform 创建并运行 Web 应用，然后构建应用并发布为网站。</web-summary>
 
-This tutorial demonstrates how to run a [Compose Multiplatform](https://www.jetbrains.com/lp/compose-multiplatform/) 
-app with [](wasm-overview.md) in IntelliJ IDEA and generate artifacts to publish as part of a website.
+本教程演示如何在 IntelliJ IDEA 中运行基于 [Compose Multiplatform](https://www.jetbrains.com/lp/compose-multiplatform/) 和 [Kotlin/Wasm](wasm-overview.md)的应用，并生成可发布为网站的构件。
 
-## Create a project
+## 创建项目 {id="create-a-project"}
 
-1. [Set up your environment for Kotlin Multiplatform development](https://kotlinlang.org/docs/multiplatform/quickstart.html#set-up-the-environment).
-2. In IntelliJ IDEA, select **File | New | Project**.
-3. In the panel on the left, select **Kotlin Multiplatform**.
+1. [设置 Kotlin Multiplatform 开发环境](https://kotlinlang.org/docs/multiplatform/quickstart.html#set-up-the-environment)。
+2. 在 IntelliJ IDEA 中选择 **File | New | Project**。
+3. 在项目模板列表中选择 **Kotlin Multiplatform**。
 
-   > If you're not using the Kotlin Multiplatform IDE plugin, you can generate the same project using the [KMP web wizard](https://kmp.jetbrains.com/?web=true&webui=compose&includeTests=true).
+   > 如果未使用 Kotlin Multiplatform IDE 插件，也可以通过[KMP 网页向导](https://kmp.jetbrains.com/?web=true&webui=compose&includeTests=true)生成相同的项目。
    >
-   {style="note"}
+   {style="tip"}
 
-4. Specify the following fields in the **New Project** window:
+4. 在 **New Project** 窗口中填写以下字段。
 
    * **Name:** WasmDemo
-   * **Group:** wasm.project.demo
-   * **Artifact:** wasmdemo
+   * **Project ID:** wasm.project.demo
 
-   > If you use the web wizard, specify "WasmDemo" as Project Name and "wasm.project.demo" as Project ID.
+   > 为了保持示例一致，本教程使用 `wasm.project.demo` 作为项目 ID。建议你继续使用惯用的组 ID，例如 `org.example`。以后创建项目时，这里输入的内容会作为默认建议值。
    >
    {style="note"}
 
-5. Select the **Web** target and the **Share UI** tab. Make sure that no other options are selected.
-6. Click **Create**.
+5. 选择 **Web** 目标平台和 **Share UI** 选项卡。确保未选中其他选项。
+6. 单击 **Create**。
 
-   ![Kotlin Multiplatform wizard](wasm-kmp-wizard.png){width=600}
+   ![Kotlin Multiplatform 向导](wasm-kmp-wizard.png){width=600}
 
-## Run the application
+## 运行应用 {id="run-the-application"}
 
-Once the project loads, select **composeApp [wasmJs]** in the list of run configurations and click **Run**.
+1. 项目加载完毕后，在运行配置列表中选择 **webApp [wasmJs]**，然后单击 **Run**。
 
-![Run the Compose Multiplatform app on web](compose-run-web-black.png){width=300}
+    ![在 Web 上运行 Compose Multiplatform 应用](compose-run-web-light.png){width=300}
 
-The web application opens automatically in your browser. Alternatively, you can open the following URL in your browser when the run is finished:
+    浏览器会自动打开 Web 应用。也可以在构建完成后手动打开以下 URL。
 
-```shell
-   http://localhost:8080/
-```
-> The port number can vary because the 8080 port may be unavailable.
-> You can find the actual port number in the output of the Gradle build.
->
-{style="tip"}
+    ```shell
+       http://localhost:8080/
+    ```
 
-Click the "Click me!" button:
+    如果端口 `8080` 已被占用，实际端口号可能会有所不同。请在 Gradle 构建输出中查看实际端口号。
 
-![Click me](wasm-composeapp-browser-clickme.png){width=600}
+2. 单击 **Click me!** 按钮，页面会显示 Compose Multiplatform 标志。
 
-It reveals the Compose Multiplatform logo:
+    ![浏览器中的 Compose 应用](wasm-composeapp-browser.png){width=600}
 
-![Compose app in browser](wasm-composeapp-browser.png){width=600}
+## 生成构件 {id="generate-artifacts"}
 
-## Generate artifacts
+请按以下步骤生成发布网站所需的项目构件。
 
-Generate your project's artifacts to publish on a website:
+1. 选择 **View** | **Tool Windows** | **Gradle**，打开 **Gradle** 工具窗口。
+2. 在 **WasmDemo** | **Tasks** | **kotlin browser** 中选择并运行 **wasmJsBrowserDistribution** 任务。
 
-1. Open the **Gradle** tool window by selecting **View** | **Tool Windows** | **Gradle**.
-2. In **wasmdemo** | **Tasks** | **kotlin browser**, select and run the **wasmJsBrowserDistribution** task.
-
-   > You need at least Java 11 as your Gradle JVM for the tasks to load successfully, and we recommend at least 
-   > Java 17 for Compose Multiplatform projects in general.
+   > Gradle JVM 必须使用 Java 17 或更高版本，才能成功加载这些任务。
    >
    {style="note"}
 
-   ![Run the Gradle task](wasm-gradle-task-window-compose.png){width=400}
+   ![运行 Gradle 任务](wasm-gradle-task-window-compose.png){width=400}
 
-   Alternatively, you can run the following command in the terminal from the `WasmDemo` root directory:
+   也可以在终端中进入 `WasmDemo` 根目录，运行以下命令。
 
     ```bash
     ./gradlew wasmJsBrowserDistribution
     ```
 
-Once the application task completes, you can find the generated artifacts in the `composeApp/build/dist/wasmJs/productionExecutable`
-directory:
+任务完成后，可以在 `webApp/build/dist/wasmJs/productionExecutable` 目录中找到生成的构件。
 
-![Artifacts directory](wasm-composeapp-directory.png){width=400}
+![构件目录](wasm-composeapp-directory.png){width=400}
 
-## Publish the application
+## 发布应用 {id="publish-the-application"}
 
-Use the generated artifacts to deploy your Kotlin/Wasm application. 
-Select a publishing option of your preference
-and follow the instructions to deploy the artifacts. 
-Some alternatives are:
+使用生成的构件部署 Kotlin/Wasm 应用。选择适合你的发布方式，并按照对应的说明操作。
 
-* [GitHub pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site#creating-your-site)
+* [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site#creating-your-site)
 * [Cloudflare](https://developers.cloudflare.com/workers/)
 * [Apache HTTP Server](https://httpd.apache.org/docs/2.4/getting-started.html)
 
-Once your site is created, open the browser and navigate to your platform's page domain. For example, GitHub pages:
+网站创建完成后，在浏览器中访问托管平台为网站分配的域名。下图以 GitHub Pages 为例。
 
-   ![Navigate to GitHub pages](wasm-composeapp-github-clickme.png){width=600}
+   ![访问 GitHub Pages 网站](wasm-composeapp-github-clickme.png){width=600}
 
-   Congratulations! You have published your artifacts.
+   至此，应用已成功发布。
 
-## What's next?
+## 后续步骤 {id="what-s-next"}
 
-* [Learn how to share UIs between iOS and Android using Compose Multiplatform](https://kotlinlang.org/docs/multiplatform/compose-multiplatform-create-first-app.html)
-* Try more Kotlin/Wasm examples:
+* [了解如何使用 Compose Multiplatform 在 iOS 和 Android 之间共享界面](https://kotlinlang.org/docs/multiplatform/compose-multiplatform-create-first-app.html)。
+* 尝试更多 Kotlin/Wasm 示例。
 
-  * [KotlinConf application](https://github.com/JetBrains/kotlinconf-app)
-  * [Compose image viewer](https://github.com/JetBrains/compose-multiplatform/tree/master/examples/imageviewer)
-  * [Jetsnack application](https://github.com/JetBrains/compose-multiplatform/tree/master/examples/jetsnack)
-  * [Node.js example](https://github.com/Kotlin/kotlin-wasm-nodejs-template)
-  * [WASI example](https://github.com/Kotlin/kotlin-wasm-wasi-template)
-  * [Compose example](https://github.com/Kotlin/kotlin-wasm-compose-template)
+  * [KotlinConf 应用](https://github.com/JetBrains/kotlinconf-app)
+  * [Compose 图片查看器](https://github.com/JetBrains/compose-multiplatform/tree/master/examples/imageviewer)
+  * [Node.js 示例](https://github.com/Kotlin/kotlin-wasm-nodejs-template)
+  * [WASI 示例](https://github.com/Kotlin/kotlin-wasm-wasi-template)
+  * [Compose 示例](https://github.com/Kotlin/kotlin-wasm-compose-template)
 
-* Join the Kotlin/Wasm community in Kotlin Slack:
+* 在 Kotlin Slack 上加入 Kotlin/Wasm 社区。
 
-  <a href="https://slack-chats.kotlinlang.org/c/webassembly"><img src="join-slack-channel.svg" width="500" alt="Join the Kotlin/Wasm community" style="block"/></a>
+  <a href="https://slack-chats.kotlinlang.org/c/webassembly" as="button" mode="rock" icon="arrow-right" icon-position="right">加入 Kotlin/Wasm 社区</a>

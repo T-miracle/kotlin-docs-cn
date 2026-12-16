@@ -1,15 +1,14 @@
-[//]: # (title: Kotlin/Native libraries)
+[//]: # (title: Kotlin/Native 库)
 
-## Library compilation
+## 编译库 {id="library-compilation"}
 
-You can use your project's build file or the Kotlin/Native compiler to produce a `*.klib` artifact for your library.
+可以使用项目构建文件或 Kotlin/Native 编译器为库生成 `*.klib` 构件。
 
-### Using Gradle build file
+### 使用 Gradle 构建文件 {id="using-gradle-build-file"}
 
-You can compile a `*.klib` library artifact by specifying a [Kotlin/Native target](native-target-support.md)
-in your Gradle build file:
+在 Gradle 构建文件中指定[Kotlin/Native 目标平台](native-target-support.md)，即可将库编译为 `*.klib` 构件。
 
-1. In your `build.gradle(.kts)` file, declare at least one Kotlin/Native target. For example:
+1. 在 `build.gradle(.kts)` 文件中声明至少一个 Kotlin/Native 目标平台。例如：
 
    ```kotlin
    // build.gradle.kts
@@ -24,71 +23,66 @@ in your Gradle build file:
    }
    ```
 
-2. Run the `<target>Klib` task. For example:
+2. 运行 `<target>Klib` 任务。例如：
 
    ```bash
    ./gradlew macosArm64Klib
    ```
 
-Gradle automatically compiles source files for that target and produces the `.klib` artifact in the project's `build/libs`
-directory.
+Gradle 会自动为该目标平台编译源文件，并在项目的 `build/libs` 目录中生成 `.klib` 构件。
 
-### Using Kotlin/Native compiler
+### 使用 Kotlin/Native 编译器 {id=using-kotlin-native-compiler}
 
-To produce a library with the Kotlin/Native compiler:
+要使用 Kotlin/Native 编译器生成库，请执行以下步骤。
 
-1. [Download and install the Kotlin/Native compiler.](native-get-started.md#download-and-install-the-compiler)
-2. To compile a Kotlin/Native source file into a library, use the `-produce library` or `-p library` option:
+1. [下载并安装 Kotlin/Native 编译器](native-get-started.md#download-and-install-the-compiler)。
+2. 使用 `-produce library` 或 `-p library` 选项将 Kotlin/Native 源文件编译为库。
 
    ```bash
    kotlinc-native foo.kt -p library -o bar
    ```
 
-   This command compiles the contents of the `foo.kt` file into a library with the name `bar`, producing a `bar.klib` artifact.
+   此命令将 `foo.kt` 文件的内容编译为名为 `bar` 的库，生成 `bar.klib` 构件。
 
-3. To link another file to a library, use the `-library <name>` or `-l <name>` option. For example:
+3. 要将另一个文件链接到该库，请使用 `-library <name>` 或 `-l <name>` 选项。例如：
 
    ```bash
    kotlinc-native qux.kt -l bar
    ```
    
-   This command compiles the contents of the `qux.kt` source file and the `bar.klib` library and produces the `program.kexe`
-   final executable binary.
+   此命令编译 `qux.kt` 源文件并链接 `bar.klib` 库，最终生成二进制可执行文件 `program.kexe`。
 
-## klib utility
+## klib 工具 {id="klib-utility"}
 
-The **klib** library management utility allows you to inspect libraries using the following syntax:
+使用 **klib** 库管理工具可以查看库的内容，语法如下。
 
 ```bash
 klib <command> <library path> [<option>]
 ```
 
-The following commands are currently available:
+目前可以使用以下命令。
 
-| Command                       | Description                                                                                                                                                                                                                                                                                                                                                    |
-|-------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `info`                        | General information about the library.                                                                                                                                                                                                                                                                                                                         |
-| `dump-abi`                    | Dump the ABI snapshot of the library. Each line in the snapshot corresponds to one declaration. In case an ABI-incompatible change happens to a declaration, it'll be visible in the corresponding line of the snapshot.                                                                                                                                       |
-| `dump-ir`                     | Dump the intermediate representation (IR) of library declarations to the output. Use it only for debugging.                                                                                                                                                                                                                                                    |
-| `dump-ir-signatures`          | Dump IR signatures of all non-private library declarations and all non-private declarations consumed by this library (as two separate lists). This command relies purely on the data in IR.                                                                                                                                                                    |
-| `dump-ir-inlinable-functions` | Dump the IR of inlinable functions in the library to the output. Use it only for debugging.                                                                                                                                                                                                                                                                    |
-| `dump-metadata`               | Dump the metadata of all library declarations to the output. Use it only for debugging.                                                                                                                                                                                                                                                                        |
-| `dump-metadata-signatures`    | Dump IR signatures of all non-private library declarations based on the library metadata. In most cases, the output is the same as for the `dump-ir-signatures` command, which renders signatures based on IR. However, if IR-transforming compiler plugins (such as Compose) are used during compilation, patched declarations may have different signatures. |
+| 命令 | 说明 |
+|---|---|
+| `info` | 显示库的基本信息。 |
+| `dump-abi` | 输出库的 ABI 快照。快照中的每一行对应一条声明。如果某条声明发生了不兼容的 ABI 变更，就会反映在快照的对应行中。 |
+| `dump-ir` | 输出库中各声明的中间表示（IR）。仅用于调试。 |
+| `dump-ir-signatures` | 分别列出库中所有非私有声明和库所使用的所有非私有声明的 IR 签名。此命令仅依赖 IR 中的数据。 |
+| `dump-ir-inlinable-functions` | 输出库中可内联函数的 IR。仅用于调试。 |
+| `dump-metadata` | 输出库中所有声明的元数据。仅用于调试。 |
+| `dump-metadata-signatures` | 根据库的元数据输出库中所有非私有声明的 IR 签名。通常，输出与根据 IR 生成签名的 `dump-ir-signatures` 命令相同。但如果编译时使用了会转换 IR 的编译器插件（如 Compose），经插件修改的声明可能具有不同的签名。 |
 
-All the above dumping commands accept an additional `-signature-version {N}` argument that instructs the klib utility
-which IR signature version to render when dumping signatures. If not provided, it uses the most up‑to‑date version
-supported by the library. For example:
+上面所有以 `dump-` 开头的命令都接受额外的 `-signature-version {N}` 实参，用于指定 klib 工具输出的 IR 签名版本。如果未指定，则使用库支持的最新版本。例如：
 
 ```bash
 klib dump-metadata-signatures mylib.klib -signature-version 1
 ```
 
-In addition, the `dump-metadata` command accepts the `-print-signatures {true|false}` argument that instructs the klib
-utility to print the IR signatures for every declaration in the output.
+此外，`dump-metadata` 命令还接受 `-print-signatures {true|false}` 实参，用于指定 klib 工具是否在输出中显示每条声明的 IR 签名。
 
-## Creating and using a library
+## 创建并使用库 {id="creating-and-using-a-library"}
 
-1. Create a library by placing the source code into `kotlinizer.kt`:
+1. 创建一个库，将以下源码写入 `kotlinizer.kt`。
 
    ```kotlin
    package kotlinizer
@@ -97,25 +91,25 @@ utility to print the IR signatures for every declaration in the output.
        get() = "Kotlin $this"
    ```
 
-2. Compile the library into a `.klib`:
+2. 将库编译为 `.klib` 文件。
 
    ```bash
    kotlinc-native kotlinizer.kt -p library -o kotlinizer
    ```
 
-3. Check the current directory for the created library:
+3. 在当前目录中检查生成的库文件。
 
    ```bash
    ls kotlinizer.klib
    ```
 
-4. Check out general information about the library:
+4. 查看库的基本信息。
 
    ```bash
    klib info kotlinizer.klib
    ```
 
-5. Create a short program in the `use.kt` file:
+5. 在 `use.kt` 文件中编写一个简短的程序。
 
    ```kotlin
    import kotlinizer.*
@@ -125,45 +119,44 @@ utility to print the IR signatures for every declaration in the output.
    }
    ```
 
-6. Compile the program, linking the `use.kt` source file to your library:
+6. 编译程序，将源文件 `use.kt` 链接到刚才创建的库。
 
    ```bash
    kotlinc-native use.kt -l kotlinizer -o kohello
    ```
 
-7. Run the program:
+7. 运行程序。
 
    ```bash
    ./kohello.kexe
    ```
 
-You should see `Hello, Kotlin world!` in the output.
+输出中应显示 `Hello, Kotlin world!`。
 
-## Library search sequence
+## 库的查找顺序 {id="library-search-sequence"}
 
-> The library search mechanism will change soon. Expect updates to this section and avoid relying on deprecated flags.
+> 库的查找机制即将发生变化。请留意本节的更新，避免依赖已弃用的选项。
 > 
 {style="note"}
 
-When given a `-library foo` option, the compiler searches the `foo` library in the following order:
+指定 `-library foo` 选项后，编译器会按以下顺序查找 `foo` 库。
 
-1. Current compilation directory or an absolute path.
-2. Libraries installed in the default repository.
+1. 当前编译目录或指定的绝对路径。
+2. 默认仓库中安装的库。
 
-   > The default repository is `~/.konan`. You can change it by setting the `kotlin.data.dir` Gradle property.
+   > 默认仓库为 `~/.konan`。可以通过设置 Gradle 属性 `konan.data.dir` 更改此位置。
    > 
-   > Alternatively, you can use the `-Xkonan-data-dir` compiler option to configure your custom path to the directory 
-   > via the `cinterop` and `konanc` tools.
+   > 也可以在使用 `cinterop` 和 `konanc` 工具时，通过编译器选项 `-Xkonan-data-dir` 自定义目录路径。
    > 
    {style="note"}
 
-3. Libraries installed in the `$installation/klib` directory.
+3. 安装在 `$installation/klib` 目录中的库。
 
-## Library format
+## 库格式 {id="library-format"}
 
-Kotlin/Native libraries are zip files containing a predefined directory structure, with the following layout:
+Kotlin/Native 库是具有预定义目录结构的 ZIP 文件。
 
-`foo.klib` when unpacked as `foo/` gives us:
+将 `foo.klib` 解压到 `foo/` 后，目录结构如下。
 
 ```text
 - foo/
@@ -185,15 +178,13 @@ Kotlin/Native libraries are zip files containing a predefined directory structur
     - manifest - A file in the java property format describing the library.
 ```
 
-You can find an example layout in the `klib/common/stdlib` directory of your Kotlin/Native compiler installation.
+可以在 Kotlin/Native 编译器安装目录下的 `klib/common/stdlib` 中查看一个实际示例。
 
-## Using relative paths in klibs
+## 在 klib 中使用相对路径 {id="using-relative-paths-in-klibs"}
 
-A serialized IR representation of source files is [a part of](#library-format) a `klib` library. It includes paths of 
-files for generating proper debug information. By default, stored paths are absolute.
+源文件序列化后的 IR 是 `klib` 库的[组成部分](#library-format)。其中包含生成正确的调试信息所需的文件路径。默认情况下，保存的是绝对路径。
 
-With the `-Xklib-relative-path-base` compiler option, you can change the format and use only relative paths in the 
-artifact. To make it work, pass one or multiple base paths of source files as an argument:
+使用编译器选项 `-Xklib-relative-path-base` 可以更改路径格式，让构件中只保存相对路径。要使用此选项，请传入一个或多个源文件的基准路径。
 
 <tabs group="build-script">
 <tab title="Kotlin" group-key="kotlin">
@@ -226,6 +217,6 @@ tasks.named('compileKotlin', KotlinCompilationTask) {
 </tab>
 </tabs>
 
-## What's next?
+## 后续步骤 {id="what-s-next"}
 
-[Learn how to use the cinterop tool to produce `*.klib` artifacts](native-definition-file.md)
+[了解如何使用 cinterop 工具生成 `*.klib` 构件](native-definition-file.md)

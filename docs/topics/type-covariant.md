@@ -1,9 +1,18 @@
 # 什么是类型协变
 
-当某个类型及其子类型可以作为参数传递，而不引发类型错误时，这被称为**类型的协变**。
-在通配符类型参数中，使用 **extends** 限定的通配符表示可以接受某个类型及其子类型，从而实现了协变。
+假设 `Cat` 是 `Animal` 的子类型。如果 `Box<Cat>` 也是 `Box<Animal>` 的子类型，就说 `Box` 对它的类型参数是**协变**的。
 
-具体来说，在使用带有 **extends** 限定的通配符时，你可以传递一个集合，该集合的元素类型是指定类型的子类型。
-这使得程序更加灵活，能够适应更广泛的类型结构，而不仅限于指定的精确类型。
-在协变的背景下，子类型可以安全地替代父类型，而不会导致类型不匹配的问题。
-这种灵活性提高了代码的复用性和可扩展性。
+Kotlin 的只读列表 `List<out E>` 就是一个例子。`out` 表示类型参数 `E` 协变，因此可以把猫的列表传给需要动物列表的函数。
+
+```kotlin
+open class Animal
+class Cat : Animal()
+class Dog : Animal()
+
+fun firstAnimal(animals: List<Animal>): Animal = animals.first()
+
+val cats: List<Cat> = listOf(Cat())
+val animal: Animal = firstAnimal(cats)
+```
+
+如果函数接收的是 `MutableList<Animal>`，它就能向列表中添加 `Dog`。为了避免猫的列表中出现狗，Kotlin 禁止把 `MutableList<Cat>` 当作 `MutableList<Animal>` 使用。`MutableList<E>` 对 `E` 是**不变**的。

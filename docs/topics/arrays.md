@@ -1,123 +1,109 @@
-[//]: # (title: 数组（Arrays）)
+[//]: # (title: 数组)
+<web-summary>了解如何在 Kotlin 中创建数组、访问和修改数组元素，以及如何比较和转换数组。</web-summary>
 
-数组是一种数据结构，它可以容纳固定数量的相同类型或其子类型的值。
-在 Kotlin 中，最常见的数组类型是对象类型数组，由 [`Array`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-array/) 类表示。
+数组是一种长度固定的数据结构，按顺序存储指定类型或其子类型的值。你可以通过索引访问数组元素。
 
-> 如果在对象类型数组中使用基本数据类型，这会对性能产生影响，因为基本数据类型会被
-> [装箱](https://docs.oracle.com/javase/tutorial/java/data/autoboxing.html) 成对象。
-> 为了避免装箱开销，请改用 [原始类型数组](#原始类型数组)。
->
-{style="note"}
+Kotlin 提供了 [`Array<T>`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-array/) 类和[原始类型数组](#原始类型数组)。
 
-## 什么时候使用数组
+## 何时使用数组 {id=when-to-use-arrays}
 
-在 Kotlin 中，当您有特殊的低级需求需要满足时，请使用数组。
-例如，如果您有超出常规应用所需的性能要求，或者需要构建自定义数据结构。
-如果您没有这些限制，建议使用 [集合](collections-overview.md)。
+如果需要与 Java API 互操作，或有特殊的底层需求，例如对性能的要求高于一般应用程序，或需要构建自定义数据结构，可以使用数组。
 
-与数组相比，集合具有以下优点：
-* 集合可以是只读的，这为您提供了更多的控制权，并允许您编写具有明确意图的健壮代码。
-* 向集合添加或删除元素很容易。相比之下，数组的大小是固定的。向数组添加或删除元素的唯一方法是每次创建一个新数组，这非常低效：
+大多数情况下，建议优先使用[集合](collections-overview.md)。下表列出了数组和集合的主要区别。
 
-  ```kotlin
-  fun main() {
-  //sampleStart
-      var riversArray = arrayOf("Nile", "Amazon", "Yangtze")
+| 特性 | 数组 | 集合 |
+|---|---|---|
+| 大小 | 固定 | 取决于集合类型 |
+| 是否有只读形式 | 没有，元素始终可修改 | 有，例如 `List` 和 `Set` |
+| 添加和移除元素 | 不直接支持。<br/>需要分配新数组并复制元素 | 可变集合支持 |
+| 能否用 `==` 判断结构相等 | 不能，`==` 比较的是引用。<br/>请使用 [`.contentEquals()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/content-equals.html) | 能 |
+| 原始类型的值 | 原始类型数组直接存储值，<br/>无需装箱 | 通常需要装箱 |
+| 与 Java 互操作 | 映射到 `T[]` | 映射到 `java.util.List` 和<br/> `java.util.Set` 等类型 |
+| 函数式过滤和<br/>转换操作 | 支持的操作有限 | 支持的操作丰富 |
 
-      // 使用 `+=` 赋值操作会创建一个新的 `riversArray`，
-      // 复制原始元素并添加 "Mississippi"。
-      riversArray += "Mississippi"
-      println(riversArray.joinToString())
-      // Nile, Amazon, Yangtze, Mississippi
-  //sampleEnd
-  }
-  ```
-  {kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="arrays-rivers-array-kotlin"}
-
-* 您可以使用相等运算符 (`==`) 检查集合是否在结构上相等。
-* 但是对于数组，您不能使用该运算符。
-* 相反，您必须使用一个特殊的函数，您可以在 [比较数组](#compare-arrays) 中详细了解。
-
-有关集合的更多信息，请参阅 [集合概述](collections-overview.md)。
+了解如何[将数组转换为集合](#convert-to-collections)。
 
 ## 创建数组
 
-在 Kotlin 中创建数组，您可以使用：
-* 函数，例如 [`arrayOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/array-of.html)、[`arrayOfNulls()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/array-of-nulls.html#kotlin$arrayOfNulls(kotlin.Int)) 或 [`emptyArray()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/empty-array.html)。
-* `Array` 构造函数。
+可以通过以下两种方式创建数组。
 
-以下示例使用 [`arrayOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/array-of.html) 函数，并向其传递项目值：
+* 使用 [`arrayOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/array-of.html)、[`arrayOfNulls()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/array-of-nulls.html#kotlin$arrayOfNulls(kotlin.Int))
+  或 [`emptyArray()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/empty-array.html) 函数。
+* 使用 `Array` 构造函数。
+
+> 用 `val` 声明数组变量只能防止对变量重新赋值。
+> 无论使用 `val` 还是 `var`，都可以修改数组元素。两者的区别仅在于能否更改变量指向的数组。
+> 如果需要只读视图，请使用[集合](collections-overview.md)。
+>
+{style="note"}
+
+### 用已知的值创建数组 {id=array-with-values}
+
+如果已知各个元素的值，可以使用 [`arrayOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/array-of.html) 函数创建数组。
+Kotlin 会自动推断元素类型。
 
 ```kotlin
 fun main() {
 //sampleStart
-    // 创建一个值为 [1, 2, 3] 的数组
-    val simpleArray = arrayOf(1, 2, 3)
+    val simpleArray = arrayOf(1, 2, 3) // Array<Int>
     println(simpleArray.joinToString())
     // 1, 2, 3
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="arrays-simple-array-kotlin"}
+{kotlin-runnable="true" id="arrays-simple-array-kotlin"}
 
-此示例使用 [`arrayOfNulls()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/array-of-nulls.html#kotlin$arrayOfNulls(kotlin.Int))
-函数创建一个指定大小、填充有 `null` 元素的数组：
+### 空数组 {id=empty-array}
+
+要创建不含任何元素的数组，请使用 [`emptyArray()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/empty-array.html) 函数。
+可以在赋值符号的左侧或右侧指定元素类型。
+
+```kotlin
+val emptyArrayRight = emptyArray<String>()
+val emptyArrayLeft: Array<String> = emptyArray()
+```
+
+了解[如何向数组添加元素](#add-and-remove-elements)。
+
+### 元素均为 null 的数组 {id=array-with-nulls}
+
+要创建指定长度且所有元素均为 `null` 的数组，
+请使用 [`arrayOfNulls()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/array-of-nulls.html#kotlin$arrayOfNulls(kotlin.Int)) 函数。
 
 ```kotlin
 fun main() {
 //sampleStart
-    // 创建一个包含值 [null, null, null] 的数组
     val nullArray: Array<Int?> = arrayOfNulls(3)
     println(nullArray.joinToString())
     // null, null, null
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="arrays-null-array-kotlin"}
+{kotlin-runnable="true" id="arrays-null-array-kotlin"}
 
-此示例使用 [`emptyArray()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/empty-array.html) 函数创建一个空数组：
+### 数组构造函数 {id=array-constructor}
 
-```kotlin
-    var exampleArray = emptyArray<String>()
-```
-
-> 您可以通过 Kotlin 的类型推断，在赋值的左侧或右侧指定空数组的类型。
->
-> 例如：
-> ```Kotlin
-> var exampleArray = emptyArray<String>()
-> 
-> var exampleArray: Array<String> = emptyArray()
->```
->
-{style="note"}
-
-`Array` 构造函数接受数组大小和一个函数，该函数根据索引返回数组元素的值：
+`Array` 构造函数接收两个参数，分别是数组长度和一个根据索引返回元素值的函数。
 
 ```kotlin
 fun main() {
 //sampleStart
-    // 创建一个用零 [0, 0, 0] 初始化的 Array<Int>
-    val initArray = Array<Int>(3) { 0 }
-    println(initArray.joinToString())
+    val zeroes = Array<Int>(3) { 0 }
+    println(zeroes.joinToString())
     // 0, 0, 0
 
-    // 创建一个值为 ["0", "1", "4", "9", "16"] 的 Array<String>
-    val asc = Array(5) { i -> (i * i).toString() }
-    asc.forEach { print(it) }
-    // 014916
+    val squares = Array(5) { i -> i * i }
+    println(squares.joinToString())
+    // 0, 1, 4, 9, 16
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="arrays-array-constructor-kotlin"}
-
-> 与大多数编程语言一样，Kotlin 中的索引从 0 开始。
->
-{style="note"}
+{kotlin-runnable="true" id="arrays-array-constructor-kotlin"}
 
 ### 嵌套数组
 
-数组可以相互嵌套以创建多维数组：
+要创建嵌套数组或多维数组，可以将数组作为另一个数组的元素。
+各个内层数组的类型和长度可以不同。
 
 ```kotlin
 fun main() {
@@ -134,15 +120,106 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="arrays-multidimensional-array-kotlin"}
+{kotlin-runnable="true" id="arrays-multidimensional-array-kotlin"}
 
-> 嵌套数组不必具有相同的类型或相同的大小。
+### 原始类型数组 {id=原始类型数组}
+
+如果用 `Array` 类存储原始类型的值，编译器会将这些值装箱为对象。
+要避免装箱开销，可以使用专门的原始类型数组。
+这些数组类型不继承 [`Array<T>`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-array/) 类，但提供了类似的函数和属性。
+
+| Kotlin 类型 | 对应的 Java 类型 |
+|-----------------------------------------------------------------------------------------|-----------------|
+| [`BooleanArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-boolean-array/)   | `boolean[]`     |
+| [`ByteArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-byte-array/)         | `byte[]`        |
+| [`CharArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-char-array/)         | `char[]`        |
+| [`DoubleArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-double-array/)     | `double[]`      |
+| [`FloatArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-float-array/)       | `float[]`       |
+| [`IntArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-int-array/)           | `int[]`         |
+| [`LongArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-long-array/)         | `long[]`        |
+| [`ShortArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-short-array/)       | `short[]`       |
+
+> Kotlin 没有专门的 `StringArray` 类型，因为 `String` 不属于原始类型。
+> 要创建字符串数组，可以使用 [`arrayOf()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/array-of.html) 让编译器推断元素类型，也可以用 `arrayOf<String>()` 显式指定类型。
 >
 {style="note"}
 
-## 访问和修改元素
+可以通过以下两种方式创建原始类型数组。
 
-数组始终是可变的。要访问和修改数组中的元素，请使用[索引访问运算符](operator-overloading.md#indexed-access-operator)`[]`：
+* 使用构造函数。
+
+  ```kotlin
+  fun main() {
+  //sampleStart
+      // Creates an Int array of size 5 with the values initialized to zero
+      val primitiveTypeArray = IntArray(5)
+      println(primitiveTypeArray.joinToString())
+      // 0, 0, 0, 0, 0
+
+      // Creates an Int array and takes an initializer function
+      val squares = IntArray(5) { i -> i * i }
+      println(squares.joinToString())
+      // 0, 1, 4, 9, 16
+  //sampleEnd
+  }
+  ```
+  {kotlin-runnable="true" id="arrays-primitive-type-array-kotlin"}
+
+* 使用工厂函数。
+
+  ```kotlin
+  fun main() {
+  //sampleStart
+      // Creates an Int array with 5 elements
+      val numbers = intArrayOf(1, 2, 3, 4, 5)
+      println(numbers.joinToString())
+      // 1, 2, 3, 4, 5
+
+      // Creates a Char array with 3 elements
+      val characters = charArrayOf('K', 't', 'l')
+      println(characters.joinToString())
+      // K, t, l
+
+      // Creates a Double array with 3 elements
+      val doubles = doubleArrayOf(0.22, 4.16, 0.5)
+      println(doubles.joinToString())
+      // 0.22, 4.16, 0.5
+  //sampleEnd
+  }
+  ```
+  {kotlin-runnable="true"}
+
+> 要将原始类型数组转换为对象数组，请使用 [`.toTypedArray()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-typed-array.html) 函数。
+>
+> 要将对象数组转换为原始类型数组，请使用 [`.toBooleanArray()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-boolean-array.html)、
+> [`.toByteArray()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-byte-array.html)、[`.toCharArray()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-char-array.html) 等函数。
+>
+{style="note"}
+
+## 数组操作 {id=使用数组进行操作}
+
+数组和集合支持许多相同的操作，包括遍历、查找、排序和转换。
+在 Kotlin 中，你可以用数组向函数传递可变数量的实参，也可以直接操作数组。
+下表列出了常用的属性和函数。
+
+| 成员 | 返回值 |
+|---|---|
+| [`size`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-array/size.html) | 元素个数 |
+| [`indices`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/indices.html) | 有效索引的范围 |
+| [`lastIndex`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/last-index.html) | 最后一个元素的索引，空数组为 `-1` |
+| [`first()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/first.html) 和 [`last()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/last.html) | 分别返回首个和末尾元素 |
+| [`isEmpty()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/is-empty.html) 和 [`isNotEmpty()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/is-not-empty.html) | 分别在数组为空和非空时返回 `true` |
+| [`contains()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/contains.html) | 数组包含指定元素时返回 `true` |
+
+> 有关数组属性和函数的详细信息，请参阅 [API 参考](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-array/)。
+>
+{style="tip"}
+
+本节介绍一些最常用的数组操作。
+
+### 访问和修改元素
+
+要访问或修改数组中的元素，请使用[索引访问操作符](operator-overloading.md#indexed-access-operator)（`[]`）。
 
 ```kotlin
 fun main() {
@@ -155,51 +232,111 @@ fun main() {
     twoDArray[0][0] = 2
 
     // 打印修改后的元素
-    println(simpleArray[0].toString()) // 10
-    println(twoDArray[0][0].toString()) // 2
+    println(simpleArray[0])
+    // 10
+    println(twoDArray[0][0])
+    // 2
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="arrays-access-array-kotlin"}
+{kotlin-runnable="true" id="arrays-access-array-kotlin"}
 
-Kotlin 中的数组是 **不变** 的。这意味着 Kotlin 不允许将 `Array<String>` 赋值给 `Array<Any>`，以防止可能的运行时失败。
-相反，您可以使用 `Array<out Any>`。
-有关更多信息，请参阅 [类型投影](generics.md#type-projections)。
+> 在 JVM 上，如果访问的索引超出数组范围，Kotlin 会在运行时抛出 `ArrayIndexOutOfBoundsException`。
+>
+{style="note"}
 
-## 使用数组进行操作
-
-在 Kotlin 中，您可以通过将数组用作传递可变数量的参数给函数或对数组本身执行操作的方式来处理数组。
-例如，比较数组，转换其内容或将其转换为集合。
-
-### 向函数传递可变数量的参数
-
-在 Kotlin 中，您可以通过 [`vararg`](functions.md#可变参数数量varargs) 参数向函数传递可变数量的参数。
-当您事先不知道参数的数量时，比如在格式化消息或创建 SQL 查询时，这非常有用。
-
-要将包含可变数量参数的数组传递给函数，请使用 **扩展** 操作符 (`*`)。扩展操作符将数组的每个元素作为个别参数传递给您选择的函数：
+也可以使用 [`fill(element, fromIndex, toIndex)`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/fill.html) 函数原地替换指定范围内的元素。
+该范围包含起始索引 `fromIndex`，不包含结束索引 `toIndex`。
 
 ```kotlin
 fun main() {
-    val lettersArray = arrayOf("c", "d")
-    printAllStrings("a", "b", *lettersArray)
-    // abcd
-}
+//sampleStart
+    val arr = IntArray(3)
+    println(arr.joinToString())
+    // 0, 0, 0
 
-fun printAllStrings(vararg strings: String) {
-    for (string in strings) {
-        print(string)
-    }
+   arr.fill(1)
+   println(arr.joinToString())
+   // 1, 1, 1
+
+   arr.fill(0, 0, 2)
+   println(arr.joinToString())
+   // 0, 0, 1
+//sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="arrays-vararg-array-kotlin"}
+{kotlin-runnable="true"}
 
-有关更多信息，请参阅 [可变数量的参数（varargs）](functions.md#可变参数数量varargs)。
+在 Kotlin 中，数组具有_不变性_。这意味着 `Array<String>` 不是 `Array<Any>` 的子类型。
+这样可以避免运行时类型错误。要表达协变，可以使用 `Array<out Any>`
+[类型投影](generics.md#type-projections)。
+
+```kotlin
+fun main() {
+//sampleStart
+    fun printArr(arr: Array<out Any>) {
+        for (item in arr) print("$item, ")
+    }
+
+    printArr(arrayOf("k", "t", "n"))
+    // k, t, n,
+//sampleEnd
+}
+```
+{kotlin-runnable="true"}
+
+### 添加和移除元素 {id=add-and-remove-elements}
+
+数组的长度固定，因此不支持 `.add()` 和 `.remove()` 函数。要添加或移除元素，
+需要创建新数组。可以使用以下方法。
+
+* 使用 [`.copyOf`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/copy-of.html) 函数。指定较小的长度会截去末尾的元素，指定较大的长度则会在末尾补入默认值。
+
+  ```kotlin
+  fun main() {
+  //sampleStart
+      var arr = intArrayOf(0, 1, 2)
+
+      arr = arr.copyOf(arr.size + 1)
+      println(arr.joinToString())
+      // 0, 1, 2, 0
+
+      arr[arr.lastIndex] = 3
+      println(arr.joinToString())
+      // 0, 1, 2, 3
+  //sampleEnd
+  }
+  ```
+  {kotlin-runnable="true"}
+
+* 使用 `+` 或 `+=` 操作符追加元素。
+
+  ```kotlin
+  fun main() {
+  //sampleStart
+      var arr = intArrayOf(0, 1, 2)
+
+      arr += 3
+      println(arr.joinToString())
+      // 0, 1, 2, 3
+
+      arr = arr + intArrayOf(4, 5)
+      println(arr.joinToString())
+      // 0, 1, 2, 3, 4, 5
+  //sampleEnd
+  }
+  ```
+  {kotlin-runnable="true"}
+
+> 如果需要频繁添加或移除元素，
+> 建议使用[可变集合](collections-overview.md#read-only-and-mutable-collections)。
+>
+{style="tip"}
 
 ### 比较数组 {id=compare-arrays}
 
-要比较两个数组是否具有相同顺序的相同元素，请使用
-[`.contentEquals()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/content-equals.html) 和
-[`.contentDeepEquals()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/content-deep-equals.html) 函数：
+要判断两个数组的元素及其顺序是否相同，请使用 [`.contentEquals()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/content-equals.html) 函数。
+对于嵌套数组，可以使用 [`.contentDeepEquals()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/content-deep-equals.html) 函数递归比较内层数组的内容。
 
 ```kotlin
 fun main() {
@@ -218,74 +355,101 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="arrays-compare-array-kotlin"}
+{kotlin-runnable="true" id="arrays-compare-array-kotlin"}
 
-> 不要使用等号 (`==`) 和不等号 (`!=`) [运算符](equality.md#structural-equality) 来比较数组的内容。
-> 这些运算符会检查分配的变量是否指向相同的对象。
+> 请勿使用相等（`==`）和不等（`!=`）[操作符](equality.md#structural-equality)比较数组的内容。
+> 对于数组，这两个操作符判断的是两个变量是否指向同一个对象。
 >
-> 要了解 Kotlin 中数组行为的更多原因，请参阅我们的
-> [博客文章](https://blog.jetbrains.com/kotlin/2015/09/feedback-request-limitations-on-data-classes/#Appendix.Comparingarrays)。
-> 
+> 如需了解 Kotlin 数组采用这种行为的原因，请参阅这篇[博客文章](https://blog.jetbrains.com/kotlin/2015/09/feedback-request-limitations-on-data-classes/#Appendix.Comparingarrays)。
+>
 {style="warning"}
 
 ### 转换数组
 
-Kotlin 提供了许多有用的函数来转换数组。
-本文档只是突出了其中一些，但这并不是一个详尽无遗的列表。
-有关完整的函数列表，请参阅我们的 [API 参考](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-array/)。
+Kotlin 提供了许多实用的数组转换函数，本节将介绍其中几个。
+完整列表请参阅 [API 参考](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-array/)。
 
 #### 求和
 
-要返回数组中所有元素的总和，请使用 [`.sum()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/sum.html) 函数：
+要计算数组中所有元素的总和，请使用 [`.sum()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/sum.html) 函数。
 
-```Kotlin
+```kotlin
 fun main() {
 //sampleStart
     val sumArray = arrayOf(1, 2, 3)
-
-    // 对数组元素求和
     println(sumArray.sum())
     // 6
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="arrays-sum-array-kotlin"}
+{kotlin-runnable="true" id="arrays-sum-array-kotlin"}
 
-> `.sum()` 函数仅适用于 [数字数据类型](numbers.md) 的数组，例如 `Int`。
+> `.sum()` 函数仅适用于元素为 `Int` 等[数值类型](numbers.md)的数组。
 >
 {style="note"}
 
-#### 洗牌（随机排列）
+#### 排序和随机打乱顺序 {id=sort-and-shuffle}
 
-要对数组中的元素进行随机洗牌，请使用 [`.shuffle()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/shuffle.html) 函数：
+使用 [`.sort()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/sort.html) 函数可以按元素的自然顺序对数组进行排序，
+使用 [`.shuffle()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/shuffle.html) 函数则可以随机打乱元素的顺序。
 
-```Kotlin
+```kotlin
 fun main() {
 //sampleStart
     val simpleArray = arrayOf(1, 2, 3)
 
-    // 随机排列元素 [3, 2, 1]
+    // Randomly shuffles elements
     simpleArray.shuffle()
     println(simpleArray.joinToString())
 
-    // 再次打乱元素 [2, 3, 1]
-    simpleArray.shuffle()
+    // Sorts elements
+    simpleArray.sort()
     println(simpleArray.joinToString())
+    // 1, 2, 3
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="arrays-shuffle-array-kotlin"}
+{kotlin-runnable="true" id="arrays-shuffle-array-kotlin"}
 
-### 将数组转换为集合
+如果想得到排序后的新数组并保留原数组不变，
+请使用 [`.sortedArray()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/sorted-array.html) 函数。
 
-如果您在使用不同的 API，其中一些使用数组，另一些使用集合，那么您可以将数组转换为 [集合](collections-overview.md) 反之亦然。
+### 向函数传递可变数量的参数 {id=pass-variable-number-of-arguments-to-a-function}
 
-#### 转换为 List 或 Set
+在 Kotlin 中，通过 [`vararg`](functions.md#可变参数数量varargs) 形参可以向函数传递可变数量的实参。
+这在无法预先确定实参数量时尤其有用，例如格式化消息或构建 SQL 查询时。
 
-要将数组转换为 `List` 或 `Set`，请使用
-[`.toList()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-list.html)
-和
-[`.toSet()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-set.html) 函数。
+如果要把数组中的元素传给带有可变参数的函数，请使用_展开操作符_（`*`）。
+它会将数组中的每个元素作为单独的实参传给函数。
+
+```kotlin
+fun main() {
+    val lettersArray = arrayOf("c", "d")
+    printAllStrings("a", "b", *lettersArray)
+    // abcd
+}
+
+fun printAllStrings(vararg strings: String) {
+    for (string in strings) {
+        print(string)
+    }
+}
+```
+{kotlin-runnable="true" id="arrays-vararg-array-kotlin"}
+
+详情请参阅[可变数量的参数（varargs）](functions.md#可变参数数量varargs)。
+
+## 转换为集合 {id=convert-to-collections}
+
+如果有些 API 使用数组，有些使用集合，就可能需要在两者之间进行转换。
+要将数组转换为集合，可以使用 [`.toList()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-list.html)、[`.toSet()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-set.html) 和 [`.toMap()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-map.html) 函数。
+这些函数会将数组中的元素复制到独立的集合中。
+之后替换原数组中的元素不会影响该集合。
+
+### 转换为 List 或 Set {id=convert-to-list-or-set}
+
+要将数组转换为 `List` 或 `Set`，请分别使用 [`.toList()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-list.html)
+和 [`.toSet()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-set.html) 函数。
 
 ```kotlin
 fun main() {
@@ -302,75 +466,55 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="arrays-convert-list-set-kotlin"}
+{kotlin-runnable="true" id="arrays-convert-list-set-kotlin"}
 
-#### 转换为 Map
+除非能确定原数组不会被修改，也不会与其他代码共享，
+否则请避免使用 [`.asList()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/as-list.html)
+及相关的 `as*` 函数。这些函数只封装原数组，不会复制元素。
+因此，对原数组的修改会反映在列表中，反之亦然。
+
+```kotlin
+fun main() {
+//sampleStart
+    val simpleArray = arrayOf("a", "b", "c")
+
+    val list = simpleArray.asList()
+    simpleArray[0] = "d"
+    println(list)
+    // [d, b, c]
+//sampleEnd
+}
+```
+{kotlin-runnable="true"}
+
+### 转换为 Map {id=convert-to-map}
 
 要将数组转换为 `Map`，请使用 [`.toMap()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-map.html) 函数。
 
-只有 [`Pair<K,V>`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-pair/) 数组可以转换为 `Map`。
-`Pair` 实例的第一个值成为键，第二个值成为值。
-这个示例使用 [中缀表示法](functions.md#infix-notation) 调用 [`to`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/to.html) 函数来创建 `Pair` 元组：
+只有元素类型为 [`Pair<K,V>`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-pair/) 的数组才能通过该函数转换为 `Map`。
+每个 `Pair` 实例的第一个分量用作键，第二个分量用作值。
+如果同一个键出现多次，则采用最后一次出现时对应的值。
+
+以下示例使用[中缀表示法](functions.md#infix-notation)
+调用 [`.to`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/to.html) 函数来创建 `Pair` 实例。
 
 ```kotlin
 fun main() {
 //sampleStart
     val pairArray = arrayOf("apple" to 120, "banana" to 150, "cherry" to 90, "apple" to 140)
 
-    // 转换为 Map
-    // 键是水果，值是它们的卡路里数
-    // 注意键必须是唯一的，因此"apple"的最新值会覆盖第一个
+    // Converts to a Map
+    // Fruits are keys, calorie numbers are values
+    // The latest "apple" value overwrites the first one
     println(pairArray.toMap())
     // {apple=140, banana=150, cherry=90}
-
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="arrays-convert-map-kotlin"}
+{kotlin-runnable="true" id="arrays-convert-map-kotlin"}
 
-## 原始类型数组 {id=原始类型数组}
+## 下一步 {id=下一步是什么}
 
-如果您使用 `Array` 类处理原始值，这些值会被装箱为对象。
-作为替代方案，您可以使用原始类型数组，它允许您在数组中存储原始值而不会产生装箱开销：
-
-| 原始类型数组                                                                                | Java 中的等效类型 |
-|---------------------------------------------------------------------------------------|-------------|
-| [`BooleanArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-boolean-array/) | `boolean[]` |
-| [`ByteArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-byte-array/)       | `byte[]`    |
-| [`CharArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-char-array/)       | `char[]`    |
-| [`DoubleArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-double-array/)   | `double[]`  |
-| [`FloatArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-float-array/)     | `float[]`   |
-| [`IntArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-int-array/)         | `int[]`     |
-| [`LongArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-long-array/)       | `long[]`    |
-| [`ShortArray`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-short-array/)     | `short[]`   |
-
-这些类与 `Array` 类没有继承关系，但它们具有相同的一组函数和属性。
-
-此示例创建了 `IntArray` 类的一个实例：
-
-```kotlin
-fun main() {
-//sampleStart
-    // 创建大小为 5 的 Int 数组，并将值初始化为零
-    val exampleArray = IntArray(5)
-    println(exampleArray.joinToString())
-    // 0, 0, 0, 0, 0
-//sampleEnd
-}
-```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="arrays-primitive-type-array-kotlin"}
-
-> 要将原始类型数组转换为对象类型数组，请使用 [`.toTypedArray()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-typed-array.html) 函数。
->
-> 要将对象类型数组转换为原始类型数组，请使用
-> [`.toBooleanArray()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-boolean-array.html)、
-> [`.toByteArray()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-byte-array.html)、
-> [`.toCharArray()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/to-char-array.html) 等。
-> 
-{style="note"}
-
-## 下一步是什么？
-
-* 要了解为什么我们建议在大多数情况下使用集合，请阅读我们的 [集合概述](collections-overview.md)。
-* 了解其他 [基本类型](types-overview.md)。
-* 如果您是 Java 开发人员，请阅读我们的 Java 到 Kotlin 迁移指南，了解 [集合](java-to-kotlin-collections-guide.md)。
+* 阅读[集合概览](collections-overview.md)，了解为什么在大多数情况下建议优先使用集合。
+* 了解其他[基本类型](types-overview.md)。
+* 如果你是 Java 开发者，请阅读[从 Java 迁移到 Kotlin 的集合指南](java-to-kotlin-collections-guide.md)。

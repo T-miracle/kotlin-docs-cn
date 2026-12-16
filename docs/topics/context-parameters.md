@@ -1,22 +1,16 @@
-[//]: # (title: Context parameters)
+[//]: # (title: 上下文参数)
 
-<primary-label ref="experimental-general"/>
-
-> Context parameters replace an older experimental feature called [context receivers](whatsnew1620.md#prototype-of-context-receivers-for-kotlin-jvm).
-> You can find their main differences in the [design document for context parameters](https://github.com/Kotlin/KEEP/blob/master/proposals/context-parameters.md#summary-of-changes-from-the-previous-proposal).
-> To migrate from context receivers to context
-> parameters, you can use assisted support in IntelliJ IDEA, as described in
-> the related [blog post](https://blog.jetbrains.com/kotlin/2025/04/update-on-context-parameters/).
+> 上下文参数取代了早期的实验性功能[上下文接收者](whatsnew1620.md#prototype-of-context-receivers-for-kotlin-jvm)。
+> 两者的主要区别见[上下文参数设计文档](https://github.com/Kotlin/KEEP/blob/master/proposals/context-parameters.md#summary-of-changes-from-the-previous-proposal)。
+> 从上下文接收者迁移到上下文参数时，可以借助 IntelliJ IDEA 提供的迁移支持。具体步骤见[相关博客文章](https://blog.jetbrains.com/kotlin/2025/04/update-on-context-parameters/)。
 >
 {style="tip"}
 
-Context parameters allow functions and properties to declare dependencies that are implicitly available in the
-surrounding context.
+通过上下文参数，函数和属性可以声明所需的依赖项，由调用处的上下文隐式提供这些值。
 
-With context parameters, you don't need to manually pass around values, such as services or dependencies, that are shared and rarely change across sets of function calls.
+如果一系列函数调用共用同一个服务或其他很少变化的依赖项，就可以使用上下文参数，省去逐层手动传递这些值的工作。
 
-To declare context parameters for properties and functions, use the `context` keyword
-followed by a list of parameters, with each parameter declared as `name: Type`. Here is an example with a dependency on the `UserService` interface:
+要为属性或函数声明上下文参数，请在 `context` 关键字后用圆括号列出各个参数，每个参数都写成 `name: Type` 的形式。下面的示例依赖 `UserService` 接口。
 
 ```kotlin
 // UserService defines the dependency required in context 
@@ -37,23 +31,45 @@ context(users: UserService)
 val firstUser: String
     // Uses findUserById from the context    
     get() = users.findUserById(1)
-```
 
-You can use `_` as a context parameter name. In this case, the parameter's value is available for resolution but is not accessible by name inside the block:
+fun main() {
+    val users = object : UserService {
+        override fun log(message: String) {
+            println(message)
+        }
+
+        override fun findUserById(id: Int): String {
+            return "User $id"
+        }
+    }
+
+    context(users) {
+        outputMessage("Looking up the first user")
+        println(firstUser)
+        // User 1
+    }
+}
+```
+{kotlin-runnable="true" kotlin-min-compiler-version="2.4"}
+
+如果不需要直接引用某个上下文参数，可以用 `_` 代替参数名。这样的匿名上下文参数仍能满足被调用函数对上下文的要求，但无法通过名称访问。要显式获取它的值，可以使用 `contextOf<T>()`。
 
 ```kotlin
 // Uses "_" as context parameter name
 context(_: UserService)
 fun logWelcome() {
-    // Resolution still finds the appropriate log function from UserService
+    // The anonymous parameter satisfies the UserService context parameter
+    // required by outputMessage()
     outputMessage("Welcome!")
+
+    // Retrieves the UserService value explicitly
+    contextOf<UserService>().log("Hi!")
 }
 ```
 
-#### Context parameters resolution
+## 上下文参数的解析 {id=context-parameters-resolution}
 
-Kotlin resolves context parameters at the call site by searching for matching context values in the current scope. Kotlin matches them by their type.
-If multiple compatible values exist at the same scope level, the compiler reports an ambiguity:
+Kotlin 在调用处按类型查找当前作用域中与上下文参数匹配的值。如果同一作用域层级中存在多个类型兼容的值，编译器就会报告歧义。
 
 ```kotlin
 // UserService defines the dependency required in context
@@ -86,39 +102,83 @@ fun main() {
 }
 ```
 
-#### Restrictions
+### 显式传递上下文实参 {id=pass-context-arguments-explicitly}
+<primary-label ref="experimental-opt-in"/>
 
-Context parameters are in continuous improvement, and some of the current restrictions include:
+如果多个重载之间只有上下文参数不同，且调用处同时存在多个匹配的上下文值，调用就可能产生歧义。
 
-* Constructors can't declare context parameters.
-* Properties with context parameters can't have backing fields or initializers.
-* Properties with context parameters can't use delegation.
-
-Despite these restrictions, context parameters simplify managing dependencies through simplified dependency injection,
-improved DSL design, and scoped operations.
-
-#### How to enable context parameters
-
-To enable context parameters in your project, use the following compiler option in the command line:
-
-```Bash
--Xcontext-parameters
-```
-
-Or add it to the `compilerOptions {}` block of your Gradle build file:
+要消除歧义，可以在调用处显式传入上下文实参。
 
 ```kotlin
-// build.gradle.kts
+class EmailSender
+class SmsSender
+
+context(emailSender: EmailSender)
+fun sendNotification() {
+    println("Sent email notification")
+}
+
+context(smsSender: SmsSender)
+fun sendNotification() {
+    println("Sent SMS notification")
+}
+
+context(defaultEmailSender: EmailSender, defaultSmsSender: SmsSender)
+fun notifyUser() {
+    // Selects the overload with the EmailSender context parameter
+    sendNotification(emailSender = defaultEmailSender)
+
+    // Selects the overload with the SmsSender context parameter
+    sendNotification(smsSender = defaultSmsSender)
+}
+```
+
+显式传递上下文实参还可以减少某些函数调用的嵌套层级。
+
+* 只调用一次时，显式传入上下文实参可以让调用更易读。
+* 多次调用共用相同的上下文实参时，请使用 `context()` 函数。
+
+显式传递上下文实参是[实验性功能](components-stability.md#stability-levels-explained)。要选择加入，请在构建文件中添加以下编译器选项。
+
+<tabs group="build-system">
+<tab title="Gradle" group-key="gradle">
+
+```kotlin
 kotlin {
     compilerOptions {
-        freeCompilerArgs.add("-Xcontext-parameters")
+        freeCompilerArgs.add("-Xexplicit-context-arguments")
     }
 }
 ```
 
-> Specifying both `-Xcontext-receivers` and `-Xcontext-parameters` compiler options simultaneously leads to an error.
->
-{style="warning"}
+</tab>
+<tab title="Maven" group-key="maven">
 
-This feature is planned to be [stabilized](components-stability.md#stability-levels-explained) and improved in future Kotlin releases.
-We would appreciate your feedback in our issue tracker [YouTrack](https://youtrack.jetbrains.com/issue/KT-10468/Context-Parameters-expanding-extension-receivers-to-work-with-scopes).
+```xml
+<build>
+    <plugins>
+        <plugin>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-maven-plugin</artifactId>
+            <configuration>
+                <args>
+                    <arg>-Xexplicit-context-arguments</arg>
+                </args>
+            </configuration>
+        </plugin>
+    </plugins>
+</build>
+```
+
+</tab>
+</tabs>
+
+## 限制 {id=restrictions}
+
+上下文参数仍在不断完善。目前的限制包括以下几项。
+
+* 构造函数不能声明上下文参数。
+* 带上下文参数的属性不能有幕后字段或初始化表达式。
+* 带上下文参数的属性不能使用委托。
+
+即使存在这些限制，上下文参数仍能简化依赖注入，改进 DSL 设计，并让你更方便地在特定作用域内管理操作所需的依赖项。

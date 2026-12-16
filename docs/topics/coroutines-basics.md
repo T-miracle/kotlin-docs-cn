@@ -1,25 +1,20 @@
 <contribute-url>https://github.com/Kotlin/kotlinx.coroutines/edit/master/docs/topics/</contribute-url>
 
-[//]: # (title: Coroutines basics)
+[//]: # (title: 协程基础)
 
-To create applications that perform multiple tasks at once, a concept known as concurrency,
-Kotlin uses _coroutines_. A coroutine is a suspendable computation that lets you write concurrent code in a clear, sequential style.
-Coroutines can run concurrently with other coroutines and potentially in parallel.
+应用同时处理多项任务的能力称为并发。Kotlin 使用 _协程_ 实现并发。协程是可以挂起的计算过程，让你能用清晰的顺序代码表达并发逻辑。多个协程可以并发运行，也可能并行执行。
 
-On the JVM and in Kotlin/Native, all concurrent code, such as coroutines, runs on _threads_, managed by the operating system.
-Coroutines can suspend their execution instead of blocking a thread.
-This allows one coroutine to suspend while waiting for some data to arrive and another coroutine to run on the same thread, ensuring effective resource utilization.
+在 JVM 和 Kotlin/Native 上，包括协程在内的并发代码都运行在由操作系统管理的 _线程_ 上。协程可以挂起而不阻塞线程。例如，一个协程等待数据时可以挂起，让另一个协程在同一线程上运行，从而充分利用资源。
 
-![Comparing parallel and concurrent threads](parallelism-and-concurrency.svg){width="700"}
+![线程并行执行与并发执行的对比](parallelism-and-concurrency.svg){width="700"}
 
-For more information about the differences between coroutines and threads, see [Comparing coroutines and JVM threads](#comparing-coroutines-and-jvm-threads).
+有关两者的更多区别，请参阅[协程和 JVM 线程的比较](#comparing-coroutines-and-jvm-threads)。
 
-## Suspending functions
+## 挂起函数 {id="suspending-functions"}
 
-The most basic building block of coroutines is the _suspending function_.
-It allows a running operation to pause and resume later without affecting the structure of your code.
+_挂起函数_ 是协程最基本的组成部分。它允许正在执行的操作暂停，稍后再恢复执行，无需改变代码的组织结构。
 
-To declare a suspending function, use the `suspend` keyword:
+使用 `suspend` 关键字声明挂起函数。
 
 ```kotlin
 suspend fun greet() {
@@ -27,8 +22,7 @@ suspend fun greet() {
 }
 ```
 
-You can only call a suspending function from another suspending function.
-To call suspending functions at the entry point of a Kotlin application, mark the `main()` function with the `suspend` keyword:
+挂起函数只能在其他挂起函数或挂起 Lambda 表达式中调用。要在 Kotlin 应用的入口处调用挂起函数，请用 `suspend` 关键字标记 `main()` 函数。
 
 ```kotlin
 suspend fun main() {
@@ -47,15 +41,13 @@ suspend fun greet() {
 ```
 {kotlin-runnable="true"}
 
-This example doesn't use concurrency yet, but by marking the functions with the `suspend` keyword,
-you allow them to call other suspending functions and run concurrent code inside.
+这个示例还没有并发执行任务。但使用 `suspend` 标记函数后，就可以在函数内调用其他挂起函数并执行并发代码。
 
-While the `suspend` keyword is part of the core Kotlin language, most coroutine features
-are available through the [`kotlinx.coroutines`](https://github.com/Kotlin/kotlinx.coroutines) library.
+`suspend` 是 Kotlin 语言本身的关键字，而大部分协程功能都由 [`kotlinx.coroutines`](https://github.com/Kotlin/kotlinx.coroutines) 库提供。
 
-## Add the kotlinx.coroutines library to your project
+## 在项目中添加 kotlinx.coroutines 库 {id=add-the-kotlinx-coroutines-library-to-your-project}
 
-To include the `kotlinx.coroutines` library in your project, add the corresponding dependency configuration based on your build tool:
+要在项目中使用 `kotlinx.coroutines` 库，请根据所用的构建工具添加相应的依赖配置。
 
 <tabs group="build-tool">
 <tab title="Kotlin" group-key="kotlin">
@@ -106,31 +98,31 @@ dependencies {
 </tabs>
 
 
-## Create your first coroutines
+## 创建你的第一组协程 {id="create-your-first-coroutines"}
 
-> The examples on this page use the explicit `this` expression with the coroutine builder functions `CoroutineScope.launch()` and `CoroutineScope.async()`.
-> These coroutine builders are [extension functions](extensions.md) on `CoroutineScope`, and the `this` expression refers to the current `CoroutineScope` as the receiver.
+> 本页示例在调用协程构建函数 `CoroutineScope.launch()` 和 `CoroutineScope.async()` 时显式写出了 `this`。
+> 这两个构建器都是 `CoroutineScope` 的[扩展函数](extensions.md)，`this` 指代作为接收者的当前 `CoroutineScope`。
 >
-> For a practical example, see [Extract coroutine builders from the coroutine scope](#extract-coroutine-builders-from-the-coroutine-scope).
+> 具体示例请参阅[将协程构建器调用提取到单独的函数中](#extract-coroutine-builders-from-the-coroutine-scope)。
 >
 {style="note"}
 
-To create a coroutine in Kotlin, you need the following:
+在 Kotlin 中创建协程涉及以下几个要素。
 
-* A [suspending function](#suspending-functions).
-* A [coroutine scope](#coroutine-scope-and-structured-concurrency) in which it can run, for example inside the `withContext()` function.
-* A [coroutine builder](#coroutine-builder-functions) like `CoroutineScope.launch()` to start it.
-* A [dispatcher](#coroutine-dispatchers) to control which threads it uses.
+* 一个[挂起函数](#suspending-functions)。
+* 供协程运行的[协程作用域](#coroutine-scope-and-structured-concurrency)，例如 `withContext()` 函数提供的作用域。
+* 用于启动协程的[协程构建器](#coroutine-builder-functions)，例如 `CoroutineScope.launch()`。
+* 控制协程使用哪些线程的[调度器](#coroutine-dispatchers)。
 
-Let's look at an example that uses multiple coroutines in a multithreaded environment:
+下面的示例演示如何在多线程环境中使用多个协程。
 
-1. Import the `kotlinx.coroutines` library:
+1. 导入 `kotlinx.coroutines` 库中的声明。
 
     ```kotlin
     import kotlinx.coroutines.*
     ```
 
-2. Mark functions that can pause and resume with the `suspend` keyword:
+2. 用 `suspend` 关键字标记可以暂停和恢复执行的函数。
 
     ```kotlin
     suspend fun greet() {
@@ -140,13 +132,13 @@ Let's look at an example that uses multiple coroutines in a multithreaded enviro
     suspend fun main() {}
     ```
 
-    > While you can mark the `main()` function as `suspend` in some projects, it may not be possible when integrating with existing code or using a framework.
-    > In that case, check the framework's documentation to see if it supports calling suspending functions.
-    > If not, use [`runBlocking()`](#runblocking) to call them by blocking the current thread.
+    > 有些项目允许将 `main()` 声明为 `suspend`，但在集成现有代码或使用框架时，可能无法这样做。
+    > 此时，请查阅框架文档，确认框架是否支持调用挂起函数。
+    > 如果不支持，可以通过 [`runBlocking()`](#runblocking) 阻塞当前线程来调用挂起函数。
     > 
     {style="note"}
 
-3. Add the [`delay()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/delay.html#) function to simulate a suspending task, such as fetching data or writing to a database:
+3. 添加 [`delay()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/delay.html#) 函数，模拟获取数据或写入数据库等可能挂起的任务。
 
     ```kotlin
     suspend fun greet() {
@@ -155,11 +147,11 @@ Let's look at an example that uses multiple coroutines in a multithreaded enviro
     }
    ```
 
-    <!-- > Use [`kotlin.time.Duration`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/-duration/) from the Kotlin standard library to express durations like `delay(1.seconds)` instead of using milliseconds.
+    <!-- > 可以用 Kotlin 标准库中的 [`kotlin.time.Duration`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/-duration/) 表示时长，例如 `delay(1.seconds)`，无需换算成毫秒。
     >
     {style="tip"} -->
 
-4. Use [`withContext(Dispatchers.Default)`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/with-context.html#) to define an entry point for multithreaded concurrent code that runs on a shared thread pool:
+4. 用 [`withContext(Dispatchers.Default)`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/with-context.html#) 为多线程并发代码提供一个入口，让代码在共享线程池中运行。
 
     ```kotlin
     suspend fun main() {
@@ -169,16 +161,13 @@ Let's look at an example that uses multiple coroutines in a multithreaded enviro
     }
     ```
 
-   > The suspending `withContext()` function is typically used for [context switching](coroutine-context-and-dispatchers.md#jumping-between-threads), but in this example,
-   > it also defines a non-blocking entry point for concurrent code.
-   > It uses the [`Dispatchers.Default` dispatcher](#coroutine-dispatchers) to run code on a shared thread pool for multithreaded execution.
-   > By default, this pool uses up to as many threads as there are CPU cores available at runtime, with a minimum of two threads.
+   > 挂起函数 `withContext()` 通常用于[切换上下文](coroutine-context-and-dispatchers.md#jumping-between-threads)。在本例中，它还为并发代码提供了一个非阻塞入口。它使用[`Dispatchers.Default` 调度器](#coroutine-dispatchers)在共享线程池上执行多线程代码。默认情况下，线程池的线程数上限等于运行时可用的 CPU 核心数，但这个上限至少为 2。
    > 
-   > The coroutines launched inside the `withContext()` block share the same coroutine scope, which ensures [structured concurrency](#coroutine-scope-and-structured-concurrency).
+   > 在 `withContext()` 代码块中启动的协程共用同一个协程作用域，从而保证[结构化并发](#coroutine-scope-and-structured-concurrency)。
    > 
    {style="note"}
 
-5. Use a [coroutine builder function](#coroutine-builder-functions) like [`CoroutineScope.launch()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/launch.html) to start the coroutine:
+5. 使用[协程构建函数](#coroutine-builder-functions)，例如 [`CoroutineScope.launch()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/launch.html)，启动协程。
 
     ```kotlin
     suspend fun main() {
@@ -190,7 +179,7 @@ Let's look at an example that uses multiple coroutines in a multithreaded enviro
     }
     ```
 
-6. Combine these pieces to run multiple coroutines at the same time on a shared pool of threads:
+6. 将以上代码组合起来，让多个协程在共享线程池上并发运行。
 
     ```kotlin
     // Imports the coroutines library
@@ -229,44 +218,32 @@ Let's look at an example that uses multiple coroutines in a multithreaded enviro
     ```
     {kotlin-runnable="true"}
 
-Try running the example multiple times. 
-You may notice that the output order and thread names may change each time you run the program, because the OS decides when threads run.
+尝试多次运行该示例。由于线程的运行时机由操作系统决定，每次运行的输出顺序和线程名都可能不同。
 
-> You can display coroutine names next to thread names in the output of your code for additional information.
-> To do so, pass the `-Dkotlinx.coroutines.debug` VM option in your build tool or IDE run configuration.
+> 如果想了解更多信息，可以在输出中的线程名旁显示协程名。
+> 为此，请在构建工具或 IDE 的运行配置中添加虚拟机选项 `-Dkotlinx.coroutines.debug`。
 >
-> See [Debugging coroutines](https://github.com/Kotlin/kotlinx.coroutines/blob/master/docs/topics/debugging.md) for more information.
+> 详情请参阅[调试协程](coroutines-debugging.md)。
 >
 {style="tip"}
 
-## Coroutine scope and structured concurrency
+## 协程作用域与结构化并发 {id="coroutine-scope-and-structured-concurrency"}
 
-When you run many coroutines in an application, you need a way to manage them as groups.
-Kotlin coroutines rely on a principle called _structured concurrency_ to provide this structure.
+应用中运行着大量协程时，需要按组管理它们。Kotlin 协程通过 _结构化并发_ 实现这一点。
 
-According to this principle, coroutines form a tree hierarchy of parent and child tasks with linked lifecycles.
-A coroutine's lifecycle is the sequence of states from its creation until completion, failure, or cancellation.
+按照这一原则，协程通过父子关系组成树形结构，各任务的生命周期相互关联。协程的生命周期是从创建到完成、失败或取消所经历的一系列状态。
 
-A parent coroutine waits for its children to complete before it finishes.
-If the parent coroutine fails or gets canceled, all its child coroutines are recursively canceled too.
-Keeping coroutines connected this way makes cancellation and error handling predictable and safe.
+父协程在结束前会等待所有子协程完成。如果父协程失败或被取消，它的所有子协程也会被递归取消。这种关联使取消和错误处理更加安全、可预测。
 
-To maintain structured concurrency, new coroutines can only be launched in a [`CoroutineScope`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-scope/) that defines and manages their lifecycle.
-The `CoroutineScope` includes the _coroutine context_, which defines the dispatcher and other execution properties.
-When you start a coroutine inside another coroutine, it automatically becomes a child of its parent scope.
+为维持结构化并发，新协程需要在 [`CoroutineScope`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-scope/) 中启动，由该作用域定义并管理其生命周期。`CoroutineScope` 包含 _协程上下文_，其中指定了调度器等执行属性。在一个协程的当前作用域中启动另一个协程时，后者会自动成为前者的子协程。
 
-Calling a [coroutine builder function](#coroutine-builder-functions), such as `CoroutineScope.launch()` on a `CoroutineScope`, starts a child coroutine of the coroutine associated with that scope.
-Inside the builder's block, the [receiver](lambdas.md#function-literals-with-receiver) is a nested `CoroutineScope`, so any coroutines you launch there become its children.
+对 `CoroutineScope` 调用 `CoroutineScope.launch()` 等[协程构建函数](#coroutine-builder-functions)时，新启动的协程会成为该作用域所关联协程的子协程。构建器代码块中的[接收者](lambdas.md#function-literals-with-receiver)是一个嵌套的 `CoroutineScope`，在其中启动的协程又会成为该协程的子协程。
 
-### Create a coroutine scope with the `coroutineScope()` function
+### 用 `coroutineScope()` 函数创建协程作用域 {id="create-a-coroutine-scope-with-the-coroutinescope-function"}
 
-To create a new coroutine scope with the current coroutine context, use the
-[`coroutineScope()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/coroutine-scope.html) function.
-This function creates a root coroutine of the coroutine subtree.
-It's the direct parent of coroutines launched inside the block and the indirect parent of any coroutines they launch.
-`coroutineScope()` executes the suspending block and waits until the block and any coroutines launched in it complete.
+要基于当前协程上下文创建新的协程作用域，请使用 [`coroutineScope()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/coroutine-scope.html) 函数。它会创建一棵协程子树的根协程。这个根协程是代码块中直接启动的协程的父协程，也是这些协程后续启动的协程的祖先。`coroutineScope()` 会执行传入的挂起代码块，等待代码块及其中启动的所有协程都完成后再返回。
 
-Here's an example:
+下面是一个示例。
 
 ```kotlin
 // Imports the kotlin.time.Duration to express duration in seconds
@@ -299,14 +276,13 @@ suspend fun main() {
 ```
 {kotlin-runnable="true"}
 
-Since no [dispatcher](#coroutine-dispatchers) is specified in this example, the `CoroutineScope.launch()` builder functions in the `coroutineScope()` block inherit the current context.
-If that context doesn't have a specified dispatcher, `CoroutineScope.launch()` uses `Dispatchers.Default`, which runs on a shared pool of threads.
+由于示例没有指定[调度器](#coroutine-dispatchers)，在 `coroutineScope()` 代码块中调用 `CoroutineScope.launch()` 启动的协程会继承当前上下文。如果上下文中没有指定调度器，`CoroutineScope.launch()` 就会使用在共享线程池上运行的 `Dispatchers.Default`。
 
-### Extract coroutine builders from the coroutine scope
+### 将协程构建器调用提取到单独的函数中 {id="extract-coroutine-builders-from-the-coroutine-scope"}
 
-In some cases, you may want to extract coroutine builder calls, such as [`CoroutineScope.launch()`](#coroutinescope-launch), into separate functions.
+有时，你可能想将 [`CoroutineScope.launch()`](#coroutinescope-launch) 等协程构建器调用提取到单独的函数中。
 
-Consider the following example:
+以下面的代码为例。
 
 ```kotlin
 suspend fun main() {
@@ -318,18 +294,16 @@ suspend fun main() {
 }
 ```
 
-> You can also write `this.launch` without the explicit `this` expression, as `launch`.
-> These examples use explicit `this` expressions to highlight that it's an extension function on `CoroutineScope`.
+> 可以省略 `this.launch` 中的 `this`，直接写成 `launch`。
+> 示例显式写出 `this`，是为了强调它是 `CoroutineScope` 的扩展函数。
 >
-> For more information on how lambdas with receivers work in Kotlin, see [Function literals with receiver](lambdas.md#function-literals-with-receiver).
+> 有关 Kotlin 中带接收者的 Lambda 表达式的工作方式，请参阅[带接收者的函数字面量](lambdas.md#function-literals-with-receiver)。
 >
 {style="tip"}
 
-The `coroutineScope()` function takes a lambda with a `CoroutineScope` receiver.
-Inside this lambda, the implicit receiver is a `CoroutineScope`, so builder functions like `CoroutineScope.launch()` and [`CoroutineScope.async()`](#coroutinescope-async) resolve as
-[extension functions](extensions.md#extension-functions) on that receiver.
+`coroutineScope()` 接收一个以 `CoroutineScope` 为接收者的 Lambda 表达式。在这个表达式内，隐式接收者是 `CoroutineScope`，因此 `CoroutineScope.launch()` 和 [`CoroutineScope.async()`](#coroutinescope-async) 等构建函数会解析为该接收者上的[扩展函数](extensions.md#extension-functions)。
 
-To extract the coroutine builders into another function, that function must declare a `CoroutineScope` receiver, otherwise a compilation error occurs:
+要将这些构建器调用提取到另一个函数中，同时保留现有写法，该函数就必须声明 `CoroutineScope` 接收者，否则会出现编译错误。
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -357,10 +331,11 @@ fun launchAll() {
 ```
 {kotlin-runnable="true"}
 
-## Coroutine builder functions
+在本例中，`launchAll()` 只在当前 `CoroutineScope` 中启动协程，然后立即返回，因此不需要 `suspend` 关键字。只有函数在返回之前可能需要暂停和恢复执行时，才应将它标记为 `suspend`。
 
-A coroutine builder function is a function that accepts a `suspend` [lambda](lambdas.md) that defines a coroutine to run.
-Here are some examples:
+## 协程构建函数 {id="coroutine-builder-functions"}
+
+协程构建函数接收一个 `suspend` [Lambda 表达式](lambdas.md)，该表达式定义协程要执行的代码。常见的协程构建函数包括以下几种。
 
 * [`CoroutineScope.launch()`](#coroutinescope-launch)
 * [`CoroutineScope.async()`](#coroutinescope-async)
@@ -368,16 +343,13 @@ Here are some examples:
 * [`withContext()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/with-context.html)
 * [`coroutineScope()`](#create-a-coroutine-scope-with-the-coroutinescope-function)
 
-Coroutine builder functions require a `CoroutineScope` to run in.
-This can be an existing scope or one you create with helper functions such as `coroutineScope()`, [`runBlocking()`](#runblocking), or [`withContext()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/with-context.html#).
-Each builder defines how the coroutine starts and how you interact with its result.
+协程构建函数需要一个供协程运行的 `CoroutineScope`。可以使用现有作用域，也可以用 `coroutineScope()`、[`runBlocking()`](#runblocking) 或 [`withContext()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/with-context.html#) 等辅助函数创建新的作用域。不同的构建器决定了协程如何启动，以及调用方如何获取结果。
 
-### `CoroutineScope.launch()`
+### `CoroutineScope.launch()` {id=coroutinescope-launch}
 
-The [`CoroutineScope.launch()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/launch.html#) coroutine builder function is an extension function on `CoroutineScope`.
-It starts a new coroutine without blocking the rest of the scope, inside an existing [coroutine scope](#coroutine-scope-and-structured-concurrency).
+协程构建函数 [`CoroutineScope.launch()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/launch.html#) 是 `CoroutineScope` 的扩展函数。它会在现有的[协程作用域](#coroutine-scope-and-structured-concurrency)中启动新协程，同时让作用域中的其他代码继续执行。
 
-Use `CoroutineScope.launch()` to run a task alongside other work when the result isn't needed or you don't want to wait for it:
+如果某项任务无需返回结果，或你不想等待它完成，可以用 `CoroutineScope.launch()` 让它与其他工作并发执行。
 
 ```kotlin
 // Imports the kotlin.time.Duration to enable expressing duration in milliseconds
@@ -407,19 +379,17 @@ suspend fun performBackgroundWork() = coroutineScope { // this: CoroutineScope
 ```
 {kotlin-runnable="true"}
 
-After running this example, you can see that the `main()` function isn't blocked by `CoroutineScope.launch()` and keeps running other code while the coroutine works in the background.
+运行示例可以看到，`CoroutineScope.launch()` 没有阻塞 `main()`。协程在后台执行任务时，`main()` 仍在执行其他代码。
 
-> The `CoroutineScope.launch()` function returns a [`Job`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-job/) handle.
-> Use this handle to wait for the launched coroutine to complete.
-> For more information, see [Cancellation and timeouts](cancellation-and-timeouts.md#cancel-coroutines).
+> `CoroutineScope.launch()` 返回一个 [`Job`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-job/) 句柄。
+> 通过该句柄可以等待启动的协程完成。
+> 详情请参阅[取消与超时](coroutines-cancellation.md#cancel-coroutines)。
 > 
 {style="tip"}
 
-### `CoroutineScope.async()`
+### `CoroutineScope.async()` {id=coroutinescope-async}
 
-The [`CoroutineScope.async()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/async.html) coroutine builder function is an extension function on `CoroutineScope`.
-It starts a concurrent computation inside an existing [coroutine scope](#coroutine-scope-and-structured-concurrency) and returns a [`Deferred`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-deferred/) handle that represents an eventual result.
-Use the `.await()` function to suspend the code until the result is ready:
+协程构建函数 [`CoroutineScope.async()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/async.html) 是 `CoroutineScope` 的扩展函数。它在现有[协程作用域](#coroutine-scope-and-structured-concurrency)中启动并发计算，并返回一个代表未来结果的 [`Deferred`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-deferred/) 句柄。调用 `.await()` 可以挂起当前协程，等待结果就绪。
 
 ```kotlin
 // Imports the kotlin.time.Duration to enable expressing duration in milliseconds
@@ -449,12 +419,11 @@ suspend fun main() = withContext(Dispatchers.Default) { // this: CoroutineScope
 ```
 {kotlin-runnable="true"}
 
-### `runBlocking()`
+### `runBlocking()` {id="runblocking"}
 
-The [`runBlocking()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/run-blocking.html) coroutine builder function creates a coroutine scope and blocks the current [thread](#comparing-coroutines-and-jvm-threads) until
-the coroutines launched in that scope finish.
+协程构建函数 [`runBlocking()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/run-blocking.html) 会创建一个协程作用域，并阻塞当前[线程](#comparing-coroutines-and-jvm-threads)，直到该作用域中启动的协程全部结束。
 
-Use `runBlocking()` only when there is no other option to call suspending code from non-suspending code:
+只有需要在非挂起代码中调用挂起代码且没有其他办法时，才应使用 `runBlocking()`。
 
 ```kotlin
 import kotlin.time.Duration.Companion.milliseconds
@@ -480,34 +449,25 @@ suspend fun myReadItem(): Int {
 }
 ```
 
-## Coroutine dispatchers
+## 协程调度器 {id="coroutine-dispatchers"}
 
-A [_coroutine dispatcher_](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-dispatchers/#) controls which thread or thread pool coroutines use for their execution.
-Coroutines aren't always tied to a single thread.
-They can pause on one thread and resume on another, depending on the dispatcher.
-This lets you run many coroutines at the same time without allocating a separate thread for every coroutine.
+[_协程调度器_](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-dispatchers/#)控制协程在哪个线程或线程池上执行。协程不一定绑定到某个线程。根据调度器的安排，协程可以在一个线程上挂起，然后在另一个线程上恢复执行。因此，许多协程可以并发运行，无需为每个协程单独分配线程。
 
-> Even though coroutines can suspend and resume on different threads,
-> values written before the coroutine suspends are still guaranteed to be available within the same coroutine when it resumes.
+> 即使同一个协程在不同线程上挂起和恢复，也能保证它在恢复后可以访问挂起前写入的值。
 >
 {style="tip"}
 
-A dispatcher works together with the [coroutine scope](#coroutine-scope-and-structured-concurrency) to define when coroutines run and where they run.
-While the coroutine scope controls the coroutine's lifecycle, the dispatcher controls which threads are used for execution.
+调度器和[协程作用域](#coroutine-scope-and-structured-concurrency)共同决定协程在何时、何处运行。作用域管理协程的生命周期，调度器决定执行代码所用的线程。
 
-> You don't have to specify a dispatcher for every coroutine.
-> By default, coroutines inherit the dispatcher from their parent scope.
-> You can specify a dispatcher to run a coroutine in a different context.
+> 无需为每个协程单独指定调度器。默认情况下，协程会继承父作用域的调度器。要让协程在不同的上下文中执行，可以另行指定调度器。
 > 
-> If the coroutine context doesn't include a dispatcher, coroutine builders use `Dispatchers.Default`.
+> 如果协程上下文中没有调度器，启动协程的构建器默认使用 `Dispatchers.Default`。
 >
 {style="note"}
 
-The `kotlinx.coroutines` library includes different dispatchers for different use cases.
-For example, [`Dispatchers.Default`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-dispatchers/-default.html) runs coroutines on a shared pool of threads, performing work in the background,
-separate from the main thread. This makes it an ideal choice for CPU-intensive operations like data processing.
+`kotlinx.coroutines` 库为不同场景提供了不同的调度器。例如，[`Dispatchers.Default`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-dispatchers/-default.html) 在共享线程池中执行协程，让后台任务与主线程分开运行，适合数据处理等 CPU 密集型操作。
 
-To specify a dispatcher for a coroutine builder like `CoroutineScope.launch()`, pass it as an argument:
+要为 `CoroutineScope.launch()` 这样的协程构建器指定调度器，请将调度器作为实参传入。
 
 ```kotlin
 suspend fun runWithDispatcher() = coroutineScope { // this: CoroutineScope
@@ -517,7 +477,7 @@ suspend fun runWithDispatcher() = coroutineScope { // this: CoroutineScope
 }
 ```
 
-Alternatively, you can use a `withContext()` block to run all code in it on a specified dispatcher:
+也可以使用 `withContext()` 代码块，让其中的所有代码在指定的调度器上运行。
 
 ```kotlin
 // Imports the kotlin.time.Duration to enable expressing duration in milliseconds
@@ -551,25 +511,19 @@ suspend fun main() = withContext(Dispatchers.Default) { // this: CoroutineScope
 ```
 {kotlin-runnable="true"}
 
-To learn more about coroutine dispatchers and their uses, including other dispatchers like [`Dispatchers.IO`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-dispatchers/-i-o.html) and [`Dispatchers.Main`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-dispatchers/-main.html), see [Coroutine context and dispatchers](coroutine-context-and-dispatchers.md).
+有关协程调度器的更多用法，以及 [`Dispatchers.IO`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-dispatchers/-i-o.html) 和 [`Dispatchers.Main`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-dispatchers/-main.html) 等其他调度器的介绍，请参阅[协程上下文与调度器](coroutine-context-and-dispatchers.md)。
 
-## Comparing coroutines and JVM threads
+## 协程和 JVM 线程的比较 {id="comparing-coroutines-and-jvm-threads"}
 
-While coroutines are suspendable computations that run code concurrently like threads on the JVM, they work differently under the hood.
+与 JVM 线程一样，协程可以并发执行代码。但协程是可挂起的计算过程，两者的底层工作方式有所不同。
 
-A _thread_ is managed by the operating system. Threads can run tasks in parallel on multiple CPU cores and represent a standard approach to concurrency on the JVM.
-When you create a thread, the operating system allocates memory for its stack and uses the kernel to switch between threads.
-This makes threads powerful but also resource-intensive.
-Each thread usually needs a few megabytes of memory, and typically the JVM can only handle a few thousand threads at once.
+_线程_ 由操作系统管理，可以在多个 CPU 核心上并行执行任务，是 JVM 实现并发的常用方式。创建平台线程时，操作系统会为它的栈分配内存，并通过内核在线程之间切换。这让线程具备强大的执行能力，同时也需要较多资源。每个平台线程通常需要几 MB 内存，JVM 通常只能同时管理几千个这样的线程。
 
-On the other hand, a coroutine isn't bound to a specific thread.
-It can suspend on one thread and resume on another, so many coroutines can share the same thread pool.
-When a coroutine suspends, the thread isn't blocked and remains free to run other tasks.
-This makes coroutines much lighter than threads and allows running millions of them in one process without exhausting system resources.
+协程无需绑定到特定线程。它可以在一个线程上挂起，在另一个线程上恢复，因此大量协程可以共享同一个线程池。协程挂起时，线程仍可执行其他任务。这使得协程比平台线程轻量得多，一个进程有可能同时运行数百万个协程而不耗尽系统资源。
 
-![Comparing coroutines and threads](coroutines-and-threads.svg){width="700"}
+![协程与线程的比较](coroutines-and-threads.svg){width="700"}
 
-Let's look at an example where 50,000 coroutines each wait five seconds and then print a period (`.`):
+下面的示例启动 50,000 个协程，每个协程等待 5 秒，然后打印一个句点（`.`）。
 
 ```kotlin
 import kotlin.time.Duration.Companion.seconds
@@ -596,7 +550,7 @@ suspend fun printPeriods() = coroutineScope { // this: CoroutineScope
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
 
-Now let's look at the same example using JVM threads:
+下面改用 JVM 线程实现同样的功能。
 
 ```kotlin
 import kotlin.concurrent.thread
@@ -612,16 +566,13 @@ fun main() {
 ```
 {kotlin-runnable="true" validate="false"}
 
-Running this version uses much more memory because each thread needs its own memory stack.
-For 50,000 threads, that can be up to 100 GB, compared to roughly 500 MB for the same number of coroutines.
+由于每个线程都需要独立的栈，运行这个版本要占用更多内存。50,000 个线程可能占用多达 100 GB 内存，而在这个示例中，同样数量的协程约占用 500 MB。
 
-Depending on your operating system, JDK version, and settings,
-the JVM thread version may throw an out-of-memory error or slow down thread creation to avoid running too many threads at once.
+根据操作系统、JDK 版本和相关设置的不同，使用 JVM 线程的版本可能会出现内存不足错误，也可能会降低线程创建速度，以避免同时运行过多线程。
 
-## What's next
+## 下一步 {id="what-s-next"}
 
-* Discover more about combining suspending functions in [Composing suspending functions](composing-suspending-functions.md).
-* Learn how to cancel coroutines and handle timeouts in [Cancellation and timeouts](cancellation-and-timeouts.md).
-* Dive deeper into coroutine execution and thread management in [Coroutine context and dispatchers](coroutine-context-and-dispatchers.md).
-* Learn how to return multiple asynchronously computed values in [Asynchronous flows](flow.md).
-
+* 通过[组合挂起函数](composing-suspending-functions.md)了解如何组合多个挂起函数。
+* 通过[取消与超时](coroutines-cancellation.md)了解如何取消协程和处理超时。
+* 通过[协程上下文与调度器](coroutine-context-and-dispatchers.md)深入了解协程执行和线程管理。
+* 通过[流](coroutines-flow.md)了解如何返回多个异步计算的值。

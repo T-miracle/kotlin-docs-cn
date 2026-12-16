@@ -1,64 +1,63 @@
-[//]: # (title: Kotlin 实践)
+[//]: # (title: Kotlin 实战教程)
 
-一系列实践教程，您可以使用 Kotlin 创造应用程序，涵盖各种不同的技术，并针对多个平台进行目标设置。
-这些练习被分成一系列步骤，引导您完成每个部分。
+这些教程涵盖多种技术和目标平台。每篇教程都会分步引导你使用 Kotlin 构建应用。
 
-## Building Reactive Spring Boot applications with Kotlin coroutines and RSocket
+## 使用 Spring Boot 和 Kotlin 创建 Web 应用 {id=creating-a-web-app-with-spring-boot-and-kotlin}
 
-Build a simple chat application using Spring Boot and Kotlin, and learn about the benefits of using Kotlin for server-side development from a syntax perspective.
+使用 Spring Boot 和 Kotlin 构建一个能访问数据库的简单应用，从语法角度了解 Kotlin 用于后端开发的优势。
 
-[**Start**](https://spring.io/guides/tutorials/spring-webflux-kotlin-rsocket/)
+<a href="jvm-get-started-spring-boot.md" as="button" mode="classic" icon="arrow-right" icon-position="right">开始学习</a>
 
 ## 使用 React 和 Kotlin/JS 构建 Web 应用程序
 
-创建一个使用 Kotlin/JS 的 React 应用程序，并查看如何利用 Kotlin 的类型系统、库生态系统和互操作功能。
+用 Kotlin/JS 创建 React 应用，了解如何利用 Kotlin 的类型系统、库生态和互操作能力。
 
-[**开始**](js-react.md)
+<a href="js-react.md" as="button" mode="classic" icon="arrow-right" icon-position="right">开始学习</a>
 
-## Building web applications with Spring Boot and Kotlin
+## 使用 Spring Boot 和 Kotlin 构建博客应用 {id=building-web-applications-with-spring-boot-and-kotlin}
 
-Build a simple blog application by combining the power of Spring Boot and Kotlin.
+结合 Spring Boot 和 Kotlin 的优势，构建一个简单的博客应用。
 
-[**Start**](https://spring.io/guides/tutorials/spring-boot-kotlin/)
+<a href="https://spring.io/guides/tutorials/spring-boot-kotlin/" as="button" mode="classic" icon="arrow-right" icon-position="right">开始学习</a>
 
-## Creating HTTP APIs with Ktor
+## 使用 Ktor 创建 HTTP API {id=creating-http-apis-with-ktor}
 
-Create a backend API for your application that responds to HTTP requests.
+为应用创建响应 HTTP 请求的后端 API。
 
-[**Start**](https://ktor.io/docs/creating-http-apis.html)
+<a href="https://ktor.io/docs/creating-http-apis.html" as="button" mode="classic" icon="arrow-right" icon-position="right">开始学习</a>
 
-## Creating a WebSocket chat with Ktor
+## 使用 Ktor 创建 WebSocket 聊天应用 {id=creating-a-websocket-chat-with-ktor}
 
-Create a simple Chat application using Ktor including both a JVM server and a JVM client.
+使用 Ktor 创建一个简单的聊天应用，服务端和客户端均在 JVM 上运行。
 
-[**Start**](https://ktor.io/docs/creating-web-socket-chat.html)
+<a href="https://ktor.io/docs/creating-web-socket-chat.html" as="button" mode="classic" icon="arrow-right" icon-position="right">开始学习</a>
 
-## Creating an interactive website with Ktor
+## 使用 Ktor 创建交互式网站 {id=creating-an-interactive-website-with-ktor}
 
-Learn how to serve files, use templating engines such as Freemarker and the kotlinx.html DSL, and work with form input from Ktor.
+学习如何在 Ktor 中提供文件服务、使用 FreeMarker 等模板引擎和 kotlinx.html DSL，以及处理表单输入。
 
-[**Start**](https://ktor.io/docs/creating-interactive-website.html)
+<a href="https://ktor.io/docs/creating-interactive-website.html" as="button" mode="classic" icon="arrow-right" icon-position="right">开始学习</a>
 
-## Introduction to Kotlin coroutines and channels
+## Kotlin 协程与流入门 {id=introduction-to-kotlin-coroutines-and-flows}
 
-Learn about coroutines in Kotlin and how you can communicate between them using channels.
+学习如何使用 Kotlin 协程与流并发加载数据，同时保持应用响应流畅。
 
-[**Start**](coroutines-and-channels.md)
+<a href="coroutines-and-flows-tutorial.md" as="button" mode="classic" icon="arrow-right" icon-position="right">开始学习</a>
 
-## Introduction to Kotlin/Native
+## Kotlin/Native 入门 {id=introduction-to-kotlinnative}
 
-Create a simple HTTP client that can run natively on multiple platforms using Kotlin/Native and libcurl.
+使用 Kotlin/Native 和 libcurl 创建一个简单的 HTTP 客户端，使其能在多个平台上原生运行。
 
-[**Start**](native-app-with-c-and-libcurl.md)
+<a href="native-app-with-c-and-libcurl.md" as="button" mode="classic" icon="arrow-right" icon-position="right">开始学习</a>
 
-## Kotlin Multiplatform: networking and data storage
+## Kotlin Multiplatform 网络通信与数据存储 {id=kotlin-multiplatform-networking-and-data-storage}
 
-Learn how to create a mobile application for Android and iOS using Kotlin Multiplatform with Ktor and SQLDelight.
+学习如何结合 Kotlin Multiplatform、Ktor 和 SQLDelight，为 Android 和 iOS 创建移动应用。
 
-[**Start**](https://kotlinlang.org/docs/multiplatform/multiplatform-ktor-sqldelight.html)
+<a href="https://kotlinlang.org/docs/multiplatform/multiplatform-ktor-sqldelight.html" as="button" mode="classic" icon="arrow-right" icon-position="right">开始学习</a>
 
-## Targeting iOS and Android with Kotlin Multiplatform
+## 使用 Kotlin Multiplatform 开发 iOS 和 Android 应用 {id=targeting-ios-and-android-with-kotlin-multiplatform}
 
-Learn how to create a mobile application that can target both iOS and Android using Kotlin Multiplatform.
+学习如何使用 Kotlin Multiplatform 创建同时面向 iOS 和 Android 的移动应用。
 
-[**Start**](https://kotlinlang.org/docs/multiplatform/multiplatform-create-first-app.html)
+<a href="https://kotlinlang.org/docs/multiplatform/multiplatform-create-first-app.html" as="button" mode="classic" icon="arrow-right" icon-position="right">开始学习</a>

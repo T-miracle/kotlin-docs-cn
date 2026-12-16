@@ -1,24 +1,12 @@
-[//]: # (title: 基本类型)
+[//]: # (title: 初级：基本类型)
 
 <no-index/>
 
-<tldr>
-    <p><img src="icon-1-done.svg" width="20" alt="First step" /> <a href="kotlin-tour-hello-world.md">Hello world</a><br />
-        <img src="icon-2.svg" width="20" alt="Second step" /> <strong>基本类型</strong><br />
-        <img src="icon-3-todo.svg" width="20" alt="Third step" /> <a href="kotlin-tour-collections.md">集合</a><br />
-        <img src="icon-4-todo.svg" width="20" alt="Fourth step" /> <a href="kotlin-tour-control-flow.md">控制流</a><br />
-        <img src="icon-5-todo.svg" width="20" alt="Fifth step" /> <a href="kotlin-tour-functions.md">函数</a><br />
-        <img src="icon-6-todo.svg" width="20" alt="Sixth step" /> <a href="kotlin-tour-classes.md">类</a><br />
-        <img src="icon-7-todo.svg" width="20" alt="Final step" /> <a href="kotlin-tour-null-safety.md">空值安全</a></p>
-</tldr>
 
 在 Kotlin 中，每个变量和数据结构都有类型。
-类型很重要，因为它告诉编译器你可以对该变量或数据结构做什么操作，也就是它有哪些函数和属性。
+类型告诉编译器可以对变量或数据结构执行哪些操作，例如可以调用哪些函数、访问哪些属性。
 
-在上一章中的例子中，Kotlin 能够推断出 `customers` 变量的类型，即 [`Int`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-int/)。
-Kotlin 的这种推断类型的能力被称为 **类型推断**。
-`customers` 被赋予一个整数值。因此，Kotlin 推断出 `customers` 是数值类型 `Int`。
-因此，编译器知道你可以对 `customers` 执行算术运算：
+在上一章中，我们给变量 `customers` 赋了一个整数值。Kotlin 据此推断出它的类型是 [`Int`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin/-int/)。这种自动确定类型的机制称为**类型推断**。由于 `Int` 是数值类型，编译器知道你可以对 `customers` 进行算术运算：
 
 ```kotlin
 fun main() {
@@ -38,29 +26,28 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-basic-types-arithmetic"}
+{kotlin-runnable="true" id="kotlin-tour-basic-types-arithmetic"}
 
-> `+=`、`-=`、`*=`、`/=` 和 `%=` 是扩展赋值运算符。想了解更多信息，请参阅 [扩展赋值](operator-overloading.md#augmented-assignments)。
-> 
+> `+=`、`-=`、`*=`、`/=` 和 `%=` 是复合赋值运算符。详情请参阅[复合赋值](operator-overloading.md#augmented-assignments)。
+>
 {style="tip"}
 
-总的来说，Kotlin 具有以下基本类型：
+下表列出了 Kotlin 中常用的基本类型：
 
 | **类别**  | **基本类型**                        | **示例代码**                                                     |
-|---------|---------------------------------|--------------------------------------------------------------|
-| 整数类型    | `Byte`、`Short`、`Int`、`Long`     | `val year: Int = 2020`                                       |
-| 无符号整数类型 | `UByte`、`UShort`、`UInt`、`ULong` | `val score: UInt = 100u`                                     |
-| 浮点数类型   | `Float`、`Double`                | `val currentTemp: Float = 24.5f`，`val price: Double = 19.99` |
-| 布尔类型    | `Boolean`                       | `val isEnabled: Boolean = true`                              |
-| 字符类型    | `Char`                          | `val separator: Char = ','`                                  |
-| 字符串类型   | `String`                        | `val message: String = "Hello, world!"`                      |
+|-----------------------------------------------------------|------------------------------------|-------------------------------------------------------------------|
+| [整数](numbers.md#整数类型) | `Byte`、`Short`、`Int`、`Long` | `val year: Int = 2020`<br/> `val amount: Long = 350_000_000` |
+| [无符号整数](unsigned-integer-types.md) | `UByte`、`UShort`、`UInt`、`ULong` | `val score: UInt = 100u` |
+| [浮点数](numbers.md#floating-point-types) | `Float`、`Double` | `val currentTemp: Float = 24.5f`<br/> `val price: Double = 19.99` |
+| [布尔值](booleans.md) | `Boolean` | `val isEnabled: Boolean = true` |
+| [字符](characters.md) | `Char` | `val separator: Char = ','` |
+| [字符串](strings.md) | `String` | `val message: String = "Hello, world!"` |
 
-关于基础类型及其属性的更多信息，请参见 [类型概览](types-overview.md)。
+有关基本类型及其属性的更多信息，请参阅[类型概览](types-overview.md)。
 
-有了这些知识，你可以声明变量并在稍后初始化它们。
-只要在第一次读取之前进行初始化，Kotlin 就可以管理这些变量。
+可以先声明变量，稍后再初始化。只要在第一次读取变量之前完成初始化即可。
 
-要在不初始化的情况下声明变量，需要使用 `:` 指定其类型。例如：
+如果声明变量时不提供初始值，就需要用 `:` 指定类型。例如：
 
 ```kotlin
 fun main() {
@@ -79,9 +66,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-basic-types-initialization"}
+{kotlin-runnable="true" id="kotlin-tour-basic-types-initialization"}
 
-如果在读取变量之前没有初始化它，将会出现错误：
+如果在初始化之前读取变量，编译器就会报错：
 
 ```kotlin
 fun main() {
@@ -95,17 +82,17 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-basic-types-no-initialization" validate="false"}
+{kotlin-runnable="true" id="kotlin-tour-basic-types-no-initialization" validate="false"}
 
-现在你已经了解了如何声明基本类型，是时候学习关于 [集合](kotlin-tour-collections.md) 的知识了。
+现在你已经学会了如何声明基本类型的变量，接下来学习[集合](kotlin-tour-collections.md)。
 
-## 实践 {id=practice}
+## 练习 {id=practice completion-point="true"}
 
-### 练习 {id="exercise" collapsible="true" collapsible="true"}
+<deflist appearance="clear" collapsible="true">
+<def title="显式声明变量类型" id="basic-types-exercise-1">
 
-显式声明每个变量的正确类型：
+为每个变量显式指定正确的类型：
 
-|---|---|
 ```kotlin
 fun main() {
     val a: Int = 1000 
@@ -116,9 +103,8 @@ fun main() {
     val f = '\n'
 }
 ```
-{validate="false" kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-tour-basic-types-exercise"}
+{validate="false" kotlin-runnable="true" id="kotlin-tour-basic-types-exercise"}
 
-|---|---|
 ```kotlin
 fun main() {
     val a: Int = 1000
@@ -129,9 +115,18 @@ fun main() {
     val f: Char = '\n'
 }
 ```
-{collapsible="true" collapsible="true" collapsed-title="Example solution" id="kotlin-tour-basic-types-solution"}
+{collapsible="true" collapsed-title="参考答案" id="kotlin-tour-basic-types-solution"}
 
-## 下一步 {id=next-step}
+</def>
+</deflist>
 
-[集合](kotlin-tour-collections.md)
+<seealso></seealso>
 
+<list columns="2" id="tour-nav">
+  <li>
+    <a as="button" href="kotlin-tour-hello-world.md" mode="outline" icon="arrow-left" icon-position="left">上一步</a>
+  </li>
+  <li>
+    <a as="button" href="kotlin-tour-collections.md" mode="classic" icon="arrow-right" icon-position="right">下一步</a>
+  </li>
+</list>

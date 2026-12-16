@@ -1,18 +1,14 @@
 [//]: # (title: 条件和循环)
 
-Kotlin gives you flexible tools to control your program's flow. Use `if`, `when`, and loops to define clear, 
-expressive logic for your conditions.
+Kotlin 提供了灵活的控制流语法。通过 `if`、`when` 和循环，你可以清晰地表达程序中的条件判断和执行逻辑。
 
-## If 表达式 {id=if-expression}
+## `if` 表达式 {id=if-expression}
 
-To use `if` in Kotlin, add the condition to check within parentheses `()` and the action to take if the result is true
-within curly braces `{}`. You can use `else` and `else if` for additional branches and checks.
+使用 `if` 时，将要检查的条件写在圆括号 `()` 中，将条件成立时要执行的代码写在花括号 `{}` 中。可以用 `else` 和 `else if` 添加其他分支和条件。
 
-You can also write `if` as an expression, which lets you assign its returned value directly to a variable.
-In this form, an `else` branch is required. The `if` expression serves the same purpose as the ternary operator 
-(`condition ? then : else`) found in other languages.
+你也可以将 `if` 用作表达式，把它的返回值直接赋给变量。这时必须提供 `else` 分支。`if` 表达式的作用相当于其他语言中的三元运算符（`condition ? then : else`）。
 
-For example:
+例如：
 
 ```kotlin
 fun main() {
@@ -44,9 +40,9 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="if-else-if-kotlin"}
+{kotlin-runnable="true" id="if-else-if-kotlin"}
 
-Each branch in an `if` expression can be a block, where the value of the last expression becomes the result:
+`if` 表达式的每个分支都可以是一个代码块，块中最后一个表达式的值就是该分支的结果：
 
 ```kotlin
 fun main() {
@@ -66,13 +62,11 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="if-else-blocks-kotlin"}
+{kotlin-runnable="true" id="if-else-blocks-kotlin"}
 
 ## `when` 表达式和语句 {id=when-expressions-and-statements}
 
-`when` is a conditional expression that runs code based on multiple possible values or conditions. It's
-similar to the `switch` statement in Java, C, and other languages. `when` evaluates its argument and compares the result
-against each branch in order until one branch condition is satisfied. For example:
+`when` 可以根据多个可能的值或条件选择要执行的代码，类似于 Java、C 等语言中的 `switch` 语句。`when` 先对传入的表达式求值，再将结果依次与各个分支的条件进行匹配，直到找到第一个匹配的分支。例如：
 
 ```kotlin
 fun main() {
@@ -87,10 +81,9 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-conditions-when-statement"}
+{kotlin-runnable="true" id="kotlin-conditions-when-statement"}
 
-You can use `when` either as an **expression** or a **statement**. As an expression, `when` returns a value you can use
-later in your code. As a statement, `when` completes an action without returning a result:
+`when` 可以用作**表达式**或**语句**。用作表达式时，`when` 会返回一个值，供后续代码使用。用作语句时，`when` 只执行相应的操作，无需返回结果：
 
 <table>
    <tr>
@@ -126,8 +119,7 @@ when (x) {
 </tr>
 </table>
 
-Secondly, you can use `when` with or without a subject. The behavior stays the same either way. Using a subject usually
-makes your code more readable and maintainable because it clearly shows what you're checking.
+此外，`when` 可以带有主体（即要检查的值），也可以不带主体。两种写法都会按顺序匹配分支。指定主体通常能让读者一眼看出正在检查什么，使代码更易读、更易维护。
 
 <table>
    <tr>
@@ -152,13 +144,11 @@ when { ... }
 </tr>
 </table>
 
-How you use `when` determines whether you need to cover all possible cases in your branches. Covering all possible cases
-is called being _exhaustive_.
+各分支是否需要覆盖所有可能的情况，取决于 `when` 的用法。覆盖所有可能的情况称为 _穷尽_。
 
-### Statements
+### 语句 {id=statements}
 
-If you use `when` as a statement, you don't need to cover all possible cases. In this example, some cases aren't covered,
-so no branch is triggered. However, no error occurs:
+将 `when` 用作语句时，通常不需要穷尽所有情况。在下面的例子中，有些情况没有对应的分支，因此这次执行时没有任何分支匹配，但也不会报错：
 
 ```kotlin
 fun main() {
@@ -172,18 +162,15 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-when-statement"}
+{kotlin-runnable="true" id="kotlin-when-statement"}
 
-Just like with `if`, each branch can be a block, and its value is the value of the last expression in the block.
+与 `if` 一样，每个分支都可以是一个代码块，其值取自块中的最后一个表达式。
 
-### Expressions
+### 表达式 {id=expressions}
 
-If you use `when` as an expression, you **must** cover all possible cases. The value of the first matching branch becomes
-the value of the overall expression. If you don't cover all cases, the compiler throws an error.
+将 `when` 用作表达式时，**必须**穷尽所有情况，否则编译器会报错。第一个匹配的分支的值就是整个表达式的值。
 
-如果您的 `when` 表达式有主体，您可以使用 `else` 分支来确保覆盖所有可能的情况，但这并不是强制性的。
-例如，如果您的主体是 `Boolean`、[`enum` 类](enum-classes.md)、[`sealed` 类](sealed-classes.md)
-或它们的可空类型，您可以在不使用 `else` 分支的情况下覆盖所有情况：
+如果 `when` 表达式有主体，可以用 `else` 分支覆盖剩余情况，也可以逐一列出所有情况。例如，当主体的类型为 `Boolean`、[`enum` 类](enum-classes.md)、[`sealed` 类](sealed-classes.md)或它们的可空类型时，可以省略 `else` 分支并穷尽所有情况：
 
 ```kotlin
 import kotlin.random.Random
@@ -208,17 +195,15 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-when-expression-subject"}
+{kotlin-runnable="true" id="kotlin-when-expression-subject"}
 
-> To simplify `when` expressions and reduce repetition, try out context-sensitive resolution (currently in preview).
-> This feature allows you to omit the type name when using enum entries or sealed class members in `when` expressions if the expected type is known.
-> 
-> For more information, see [Preview of context-sensitive resolution](whatsnew22.md#preview-of-context-sensitive-resolution) or the related [KEEP proposal](https://github.com/Kotlin/KEEP/blob/improved-resolution-expected-type/proposals/context-sensitive-resolution.md).
-> 
+> 要简化 `when` 表达式、减少重复代码，可以尝试上下文敏感解析（目前处于预览阶段）。如果预期类型已知，那么在 `when` 表达式中使用枚举项或密封类成员时，就可以省略类型名。
+>
+> 详情请参阅[上下文敏感解析预览](whatsnew22.md#preview-of-context-sensitive-resolution)或相关的 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/improved-resolution-expected-type/proposals/context-sensitive-resolution.md)。
+>
 {style="tip"}
 
-如果您的 `when` 表达式 **没有** 主体，则 **必须** 有一个 `else` 分支，否则编译器会抛出错误。
-当没有其他分支条件满足时，`else` 分支将被执行：
+如果 `when` 表达式**没有主体**，则**必须**包含 `else` 分支，否则编译器会报错。其他分支的条件都不成立时，就会执行 `else` 分支：
 
 ```kotlin
 fun main() {
@@ -237,13 +222,13 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-when-no-subject"}
+{kotlin-runnable="true" id="kotlin-when-no-subject"}
 
-### Other ways to use when
+### `when` 的其他用法 {id=other-ways-to-use-when}
 
-`when` 表达式和语句提供了不同的方式来简化代码、处理多个条件并执行类型检查。
+`when` 表达式和语句还可以用来简化代码、处理多个条件和检查类型。
 
-Group multiple conditions into a single branch using commas: 
+用逗号分隔多个条件，将它们合并到同一个分支中：
 
 ```kotlin
 fun main() {
@@ -256,9 +241,9 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-when-multiple-cases"}
+{kotlin-runnable="true" id="kotlin-when-multiple-cases"}
 
-Use expressions that evaluate to `true` or `false` as branch conditions:
+将求值结果为 `true` 或 `false` 的表达式用作分支条件：
 
 ```kotlin
 fun main() {
@@ -274,9 +259,9 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-when-branch-expression"}
+{kotlin-runnable="true" id="kotlin-when-branch-expression"}
 
-Check whether a value is or isn't contained in a [range](ranges.md) or collection using the `in` or `!in` keywords:
+用 `in` 或 `!in` 关键字检查某个值是否属于某个[区间](ranges.md)或集合：
 
 ```kotlin
 fun main() {
@@ -293,10 +278,9 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-when-ranges"}
+{kotlin-runnable="true" id="kotlin-when-ranges"}
 
-Check a value's type using the `is` or `!is` keywords. Due to [smart casts](typecasts.md#smart-casts), you can access the member functions 
-and properties of the type directly:
+用 `is` 或 `!is` 关键字检查值的类型。借助[智能转换](typecasts.md#smart-casts)，你可以直接访问相应类型的成员函数和属性：
 
 ```kotlin
 fun hasPrefix(input: Any): Boolean = when (input) {
@@ -310,10 +294,9 @@ fun main() {
     // true
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-when-type-checks"}
+{kotlin-runnable="true" id="kotlin-when-type-checks"}
 
-Use `when` instead of a traditional `if`-`else` `if` chain.
-Without a subject, the branch conditions are simply boolean expressions. The first branch with a `true` condition runs:
+你还可以用 `when` 替代一连串的 `if` 和 `else if`。如果不指定主体，各分支的条件就是布尔表达式。`when` 会执行第一个条件为 `true` 的分支：
 
 ```kotlin
 fun Int.isOdd() = this % 2 != 0
@@ -333,9 +316,9 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-when-replace-if"}
+{kotlin-runnable="true" id="kotlin-when-replace-if"}
 
-Finally, capture the subject in a variable by using the following syntax:
+最后，你还可以使用以下语法将主体保存到变量中：
 
 ```kotlin
 fun main() {
@@ -349,16 +332,15 @@ fun main() {
     // You said yes
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-when-capture-subject"}
+{kotlin-runnable="true" id="kotlin-when-capture-subject"}
 
-作为主体引入的变量的作用域仅限于 `when` 表达式或语句的主体部分。
+这样声明的变量只能在当前 `when` 表达式或语句内使用。
 
-### Guard conditions {id="guard-conditions-in-when-expressions"}
+### 守卫条件 {id="guard-conditions-in-when-expressions"}
 
-Guard conditions allow you to include more than one condition to the branches of a `when` expression or statement, making complex 
-control flow more explicit and concise. You can use guard conditions with `when` as long as it has a subject.
+对于带主体的 `when` 表达式或语句，可以使用守卫条件为分支添加额外的判断，让复杂的控制流更清晰、简洁。
 
-Place a guard condition after the primary condition in the same branch, separated by `if`:
+将守卫条件写在同一分支的主条件之后，两者用 `if` 分隔：
 
 ```kotlin
 sealed interface Animal {
@@ -399,24 +381,19 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="2.2" id="kotlin-when-guard-conditions"}
 
-You can't use guard conditions when you have multiple conditions separated by a comma. For example:
+如果一个分支中有多个用逗号分隔的条件，就不能再使用守卫条件。例如：
 
 ```kotlin
 0, 1 -> print("x == 0 or x == 1")
 ```
 
-In a single `when` expression or statement, you can combine branches with and without guard conditions. 
-The code in a branch with a guard condition runs only if both the primary condition and the guard condition evaluate to `true`.
-If the primary condition doesn't match, the guard condition isn't evaluated. 
+同一个 `when` 表达式或语句中，有些分支可以带守卫条件，有些则可以不带。对于带守卫条件的分支，只有主条件和守卫条件都为 `true` 时，才会执行该分支的代码。主条件不匹配时，守卫条件不会求值。
 
-Since `when` statements don't need to cover all cases, using guard conditions in `when` statements without an 
-`else` branch means that if no conditions match, no code is run. 
+如果 `when` 语句无需穷尽所有情况，就可以使用守卫条件并省略 `else` 分支。此时如果没有分支匹配，就不会执行任何分支的代码。
 
-Unlike statements, `when` expressions must cover all cases. If you use guard conditions in `when` expressions without an `else` branch,
-the compiler requires you to handle every possible case to avoid runtime errors.
+`when` 表达式必须穷尽所有情况。即使使用了守卫条件，只要省略了 `else` 分支，编译器就会检查其他分支是否覆盖了所有可能的情况，以免在运行时出错。
 
-Combine multiple guard conditions within a single branch using the boolean operators `&&` (AND) or `||` (OR).
-Use parentheses around the boolean expressions to [avoid confusion](coding-conventions.md#guard-conditions-in-when-expression):
+在同一个分支中，可以使用布尔运算符 `&&`（逻辑与）或 `||`（逻辑或）组合多个守卫条件。请用圆括号括起布尔表达式，以[避免混淆](coding-conventions.md#guard-conditions-in-when-expression)：
 
 ```kotlin
 when (animal) {
@@ -424,7 +401,7 @@ when (animal) {
 }
 ```
 
-Guard conditions also support `else if`:
+守卫条件也支持 `else if`：
 
 ```kotlin
 when (animal) {
@@ -439,15 +416,46 @@ when (animal) {
 }
 ```
 
-## For loops
+### JVM 上的字节码生成 {id=bytecode-generation-on-the-jvm}
 
-Use the `for` loop to iterate through a [collection](collections-overview.md), [array](arrays.md), or [range](ranges.md):
+将 Kotlin 代码编译为面向 JVM 21 或更高版本的字节码时，编译器会为符合条件的 `when` 表达式生成 [`invokedynamic`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/invoke/package-summary.html) 指令。这样生成的字节码更紧凑，类似于 Java 的 `switch` 语句生成的字节码。
+
+同时满足以下所有条件时，编译器会将 `invokedynamic` 与 [`SwitchBootstraps.typeSwitch()`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/runtime/SwitchBootstraps.html) 方法结合使用：
+
+* 除 `else` 外，所有条件都是 `is` 检查或 `null` 检查。
+* `when` 表达式不包含[守卫条件（`if`）](#guard-conditions-in-when-expressions)。
+* 条件中不包含无法直接进行类型检查的类型，例如 Kotlin 可变集合（`MutableList`）或函数类型（`kotlin.Function1`、`kotlin.Function2` 等）。
+* 除 `else` 外，`when` 表达式至少还有两个条件。
+* 各分支检查的都是同一个 `when` 主体。
+
+例如：
+
+```kotlin
+open class Shape
+
+class Circle : Shape()
+class Rectangle : Shape()
+class Triangle : Shape()
+
+fun countCorners(shape: Shape) = when (shape) {
+    is Circle -> 0
+    is Rectangle -> 4
+    is Triangle -> 3
+    else -> -1
+}
+```
+
+这里的 `when (shape)` 表达式会编译为一条用于按类型选择分支的 `invokedynamic` 指令，从而省去字节码中的多次 `instanceof` 检查。
+
+## `for` 循环 {id=for-loops}
+
+使用 `for` 循环可以遍历[集合](collections-overview.md)、[数组](arrays.md)或[区间](ranges.md)：
 
 ```kotlin
 for (item in collection) print(item)
 ```
 
-The body of a `for` loop can be a block with curly braces `{}`.
+`for` 循环的循环体可以是用花括号 `{}` 括起来的代码块。
 
 ```kotlin
 fun main() {
@@ -464,27 +472,27 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-for-loop"}
+{kotlin-runnable="true" id="kotlin-for-loop"}
 
-### Ranges
+### 区间 {id=ranges}
 
-To iterate over a range of numbers, use a [range expression](ranges.md) with `..` and `..<` operators:
+要遍历一段数值区间，可以用 `..` 或 `..<` 运算符构造[区间表达式](ranges.md)：
 
 ```kotlin
 fun main() {
 //sampleStart
-    println("Closed-ended range:")
+    println("Range with an inclusive upper bound:")
     for (i in 1..6) {
         print(i)
     }
-    // Closed-ended range:
+    // Range with an inclusive upper bound:
     // 123456
   
-    println("\nOpen-ended range:")
+    println("\nRange with an exclusive upper bound:")
     for (i in 1..<6) {
         print(i)
     }
-    // Open-ended range:
+    // Range with an exclusive upper bound:
     // 12345
   
     println("\nReverse order in steps of 2:")
@@ -496,11 +504,11 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-for-loop-range"}
+{kotlin-runnable="true" id="kotlin-for-loop-range"}
 
-### Arrays
+### 数组 {id=arrays}
 
-If you want to iterate through an array or a list with an index, you can use the `indices` property:
+要按索引遍历数组或列表，可以使用 `indices` 属性：
 
 ```kotlin
 fun main() {
@@ -515,9 +523,9 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-for-loop-array"}
+{kotlin-runnable="true" id="kotlin-for-loop-array"}
 
-Alternatively, you can use the [`.withIndex()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/with-index.html) function from the standard library:
+也可以使用标准库中的 [`.withIndex()`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/with-index.html) 函数：
 
 ```kotlin
 fun main() {
@@ -532,18 +540,15 @@ fun main() {
     //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-for-loop-array-index"}
+{kotlin-runnable="true" id="kotlin-for-loop-array-index"}
 
-### Iterators
+### 迭代器 {id=iterators}
 
-The `for` loop iterates through anything that provides an [iterator](iterators.md). Collections provide iterators by 
-default, whereas ranges and arrays are compiled into index-based loops.
+`for` 循环可以遍历任何提供[迭代器](iterators.md)的对象。集合默认提供迭代器，而对区间和数组的遍历会被编译为基于索引的循环。
 
-You can create your own iterators by providing a member or extension function called `iterator()` that returns an `Iterator<>`. 
-The `iterator()` function must have a `next()` function and a `hasNext()` function that returns a `Boolean`.
+要提供自定义迭代器，可以定义一个名为 `iterator()` 的成员函数或扩展函数，返回一个 `Iterator<T>` 实例。返回的迭代器必须提供 `next()` 函数和返回 `Boolean` 值的 `hasNext()` 函数。
 
-The easiest way to create your own iterator for a class is to inherit from the [`Iterable<T>`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-iterable/) interface and override the
-`iterator()`, `next()`, and `hasNext()` functions that are already there. For example:
+为类提供自定义迭代器，最简单的方法是实现 [`Iterable<T>`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-iterable/) 接口并重写 `iterator()` 函数，再在返回的迭代器中重写 `next()` 和 `hasNext()` 函数。例如：
 
 ```kotlin
 class Booklet(val totalPages: Int) : Iterable<Int> {
@@ -566,13 +571,13 @@ fun main() {
     // Reading page 3
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-for-loop-inherit-iterator"}
+{kotlin-runnable="true" id="kotlin-for-loop-inherit-iterator"}
 
-> Learn more about [interfaces](interfaces.md) and [inheritance](inheritance.md).
-> 
+> 进一步了解[接口](interfaces.md)和[继承](inheritance.md)。
+>
 {style="tip"}
 
-Alternatively, you can create the functions from scratch. In this case, add the `operator` keyword to the functions:
+你也可以自行定义这些函数。此时需要为它们添加 `operator` 关键字：
 
 ```kotlin
 //sampleStart
@@ -603,18 +608,16 @@ fun main() {
     // Reading page 3
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-for-loop-iterator-from-scratch"}
+{kotlin-runnable="true" id="kotlin-for-loop-iterator-from-scratch"}
 
-## While 循环 {id=while-loops}
+## `while` 循环 {id=while-loops}
 
-`while` and `do-while` loops run the code in their body continuously while the condition is satisfied.
-The difference between them is the condition checking time:
+`while` 和 `do-while` 循环都会在条件成立时反复执行循环体。两者的区别在于检查条件的时机：
 
-* `while` checks the condition and, if it's satisfied, runs the code in its body and then returns to the condition check.
-* `do-while` runs the code in its body and then checks the condition. If it's satisfied, the loop repeats. So, the body of `do-while`
-runs at least once, regardless of the condition.
+* `while` 先检查条件。如果条件成立，就执行循环体，然后再次检查条件。
+* `do-while` 先执行循环体，再检查条件。如果条件成立，就继续循环。因此无论条件是否成立，`do-while` 的循环体都至少执行一次。
 
-For a `while` loop, place the condition to check in parentheses `()` and the body within curly braces `{}`:
+编写 `while` 循环时，将条件写在圆括号 `()` 中，将循环体写在花括号 `{}` 中：
 
 ```kotlin
 fun main() {
@@ -633,9 +636,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-while-loop"}
+{kotlin-runnable="true" id="kotlin-while-loop"}
 
-For a `do-while` loop, place the body within curly braces `{}` first before the condition to check in parentheses `()`:
+编写 `do-while` 循环时，先将循环体写在花括号 `{}` 中，再将条件写在圆括号 `()` 中：
 
 ```kotlin
 import kotlin.random.Random
@@ -655,8 +658,8 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-do-while-loop"}
+{kotlin-runnable="true" id="kotlin-do-while-loop"}
 
-## 循环中的 Break 和 Continue {id=break-and-continue-in-loops}
+## 循环中的 `break` 和 `continue` {id=break-and-continue-in-loops}
 
-Kotlin 支持在循环中使用传统的 `break` 和 `continue` 操作符。详见[返回和跳转](returns.md)。
+Kotlin 支持在循环中使用 `break` 和 `continue` 跳转表达式。详见[返回和跳转](returns.md)。

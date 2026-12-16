@@ -1,35 +1,28 @@
-[//]: # (title: 密封类和接口)
+[//]: # (title: 密封类和密封接口)
 
-[//]: # (TODO: 等待校验)
+**密封类**和**密封接口**让你可以控制哪些类型能直接继承或实现它们。直接子类型必须与密封超类型声明在同一个模块和包中，因此编译器在编译时就能知道所有直接子类型。其他模块不能再添加直接子类型。
 
-**密封** 类和接口提供了对类层次结构的控制继承。  
-所有直接子类在编译时都是已知的。
-其他子类不能出现在密封类定义的模块和包之外。
-同样的逻辑也适用于密封接口及其实现：一旦包含密封接口的模块被编译，就不能创建新的实现。
-
-> 直接子类是那些直接继承自其超类的类。  
-> 间接子类是那些从其超类下多级继承的类。
+> 直接子类直接继承自指定的类。间接子类则通过一个或多个中间类继承自它。
 >
 {style="note"}
 
-当你将密封类和接口与 `when` 表达式结合使用时，你可以覆盖所有可能的子类的行为，并确保不会创建新的子类来对你的代码产生不利影响。
+将密封类型与 `when` 表达式配合使用时，编译器可以检查分支是否覆盖所有可能的情况。以后添加新的子类型时，重新编译就能发现遗漏的分支。
 
-密封类最适用于以下场景：
+密封类型尤其适合以下场景。
 
-* **需要限制类的继承：** 你有一个预定义的、有限的子类集合，这些子类在编译时都是已知的。
-* **需要类型安全设计：** 安全性和模式匹配在你的项目中至关重要，尤其是在状态管理或处理复杂的条件逻辑时。有关示例，请查看 [使用密封类与 when 表达式](#use-sealed-classes-with-when-expression)。
-* **处理封闭的 API：** 你希望为库提供稳健且易于维护的公共 API，确保第三方客户端按照预期使用这些 API。
+* **限制继承范围**。允许的直接子类型数量有限，且在编译时就能确定。
+* **以类型安全的方式处理多种情况**。例如管理应用状态，或在复杂的条件逻辑中根据类型进行匹配。详见[在 `when` 表达式中使用密封类](#use-sealed-classes-with-when-expression)。
+* **控制公开 API 的扩展方式**。库需要提供易于维护的公开 API，同时限制第三方代码可以添加的实现。
 
-有关更详细的实际应用，请参阅 [用例场景](#use-case-scenarios)。
+更多示例见[应用场景](#use-case-scenarios)。
 
-> Java 15 引入了 [类似的概念](https://docs.oracle.com/en/java/javase/15/language/sealed-classes-and-interfaces.html#GUID-0C709461-CC33-419A-82BF-61461336E65F)，  
-> 在那里，密封类使用 `sealed` 关键字以及 `permits` 子句来定义受限的层次结构。
+> Java 15 以预览形式引入了[类似的概念](https://docs.oracle.com/en/java/javase/15/language/sealed-classes-and-interfaces.html#GUID-0C709461-CC33-419A-82BF-61461336E65F)。在 Java 中，可以使用 `sealed` 关键字和 `permits` 子句限制继承层次结构。
 >
 {style="tip"}
 
-## 声明一个密封类或接口 {id=declare-a-sealed-class-or-interface}
+## 声明密封类或密封接口 {id=declare-a-sealed-class-or-interface}
 
-要声明一个密封类或接口，使用 `sealed` 修饰符：
+使用 `sealed` 修饰符声明密封类或密封接口。
 
 ```kotlin
 // 创建一个密封接口
@@ -46,23 +39,15 @@ class DatabaseError(val source: DataSource): IOError()
 object RuntimeError : Error
 ```
 
-This example could represent a library's API that contains error classes to let library users handle errors that it can throw. 
-If the hierarchy of such error classes includes interfaces or abstract classes visible in the public API, then nothing 
-prevents other developers from implementing or extending them in the client code.
-Since the library doesn't know about errors declared outside of it, it can't treat them consistently with its own classes. 
-However, with a **sealed** hierarchy of error classes, library authors can be sure that they know all the possible error 
-types and that other error types can't appear later.
+例如，一个库可以在 API 中定义一组错误类型，让调用方处理库可能抛出的错误。如果这组类型包含公开的普通接口或抽象类，其他开发者就能在调用方代码中实现这些接口或继承这些类。库无法预先知道外部定义的错误类型，也就很难用统一的方式处理它们。将这个层次结构设计为**密封**结构后，库作者就可以控制所有直接错误类型，并通过限制各个分支的继承来确定完整的错误类型集合。
 
-该示例的层次结构如下所示：  
+上例中的继承关系如下图所示。
 
 ![密封类和接口的层次结构插图](sealed-classes-interfaces.svg){width=700 style=block}
 
 ### 构造函数 {id=constructors}
 
-一个密封类本身总是一个 [抽象类](classes.md#abstract-classes)，因此不能直接实例化。  
-然而，它可以包含或继承构造函数。
-这些构造函数不是用来创建密封类本身的实例，而是用于其子类。
-考虑以下示例，其中有一个名为 `Error` 的密封类及其几个子类，我们对其进行实例化：
+密封类本身始终是[抽象类](classes.md#abstract-classes)，不能直接实例化。它可以声明构造函数，供子类在创建实例时调用。下面的示例定义了密封类 `Error` 及其几个子类，并创建了子类的实例。
 
 ```kotlin
 sealed class Error(val message: String) {
@@ -81,10 +66,7 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5"}
 
-你可以在密封类中使用 [`enum`](enum-classes.md) 类，通过枚举常量来表示状态并提供额外的细节。
-每个枚举常量只有 **一个** 实例，而密封类的子类可以有 **多个** 实例。  
-在这个示例中，`sealed class Error` 及其几个子类使用 `enum` 来表示错误的严重性。
-每个子类构造函数初始化了 `severity`，并可以修改其状态：
+可以在密封类中使用[枚举类](enum-classes.md)，用枚举常量描述状态或提供额外信息。每个枚举常量只有一个实例，而密封类的普通子类可以创建多个实例。下例用 `ErrorSeverity` 枚举表示错误的严重程度。各子类型在调用 `Error` 的构造函数时为只读属性 `severity` 指定相应的值。
 
 ```kotlin
 enum class ErrorSeverity { MINOR, MAJOR, CRITICAL }
@@ -97,7 +79,7 @@ sealed class Error(val severity: ErrorSeverity) {
 }
 ```
 
-密封类的构造函数可以具有以下两种 [可见性](visibility-modifiers.md)：`protected`（默认）或 `private`：
+密封类构造函数的[可见性](visibility-modifiers.md)只能是 `protected`（默认值）或 `private`。
 
 ```kotlin
 sealed class IOError {
@@ -115,12 +97,12 @@ sealed class IOError {
 
 ## 继承 {id=inheritance}
 
-密封类和接口的直接子类必须在同一个包中声明。它们可以是顶层的，也可以嵌套在任何数量的其他命名类、命名接口或命名对象中。
-子类可以具有任何 [可见性](visibility-modifiers.md)，只要它们与 Kotlin 中的正常继承规则兼容。
+密封类和密封接口的直接子类型必须与它们声明在同一个包和模块中。直接子类型可以是顶层声明，也可以嵌套在任意层级的具名类、接口或对象中。
+只要符合 Kotlin 常规的继承规则（包括[重写属性](inheritance.md#重写属性)的规则），子类就可以具有任意[可见性](visibility-modifiers.md)。
 
-密封类的子类必须具有适当的限定名称。它们不能是局部或匿名对象。
+直接子类型必须有完全限定名，因此不能是局部类或匿名对象。
 
-> `enum` 类不能扩展密封类或任何其他类。然而，它们可以实现密封接口：
+> 枚举类不能显式继承密封类或其他类，但可以实现密封接口。
 >
 > ```kotlin
 > sealed interface Error
@@ -134,8 +116,7 @@ sealed class IOError {
 > 
 {style="note"}
 
-这些限制不适用于间接子类。
-如果一个密封类的直接子类没有被标记为密封，它可以以其修饰符允许的任何方式进行扩展：
+这些限制不会自动延伸到间接子类。如果直接子类本身没有标记为 `sealed`，能否继续继承它就取决于它自己的修饰符。
 
 ```kotlin
 // 密封接口 'Error' 只有在同一个包和模块中有实现
@@ -148,23 +129,17 @@ sealed class IOError(): Error
 open class CustomError(): Error
 ```
 
-### 跨平台项目中的继承 {id=inheritance-in-multiplatform-projects}
+### 多平台项目中的继承 {id=inheritance-in-multiplatform-projects}
 
-在 [跨平台项目](https://kotlinlang.org/docs/multiplatform/get-started.html) 中，还有一个继承限制：密封类的直接子类必须位于同一个
-[源代码集](https://kotlinlang.org/docs/multiplatform/multiplatform-discover-project.html#source-sets) 中。
-这适用于没有 [expected 和 actual 修饰符](https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html) 的密封类。
+在[多平台项目](https://kotlinlang.org/docs/multiplatform/get-started.html)中，密封类的直接子类还必须与它位于同一个[源码集](https://kotlinlang.org/docs/multiplatform/multiplatform-discover-project.html#source-sets)中。这项限制适用于不带 [`expect` 和 `actual` 修饰符](https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html)的密封类。
 
-如果一个密封类在公共源代码集中声明为 `expect` 并在平台源代码集中有 `actual`
-实现，`expect` 和 `actual` 版本都可以在它们的源代码集中有子类。
-此外，如果使用层次结构，你可以在 `expect` 和 `actual` 声明之间的任何源代码集中创建子类。
+如果密封类在通用源码集中声明为 `expect`，在平台源码集中提供 `actual` 实现，那么 `expect` 和 `actual` 声明各自所在的源码集都可以定义子类。采用分层项目结构时，还可以在这两个声明之间的任一中间源码集中定义子类。
 
-[了解更多关于跨平台项目的层次结构](https://kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html)。
+详见[多平台项目的分层结构](https://kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html)。
 
-## 使用密封类与 when 表达式 {id=use-sealed-classes-with-when-expression}
+## 在 `when` 表达式中使用密封类 {id=use-sealed-classes-with-when-expression}
 
-使用密封类的主要好处体现在将它们与 [`when`](control-flow.md#when-expressions-and-statements) 表达式结合使用时。  
-当 `when` 表达式与密封类一起使用时，Kotlin 编译器能够进行全面检查，确保所有可能的情况都已覆盖。  
-在这种情况下，你无需添加 `else` 子句：
+密封类的一个主要优势是编译器可以对 [`when` 表达式](control-flow.md#when-expressions-and-statements)进行穷尽性检查。只要各个分支已经覆盖所有可能的情况，就无需添加 `else` 分支。
 
 ```kotlin
 // 密封类及其子类
@@ -197,31 +172,58 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.5"}
 
-> To reduce repetition in `when` expressions, try out context-sensitive resolution (currently in preview).
-> This feature allows you to omit the type name when matching sealed class members if the expected type is known.
+> 要减少 `when` 表达式中的重复代码，可以试试上下文敏感解析（目前处于预览阶段）。匹配密封类的成员时，如果预期类型已知，就可以省略类型名。
 >
-> For more information, see [Preview of context-sensitive resolution](whatsnew22.md#preview-of-context-sensitive-resolution) or the related [KEEP proposal](https://github.com/Kotlin/KEEP/blob/improved-resolution-expected-type/proposals/context-sensitive-resolution.md).
+> 详见[上下文敏感解析预览](whatsnew22.md#preview-of-context-sensitive-resolution)或相关的 [KEEP 提案](https://github.com/Kotlin/KEEP/blob/improved-resolution-expected-type/proposals/context-sensitive-resolution.md)。
 > 
 {style="tip"}
 
-When using sealed classes with `when` expressions, you can also add guard conditions to include additional checks in a single branch.
-For more information, see [Guard conditions in when expressions](control-flow.md#guard-conditions-in-when-expressions).
+结合密封类使用 `when` 表达式时，还可以用守卫条件在同一个分支中执行额外检查。详见[`when` 表达式中的守卫条件](control-flow.md#guard-conditions-in-when-expressions)。
 
-> 在跨平台项目中，如果你在公共代码中有一个带有 `when` 表达式的密封类作为
-> [expected 声明](https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html)，你仍然需要一个 `else` 分支。  
-> 这是因为 `actual` 平台实现的子类可能扩展了在公共代码中未知的密封类。
+> 在多平台项目的通用代码中，如果 `when` 表达式匹配的密封类是 [`expect` 声明](https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html)，仍然需要 `else` 分支。这是因为平台上的 `actual` 实现可能还有通用代码不知道的子类。
 >
 {style="note"}
 
-## 用例场景 {id=use-case-scenarios}
+## 使用反射查看密封类型的子类 {id=inspect-sealed-subclasses-with-reflection}
 
-让我们探讨一些实际场景，其中密封类和接口特别有用。
+你可以通过[反射](reflection.md)在运行时查看密封类或密封接口的直接子类型。框架代码可以据此找出密封层次结构中的各种情况，例如为相应类型注册序列化器，或检查每种情况是否都有对应的处理器。
 
-### UI 应用中的状态管理 {id=state-management-in-ui-applications}
+使用 [`sealedSubclasses`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.reflect/-k-class/sealed-subclasses.html) 属性可以取得直接子类型的列表。列表中的每个 [`KClass`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.reflect/-k-class/) 既可能代表普通类，也可能代表对象声明。对于对象声明，[`objectInstance`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.reflect/-k-class/object-instance.html) 会返回相应的单例实例。
 
-你可以使用密封类来表示应用中的不同 UI 状态。  
-这种方法允许对 UI 更改进行结构化和安全的处理。  
-以下示例演示了如何管理各种 UI 状态：
+```kotlin
+sealed interface Status
+data class Send(val message: String) : Status
+data object Start : Status
+data object Stop : Status
+
+fun main() {
+    // Get the direct subclasses known to the sealed hierarchy
+    val subclasses = Status::class.sealedSubclasses
+    println(subclasses.mapNotNull { it.simpleName })
+    // [Send, Start, Stop]
+
+    val singletonStatus = subclasses.mapNotNull { subclass ->
+        // Return null for Send because it is a regular class
+        subclass.objectInstance
+    }
+    println(singletonStatus)
+    // [Start, Stop]
+}
+```
+
+每个 `Send` 实例都需要单独构造，因此它的 `objectInstance` 为 `null`，被 `mapNotNull` 过滤掉了。`Start` 和 `Stop` 是对象声明，`objectInstance` 会返回它们已有的单例实例。
+
+> 如果某个直接子类型也是密封类型，可以递归遍历它的 `sealedSubclasses`，收集整个密封层次结构。
+>
+{style="tip"}
+
+## 应用场景 {id=use-case-scenarios}
+
+以下示例展示了密封类和密封接口在实际应用中的用法。
+
+### 管理界面状态 {id=state-management-in-ui-applications}
+
+用密封类表示不同的界面状态，可以让每种状态只携带它需要的数据，并以类型安全的方式处理状态变化。
 
 ```kotlin
 sealed class UIState { 
@@ -239,11 +241,9 @@ fun updateUI(state: UIState) {
 }
 ```
 
-### 支付方式处理 {id=payment-method-handling}
+### 处理不同的支付方式 {id=payment-method-handling}
 
-在实际的业务应用中，高效地处理各种支付方式是一个常见的需求。  
-你可以使用密封类和 `when` 表达式来实现这样的业务逻辑。  
-通过将不同的支付方式表示为密封类的子类，可以建立一个清晰且易于管理的交易处理结构：
+在业务应用中，可以用密封类的不同子类表示各种支付方式，再用 `when` 表达式为每种方式选择相应的处理逻辑。
 
 ```kotlin
 sealed class Payment {
@@ -261,20 +261,13 @@ fun processPayment(payment: Payment) {
 }
 ```
 
-`Payment` 是一个密封类，用于表示电子商务系统中的不同支付方式：  
-`CreditCard`、`PayPal` 和 `Cash`。
-每个子类可以具有特定的属性，如 `CreditCard` 的 `number` 和 `expiryDate`，以及 `PayPal` 的 `email`。
+密封类 `Payment` 表示电子商务系统支持的三种支付方式，分别是 `CreditCard`、`PayPal` 和 `Cash`。各子类可以有自己的属性，例如 `CreditCard` 有 `number` 和 `expiryDate`，`PayPal` 有 `email`。
 
-`processPayment()` 函数演示了如何处理不同的支付方式。  
-这种方法确保考虑到所有可能的支付类型，并且系统在将来添加新的支付方式时保持灵活性。
+`processPayment()` 分别处理各种支付方式。以后增加支付方式时，编译器能帮你发现尚未处理的新情况。
 
-### API 请求-响应处理 {id=api-request-response-handling}
+### 处理 API 请求和响应 {id=api-request-response-handling}
 
-你可以使用密封类和密封接口来实现一个处理 API 请求和响应的用户认证系统。  
-该用户认证系统具有登录和登出功能。  
-`ApiRequest` 密封接口定义了特定的请求类型：`LoginRequest` 用于登录，`LogoutRequest` 用于登出操作。  
-密封类 `ApiResponse` 封装了不同的响应场景：`UserSuccess` 包含用户数据，`UserNotFound` 表示用户不存在，`Error` 处理任何失败。
-`handleRequest` 函数使用 `when` 表达式以类型安全的方式处理这些请求，同时 `getUserById` 模拟用户检索：
+下面的用户认证示例用密封接口 `ApiRequest` 描述两种请求，登录使用 `LoginRequest`，退出登录使用 `LogoutRequest`。密封类 `ApiResponse` 表示可能的响应。`UserSuccess` 包含用户数据，`UserNotFound` 表示用户不存在，`Error` 表示操作失败。`handleRequest` 函数通过 `when` 表达式以类型安全的方式处理请求，`getUserById` 则模拟用户查询。
 
 ```kotlin
 // 导入必要的模块
@@ -353,3 +346,7 @@ fun main() {
     println(userNotFoundResponse)
 }
 ```
+
+## 接下来读什么 {id=what-s-next}
+
+进一步了解 [Kotlin 中的继承](inheritance.md)。

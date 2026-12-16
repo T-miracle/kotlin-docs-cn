@@ -1,67 +1,57 @@
-[//]: # (title: Get started with Gradle and Kotlin/JVM)
+[//]: # (title: Gradle 和 Kotlin/JVM 入门)
 
-This tutorial demonstrates how to use IntelliJ IDEA and Gradle to create a JVM console application.
+本教程演示如何使用 IntelliJ IDEA 和 Gradle 创建一个 JVM 控制台应用。
 
-To get started, first download and install the latest version of [IntelliJ IDEA](https://www.jetbrains.com/idea/download/index.html).
+开始之前，请下载并安装最新版 [IntelliJ IDEA](https://www.jetbrains.com/idea/download/)。
 
-## Create a project
+## 创建项目 {id=create-a-project}
 
-1. In IntelliJ IDEA, select **File** | **New** | **Project**.
-2. In the panel on the left, select **Kotlin**.
-3. Name the new project and change its location, if necessary.
+1. 在 IntelliJ IDEA 中，选择 **File** | **New** | **Project**。
+2. 在左侧面板选择 **Kotlin**。
+3. 为新项目命名，根据需要更改项目位置。
 
-   > Select the **Create Git repository** checkbox to place the new project under version control. You will be able to do
-   > it later at any time.
+   > 如果想将新项目纳入版本控制，请勾选 **Create Git repository**。你也可以稍后再设置。
    >
    {style="tip"}
 
-   ![Create a console application](jvm-new-gradle-project.png){width=700}
+   ![创建控制台应用](jvm-new-gradle-project.png){width=700}
 
-4. Select the **Gradle** build system.
-5. From the **JDK** list, select the [JDK](https://www.oracle.com/java/technologies/downloads/) that you want to use in
-   your project.
-    * If the JDK is installed on your computer, but not defined in the IDE, select **Add JDK** and specify the path to the
-      JDK home directory.
-    * If you don't have the necessary JDK on your computer, select **Download JDK**.
+4. 选择 **Gradle** 作为构建系统。
+5. 从 **JDK** 列表中选择项目要使用的 [JDK](https://www.oracle.com/java/technologies/downloads/)。
+    * 如果计算机上已安装 JDK，但尚未在 IDE 中配置，请选择 **Add JDK**，指定 JDK 主目录的路径。
+    * 如果计算机上没有所需的 JDK，请选择 **Download JDK**。
 
-6. Select the **Kotlin** DSL for Gradle.
-7. Select the **Add sample code** checkbox to create a file with a sample `"Hello World!"` application.
+6. 将 Gradle DSL 设为 **Kotlin**。
+7. 勾选 **Add sample code**，创建一个包含 `"Hello World!"` 示例应用的文件。
+8. 点击 **Create**。
 
-   > You can also enable the **Generate code with onboarding tips** option to add some additional useful comments to your
-   > sample code.
-   >
-   {style="tip"}
+至此，你已成功创建 Gradle 项目。
 
-8. Click **Create**.
+#### 为项目指定 Gradle 版本 {id=specify-a-gradle-version-for-your-project initial-collapse-state="collapsed" collapsible="true"}
 
-You have successfully created a project with Gradle!
+可以在 **Advanced Settings** 中为项目显式指定 Gradle 版本。你可以使用 Gradle Wrapper，也可以选择本地安装的 Gradle：
 
-#### Specify a Gradle version for your project {collapsible="true" collapsible="true"}
+* **使用 Gradle Wrapper**
+   1. 在 **Gradle distribution** 列表中选择 **Wrapper**。
+   2. 取消勾选 **Auto-select**。
+   3. 在 **Gradle version** 列表中选择要使用的版本。
+* **使用本地安装的 Gradle**
+   1. 在 **Gradle distribution** 列表中选择 **Local installation**。
+   2. 在 **Gradle location** 中指定本地 Gradle 的安装路径。
 
-You can explicitly specify a Gradle version for your project under the **Advanced Settings** section, 
-either by using the Gradle Wrapper or a local installation of Gradle:
+   ![高级设置](jvm-new-gradle-project-advanced.png){width=700}
 
-* **Gradle Wrapper:**
-   1. From the **Gradle distribution** list, select **Wrapper**.
-   2. Disable the **Auto-select** checkbox.
-   3. From the **Gradle version** list, select your Gradle version.
-* **Local installation:**
-   1. From the **Gradle distribution** list, select **Local installation**. 
-   2. For **Gradle location**, specify the path of your local Gradle version.
+## 了解构建脚本 {id=explore-the-build-script}
 
-   ![Advanced settings](jvm-new-gradle-project-advanced.png){width=700}
-
-## Explore the build script
-
-Open the `build.gradle.kts` file. This is the Gradle Kotlin build script, which contains Kotlin-related artifacts and other parts required for the application:
+打开 `build.gradle.kts` 文件。这是使用 Kotlin DSL 编写的 Gradle 构建脚本，其中声明了 Kotlin 相关的插件、依赖项以及应用所需的其他配置：
 
 ```kotlin
 plugins {
     kotlin("jvm") version "%kotlinVersion%" // Kotlin version to use
 }
 
-group = "org.example" // A company name, for example, `org.jetbrains`
-version = "1.0-SNAPSHOT" // Version to assign to the built artifact
+group = "org.example" // A company name, for example, `org.jetbrains.kotlin`
+version = "1.0-SNAPSHOT" // Version to assign to the build artifact
 
 repositories { // Sources of dependencies. See 1️⃣
     mavenCentral() // Maven Central Repository. See 2️⃣
@@ -72,51 +62,54 @@ dependencies { // All the libraries you want to use. See 3️⃣
     testImplementation(kotlin("test")) // The Kotlin test library
 }
 
-tasks.test { // See 4️⃣
-    useJUnitPlatform() // JUnitPlatform for tests. See 5️⃣
+kotlin { // Generated JVM toolchain configuration. See 4️⃣
+    jvmToolchain(25) // The JDK for compiling the project.
+}
+
+tasks.test { // Test task configuration. See 5️⃣
+    useJUnitPlatform() // JUnitPlatform for tests. See 6️⃣
 }
 ```
 
-* 1️⃣ Lean more about [sources of dependencies](https://docs.gradle.org/current/userguide/declaring_repositories.html).
-* 2️⃣ The [Maven Central Repository](https://central.sonatype.com/). It can also be [Google's Maven repository](https://maven.google.com/) or your company's private repository.
-* 3️⃣ Learn more about [declaring dependencies](https://docs.gradle.org/current/userguide/declaring_dependencies.html). 
-* 4️⃣ Learn more about [tasks](https://docs.gradle.org/current/dsl/org.gradle.api.Task.html).
-* 5️⃣ [JUnitPlatform for tests](https://docs.gradle.org/current/javadoc/org/gradle/api/tasks/testing/Test.html#useJUnitPlatform).
+* 1️⃣ 了解[依赖项的来源](https://docs.gradle.org/current/userguide/declaring_repositories.html)。
+* 2️⃣ 这里使用 [Maven 中央仓库](https://central.sonatype.com/)。你也可以使用 [Google 的 Maven 仓库](https://maven.google.com/)或公司的私有仓库。
+* 3️⃣ 了解如何[声明依赖项](https://docs.gradle.org/current/userguide/declaring_dependencies.html)。
+* 4️⃣ 了解 [Java 工具链支持](gradle-configure-project.md#gradle-java-toolchains-support)。
+* 5️⃣ 了解[任务](https://docs.gradle.org/current/dsl/org.gradle.api.Task.html)。
+* 6️⃣ 使用 [JUnit Platform 执行测试](https://docs.gradle.org/current/javadoc/org/gradle/api/tasks/testing/Test.html#useJUnitPlatform)。
 
-As you can see, there are a few Kotlin-specific artifacts added to the Gradle build file:
+这份 Gradle 构建文件中有几项 Kotlin 专属配置：
 
-1. In the `plugins {}` block, there is the `kotlin("jvm")` artifact. This plugin defines the version of Kotlin to be used in the project.
+1. `plugins {}` 块中的 `kotlin("jvm")` 声明了 Kotlin/JVM 插件，并指定项目要使用的 Kotlin 版本。
 
-2. In the `dependencies {}` block, there is `testImplementation(kotlin("test"))`. 
-   Learn more about [setting dependencies on test libraries](gradle-configure-project.md#set-dependencies-on-test-libraries).
+2. `dependencies {}` 块中的 `testImplementation(kotlin("test"))` 声明了测试依赖。详见[设置测试库依赖](gradle-configure-project.md#set-dependencies-on-test-libraries)。
 
-## Run the application
+## 运行应用 {id=run-the-application}
 
-1. Open the Gradle window by selecting **View** | **Tool Windows** | **Gradle**:
+1. 选择 **View** | **Tool Windows** | **Gradle**，打开 Gradle 工具窗口：
 
-   ![Main.kt with main fun](jvm-gradle-view-build.png){width=700}
+   ![包含 main 函数的 Main.kt 文件](jvm-gradle-view-build.png){width=450}
 
-2. Execute the **build** Gradle task in `Tasks\build\`. In the **Build** window, `BUILD SUCCESSFUL` appears.
-   It means that Gradle built the application successfully.
+2. 在 `Tasks/build` 下执行 Gradle 的 **build** 任务。**Build** 窗口中出现 `BUILD SUCCESSFUL` 时，表示 Gradle 已成功构建应用。
 
-3. In `src/main/kotlin`, open the `Main.kt` file:
-   * `src` directory contains Kotlin source files and resources. 
-   * `Main.kt` file contains sample code that will print `Hello World!`.
+3. 在 `src/main/kotlin` 中打开 `Main.kt` 文件：
+   * `src` 目录包含 Kotlin 源文件和资源。
+   * `Main.kt` 文件包含会输出 `Hello World!` 的示例代码。
 
-4. Run the application by clicking the green **Run** icon in the gutter and select **Run 'MainKt'**.
+4. 点击编辑器左侧边栏中绿色的 **Run** 图标，选择 **Run 'MainKt'** 运行应用。
 
-   ![Running a console app](jvm-run-app-gradle.png){width=350}
+   ![运行控制台应用](jvm-run-app-gradle.png){width=350}
 
-You can see the result in the **Run** tool window:
+在 **Run** 工具窗口中可以看到运行结果：
 
-![Kotlin run output](jvm-output-gradle.png){width=600}
+![Kotlin 程序运行结果](jvm-output-gradle.png){width=700}
 
-Congratulations! You have just run your first Kotlin application.
+恭喜你成功运行了第一个 Kotlin 应用！
 
-## What's next?
+## 下一步 {id=what-s-next}
 
-Learn more about:
-* [Gradle build file properties](https://docs.gradle.org/current/dsl/org.gradle.api.Project.html#N14E9A).
-* [Targeting different platforms and setting library dependencies](gradle-configure-project.md).
-* [Compiler options and how to pass them](gradle-compiler-options.md).
-* [Incremental compilation, caches support, build reports, and the Kotlin daemon](gradle-compilation-and-caches.md).
+继续了解以下主题：
+* [Gradle 构建文件的属性](https://docs.gradle.org/current/dsl/org.gradle.api.Project.html#N14E9A)。
+* [为不同目标平台配置项目并设置库依赖](gradle-configure-project.md)。
+* [编译器选项及其传递方式](gradle-compiler-options.md)。
+* [增量编译、缓存支持、构建报告和 Kotlin 守护进程](gradle-compilation-and-caches.md)。

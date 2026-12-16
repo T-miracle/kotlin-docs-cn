@@ -1,14 +1,12 @@
-[//]: # (title: Basic syntax overview)
+[//]: # (title: 基本语法概览)
 
-这是一个包含基本语法元素及示例的集合。每个部分末尾都有一个链接，指向相关主题的详细描述。
+本页通过示例介绍 Kotlin 的基本语法。每节末尾的链接会带你进一步了解相应主题。
 
-你也可以通过 JetBrains Academy 的免费
-[Kotlin Core track](https://hyperskill.org/tracks?category=4&utm_source=jbkotlin_hs&utm_medium=referral&utm_campaign=kotlinlang-docs&utm_content=button_1&utm_term=22.03.23)
-学习所有 Kotlin 的基本知识。
+你也可以通过 JetBrains Academy 的免费 [Kotlin 核心课程](https://hyperskill.org/tracks?category=4&utm_source=jbkotlin_hs&utm_medium=referral&utm_campaign=kotlinlang-docs&utm_content=button_1&utm_term=22.03.23)系统学习 Kotlin 基础知识。
 
 ## 包定义和导入
 
-源文件顶部应包含包规范：
+如果要指定源文件所属的包，请在文件顶部写出包声明。
 
 ```kotlin
 package my.demo
@@ -18,33 +16,33 @@ import kotlin.text.*
 // ...
 ```
 
-不需要匹配目录和包：源文件可以随意放置在文件系统中。
+Kotlin 不要求目录结构与包名一致。源文件可以放在文件系统中的其他位置。
 
-请参阅 [包](packages.md)。
+详见[包和导入](packages.md)。
 
 ## 程序入口点 {id=program-entry-point}
 
-Kotlin 应用的入口是 `main` 函数：
+Kotlin 应用从 `main` 函数开始执行。
 
 ```kotlin
 fun main() {
     println("Hello world!")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-hello-world"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-hello-world"}
 
-`main` 的另一种形式接受可变数量的 `String` 参数：
+`main` 还有一种写法，使用 `Array<String>` 接收程序的命令行参数。
 
 ```kotlin
 fun main(args: Array<String>) {
     println(args.contentToString())
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3"}
+{kotlin-runnable="true"}
 
 ## 打印到标准输出
 
-`print` 将其参数打印到标准输出：
+`print` 将传入的值写入标准输出。
 
 ```kotlin
 fun main() {
@@ -54,9 +52,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-print"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-print"}
 
-`println` 打印其参数并添加换行，使得下一个打印的内容出现在下一行：
+`println` 在输出后换行，下一次输出会从新的一行开始。
 
 ```kotlin
 fun main() {
@@ -66,13 +64,13 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-println"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-println"}
 
 ## 从标准输入读取 {id=read-from-the-standard-input}
 
-`readln()` 函数从标准输入读取。这个函数将用户输入的整行读取为字符串。
+`readln()` 从标准输入读取一整行，返回不含行尾换行符的字符串。
 
-你可以一起使用 `println()`、`readln()` 和 `print()` 函数来打印请求和显示用户输入的消息：
+可以配合使用 `println()`、`readln()` 和 `print()`，先显示输入提示，再读取并显示用户输入的消息。
 
 ```kotlin
 // 打印请求输入的消息
@@ -87,11 +85,11 @@ print(yourWord)
 // You entered the word: Happiness
 ```
 
-有关更多信息，请参见 [读取标准输入](read-standard-input.md)。
+详见[读取标准输入](read-standard-input.md)。
 
 ## 函数 {id=function}
 
-一个具有两个 `Int` 参数和 `Int` 返回类型的函数：
+下面的函数接收两个 `Int` 参数，返回一个 `Int` 值。
 
 ```kotlin
 //sampleStart
@@ -105,9 +103,9 @@ fun main() {
     println(sum(3, 5))
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-return-int"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-return-int"}
 
-函数体可以是一个表达式。 其返回类型是自动推断出来的：
+可以用单个表达式作为函数体，让编译器推断返回类型。
 
 ```kotlin
 //sampleStart
@@ -118,9 +116,9 @@ fun main() {
     println("sum of 19 and 23 is ${sum(19, 23)}")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-function-expression"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-function-expression"}
 
-一个不返回任何有意义值的函数（返回类型为 `Unit`）：
+如果函数只执行操作，无需返回有用的结果，可以使用 `Unit` 作为返回类型。
 
 ```kotlin
 //sampleStart
@@ -133,9 +131,9 @@ fun main() {
     printSum(-1, 8)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-return-unit"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-return-unit"}
 
-`Unit` 返回类型可以省略：
+对于这样的块体函数，可以省略返回类型 `Unit`。
 
 ```kotlin
 //sampleStart
@@ -148,16 +146,15 @@ fun main() {
     printSum(-1, 8)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-function-omit-unit"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-function-omit-unit"}
 
-请参阅 [函数](functions.md)。
+详见[函数](functions.md)。
 
 ## 变量 {id=variables}
 
-在 Kotlin 中，你可以使用关键字 `val` 或 `var` 来声明变量，接着是变量的名称。
+声明变量时，在变量名前写上关键字 `val` 或 `var`。
 
-Use the `val` keyword to declare variables that are assigned a value only once. These are immutable, read-only local variables that can't be reassigned a different value
-after initialization: 
+使用 `val` 声明只读局部变量。它只能赋值一次，初始化后不能重新赋值。这一限制针对变量本身，变量引用的对象仍可能是可变的。
 
 ```kotlin
 fun main() {
@@ -169,9 +166,9 @@ fun main() {
     println(x)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-val"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-val"}
 
-使用 `var` 关键字声明的变量可以重新赋值。这些变量是可变的，初始化后可以改变其值：
+使用 `var` 声明可变变量。初始化后，可以给它重新赋值。
 
 ```kotlin
 fun main() {
@@ -185,9 +182,9 @@ fun main() {
     println(x)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-var"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-var"}
 
-Kotlin 支持类型推断并自动识别声明变量的数据类型。声明变量时，可以省略变量名后的类型：
+如果编译器能根据初始值推断变量类型，就可以省略变量名后的类型声明。
 
 ```kotlin
 fun main() {
@@ -199,10 +196,9 @@ fun main() {
     println(x)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-inference"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-inference"}
 
-你只能在变量初始化后使用它。你可以在声明时立即初始化变量，也可以先声明变量，之后再初始化。
-在第二种情况下，必须指定数据类型：
+变量必须先初始化才能读取。你可以在声明时直接初始化，也可以先指定类型，稍后再赋值。
 
 ```kotlin
 fun main() {
@@ -220,9 +216,9 @@ fun main() {
     println(c)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-initialize"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-initialize"}
 
-您可以在顶层声明变量：
+还可以在文件顶层用 `val` 或 `var` 声明属性。
 
 ```kotlin
 //sampleStart
@@ -244,19 +240,19 @@ fun main() {
     println("x = $x; PI = $PI")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-variable-top-level"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-variable-top-level"}
 
-有关声明属性的信息，请参见 [Properties](properties.md)。
+有关如何声明属性，请参阅[属性](properties.md)。
 
 ## 创建类和实例
 
-要定义一个类，使用关键字 `class`：
+使用 `class` 关键字声明类。
 
 ```kotlin
 class Shape
 ```
 
-类的属性可以在其声明或主体中列出：
+可以在主构造函数中声明属性，也可以在类体中声明属性。
 
 ```kotlin
 class Rectangle(val height: Double, val length: Double) {
@@ -264,7 +260,7 @@ class Rectangle(val height: Double, val length: Double) {
 }
 ```
 
-默认构造函数，其中参数在类声明中列出，将自动可用：
+在类名后的圆括号中声明主构造函数的参数。创建实例时，像调用函数一样传入相应的实参。
 
 ```kotlin
 class Rectangle(val height: Double, val length: Double) {
@@ -275,10 +271,9 @@ fun main() {
     println("The perimeter is ${rectangle.perimeter}")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-class-constructor"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-class-constructor"}
 
-类之间的继承使用冒号（`:`）来声明。
-类默认是 `final` 的；要使一个类可继承，需要将其标记为 `open`：
+在类名或主构造函数后加上冒号（`:`）即可指定基类。普通类默认为 `final`，要允许其他类继承它，请加上 `open` 修饰符。
 
 ```kotlin
 open class Shape
@@ -288,11 +283,11 @@ class Rectangle(val height: Double, val length: Double) : Shape() {
 }
 ```
 
-有关构造函数和继承的更多信息，请参见 [类](classes.md) 和 [对象和实例](object-declarations.md)。
+有关构造函数、继承和对象的详细信息，请参阅[类](classes.md)和[对象声明与对象表达式](object-declarations.md)。
 
 ## 注释
 
-与大多数现代语言一样，Kotlin 支持单行（或 _行尾_）和多行（_块_）注释：
+Kotlin 支持单行注释（行尾注释）和多行注释（块注释）。
 
 ```kotlin
 // 这是一个行尾注释。
@@ -301,7 +296,7 @@ class Rectangle(val height: Double, val length: Double) : Shape() {
     块注释。 */
 ```
 
-Kotlin 中的块注释可以嵌套：
+Kotlin 的块注释可以嵌套。
 
 ```kotlin
 /* 评论从这里开始
@@ -309,7 +304,7 @@ Kotlin 中的块注释可以嵌套：
 并在此结束。 */
 ```
 
-查看 [记录 Kotlin 代码](kotlin-doc.md) 以获取有关文档注释语法的信息。
+有关文档注释的语法，请参阅[为 Kotlin 代码编写文档](kotlin-doc.md)。
 
 ## 字符串模板
 
@@ -327,9 +322,9 @@ fun main() {
     println(s2)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-string-templates"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-string-templates"}
 
-查看 [字符串模板](strings.md#string-templates) 以获取详细信息。
+详见[字符串模板](strings.md#string-templates)。
 
 ## 条件表达式
 
@@ -348,9 +343,9 @@ fun main() {
     println("max of 0 and 42 is ${maxOf(0, 42)}")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-conditional-expressions"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-conditional-expressions"}
 
-在 Kotlin 中，`if` 也可以作为一个表达式使用：
+Kotlin 的 `if` 也可以作为表达式使用，整个表达式的值取决于执行了哪个分支。
 
 ```kotlin
 //sampleStart
@@ -361,9 +356,9 @@ fun main() {
     println("max of 0 and 42 is ${maxOf(0, 42)}")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-if-expression"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-if-expression"}
 
-查看 [`if`-表达式](control-flow.md#if-expression)。
+详见[`if` 表达式](control-flow.md#if-expression)。
 
 ## for 循环
 
@@ -377,9 +372,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-for-loop"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-for-loop"}
 
-或：
+也可以遍历索引，再通过索引访问元素。
 
 ```kotlin
 fun main() {
@@ -391,9 +386,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-for-loop-indices"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-for-loop-indices"}
 
-查看 [for 循环](control-flow.md#for循环)。
+详见[`for` 循环](control-flow.md#for-loops)。
 
 ## while 循环
 
@@ -409,9 +404,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-while-loop"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-while-loop"}
 
-请参阅 [while 循环](control-flow.md#while-loops)。
+详见[`while` 循环](control-flow.md#while-loops)。
 
 ## when 表达式
 
@@ -435,11 +430,11 @@ fun main() {
     println(describe("other"))
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-when-expression"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-when-expression"}
 
-请参阅 [when 表达式和语句](control-flow.md#when-expressions-and-statements)。
+详见[`when` 表达式和语句](control-flow.md#when-expressions-and-statements)。
 
-## Ranges（区间）
+## 区间 {id=ranges}
 
 使用 `in` 运算符检查数字是否在指定区间内：
 
@@ -454,9 +449,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-range-in"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-range-in"}
 
-检查数字是否超出区间：
+使用 `!in` 检查数字是否在区间之外。
 
 ```kotlin
 fun main() {
@@ -472,9 +467,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-out-of-range"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-out-of-range"}
 
-迭代一个区间：
+遍历区间中的整数：
 
 ```kotlin
 fun main() {
@@ -485,9 +480,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-iterate-range"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-iterate-range"}
 
-或者迭代一个数列：
+也可以指定步长或改变方向来遍历数列。
 
 ```kotlin
 fun main() {
@@ -502,13 +497,13 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-iterate-progression"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-iterate-progression"}
 
-请参阅 [区间和数列](ranges.md)。
+详见[区间和数列](ranges.md)。
 
 ## 集合
 
-迭代集合：
+遍历集合中的元素：
 
 ```kotlin
 fun main() {
@@ -520,9 +515,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-iterate-collection"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-iterate-collection"}
 
-使用 `in` 操作符检查集合是否包含一个对象：
+使用 `in` 运算符检查集合是否包含某个对象。
 
 ```kotlin
 fun main() {
@@ -535,9 +530,9 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-collection-in"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-collection-in"}
 
-使用 [lambda 表达式](lambdas.md) 来过滤和映射集合：
+使用 [lambda 表达式](lambdas.md)过滤集合中的元素，并对保留的元素进行映射。
 
 ```kotlin
 fun main() {
@@ -551,23 +546,23 @@ fun main() {
 //sampleEnd
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-collection-filter-map"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-collection-filter-map"}
 
-请参阅 [集合概述](collections-overview.md)。
+详见[集合概览](collections-overview.md)。
 
 ## 可空值和空值检查
 
-当可能存在 `null` 值时，引用必须显式标记为可空。可空类型的名称末尾带有 `?`。
+如果变量需要保存 `null`，请使用可空类型。在类型名后加 `?` 即可表示该类型可空，例如 `Int?`。
 
-如果 `str` 不包含整数，则返回 `null`：
+如果无法将字符串 `str` 解析为 `Int`，下面的函数就返回 `null`。
 
 ```kotlin
 fun parseInt(str: String): Int? {
-    // ...
+    return str.toIntOrNull()
 }
 ```
 
-使用返回可空值的函数：
+调用可能返回 `null` 的函数时，可以先检查结果是否为空。
 
 ```kotlin
 fun parseInt(str: String): Int? {
@@ -596,9 +591,9 @@ fun main() {
     printProduct("a", "b")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-function-nullable-value"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-function-nullable-value"}
 
-或：
+也可以先处理结果为 `null` 的情况，提前返回。
 
 ```kotlin
 fun parseInt(str: String): Int? {
@@ -631,14 +626,13 @@ fun main() {
     printProduct("99", "b")
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-function-null-check"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-function-null-check"}
 
-请参阅 [空值安全](null-safety.md)。
+详见[空安全](null-safety.md)。
 
-## 类型检查和自动转换
+## 类型检查和智能转换 {id=类型检查和自动转换}
 
-`is` 运算符用于检查表达式是否是某种类型的实例。
-如果对不可变局部变量或属性进行特定类型的检查，就无需显式进行转换：
+`is` 运算符检查一个值是否属于指定类型。如果编译器能确定检查之后变量的值不会改变，就会在相应的代码路径中自动完成**智能转换**，无需手动转换类型。
 
 ```kotlin
 //sampleStart
@@ -662,9 +656,9 @@ fun main() {
     printLength(listOf(Any()))
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-is-operator"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-is-operator"}
 
-或：
+如果类型不匹配时提前返回，后续代码也可以直接使用该类型的成员。
 
 ```kotlin
 //sampleStart
@@ -685,9 +679,9 @@ fun main() {
     printLength(listOf(Any()))
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-is-operator-expression"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-is-operator-expression"}
 
-甚至可以：
+在 `&&` 的左侧检查类型，右侧也能利用智能转换访问该类型的成员。
 
 ```kotlin
 //sampleStart
@@ -710,6 +704,6 @@ fun main() {
     printLength(1000)
 }
 ```
-{kotlin-runnable="true" kotlin-min-compiler-version="1.3" id="kotlin-basic-syntax-is-operator-logic"}
+{kotlin-runnable="true" id="kotlin-basic-syntax-is-operator-logic"}
 
-请参阅 [类](classes.md) 和 [类型转换](typecasts.md)。
+详见[类](classes.md)和[类型检查与转换](typecasts.md)。

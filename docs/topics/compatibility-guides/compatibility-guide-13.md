@@ -1,401 +1,401 @@
-[//]: # (title: Compatibility guide for Kotlin 1.3.x)
+[//]: # (title: Kotlin 1.3.x 兼容性指南)
 
-_[Keeping the Language Modern](kotlin-evolution-principles.md)_ and _[Comfortable Updates](kotlin-evolution-principles.md)_ are among the fundamental
-principles in Kotlin Language Design. The former says that constructs which obstruct language evolution should be removed,
-and the latter says that this removal should be well-communicated beforehand to make code migration as smooth as possible.
+_[保持语言的现代性](kotlin-evolution-principles.md)_ 和 _[轻松升级](kotlin-evolution-principles.md)_ 是 Kotlin 语言设计的两项基本原则。
+前者要求移除阻碍语言演进的语法结构，
+后者要求提前充分说明这些移除计划，让代码迁移尽可能顺利。
 
-While most of the language changes were already announced through other channels, like update changelogs or compiler warnings, this document summarizes them all, providing a complete reference for migration from Kotlin 1.2 to Kotlin 1.3.
+大多数语言变更此前已通过版本更新日志或编译器警告等渠道公布。本文汇总了这些变更，供从 Kotlin 1.2 迁移到 Kotlin 1.3 时参考。
 
-## Basic terms
+## 基本术语 {id=basic-terms}
 
-In this document we introduce several kinds of compatibility:
+本文从以下几个方面讨论兼容性。
 
-- *Source*: source-incompatible change stops code that used to compile fine (without errors or warnings) from compiling anymore
-- *Binary*: two binary artifacts are said to be binary-compatible if interchanging them doesn't lead to loading or linkage errors 
-- *Behavioral*: a change is said to be behavioral-incompatible if one and the same program demonstrates different behavior before and after applying the change
+- *源码兼容性*。如果某项变更使原本能顺利编译（没有错误或警告）的代码无法再通过编译，就破坏了源码兼容性。
+- *二进制兼容性*。如果两个二进制构件可以相互替换而不会导致加载或链接错误，就称它们具有二进制兼容性。
+- *行为兼容性*。如果同一程序在某项变更前后表现出不同的行为，该变更就破坏了行为兼容性。
 
-Remember that those definitions are given only for pure Kotlin.
-Compatibility of Kotlin code from the other languages perspective (e.g. from Java) is out of the scope of this document.
+以上定义仅适用于纯 Kotlin 代码。
+从其他语言（例如 Java）调用 Kotlin 代码时的兼容性问题不在本文讨论范围内。
 
-## Incompatible changes
+## 不兼容变更 {id=incompatible-changes}
 
-### Evaluation order of constructor arguments regarding &lt;clinit&gt; call
+### 构造函数实参求值与 &lt;clinit&gt; 调用的先后顺序 {id=evaluation-order-of-constructor-arguments-regarding-clinit-call}
 
-> **Issue**: [KT-19532](https://youtrack.jetbrains.com/issue/KT-19532)
+> **问题** [KT-19532](https://youtrack.jetbrains.com/issue/KT-19532)
 >
-> **Component**: Kotlin/JVM
+> **组件** Kotlin/JVM
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Short summary**: evaluation order with respect to class initialization is changed in 1.3
+> **摘要** 1.3 更改了构造函数实参求值与类初始化的先后顺序。
 >
-> **Deprecation cycle**: 
+> **弃用过程**
 >
-> - <1.3: old behavior (see details in the Issue)
-> - &gt;= 1.3: behavior changed,
-> `-Xnormalize-constructor-calls=disable` can be used to temporarily revert to pre-1.3 behavior. Support for this flag is going to be removed in the next major release.
+> - 1.3 之前沿用旧行为，详见相关问题。
+> - 从 1.3 开始，行为发生变化。
+> 可使用 `-Xnormalize-constructor-calls=disable` 临时恢复到 1.3 之前的行为。下一个主版本将移除对此选项的支持。
 
-### Missing getter-targeted annotations on annotation constructor parameters
+### 注解构造函数参数上以 getter 为目标的注解缺失 {id=missing-getter-targeted-annotations-on-annotation-constructor-parameters}
 
-> **Issue**: [KT-25287](https://youtrack.jetbrains.com/issue/KT-25287)
+> **问题** [KT-25287](https://youtrack.jetbrains.com/issue/KT-25287)
 >
-> **Component**: Kotlin/JVM
+> **组件** Kotlin/JVM
 >
-> **Incompatible change type**: behavioral
+> **不兼容变更类型** 行为
 >
-> **Short summary**: getter-target annotations on annotations constructor parameters will be properly written to classfiles in 1.3
+> **摘要** 1.3 会将注解构造函数参数上以 getter 为目标的注解正确写入类文件。
 >
-> **Deprecation cycle**: 
+> **弃用过程**
 >
-> - <1.3: getter-target annotations on annotation constructor parameters are not applied
-> - &gt;=1.3: getter-target annotations on annotation constructor parameters are properly applied and written to the generated code 
+> - 1.3 之前，此类注解不生效。
+> - 从 1.3 开始，此类注解会正确生效并写入生成的代码。
 
-### Missing errors in class constructor's @get: annotations
+### 类构造函数中的 @get: 注解错误未被报告 {id=missing-errors-in-class-constructor-s-get-annotations}
 
-> **Issue**: [KT-19628](https://youtrack.jetbrains.com/issue/KT-19628)
+> **问题** [KT-19628](https://youtrack.jetbrains.com/issue/KT-19628)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: errors in getter-target annotations will be reported properly in 1.3
+> **摘要** 1.3 会正确报告以 getter 为目标的注解中的错误。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.2: compilation errors in getter-target annotations were not reported, causing incorrect code to be compiled fine.
-> - 1.2.x: errors reported only by tooling, the compiler still compiles such code without any warnings
-> - &gt;=1.3: errors reported by the compiler too, causing erroneous code to be rejected
+> - 1.2 之前，此类注解中的编译错误不会被报告，错误代码也能通过编译。
+> - 1.2.x 中，只有开发工具会报告错误，编译器仍能编译此类代码，且不发出警告。
+> - 从 1.3 开始，编译器也会报告错误，拒绝编译错误代码。
 
-### Nullability assertions on access to Java types annotated with @NotNull
+### 访问标有 @NotNull 的 Java 类型时的非空断言 {id=nullability-assertions-on-access-to-java-types-annotated-with-notnull}
 
-> **Issue**: [KT-20830](https://youtrack.jetbrains.com/issue/KT-20830)
+> **问题** [KT-20830](https://youtrack.jetbrains.com/issue/KT-20830)
 >
-> **Component**: Kotlin/JVM
+> **组件** Kotlin/JVM
 >
-> **Incompatible change type**: Behavioral
+> **不兼容变更类型** 行为
 >
-> **Short summary**: nullability assertions for Java-types annotated with not-null annotations will be generated more aggressively, causing code which passes `null` here to fail faster.
+> **摘要** 编译器会在更多场合为标有非空注解的 Java 类型生成非空断言，让错误传入 `null` 的代码更早失败。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.3: the compiler could miss such assertions when type inference was involved, allowing potential `null` propagation during compilation against binaries (see Issue for details).
-> - &gt;=1.3: the compiler generates missed assertions. This can cause code which was (erroneously) passing `null`s here fail faster.  
- `-XXLanguage:-StrictJavaNullabilityAssertions` can be used to temporarily return to the pre-1.3 behavior. Support for this flag will be removed in the next major release.
+> - 1.3 之前，涉及类型推断时，编译器可能遗漏此类断言，导致基于二进制依赖项编译的代码中可能传播 `null`，详见相关问题。
+> - 从 1.3 开始，编译器会补上遗漏的断言，使错误传入 `null` 的代码更早失败。
+> 可使用 `-XXLanguage:-StrictJavaNullabilityAssertions` 临时恢复到 1.3 之前的行为。下一个主版本将移除对此选项的支持。
 
-### Unsound smartcasts on enum members
+### 枚举成员的不安全智能转换 {id=unsound-smartcasts-on-enum-members}
 
-> **Issue**: [KT-20772](https://youtrack.jetbrains.com/issue/KT-20772)
+> **问题** [KT-20772](https://youtrack.jetbrains.com/issue/KT-20772)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: a smartcast on a member of one enum entry will be correctly applied to only this enum entry
+> **摘要** 对某个枚举项成员的智能转换将只应用于该枚举项。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.3: a smartcast on a member of one enum entry could lead to an unsound smartcast on the same member of other enum entries.
-> - &gt;=1.3: smartcast will be properly applied only to the member of one enum entry.   
-`-XXLanguage:-SoundSmartcastForEnumEntries` will temporarily return old behavior. Support for this flag will be removed in the next major release.
+> - 1.3 之前，对某个枚举项成员的智能转换可能导致其他枚举项的同名成员发生不安全的智能转换。
+> - 从 1.3 开始，智能转换只应用于对应枚举项的成员。
+> 可使用 `-XXLanguage:-SoundSmartcastForEnumEntries` 临时恢复旧行为。下一个主版本将移除对此选项的支持。
 
-### val backing field reassignment in getter
+### 在 getter 中为 val 属性的幕后字段重新赋值 {id=val-backing-field-reassignment-in-getter}
 
-> **Issue**: [KT-16681](https://youtrack.jetbrains.com/issue/KT-16681)
+> **问题** [KT-16681](https://youtrack.jetbrains.com/issue/KT-16681)
 >
-> **Components**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: reassignment of the backing field of `val`-property in its getter is now prohibited
+> **摘要** 现在禁止在 `val` 属性的 getter 中为其幕后字段重新赋值。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.2: Kotlin compiler allowed to modify backing field of `val` in its getter. Not only it violates Kotlin semantic, but also generates ill-behaved JVM bytecode which reassigns `final` field.
-> - 1.2.X: deprecation warning is reported on code which reassigns backing field of `val`
-> - &gt;=1.3: deprecation warnings are elevated to errors 
+> - 1.2 之前，Kotlin 编译器允许在 `val` 的 getter 中修改其幕后字段。这既违反 Kotlin 的语义，也会生成行为异常的 JVM 字节码，对 `final` 字段重新赋值。
+> - 1.2.x 对重新赋值给 `val` 幕后字段的代码发出弃用警告。
+> - 从 1.3 开始，将警告升级为错误。
 
-### Array capturing before the for-loop where it is iterated
+### 在进入 for 循环前捕获待遍历的数组 {id=array-capturing-before-the-for-loop-where-it-is-iterated}
 
-> **Issue**: [KT-21354](https://youtrack.jetbrains.com/issue/KT-21354)
+> **问题** [KT-21354](https://youtrack.jetbrains.com/issue/KT-21354)
 >
-> **Component**: Kotlin/JVM
+> **组件** Kotlin/JVM
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: if an expression in for-loop range is a local variable updated in a loop body, this change affects loop execution. This is inconsistent with iterating over other containers, such as ranges, character sequences, and collections.
+> **摘要** 如果 for 循环遍历的是局部变量引用的数组，在循环体中对该变量重新赋值会影响循环执行。这与遍历区间、字符序列和集合等其他容器时的行为不一致。
 >
-> **Deprecation cycle**:
-> 
-> - <1.2: described code patterns are compiled fine, but updates to local variable affect loop execution
-> - 1.2.X: deprecation warning reported if a range expression in a for-loop is an array-typed local variable which is assigned in a loop body
-> - 1.3: change behavior in such cases to be consistent with other containers 
+> **弃用过程**
+>
+> - 1.2 之前，此类代码可以通过编译，但更新局部变量会影响循环执行。
+> - 1.2.x 中，如果 for 循环的范围表达式是数组类型的局部变量，且在循环体中对它赋值，就会发出弃用警告。
+> - 1.3 更改了这种行为，使其与其他容器一致。
 
-### Nested classifiers in enum entries
+### 枚举项中的嵌套分类器 {id=nested-classifiers-in-enum-entries}
 
-> **Issue**: [KT-16310](https://youtrack.jetbrains.com/issue/KT-16310)
+> **问题** [KT-16310](https://youtrack.jetbrains.com/issue/KT-16310)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: since Kotlin 1.3, nested classifiers (classes, object, interfaces, annotation classes, enum classes) in enum entries are prohibited
+> **摘要** 从 Kotlin 1.3 开始，禁止在枚举项中嵌套声明分类器（类、对象、接口、注解类和枚举类）。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.2: nested classifiers in enum entries are compiled fine, but may fail with exception at runtime
-> - 1.2.X: deprecation warnings reported on the nested classifiers
-> - &gt;=1.3: deprecation warnings elevated to errors
+> - 1.2 之前，枚举项中的嵌套分类器可以通过编译，但在运行时可能抛出异常。
+> - 1.2.x 对这类嵌套分类器发出弃用警告。
+> - 从 1.3 开始，将警告升级为错误。
 
-### Data class overriding copy
+### 数据类重写 copy {id=data-class-overriding-copy}
 
-> **Issue**: [KT-19618](https://youtrack.jetbrains.com/issue/KT-19618)
+> **问题** [KT-19618](https://youtrack.jetbrains.com/issue/KT-19618)
 >
-> **Components**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: since Kotlin 1.3, data classes are prohibited to override `copy()`
+> **摘要** 从 Kotlin 1.3 开始，禁止数据类重写 `copy()`。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.2: data classes overriding `copy()` are compiled fine but may fail at runtime/expose strange behavior
-> - 1.2.X: deprecation warnings reported on data classes overriding `copy()`
-> - &gt;=1.3: deprecation warnings elevated to errors
+> - 1.2 之前，重写 `copy()` 的数据类可以通过编译，但可能在运行时失败或表现异常。
+> - 1.2.x 对重写 `copy()` 的数据类发出弃用警告。
+> - 从 1.3 开始，将警告升级为错误。
 
-### Inner classes inheriting Throwable that capture generic parameters from the outer class
+### 继承 Throwable 且捕获外部类泛型参数的内部类 {id=inner-classes-inheriting-throwable-that-capture-generic-parameters-from-the-outer-class}
 
-> **Issue**: [KT-17981](https://youtrack.jetbrains.com/issue/KT-17981)
+> **问题** [KT-17981](https://youtrack.jetbrains.com/issue/KT-17981)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: since Kotlin 1.3, inner classes are not allowed to inherit `Throwable`
+> **摘要** 从 Kotlin 1.3 开始，内部类不得继承 `Throwable`。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.2: inner classes inheriting `Throwable` are compiled fine. If such inner classes happen to capture generic parameters, it could lead to strange code patterns which fail at runtime.
-> - 1.2.X: deprecation warnings reported on inner classes inheriting `Throwable`
-> - &gt;=1.3: deprecation warnings elevated to errors
+> - 1.2 之前，继承 `Throwable` 的内部类可以通过编译。如果这样的内部类捕获了泛型参数，某些特殊写法可能导致运行时失败。
+> - 1.2.x 对继承 `Throwable` 的内部类发出弃用警告。
+> - 从 1.3 开始，将警告升级为错误。
 
-### Visibility rules regarding complex class hierarchies with companion objects
+### 含伴生对象的复杂类层次结构的可见性规则 {id=visibility-rules-regarding-complex-class-hierarchies-with-companion-objects}
 
-> **Issues**: [KT-21515](https://youtrack.jetbrains.com/issue/KT-21515), [KT-25333](https://youtrack.jetbrains.com/issue/KT-25333)
+> **问题** [KT-21515](https://youtrack.jetbrains.com/issue/KT-21515), [KT-25333](https://youtrack.jetbrains.com/issue/KT-25333)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: since Kotlin 1.3, rules of visibility by short names are stricter for complex class hierarchies involving companion objects and nested classifiers.   
+> **摘要** 从 Kotlin 1.3 开始，在涉及伴生对象和嵌套分类器的复杂类层次结构中，通过短名称访问声明的可见性规则更加严格。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.2: old visibility rules (see Issue for details)
-> - 1.2.X: deprecation warnings reported on short names which are not going to be accessible anymore. Tooling suggests automated migration by adding full name.  
-> - &gt;=1.3: deprecation warnings elevated to errors. Offending code should add full qualifiers or explicit imports
+> - 1.2 之前使用旧的可见性规则，详见相关问题。
+> - 1.2.x 对即将无法访问的短名称发出弃用警告。开发工具提供自动补全限定名的迁移建议。
+> - 从 1.3 开始，将弃用警告升级为错误。请改用完全限定名或显式导入。
 
-### Non-constant vararg annotation parameters
+### 向注解的可变参数传入非常量 {id=non-constant-vararg-annotation-parameters}
 
-> **Issue**: [KT-23153](https://youtrack.jetbrains.com/issue/KT-23153)
+> **问题** [KT-23153](https://youtrack.jetbrains.com/issue/KT-23153)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: since Kotlin 1.3, setting non-constant values as vararg annotation parameters is prohibited   
+> **摘要** 从 Kotlin 1.3 开始，禁止向注解的可变参数传入非常量值。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.2: the compiler allows to pass non-constant value for vararg annotation parameter, but actually drops that value during bytecode generation, leading to non-obvious behavior
-> - 1.2.X: deprecation warnings reported on such code patterns
-> - &gt;=1.3: deprecation warnings elevated to errors
+> - 1.2 之前，编译器允许向注解的可变参数传入非常量值，但在生成字节码时会丢弃该值，导致行为难以预料。
+> - 1.2.x 对此类代码发出弃用警告。
+> - 从 1.3 开始，将警告升级为错误。
 
-### Local annotation classes
+### 局部注解类 {id=local-annotation-classes}
 
-> **Issue**: [KT-23277](https://youtrack.jetbrains.com/issue/KT-23277)
+> **问题** [KT-23277](https://youtrack.jetbrains.com/issue/KT-23277)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: since Kotlin 1.3 local annotation classes are not supported
+> **摘要** 从 Kotlin 1.3 开始，不再支持局部注解类。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.2: the compiler compiled local annotation classes fine
-> - 1.2.X: deprecation warnings reported on local annotation classes
-> - &gt;=1.3: deprecation warnings elevated to errors
+> - 1.2 之前，局部注解类可以通过编译。
+> - 1.2.x 对局部注解类发出弃用警告。
+> - 从 1.3 开始，将警告升级为错误。
 
-### Smartcasts on local delegated properties
+### 对局部委托属性进行智能转换 {id=smartcasts-on-local-delegated-properties}
 
-> **Issue**: [KT-22517](https://youtrack.jetbrains.com/issue/KT-22517)
+> **问题** [KT-22517](https://youtrack.jetbrains.com/issue/KT-22517)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: since Kotlin 1.3 smartcasts on local delegated properties are not allowed
+> **摘要** 从 Kotlin 1.3 开始，禁止对局部委托属性进行智能转换。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.2: the compiler allowed to smartcast local delegated property, which could lead to unsound smartcast in case of ill-behaved delegates
-> - 1.2.X: smartcasts on local delegated properries are reported as deprecated (the compiler issues warnings)
-> - &gt;=1.3: deprecation warnings elevated to errors
+> - 1.2 之前，编译器允许这种智能转换。当委托行为异常时，转换可能不安全。
+> - 1.2.x 弃用这种智能转换，并发出编译器警告。
+> - 从 1.3 开始，将警告升级为错误。
 
-### mod operator convention
+### mod 运算符约定 {id=mod-operator-convention}
 
-> **Issues**: [KT-24197](https://youtrack.jetbrains.com/issue/KT-24197)
+> **问题** [KT-24197](https://youtrack.jetbrains.com/issue/KT-24197)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: since Kotlin 1.3 declaration of `mod` operator is prohibited, as well as calls which resolve to such declarations 
+> **摘要** 从 Kotlin 1.3 开始，禁止声明 `mod` 运算符，也禁止解析为此类声明的调用。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.1.X, 1.2.X: report warnings on declarations of `operator mod`, as well as on calls which resolve to it
-> - 1.3.X: elevate warnings to error, but still allow to resolve to `operator mod` declarations
-> - 1.4.X: do not resolve calls to `operator mod` anymore
+> - 1.1.x 和 1.2.x 对 `operator mod` 声明以及解析为该声明的调用发出警告。
+> - 1.3.x 将警告升级为错误，但仍允许将调用解析为 `operator mod` 声明。
+> - 1.4.x 不再将调用解析为 `operator mod` 声明。
 
-### Passing single element to vararg in named form
+### 以具名方式向可变参数传入单个元素 {id=passing-single-element-to-vararg-in-named-form}
 
-> **Issues**: [KT-20588](https://youtrack.jetbrains.com/issue/KT-20588), [KT-20589](https://youtrack.jetbrains.com/issue/KT-20589). See also [KT-20171](https://youtrack.jetbrains.com/issue/KT-20171)
+> **问题** [KT-20588](https://youtrack.jetbrains.com/issue/KT-20588), [KT-20589](https://youtrack.jetbrains.com/issue/KT-20589)。另见 [KT-20171](https://youtrack.jetbrains.com/issue/KT-20171)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: in Kotlin 1.3, assigning single element to vararg is deprecated and should be replaced with consecutive spread and array construction.    
+> **摘要** 在 Kotlin 1.3 中，以具名方式向可变参数传入单个元素的写法已弃用。请改为构造数组后使用展开运算符。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.2: assigning one value element to vararg in named form compiles fine and is treated as assigning *single* element to array, causing non-obvious behavior when assigning array to vararg
-> - 1.2.X: deprecation warnings are reported on such assignments, users are suggested to switch to consecutive spread and array construction.
-> - 1.3.X: warnings are elevated to errors
-> - &gt;= 1.4: change semantic of assigning single element to vararg, making assignment of array equivalent to the assignment of a spread of an array 
+> - 1.2 之前，这种写法可以通过编译，传入的值会被视为数组中的*单个*元素，因此传入数组时的行为可能出乎意料。
+> - 1.2.x 对这种写法发出弃用警告，建议改为构造数组后将其展开。
+> - 1.3.x 将警告升级为错误。
+> - 从 1.4 开始，更改以具名方式传入单个元素的语义，传入数组等同于传入展开后的数组。
 
-### Retention of annotations with target EXPRESSION
+### 以 EXPRESSION 为目标的注解的保留策略 {id=retention-of-annotations-with-target-expression}
 
-> **Issue**: [KT-13762](https://youtrack.jetbrains.com/issue/KT-13762)
+> **问题** [KT-13762](https://youtrack.jetbrains.com/issue/KT-13762)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: since Kotlin 1.3, only `SOURCE` retention is allowed for annotations with target `EXPRESSION`
+> **摘要** 从 Kotlin 1.3 开始，以 `EXPRESSION` 为目标的注解只允许使用 `SOURCE` 保留策略。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.2: annotations with target `EXPRESSION` and retention other than `SOURCE` are allowed, but silently ignored at use-sites
-> - 1.2.X: deprecation warnings are reported on declarations of such annotations 
-> - &gt;=1.3: warnings are elevated to errors
+> - 1.2 之前，允许以 `EXPRESSION` 为目标的注解使用 `SOURCE` 以外的保留策略，但会在使用处静默忽略它们。
+> - 1.2.x 对此类注解声明发出弃用警告。
+> - 从 1.3 开始，将警告升级为错误。
 
-### Annotations with target PARAMETER shouldn't be applicable to parameter's type
+### 不应将以 PARAMETER 为目标的注解应用于参数类型 {id=annotations-with-target-parameter-shouldn-t-be-applicable-to-parameter-s-type}
 
-> **Issue**: [KT-9580](https://youtrack.jetbrains.com/issue/KT-9580)
+> **问题** [KT-9580](https://youtrack.jetbrains.com/issue/KT-9580)
 >
-> **Component**: Core language
+> **组件** 核心语言
 >
-> **Incompatible change type**: Source
+> **不兼容变更类型** 源码
 >
-> **Short summary**: since Kotlin 1.3, error about wrong annotation target will be properly reported when annotation with target `PARAMETER` is applied to parameter's type 
+> **摘要** 从 Kotlin 1.3 开始，将以 `PARAMETER` 为目标的注解应用于参数类型时，编译器会正确报告注解目标错误。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.2: aforementioned code patterns are compiled fine; annotations are silently ignored and not present in the bytecode
-> - 1.2.X: deprecation warnings are reported on such usages
-> - &gt;=1.3: warnings are elevated to errors
+> - 1.2 之前，此类代码可以通过编译，但注解会被静默忽略，不会写入字节码。
+> - 1.2.x 对此类用法发出弃用警告。
+> - 从 1.3 开始，将警告升级为错误。
 
-###  Array.copyOfRange throws an exception when indices are out of bounds instead of enlarging the returned array
+### Array.copyOfRange 在索引越界时抛出异常，不再扩充返回的数组 {id=arraycopyofrange-throws-an-exception-when-indices-are-out-of-bounds-instead-of-enlarging-the-returned-array}
 
-> **Issue**: [KT-19489](https://youtrack.jetbrains.com/issue/KT-19489)
+> **问题** [KT-19489](https://youtrack.jetbrains.com/issue/KT-19489)
 >
-> **Component**: kotlin-stdlib (JVM)
+> **组件** kotlin-stdlib (JVM)
 >
-> **Incompatible change type**: Behavioral
+> **不兼容变更类型** 行为
 >
-> **Short summary**: since Kotlin 1.3, ensure that the `toIndex` argument of `Array.copyOfRange`, which represents the exclusive end of the range being copied, is not greater than the array size and throw `IllegalArgumentException` if it is. 
+> **摘要** 从 Kotlin 1.3 开始，`Array.copyOfRange` 会检查复制区间的上界（不包含该位置）`toIndex` 是否超过数组大小。若超出，则抛出 `IllegalArgumentException`。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.3: in case `toIndex` in the invocation of `Array.copyOfRange` is greater than the array size, the missing elements in range fill be filled with `null`s, violating soundness of the Kotlin type system. 
-> - &gt;=1.3: check that `toIndex` is in the array bounds, and throw exception if it isn't
+> - 1.3 之前，如果调用 `Array.copyOfRange` 时 `toIndex` 超过数组大小，会用 `null` 填充区间中缺失的元素，破坏 Kotlin 类型系统的可靠性。
+> - 从 1.3 开始，检查 `toIndex` 是否越界，越界时抛出异常。
 
-### Progressions of ints and longs with a step of Int.MIN_VALUE and Long.MIN_VALUE are outlawed and won't be allowed to be instantiated
+### 禁止创建以 Int.MIN_VALUE 或 Long.MIN_VALUE 为步长的整数数列 {id=progressions-of-ints-and-longs-with-a-step-of-intmin-value-and-longmin-value-are-outlawed-and-won-t-be-allowed-to-be-instantiated}
 
-> **Issue**: [KT-17176](https://youtrack.jetbrains.com/issue/KT-17176)
+> **问题** [KT-17176](https://youtrack.jetbrains.com/issue/KT-17176)
 >
-> **Component**: kotlin-stdlib (JVM)
+> **组件** kotlin-stdlib (JVM)
 >
-> **Incompatible change type**: Behavioral
+> **不兼容变更类型** 行为
 >
-> **Short summary**: since Kotlin 1.3, prohibit step value for integer progressions being the minimum negative value of its integer type (`Long` or `Int`), so that calling `IntProgression.fromClosedRange(0, 1, step = Int.MIN_VALUE)` will throw `IllegalArgumentException` 
+> **摘要** 从 Kotlin 1.3 开始，禁止将整数数列的步长设为对应整数类型（`Long` 或 `Int`）的最小负值。例如，调用 `IntProgression.fromClosedRange(0, 1, step = Int.MIN_VALUE)` 会抛出 `IllegalArgumentException`。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.3: it was possible to create an `IntProgression` with `Int.MIN_VALUE` step, which yields two values `[0, -2147483648]`, which is non-obvious behavior 
-> - &gt;=1.3: throw `IllegalArgumentException` if the step is the minimum negative value of its integer type
+> - 1.3 之前，可以创建步长为 `Int.MIN_VALUE` 的 `IntProgression`。上例会产生两个值 `[0, -2147483648]`，这一结果难以预料。
+> - 从 1.3 开始，如果步长为对应整数类型的最小负值，就会抛出 `IllegalArgumentException`。
 
-### Check for index overflow in operations on very long sequences
+### 对超长序列执行操作时检查索引溢出 {id=check-for-index-overflow-in-operations-on-very-long-sequences}
 
-> **Issue**: [KT-16097](https://youtrack.jetbrains.com/issue/KT-16097)
+> **问题** [KT-16097](https://youtrack.jetbrains.com/issue/KT-16097)
 >
-> **Component**: kotlin-stdlib (JVM)
+> **组件** kotlin-stdlib (JVM)
 >
-> **Incompatible change type**: Behavioral
+> **不兼容变更类型** 行为
 >
-> **Short summary**: since Kotlin 1.3, make sure `index`, `count` and similar methods do not overflow for long sequences. See the Issue for the full list of affected methods. 
+> **摘要** 从 Kotlin 1.3 开始，`index`、`count` 等方法会检查超长序列引起的溢出。受影响方法的完整列表见相关问题。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.3: calling such methods on very long sequences could produce negative results due to integer overflow 
-> - &gt;=1.3: detect overflow in such methods and throw exception immediately
+> - 1.3 之前，对超长序列调用这些方法可能因整数溢出而产生负数结果。
+> - 从 1.3 开始，这些方法会检测溢出并立即抛出异常。
 
-### Unify split by an empty match regex result across the platforms
+### 统一各平台按能匹配空串的正则表达式拆分字符串的行为 {id=unify-split-by-an-empty-match-regex-result-across-the-platforms}
 
-> **Issue**: [KT-21049](https://youtrack.jetbrains.com/issue/KT-21049)
+> **问题** [KT-21049](https://youtrack.jetbrains.com/issue/KT-21049)
 >
-> **Component**: kotlin-stdlib (JVM)
+> **组件** kotlin-stdlib (JVM)
 >
-> **Incompatible change type**: Behavioral
+> **不兼容变更类型** 行为
 >
-> **Short summary**: since Kotlin 1.3, unify behavior of `split` method by empty match regex across all platforms 
+> **摘要** 从 Kotlin 1.3 开始，所有平台在使用可匹配空串的正则表达式调用 `split` 时的行为保持一致。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.3: behavior of described calls is different when comparing JS, JRE 6, JRE 7 versus JRE 8+
-> - &gt;=1.3: unify behavior across the platforms
+> - 1.3 之前，JS、JRE 6、JRE 7 上此类调用的行为与 JRE 8 及更高版本不同。
+> - 从 1.3 开始，统一各平台的行为。
 
-### Discontinued deprecated artifacts in the compiler distribution
+### 停止提供编译器发行包中已弃用的构件 {id=discontinued-deprecated-artifacts-in-the-compiler-distribution}
 
-> **Issue**: [KT-23799](https://youtrack.jetbrains.com/issue/KT-23799)
+> **问题** [KT-23799](https://youtrack.jetbrains.com/issue/KT-23799)
 >
-> **Component**: other
+> **组件** 其他
 >
-> **Incompatible change type**: Binary
+> **不兼容变更类型** 二进制
 >
-> **Short summary**: Kotlin 1.3 discontinues the following deprecated binary artifacts:
-> - `kotlin-runtime`: use `kotlin-stdlib` instead
-> - `kotlin-stdlib-jre7/8`: use `kotlin-stdlib-jdk7/8` instead
-> - `kotlin-jslib` in the compiler distribution: use `kotlin-stdlib-js` instead
+> **摘要** Kotlin 1.3 停止提供以下已弃用的二进制构件。
+> - 将 `kotlin-runtime` 替换为 `kotlin-stdlib`。
+> - 将 `kotlin-stdlib-jre7/8` 替换为 `kotlin-stdlib-jdk7/8`。
+> - 将编译器发行包中的 `kotlin-jslib` 替换为 `kotlin-stdlib-js`。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - 1.2.X: the artifacts were marked as deprecated, the compiler reported warning on usage of those artifacts
-> - &gt;=1.3: the artifacts are discontinued
+> - 1.2.x 将这些构件标记为已弃用，编译器会在使用时发出警告。
+> - 从 1.3 开始，停止提供这些构件。
 
-### Annotations in stdlib
+### 标准库中的注解 {id=annotations-in-stdlib}
 
-> **Issue**: [KT-21784](https://youtrack.jetbrains.com/issue/KT-21784)
+> **问题** [KT-21784](https://youtrack.jetbrains.com/issue/KT-21784)
 >
-> **Component**: kotlin-stdlib (JVM)
+> **组件** kotlin-stdlib (JVM)
 >
-> **Incompatible change type**: Binary
+> **不兼容变更类型** 二进制
 >
-> **Short summary**: Kotlin 1.3 removes annotations from the package `org.jetbrains.annotations` from stdlib and moves them to the separate artifacts shipped with the compiler: `annotations-13.0.jar` and `mutability-annotations-compat.jar`
+> **摘要** Kotlin 1.3 将 `org.jetbrains.annotations` 包中的注解从标准库移至随编译器分发的独立构件 `annotations-13.0.jar` 和 `mutability-annotations-compat.jar`。
 >
-> **Deprecation cycle**:
+> **弃用过程**
 >
-> - <1.3: annotations were shipped with the stdlib artifact
-> - &gt;=1.3: annotations ship in separate artifacts
+> - 1.3 之前，注解随标准库构件一起分发。
+> - 从 1.3 开始，注解通过独立构件分发。

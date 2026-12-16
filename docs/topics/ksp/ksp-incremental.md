@@ -1,78 +1,144 @@
-[//]: # (title: Incremental processing)
+[//]: # (title: 增量处理)
 
-Incremental processing is a processing technique that avoids re-processing of sources as much as possible.
-The primary goal of incremental processing is to reduce the turn-around time of a typical change-compile-test cycle.
-For general information, see Wikipedia's article on [incremental computing](https://en.wikipedia.org/wiki/Incremental_computing).
+<web-summary>了解 KSP 增量处理的工作原理，以及它如何缩短构建时间。</web-summary>
 
-To determine which sources are _dirty_ (those that need to be reprocessed), KSP needs processors' help to identify
-which input sources correspond to which generated outputs. To help with this often cumbersome and error-prone process,
-KSP is designed to require only a minimal set of _root sources_ that processors use as starting points to navigate the
-code structure. In other words, a processor needs to associate an output with the sources of the corresponding `KSNode`
-if the `KSNode` is obtained from any of the following:
-* `Resolver.getAllFiles`
-* `Resolver.getSymbolsWithAnnotation`
-* `Resolver.getClassDeclarationByName`
-* `Resolver.getDeclarationsFromPackage`
+KSP 支持增量处理。只有文件本身或其依赖项发生变化时，KSP 才会重新处理该文件。
+这样可以避免不必要的重复处理，缩短编译时间。
 
-Incremental processing is currently enabled by default. To disable it, set the Gradle property `ksp.incremental=false`.
-To enable logs that dump the dirty set according to dependencies and outputs, use `ksp.incremental.log=true`.
-You can find these log files in the `build` output directory with a `.log` file extension.
+默认情况下，KSP 会启用增量处理。排查问题或需要强制完整重新构建时，可以禁用它。
+要禁用增量处理，请在 `gradle.properties` 文件中添加以下内容。
 
-On the JVM, classpath changes, as well as Kotlin and Java source changes, are tracked by default.
-To track only Kotlin and Java source changes, disable classpath tracking by setting the `ksp.incremental.intermodule=false` Gradle property.
+```properties
+ksp.incremental=false
+```
 
-## Aggregating vs Isolating
+## 脏文件 {id=dirty-files}
 
-Similar to the concepts in [Gradle annotation processing](https://docs.gradle.org/current/userguide/java_plugin.html#sec:incremental_annotation_processing),
-KSP supports both _aggregating_ and _isolating_ modes. Note that unlike Gradle annotation processing, KSP categorizes
-each output as either aggregating or isolating, rather than the entire processor.
+需要 KSP 重新处理的文件称为_脏文件_（dirty file）。如果开发者直接修改了某个文件，或者
+其他脏文件的变化间接影响了该文件，它就会被标记为脏文件。
 
-An aggregating output can potentially be affected by any input changes, except removing files that don't affect
-other files. This means that any input change results in a rebuild of all aggregating outputs,
-which in turn means reprocessing of all corresponding registered, new, and modified source files.
+为了确定哪些源文件是脏文件，KSP 需要处理器将生成的输出与相应的输入源文件关联起来。
+发生变更时，KSP 会根据这些关联关系
+确定必须重新处理的源文件。
 
-As an example, an output that collects all symbols with a particular annotation is considered an aggregating output.
+KSP 只要求处理器声明最小的一组_根源文件_（root sources）。处理器以这些文件为入口，
+遍历代码结构。
 
-An isolating output depends only on its specified sources. Changes to other sources do not affect an isolating output.
-Note that unlike Gradle annotation processing, you can define multiple source files for a given output.
+如果某个源文件中的符号是直接通过以下任一方法获取的，该文件就是根源文件。
 
-As an example, a generated class that is dedicated to an interface it implements is considered isolating.
+* `Resolver.getAllFiles()`
+* `Resolver.getSymbolsWithAnnotation()`
+* `Resolver.getClassDeclarationByName()`
+* `Resolver.getDeclarationsFromPackage()`
 
-To summarize, if an output might depend on new or any changed sources, it is considered aggregating.
-Otherwise, the output is isolating.
+处理器还可以通过解析根源文件中的信息获取其他源文件中的符号。KSP
+会自动跟踪这些依赖关系。
 
-Here's a summary for readers familiar with Java annotation processing:
-* In an isolating Java annotation processor, all the outputs are isolating in KSP.
-* In an aggregating Java annotation processor, some outputs can be isolating and some can be aggregating in KSP.
+生成输出时，处理器必须声明参与生成该输出的根源文件。KSP 会根据这些
+根源文件及其跟踪到的依赖项，确定何时需要重新生成输出。
 
-### How it is implemented
+> 使用 `CodeGenerator` 接口创建输出文件，并关联输入与输出。详情请参阅
+> [KSP 源码中的 `CodeGenerator.kt`](https://github.com/google/ksp/blob/main/api/src/main/kotlin/com/google/devtools/ksp/processing/CodeGenerator.kt)。
+>
+{style="tip"}
 
-The dependencies are calculated by the association of input and output files, instead of annotations.
-This is a many-to-many relation.
+### 聚合型输出和隔离型输出 {id=aggregating-and-isolating-outputs}
 
-The dirtiness propagation rules due to input-output associations are:
-1. If an input file is changed, it will always be reprocessed.
-2. If an input file is changed, and it is associated with an output, then all other input files associated with the
-   same output will also be reprocessed. This is transitive, namely, invalidation happens repeatedly until
-   there is no new dirty file.
-3. All input files that are associated with one or more aggregating outputs will be reprocessed.
-   In other words, if an input file isn't associated with any aggregating outputs, it won't be reprocessed
-   (unless it meets 1. or 2. in the above).
+KSP 将生成的输出分为聚合型和隔离型两类。
 
-Reasons are:
-1. If an input is changed, new information can be introduced and therefore processors need to run again with the input.
-2. An output is made out of a set of inputs. Processors may need all the inputs to regenerate the output.
-3. `aggregating=true` means that an output may potentially depend on new information, which can come from either new
-   files, or changed, existing files.
-   `aggregating=false` means that processor is sure that the information only comes from certain input files and never
-   from other or new files.
+> Gradle 注解处理以整个处理器为单位分类，
+> KSP 则对每个输出单独分类。
+>
+{style="note"}
 
-## Example 1
+<deflist collapsible="true">
+<def title="聚合型（aggregating）">
 
-A processor generates `outputForA` after reading class `A` in `A.kt` and class `B` in `B.kt`, where `A` extends `B`.
-The processor got `A` by `Resolver.getSymbolsWithAnnotation` and then got `B` by `KSClassDeclaration.superTypes` from `A`.
-Because the inclusion of `B` is due to `A`, `B.kt` doesn't need to be specified in `dependencies` for `outputForA`.
-You can still specify `B.kt` in this case, but it is unnecessary.
+任意源文件的变化都可能影响聚合型输出。
+例如，收集所有带有特定注解的符号所生成的输出就属于这一类。
+
+任何输入变化（包括删除文件）都会触发所有聚合型输出的重新生成，并重新处理所有与之关联的已注册源文件、
+新增源文件和修改过的源文件。
+
+</def>
+<def title="隔离型（isolating）">
+
+隔离型输出只依赖指定的源文件。例如，为实现特定接口而生成的类
+就属于隔离型输出。
+
+除指定的源文件外，其他源文件的变化不会影响该输出。同一个输出
+可以关联多个源文件。
+
+</def>
+</deflist>
+
+### 脏状态的传播 {id=dirtiness-propagation}
+
+文件被标记为脏文件后，KSP 会按以下方式传播脏状态。
+
+* **跟踪解析过程**。处理器解析类型引用时，KSP 会在包含该引用的文件与
+  每个可能影响解析结果的文件之间记录依赖关系。如果其中任何一个文件发生变化，包含该引用的文件
+  就会被标记为脏文件。这条规则既适用于显式类型解析，也适用于隐式类型解析。
+
+  处理器只能通过解析类型从一个文件访问另一个文件，所以这些就是 KSP 需要跟踪的
+  全部跨文件依赖关系。
+
+* **共享输出**。如果某个脏文件参与了某项输出的生成，则参与生成同一输出的其他所有文件
+  也都会被标记为脏文件。这样，相关文件就会根据共享的输出划分为等价类。
+
+KSP 会反复应用这两条规则，直到不再出现新的脏文件。例如，因跟踪解析过程而被标记为脏文件的文件，
+可以通过共享输出将脏状态传播给其他文件。这些文件又可以
+通过解析依赖关系继续传播脏状态。
+
+## 实现原理 {id=implementation}
+
+输入文件与输出文件之间的多对多关系决定了依赖关系。
+
+KSP 根据以下规则确定需要重新处理的文件。
+
+* 只要输入文件发生变化，就一定会重新处理它，因为变更可能为处理器提供新信息。
+* 如果发生变化的输入文件与某个输出关联，KSP 也会重新处理与同一输出关联的其他所有输入文件。
+  这是因为处理器可能需要全部输入才能重新生成该输出。
+  KSP 会反复执行这一过程，直到不再出现新的脏文件。
+* 如果上述规则均不适用，KSP 就不会重新处理那些未发生变化且未与任何聚合型输出关联的输入文件，
+  因为这些文件不会影响任何输出。
+
+例如，考虑下面的项目结构，其中 `sourceA` 和 `sourceB` 相互独立，
+`outputA` 是隔离型输出。
+
+```text
+.
+├── src
+│   ├── sourceA.kt
+│   └── sourceB.kt
+└── generated
+    ├── outputA
+    └── outputB
+```
+
+处理器执行以下操作。
+
+* 读取 `sourceA` 并生成 `outputA`。
+* 读取 `sourceB` 并生成 `outputB`。
+
+如果修改了 `sourceA`，处理方式如下。
+* 如果 `outputB` 是聚合型输出，KSP 会重新处理 `sourceA` 和 `sourceB`。
+* 如果 `outputB` 是隔离型输出，KSP 只会重新处理 `sourceA`。
+
+如果新增了 `sourceC`，处理方式如下。
+* 如果 `outputB` 是聚合型输出，KSP 会处理 `sourceC` 和 `sourceB`。
+* 如果 `outputB` 是隔离型输出，KSP 只会处理 `sourceC`。
+
+如果删除了 `sourceA`，处理方式如下。
+* 如果 `outputB` 是聚合型输出，KSP 会重新处理 `sourceB`。
+* 如果 `outputB` 是隔离型输出，KSP 无需重新处理任何文件。
+
+如果删除了 `sourceB`，两种情况下 KSP 都无需重新处理任何文件，因为 `sourceB` 是
+`outputB` 唯一的源文件。
+
+## 处理器示例 {id=example-processor}
+
+以下项目包含 `A` 和 `B` 两个类，其中 `A` 继承了 `B`。
 
 ```kotlin
 // A.kt
@@ -83,9 +149,12 @@ class A : B()
 open class B
 
 // Example1Processor.kt
-class Example1Processor : SymbolProcessor {
-    override fun process(resolver: Resolver) {
-        val declA = resolver.getSymbolsWithAnnotation("Interesting").first() as KSClassDeclaration
+class Example1Processor(private val codeGenerator: CodeGenerator) : SymbolProcessor {
+    override fun process(resolver: Resolver): List<KSAnnotated> {
+        val declA = resolver.getSymbolsWithAnnotation("Interesting")
+            .firstOrNull() as? KSClassDeclaration
+            // Returns early in later rounds, when no new annotated symbols are found
+            ?: return emptyList()
         val declB = declA.superTypes.first().resolve().declaration
         // B.kt isn't required, because it can be deduced as a dependency by KSP
         val dependencies = Dependencies(aggregating = true, declA.containingFile!!)
@@ -95,51 +164,67 @@ class Example1Processor : SymbolProcessor {
         val output = codeGenerator.createNewFile(dependencies, "com.example", outputName, "kt")
         output.write("// $declA : $declB\n".toByteArray())
         output.close()
+        return emptyList()
     }
     // ...
 }
 ```
 
-## Example 2
+要生成 `outputForA`，处理器会执行以下步骤。
 
-Consider that a processor generates `outputA` after reading `sourceA` and `outputB` after reading `sourceB`.
+1. 调用 `Resolver.getSymbolsWithAnnotation()` 获取 `A`。
+2. 解析 `A` 的 `superTypes` 中的父类型引用，获取 `B`。
 
-When `sourceA` is changed:
-* If `outputB` is aggregating, both `sourceA` and `sourceB` are reprocessed.
-* If `outputB` is isolating, only `sourceA` is reprocessed.
+KSP 会跟踪解析过程，自动将 `B` 记录为 `A` 的依赖项。因此，
+无需显式将 `B.kt` 声明为 `outputForA` 的依赖项。
 
-When `sourceC` is added:
-* If `outputB` is aggregating, both `sourceC` and `sourceB` are reprocessed.
-* If `outputB` is isolating, only `sourceC` is reprocessed.
+## 报告缺陷 {id=reporting-bugs}
 
-When `sourceA` is removed, nothing needs to be reprocessed.
+如果遇到仅在启用增量处理时才出现的错误，请在
+[KSP GitHub 仓库](https://github.com/google/ksp/issues)中创建问题并附上相关日志文件。
 
-When `sourceB` is removed, nothing needs to be reprocessed.
+要收集日志文件并将其附到问题中，请按以下步骤操作。
 
-## How file dirtiness is determined
+1. 在 `gradle.properties` 文件中添加以下内容，记录增量处理日志。
 
-A dirty file is either directly _changed_ by users or indirectly _affected_ by other dirty files. KSP propagates
-dirtiness in two steps:
-* Propagation by _resolution tracing_:
-  Resolving a type reference (implicitly or explicitly) is the only way to navigate from one file to another.
-  When a type reference is resolved by a processor, a changed or affected file that contains a change that may
-  potentially affect the resolution result will affect the file containing that reference.
-* Propagation by _input-output correspondence_:
-  If a source file is changed or affected, all other source files having some output in common with that file are affected.
+   ```properties
+   ksp.incremental.log=true
+   ```
 
-Note that both of them are transitive and the second forms equivalence classes.
+2. 清理后重新构建项目，确保构建成功。
+3. 将生成的日志文件复制到其他位置保存。
 
-## Reporting bugs
+   * `build/kspCaches/<source set>/logs/kspDirtySet.log`
+   * `build/kspCaches/<source set>/logs/kspSourceToOutputs.log`
 
-To report a bug, please set Gradle properties `ksp.incremental=true` and `ksp.incremental.log=true`, and perform a clean build.
-This build produces two log files:
+4. 修改能触发问题的源文件，然后重新构建。
+5. 将成功构建和复现问题的构建所生成的两组日志文件都附到 GitHub 问题中。
 
-* `build/kspCaches/<source set>/logs/kspDirtySet.log`
-* `build/kspCaches/<source set>/logs/kspSourceToOutputs.log`
+### 可视化符号依赖图 {id=visualizing-the-symbol-dependency-graph}
 
-You can then run successive incremental builds, which will generate two additional log files:
+为了便于调试增量处理过程，KSP 可以生成 Graphviz DOT 文件，直观地展示
+从指定符号出发的符号依赖图。
 
-* `build/kspCaches/<source set>/logs/kspDirtySetByDeps.log`
-* `build/kspCaches/<source set>/logs/kspDirtySetByOutputs.log`
+启用增量日志记录，并指定起始符号的[完全限定名](packages.md#package-headers)，
+以该符号为起点绘制依赖图。
 
-These logs contain file names of sources and outputs, plus the timestamps of the builds.
+```properties
+ksp.incremental.log=true
+ksp.incremental.log.graph.origin=<fully-qualified-name>
+```
+
+如果你通过命令行运行 KSP，请添加以下选项。
+
+```bash
+-incremental-log=true -incremental-log-graph-origin=<fully-qualified-name>
+```
+
+KSP 将依赖图写入 `kspLookupGraphOrigin.dot` 文件。该文件与其他增量处理日志
+位于同一个 `logs` 目录。
+
+## 另请参阅 {id=see-also}
+
+* 了解处理器如何[声明输出的依赖项](ksp-quickstart.md#create-and-register-a-processor)。
+* 了解 KSP 如何[分多轮运行处理器](ksp-multi-round.md)。
+* 了解 [KSP 如何为 Kotlin 代码建模](ksp-kotlin-model.md)以及何时解析类型。
+* 了解如何在不使用 KSP Gradle 插件的情况下[通过命令行运行 KSP](ksp-command-line.md)。

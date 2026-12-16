@@ -1,20 +1,16 @@
 [//]: # (title: 内联值类)
 
-有时，将一个值包装在一个类中以创建更特定于领域的类型是很实用的。
-然而，这会引入运行时开销，因为需要额外的堆分配。
-此外，如果包装的类型是原始类型，性能影响会更加显著，因为原始类型通常在运行时经过大量优化，而它们的包装类则没有得到任何特殊处理。
+将一个值包装在类中，可以更准确地表达它在特定领域中的含义。不过，使用普通包装类可能需要在堆上额外分配对象，带来运行时开销。如果包装的是原始类型，性能差异可能更加明显，因为运行时通常会专门优化原始类型，普通包装类却无法直接享受这些优化。
 
-为了解决这些问题，Kotlin 引入了一种特殊的类别，称为**内联类**。
-内联类是[value-based classes](https://github.com/Kotlin/KEEP/blob/master/notes/value-classes.md)的一个子集。
-它们没有身份，只能保存值。
+为此，Kotlin 提供了一种特殊的类，称为**内联值类**，简称**内联类**。内联类是[基于值的类](https://github.com/Kotlin/KEEP/blob/master/notes/value-classes.md)的一个子集。它们只表示值，没有独立的对象标识。
 
-要声明内联类，在类名之前使用 `value` 修饰符：
+要声明内联类，请在 `class` 前加上 `value` 修饰符。
 
 ```kotlin
 value class Password(private val s: String)
 ```
 
-若要在 JVM 后端声明内联类，只需在类声明前使用 `value` 修饰符并添加 `@JvmInline` 注解：
+在面向 JVM 的代码中，除了 `value` 修饰符，还需要为类添加 `@JvmInline` 注解。
 
 ```kotlin
 // 适用于 JVM 后端
@@ -22,8 +18,7 @@ value class Password(private val s: String)
 value class Password(private val s: String)
 ```
 
-内联类必须有一个在主构造函数中初始化的属性。
-在运行时，内联类的实例将使用此单个属性表示（有关运行时表示的详细信息，请参见下文 [表示](#表示)）：
+内联类的主构造函数必须声明一个属性。在运行时，编译器可以直接用这个属性的值表示内联类实例。具体规则见下文的[运行时表示](#表示)。
 
 ```kotlin
 // 实际上不会实例化 'Password' 类
@@ -31,14 +26,13 @@ value class Password(private val s: String)
 val securePassword = Password("不要在生产环境中尝试这个")
 ```
 
-这是内联类的主要特性，它灵感来源于 `inline` 这个名称：
-类的数据被**内联**到该类使用的地方（类似于[内联函数](inline-functions.md)的内容被内联到该函数调用的地方）。
+这正是“内联”一词的由来。类所包装的数据可以直接出现在使用该类的位置，类似于[内联函数](inline-functions.md)的函数体可以直接展开到调用处。
 
-[// TODO]: (校对至此处)
+
 
 ## 成员
 
-内联类支持常规类的一些功能。特别是，它们可以声明属性和函数，具有 `init` 块和[次构造函数](classes.md#secondary-constructors)：
+与普通类一样，内联类也可以声明属性和函数，包含 `init` 块和[次构造函数](classes.md#secondary-constructors)。
 
 ```kotlin
 @JvmInline
@@ -72,11 +66,11 @@ fun main() {
 ```
 {kotlin-runnable="true" kotlin-min-compiler-version="1.9"}
 
-内联类的属性不能有[幕后字段](properties.md#幕后字段)。它们只能有简单的可计算属性（没有 `lateinit`/委托属性）。
+除了主构造函数中包装的值，内联类不能再存储其他实例状态。额外声明的属性不能有[幕后字段](properties.md#backing-fields)，只能通过访问器计算值，因此不支持 `lateinit` 属性和委托属性。
 
 ## 继承
 
-内联类允许从接口继承：
+内联类可以实现接口。
 
 ```kotlin
 interface Printable {
@@ -94,17 +88,13 @@ fun main() {
 }
 ```
 
-内联类被禁止参与类层次结构。这意味着内联类不能扩展其他类，并且始终是 `final`。
+内联类不能继承其他类，而且始终是 `final` 的，因此其他类也不能继承它。
 
-## 表示 {id=表示}
+## 运行时表示 {id=表示}
 
-在生成的代码中，Kotlin 编译器为每个内联类保留一个 *包装器*。
-内联类实例在运行时可以作为包装器或作为底层类型来表示。
-这类似于 `Int` 可以 [表示](numbers.md#boxing-and-caching-numbers-on-the-java-virtual-machine) 为原始的 `int` 或包装器 `Integer`。
+Kotlin 编译器会为每个内联类生成一个包装类。运行时，内联类实例既可以用包装对象表示，也可以直接用底层类型的值表示。这类似于 JVM 上的 `Int` 可以[表示为](numbers.md#boxing-and-caching-numbers-on-the-jvm)原始类型 `int` 或包装类型 `Integer`。
 
-Kotlin 编译器将优先使用基础类型而不是包装器，以生成性能最佳且经过优化的代码。
-但是，有时需要保留包装器。
-一般而言，当内联类作为另一种类型使用时，它们会被装箱。
+为了提高效率，编译器会尽量直接使用底层类型的值。有时仍需要创建包装对象。通常，将内联类实例当作其他类型使用时就会发生装箱。
 
 ```kotlin
 interface I
@@ -133,9 +123,9 @@ fun main() {
 }
 ```
 
-由于内联类可能既表示基础值又表示包装器，[引用相等性](equality.md#referential-equality)对它们来说毫无意义，因此被禁止。
+同一个内联类的值有时直接用底层值表示，有时用包装对象表示，因此[引用相等](equality.md#referential-equality)比较对它没有明确的意义。Kotlin 禁止对内联类的值使用这种比较。
 
-内联类还可以具有泛型类型参数作为基础类型。在这种情况下，编译器将其映射为`Any?`，或者通常是类型参数的上界。
+内联类还可以将类型参数用作底层类型。此时，编译器会将其映射到类型参数的上界。没有显式上界时，默认上界为 `Any?`。
 
 ```kotlin
 @JvmInline
@@ -144,9 +134,9 @@ value class UserId<T>(val value: T)
 fun compute(s: UserId<String>) {} // 编译器生成 fun compute-<hashcode>(s: Any?)
 ```
 
-### 重命名
+### 名称修饰 {id=重命名}
 
-由于内联类被编译为其基础类型，这可能导致各种晦涩的错误，例如意外的平台签名冲突：
+编译器直接用底层类型表示内联类时，可能产生意外的平台签名冲突。例如，下面两个重载在 Kotlin 源码中参数类型不同，但如果直接映射到 JVM，参数类型就都是 `int`。
 
 ```kotlin
 @JvmInline
@@ -159,12 +149,11 @@ fun compute(x: Int) { }
 fun compute(x: UInt) { }
 ```
 
-为了缓解这类问题，使用内联类的函数会通过在函数名后添加一些稳定的哈希码来进行*重命名*。
-因此，`fun compute(x: UInt)` 将被表示为 `public final void compute-<hashcode>(int x)`，从而解决了冲突问题。
+为了避免冲突，编译器会在使用内联类的函数名后附加一个稳定的哈希值，这称为**名称修饰**（name mangling）。例如，`fun compute(x: UInt)` 在 JVM 上会表示为 `public final void compute-<hashcode>(int x)`，从而与另一个重载区分开来。
 
 ### 从 Java 代码调用
 
-你可以从 Java 代码调用接受内联类的函数。为此，你应该手动禁用重命名：在函数声明之前添加 `@JvmName` 注解：
+要从 Java 调用接受内联类参数的函数，可以在函数声明前加上 `@JvmName` 注解，显式指定一个 Java 可调用的名称，关闭该函数的自动名称修饰。
 
 ```kotlin
 @JvmInline
@@ -176,17 +165,15 @@ fun compute(x: Int) { }
 fun compute(x: UInt) { }
 ```
 
-By default, Kotlin compiles inline classes using **unboxed representations**, which makes them difficult to access from Java.
-To learn how to compile inline classes into **boxed representations** that are accessible from Java, see the guide to
-[Calling Kotlin from Java](java-to-kotlin-interop.md#inline-value-classes).
+默认情况下，Kotlin 会尽可能将内联类编译为**未装箱表示**，这使得从 Java 访问这些类型比较困难。要了解如何生成可从 Java 访问的**装箱表示**，请参阅[从 Java 调用 Kotlin](java-to-kotlin-interop.md#inline-value-classes)。
 
-## 内联类 vs 类型别名
+## 内联类与类型别名 {id=vs}
 
-乍一看，内联类似乎与[type aliases](type-aliases.md)非常相似。事实上，两者都似乎引入了一个新类型，并且在运行时都将被表示为基础类型。
+内联类与[类型别名](type-aliases.md)看起来很相似。两者都能为某种数据提供一个新名称，而且运行时都可以用底层类型表示。
 
-然而，关键的区别在于类型别名与其基础类型（以及具有相同基础类型的其他类型别名）是*赋值兼容*的，而内联类则不是。
+关键区别在于赋值兼容性。类型别名与它所指代的类型可以互相赋值，指代同一类型的不同别名之间也可以互相赋值。内联类与其底层类型则不能直接互相赋值。
 
-换句话说，内联类引入了一个真正的 _新_ 类型，而类型别名只是为现有类型引入了一个替代名称（别名）：
+这是因为内联类定义了一个新类型，而类型别名只为已有类型提供另一个名称。
 
 ```kotlin
 typealias NameTypeAlias = String
@@ -214,7 +201,7 @@ fun main() {
 
 ## 内联类和委托
 
-通过接口进行内联类的内联值的委托实现是允许的：
+如果内联类包装的值实现了某个接口，就可以将该接口的实现委托给这个值。
 
 ```kotlin
 interface MyInterface {
