@@ -1,5 +1,6 @@
 """Offline regression tests for deterministic publishing and incremental indexing."""
 from datetime import date
+from io import BytesIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -52,6 +53,18 @@ class OutputTest(unittest.TestCase):
 
 
 class IndexTest(unittest.TestCase):
+    def test_read_retries_network_timeouts(self):
+        failures = [TimeoutError(), search.URLError(TimeoutError()), BytesIO(b'{"hits":[]}')]
+        with patch.object(search, "urlopen", side_effect=failures), patch.object(search.time, "sleep"):
+            self.assertEqual(search.api("test", "idx/query", {}), {"hits": []})
+
+    def test_bounded_retries_and_no_write_replay(self):
+        for path, calls in [("idx/query", 4), ("idx/batch", 1)]:
+            with patch.object(search, "urlopen", side_effect=TimeoutError) as send, patch.object(search.time, "sleep"):
+                with self.assertRaises(TimeoutError):
+                    search.api("test", path, {})
+                self.assertEqual(send.call_count, calls)
+
     def test_diff(self):
         old = {"a": 1, "b": 2, "c": 3}
         self.assertEqual(search.changes(old, old), ([], []))

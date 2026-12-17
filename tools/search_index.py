@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 import time
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
@@ -78,8 +78,19 @@ def api(key, path, data=None, method=None):
     headers = {"X-Algolia-Application-Id": APP, "X-Algolia-API-Key": key, "Content-Type": "application/json"}
     payload = None if data is None else json.dumps(data, ensure_ascii=False).encode()
     req = Request(f"https://{APP}.algolia.net/1/indexes/{path}", payload, headers, method=method)
-    with urlopen(req, timeout=60) as response:
-        return json.load(response)
+    # Algolia uses POST for searches and object reads. Never replay a write
+    # after a timeout, since the server may already have accepted the batch.
+    readonly = req.get_method() == "GET" or path.endswith("/query") or path == "*/objects"
+    for attempt in range(4):
+        try:
+            with urlopen(req, timeout=60) as response:
+                return json.load(response)
+        except (TimeoutError, ConnectionError, URLError) as error:
+            reason = getattr(error, "reason", error)
+            if not readonly or attempt == 3 or not isinstance(reason, (TimeoutError, ConnectionError)):
+                raise
+            print(f"Algolia read interrupted, retry {attempt + 1}/3", flush=True)
+            time.sleep(2 ** attempt)
 
 
 def wait(key, index, result):
@@ -114,7 +125,8 @@ def snapshot(key, index):
     for parent, count in sorted(counts.items()):
         if count > 1000:
             raise ValueError(f"{index}: too many records in {parent}")
-        if size + count > 1000:
+        # Prefer smaller responses but keep each topic in a single query.
+        if group and size + count > 400:
             groups.append(group)
             group, size = [], 0
         group.append("parent:" + parent)
