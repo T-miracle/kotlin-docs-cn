@@ -27,6 +27,21 @@ IDEA 内置主站预览使用标准 Writerside 前端。要从中切到本地多
 
 构建脚本使用 Kotlin 官网专用构建器，默认在线加载官网前端。可通过 `--frontend` 指定完整的本地前端目录或 HTTPS 地址。构建产物和检查报告保存在 `build/`，不会替换仓库根目录的发布包。详见 [维护与部署说明](AGENTS.md)。
 
+## 更新 Algolia 搜索索引
+
+两个站点分别使用 `kotlin_docs_cn` 和 `kotlin_multiplatform_cn`。前端的公开搜索密钥在各自的 `cfg/buildprofiles.xml` 中。索引脚本直接读取部署包的页面、章节锚点和版本信息。
+
+在 Python 环境中安装 `lxml`，然后检查构建结果。默认命令只统计和校验，不访问 Algolia。
+
+```shell
+python -m pip install lxml
+python tools/search_index.py
+```
+
+## 发布
+
+将站点源码推送到 `main` 后，[GitHub Actions](.github/workflows/publish.yml) 自动构建、校验并部署两个站点，再用同一批构建产物更新 Algolia。也可以从 Actions 手动运行。无需提交 ZIP。凭据配置、触发路径和上线检查见 [AGENTS.md](AGENTS.md#构建与部署)。
+
 ## 如何使用 `WriterSide`
 
 请参阅 [WriterSide 官方文档](https://www.jetbrains.com/help/writerside/discover-writerside.html)

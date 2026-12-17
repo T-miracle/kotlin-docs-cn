@@ -1,6 +1,6 @@
 # Kotlin 中文文档维护与部署
 
-本仓库维护七个上游和两个独立的 Writerside 实例。「语言」站点（`kr`）整合六个上游，「多平台」站点（`mpd`）单独构建。只做翻译时，从「编辑与验证」开始。同步上游时，先按仓库核对增量。只有任务包含发布时才将部署包推送到 `main`。
+本仓库维护七个上游和两个独立的 Writerside 实例。「语言」站点（`kr`）整合六个上游，「多平台」站点（`mpd`）单独构建。只做翻译时，从「编辑与验证」开始。同步上游时，先按仓库核对增量。只有任务包含发布时才将站点源码推送到 `main`。构建和部署由 GitHub Actions 完成，禁止提交部署 ZIP。
 
 ## 上游与同步基线
 
@@ -72,12 +72,13 @@
 1. 运行 `python tools/build_site.py build`，默认使用 Docker 的 `ked-websites-stable` 镜像分别构建 `kotlin-docs-cn/kr` 和 `kotlin-multiplatform-docs/mpd`。可用 `--builder /path/to/idea.sh` 指定安装了对应 Supernova 的 Linux 构建器。构建在临时副本中进行，检查 `build/{kr,mpd}-report.html`，有错误时不替换部署包。
 2. 默认预览在线加载 Kotlin 官网的前端资源，需联网，资源可能变化。正式发布前确认前端使用条件和版本。使用有权分发的静态前端时传入 `--frontend <目录>`，目录应包含 `app.js`、`app.css` 和所有动态加载的资源。双站共用 `docs/cfg/static/sections.js` 与 `sections.css`，两包各自携带一份。默认输出至被忽略的 `build/`。运行 `python tools/build_site.py serve`，从 [语言](http://127.0.0.1:18798/kotlin/home.html) 切到 [多平台](http://127.0.0.1:18798/kotlin/multiplatform/get-started.html)，再切回语言。检查桌面和手机目录、选中状态、跨站链接和图片。IDEA 内置主站预览的多平台按钮也使用该默认端口。
 
-   | 仓库根目录文件 | 包内根目录 | 推送到 `main` 且该文件发生变更时 |
-   | --- | --- | --- |
-   | `webHelpKR2.zip` | `index.html`、`home.html`、`translator-says.html`、静态资源等，不含 `images/` | [Auto Deploy Pages](.github/workflows/auto_deploy_pages.yml) 上传到 `TARGET`，进入该目录执行 `unzip -o webHelpKR2.zip` |
-   | `webHelpImages.zip` | 图片文件直接位于包根，不带外层 `images/` | [Auto Deploy Images](.github/workflows/auto_deploy_images.yml) 上传到 `TARGET`，进入该目录执行 `unzip -o webHelpImages.zip -d ./images/` |
-   | `webHelpMPD2.zip` | `index.html`、`get-started.html`、`HelpTOC.json`、`images/` 等 | [Auto Deploy Multiplatform](.github/workflows/auto_deploy_multiplatform.yml) 解压到 `TARGET/multiplatform/` |
+3. 正式发布由 [Publish Kotlin docs](.github/workflows/publish.yml) 负责。提交源码、配置、工具和相关文档。推送到 `main` 时，`docs/**`、`multiplatform/**`、`tools/**` 或该工作流变化会触发发布。也可在 Actions 中选择 `main` 手动运行。不要把本地 ZIP 复制到仓库根目录或手工上传到服务器。
+4. Actions 在 Linux 上检查组件和单元测试，使用 Docker 从同一提交构建双站。检查上传的 Writerside 报告、三个 ZIP 的完整性及搜索记录。通过后由 `tools/deploy.sh` 校验 SSH 主机公钥，在远端临时目录核对 SHA-256，再将主站图片、含图片的多平台站、主站页面分别解压到 `TARGET/images/`、`TARGET/multiplatform/` 和 `TARGET/`。覆盖解压会保留旧文件，删除或改名时检查旧 URL 和重定向。
+5. 服务器使用仓库 Actions Secrets 中的 `HOST`、`PORT`、`USER`、`PRIVATE_KEY`、`SSH_HOST_KEY`（已核验的主机公钥类型和 Base64 公钥）及 `TARGET`（绝对路径）。不得在日志、源码或构建产物中泄露凭据。
 
-3. 在空目录检查本次生成的三个 ZIP。多平台图片随多平台页面一起部署，主站图片单独部署。核对译者说中的七个 SHA、两个目录和首页。发布任务才将需要上线的 ZIP 从 `build/` 复制到仓库根目录，推送至 `main` 后逐个确认关联工作流。首次启用切换器须同时部署主站和多平台包。GitHub Actions 仅部署预构建 ZIP。
-4. 部署使用 GitHub Secrets 中的 `HOST`、`PORT`、`USER`、`PRIVATE_KEY` 和 `TARGET`，不要输出或提交密钥。主站上传参数含 `--delete`，远端解压使用覆盖模式，旧页面或图片可能残留。涉及删除或改名时检查旧 URL 和重定向。
-5. 推送后核对对应提交的 Actions 运行结果，再访问 [首页](https://docs.namichong.com/kotlin/)、[同步记录](https://docs.namichong.com/kotlin/translator-says.html#current-commit-id) 和本次变更页面，验证线上版本、链接和图片。
+### 文档更新后的 Algolia 同步
+
+- 每次发布页面后，同一工作流从同一批 `build/webHelpKR2.zip`、`build/webHelpMPD2.zip` 自动运行 `python tools/search_index.py --publish`。语言站使用 `kotlin_docs_cn`，多平台站使用 `kotlin_multiplatform_cn`。两个模块的 `cfg/buildprofiles.xml` 仅使用公开查询密钥。写入密钥使用 Actions Secret `ALGOLIA_WRITE_KEY`，限这两个索引及各自的 `_staging` 索引。
+- 索引脚本读取页面标题、章节、正文、导航、链接、产品和版本。先更新临时索引，校验记录数和带产品、版本过滤的中文查询，再替换对应正式索引并复核。禁止并发发布或直接清空正式索引。本地安装 `lxml` 后可用 `python tools/search_index.py` 离线检查，不加 `--publish`。
+- 部署与搜索都成功才算发布完成。索引失败时页面可能已更新，检查失败步骤及密钥权限，修复后重跑当前版本的工作流。避免重跑已过时的提交。
+- 核对本次提交的 Actions 结果，访问[首页](https://docs.namichong.com/kotlin/)、[同步记录](https://docs.namichong.com/kotlin/translator-says.html#current-commit-id) 和[多平台入口](https://docs.namichong.com/kotlin/multiplatform/get-started.html)，检查七个 SHA、双站目录、图片、切换和变更页面。分别搜索“协程基础”和“共享代码”，确认结果跳转到中文页面及正确章节。

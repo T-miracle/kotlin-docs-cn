@@ -1,0 +1,65 @@
+name: Publish Kotlin docs
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'multiplatform/**'
+      - 'tools/**'
+      - '.github/workflows/publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kotlin-docs-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check sources
+        run: |
+          python -m pip install lxml==6.0.2
+          python tools/writerside_components.py --check
+          python -m unittest discover -s tools
+      - name: Build both Writerside sites
+        run: python tools/build_site.py build
+      - name: Keep build reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: writerside-reports
+          path: build/*-report.*
+          retention-days: 7
+      - name: Validate archives and search records
+        run: |
+          for file in build/webHelp{KR2,Images,MPD2}.zip; do unzip -tq "$file"; done
+          python tools/search_index.py
+      - name: Check publishing credentials
+        env:
+          ALGOLIA_WRITE_KEY: ${{ secrets.ALGOLIA_WRITE_KEY }}
+        run: test -n "$ALGOLIA_WRITE_KEY" || { echo "::error::Missing ALGOLIA_WRITE_KEY"; exit 1; }
+      - name: Upload and extract the verified archives
+        env:
+          HOST: ${{ secrets.HOST }}
+          PORT: ${{ secrets.PORT }}
+          SSH_USER: ${{ secrets.USER }}
+          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+          SSH_HOST_KEY: ${{ secrets.SSH_HOST_KEY }}
+          TARGET: ${{ secrets.TARGET }}
+        run: bash tools/deploy.sh
+      - name: Publish and verify Algolia indexes
+        env:
+          ALGOLIA_WRITE_KEY: ${{ secrets.ALGOLIA_WRITE_KEY }}
+        run: python tools/search_index.py --publish

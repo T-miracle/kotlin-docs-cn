@@ -2,6 +2,10 @@
 <buildprofiles xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/build-profiles.xsd">
   <sitemap priority="0.8" change-frequency="monthly"/>
   <variables>
+    <algolia-id>HKCKA4W6XK</algolia-id>
+    <algolia-api-key>38d719b66800f3a73cbdadfeae93ae5a</algolia-api-key>
+    <algolia-index>kotlin_docs_cn</algolia-index>
+    <algolia-show-logo>true</algolia-show-logo>
     <!--头部链接图标-->
     <header-logo>title-icon.svg</header-logo>
     <!--自定义favicon-->
@@ -36,13 +40,9 @@
     <feedback-support>https://kotl.in/issue</feedback-support>
     <feedback-url>https://forms-service.jetbrains.com/feedback</feedback-url>
     <webmaster>doc-feedback@kotlinlang.org</webmaster>
-<!--    <algolia-api-key>1bfad5fdbae302b33d844ed1b43ec4d5</algolia-api-key>-->
-<!--    <algolia-id>7961PKYRXV</algolia-id>-->
-<!--    <algolia-index>prod_KOTLINLANG_WEBHELP</algolia-index>-->
     <noindex-content>false</noindex-content>
     <noindex-content status="eap">false</noindex-content>
     <noindex-content status="deprecated">true</noindex-content>
-    <search-scopes-provider>https://www.jetbrains.com/search/json/</search-scopes-provider>
     <generate-canonicals>true</generate-canonicals>
     <llms-txt/>
     <!--<custom-favicons>

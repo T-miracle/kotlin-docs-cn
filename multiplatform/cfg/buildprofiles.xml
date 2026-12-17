@@ -3,6 +3,10 @@
                xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/build-profiles.xsd">
   <sitemap priority="0.35" change-frequency="monthly"/>
   <variables>
+    <algolia-id>HKCKA4W6XK</algolia-id>
+    <algolia-api-key>38d719b66800f3a73cbdadfeae93ae5a</algolia-api-key>
+    <algolia-index>kotlin_multiplatform_cn</algolia-index>
+    <algolia-show-logo>true</algolia-show-logo>
     <enable-contribution>true</enable-contribution>
     <contribute-url>https://github.com/T-miracle/kotlin-docs-cn/edit/main/multiplatform/</contribute-url>
     <website-title>%instance% 中文文档</website-title>
