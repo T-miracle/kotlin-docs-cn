@@ -147,6 +147,11 @@ def write_site(book, src, dest, pages):
                 for item in images.infolist():
                     if not item.is_dir():
                         output.writestr("images/" + item.filename, images.read(item))
+        # writestr defaults to 0600 and write inherits host permissions. Nginx
+        # reads these public files as a different user after Linux extraction.
+        for entry in output.infolist():
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
     if book == "kr":
         shutil.copyfile(src / "webHelpImages.zip", dest / "webHelpImages.zip")
 

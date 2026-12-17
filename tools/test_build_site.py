@@ -49,6 +49,9 @@ class SiteTest(unittest.TestCase):
                     z.writestr("test.svg", book)
                 site.write_site(book, folder, dest, {"kr": set(), "mpd": set()})
                 with ZipFile(dest / name) as z:
+                    for entry in z.infolist():
+                        self.assertEqual(entry.create_system, 3)
+                        self.assertEqual(entry.external_attr >> 16, 0o100644, entry.filename)
                     self.assertEqual(z.read("HelpTOC.json").decode(), book)
                     html = z.read(home).decode()
                     self.assertEqual(html.count('src="static/sections.js"'), 1)
