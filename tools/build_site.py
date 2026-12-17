@@ -84,12 +84,23 @@ def compile_book(book, source, out, args):
         cmd = [str(args.builder.resolve()), "helpbuilderinspect", "--source-dir", str(source),
                "--product", product, "-frontend", frontend, "--output-dir", str(out), "--runner", "other"]
     else:
-        cmd = ["docker", "run", "--rm", "-v", f"{source}:/opt/sources", "-v", f"{out}:/opt/output",
-               "-e", "SOURCE_DIR=/opt/sources", "-e", "OUTPUT_DIR=/opt/output", "-e", "RUNNER=other",
+        # KED recreates OUTPUT_DIR and writes .idea into SOURCE_DIR. Neither
+        # directory may be a bind mount. Only export the flat build artifacts.
+        cmd = ["docker", "run", "--rm", "-v", f"{source}:/input:ro", "-v", f"{out}:/export",
+               "-e", "SOURCE_DIR=/tmp/sources", "-e", "OUTPUT_DIR=/tmp/webhelp", "-e", "RUNNER=other",
                "-e", f"MODULE_INSTANCE={product}", "-e", f"FRONTEND={frontend}"]
         if local:
             cmd.extend(["-v", f"{local}:/opt/static:ro"])
-        cmd.extend(["--entrypoint", "/bin/bash", args.image, "-euo", "pipefail", "/usr/local/bin/script.sh"])
+        script = """
+            cp -R /input "$SOURCE_DIR"
+            status=0
+            bash /usr/local/bin/script.sh || status=$?
+            for file in "$OUTPUT_DIR"/{report.json,report.html,webHelp*.zip}; do
+                if [[ -f "$file" ]]; then install -m 0644 "$file" /export/; fi
+            done
+            exit "$status"
+        """
+        cmd.extend(["--entrypoint", "/bin/bash", args.image, "-euo", "pipefail", "-c", script])
     print(f"构建 {product}", flush=True)
     result = subprocess.run(cmd, env=env)
     if (out / "report.json").exists():
