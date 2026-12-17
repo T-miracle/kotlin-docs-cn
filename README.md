@@ -40,7 +40,7 @@ python tools/search_index.py
 
 ## 发布
 
-将站点源码推送到 `main` 后，[GitHub Actions](.github/workflows/publish.yml) 自动构建、校验并部署两个站点，再用同一批构建产物更新 Algolia。也可以从 Actions 手动运行。无需提交 ZIP。凭据配置、触发路径和上线检查见 [AGENTS.md](AGENTS.md#构建与部署)。
+将站点源码推送到 `main` 后，[GitHub Actions](.github/workflows/publish.yml) 自动构建并校验两个站点，在运行器解压后通过 rsync 并行增量上传变更文件，在日志中实时显示四路传输进度，再用同一批构建产物更新 Algolia。也可以从 Actions 手动运行。无需提交 ZIP。凭据配置、触发路径和上线检查见 [AGENTS.md](AGENTS.md#构建与部署)。
 
 ## 如何使用 `WriterSide`
 

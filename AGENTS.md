@@ -73,7 +73,7 @@
 2. 默认预览在线加载 Kotlin 官网的前端资源，需联网，资源可能变化。正式发布前确认前端使用条件和版本。使用有权分发的静态前端时传入 `--frontend <目录>`，目录应包含 `app.js`、`app.css` 和所有动态加载的资源。双站共用 `docs/cfg/static/sections.js` 与 `sections.css`，两包各自携带一份。默认输出至被忽略的 `build/`。运行 `python tools/build_site.py serve`，从 [语言](http://127.0.0.1:18798/kotlin/home.html) 切到 [多平台](http://127.0.0.1:18798/kotlin/multiplatform/get-started.html)，再切回语言。检查桌面和手机目录、选中状态、跨站链接和图片。IDEA 内置主站预览的多平台按钮也使用该默认端口。
 
 3. 正式发布由 [Publish Kotlin docs](.github/workflows/publish.yml) 负责。提交源码、配置、工具和相关文档。推送到 `main` 时，`docs/**`、`multiplatform/**`、`tools/**` 或该工作流变化会触发发布。也可在 Actions 中选择 `main` 手动运行。不要把本地 ZIP 复制到仓库根目录或手工上传到服务器。
-4. Actions 在 Linux 上检查组件和单元测试，使用 Docker 从同一提交构建双站。检查上传的 Writerside 报告、三个 ZIP 的完整性及搜索记录。通过后由 `tools/deploy.sh` 校验 SSH 主机公钥，在远端临时目录核对 SHA-256，再将主站图片、含图片的多平台站、主站页面分别解压到 `TARGET/images/`、`TARGET/multiplatform/` 和 `TARGET/`。覆盖解压会保留旧文件，删除或改名时检查旧 URL 和重定向。
+4. Actions 在 Linux 上检查组件和单元测试，使用 Docker 从同一提交构建双站。检查上传的 Writerside 报告、三个 ZIP 的完整性及搜索记录。通过后由 `tools/deploy.sh` 在 GitHub 运行器解压，校验 SSH 主机公钥和服务器上的 rsync。按内容校验和执行文件级增量同步，四路并行上传语言页面、语言图片、多平台页面、多平台图片，分别写入 `TARGET/`、`TARGET/images/`、`TARGET/multiplatform/`、`TARGET/multiplatform/images/`。页面任务排除独立同步的子目录。查看 Actions 的 Parallel rsync 步骤，按 KR、KR-images、MPD、MPD-images 标签查看实时进度、速率和文件统计。任何一路失败都阻止后续索引更新。保留远端其他文件，删除或改名时检查旧 URL 和重定向。
 5. 服务器使用仓库 Actions Secrets 中的 `HOST`、`PORT`、`USER`、`PRIVATE_KEY`、`SSH_HOST_KEY`（已核验的主机公钥类型和 Base64 公钥）及 `TARGET`（绝对路径）。不得在日志、源码或构建产物中泄露凭据。
 
 ### 文档更新后的 Algolia 同步
