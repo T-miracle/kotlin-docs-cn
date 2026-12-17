@@ -33,7 +33,7 @@ sync_tree() {
   rsync -rcpz --chmod=D755,F644 --protect-args --timeout=180 --delay-updates \
     --no-inc-recursive --info=progress2,name0 --stats --outbuf=N "$@" \
     "$work/$source/" "$remote:$root/$target" 2>&1 |
-    stdbuf -o0 tr '\r' '\n' | sed -u -e '/^$/d' -e "s/^/[$label] /"
+    stdbuf -o0 tr '\r' '\n' | tee "$work/$label.log" | sed -u -e '/^$/d' -e "s/^/[$label] /"
   echo "[$label] Complete"
 }
 
@@ -50,6 +50,8 @@ if (( failed )); then
   echo "::error::File sync failed. Check the labeled rsync logs."
   exit 1
 fi
+awk '/Number of regular files transferred:/ {gsub(/,/, "", $NF); total += $NF; streams++}
+     END {if (streams != 4) exit 1; print "Total files transferred: " total+0}' "$work"/*.log
 ssh "${ssh_opts[@]}" "$remote" "set -e; cd $dest
   test -s home.html
   test -s multiplatform/get-started.html

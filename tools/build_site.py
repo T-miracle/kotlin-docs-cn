@@ -12,6 +12,7 @@ from urllib.parse import unquote, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from writerside_components import summary_topics
+from stabilize_site import stabilize
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_IMAGE = "registry.jetbrains.team/p/writerside/builder/writerside-builder:ked-websites-stable"
@@ -194,6 +195,12 @@ def build(args):
             raise SystemExit("缺少切换目标或译者说，请检查目录树")
         for book in INSTANCES:
             write_site(book, work / book, work, pages)
+        manifest = {}
+        for book, (folder, _) in INSTANCES.items():
+            name = f"webHelp{book.upper()}2.zip"
+            manifest[name] = stabilize(work / name, folder)
+        manifest["webHelpImages.zip"] = stabilize(work / "webHelpImages.zip", None)
+        (dest / "sha256.json").write_bytes(json.dumps(manifest, sort_keys=True, indent=2).encode())
         for archive in work.glob("webHelp*.zip"):
             shutil.copyfile(archive, dest / archive.name)
     print(f"已生成双站部署包，输出目录为 {dest}")

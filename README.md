@@ -14,7 +14,7 @@
 
 ### 本地预览「语言」和「多平台」
 
-安装 Python 3.10 或更高版本和 Docker（Linux 容器），在项目根目录运行
+使用含完整文档历史的 Git 检出。安装 Python 3.10 或更高版本和 Docker（Linux 容器），在项目根目录运行
 
 ```sh
 python tools/build_site.py build
@@ -40,7 +40,7 @@ python tools/search_index.py
 
 ## 发布
 
-将站点源码推送到 `main` 后，[GitHub Actions](.github/workflows/publish.yml) 自动构建并校验两个站点，在运行器解压后通过 rsync 并行增量上传变更文件，在日志中实时显示四路传输进度，再用同一批构建产物更新 Algolia。也可以从 Actions 手动运行。无需提交 ZIP。凭据配置、触发路径和上线检查见 [AGENTS.md](AGENTS.md#构建与部署)。
+将站点源码推送到 `main` 后，[GitHub Actions](.github/workflows/publish.yml) 自动构建并校验两个站点，在运行器解压后通过 rsync 并行增量上传变更文件，在日志中实时显示四路传输进度，再用同一批构建产物按记录增量更新 Algolia。也可以从 Actions 手动运行。无需提交 ZIP。凭据配置、触发路径和上线检查见 [AGENTS.md](AGENTS.md#构建与部署)。
 
 ## 如何使用 `WriterSide`
 

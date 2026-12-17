@@ -79,6 +79,8 @@
 ### 文档更新后的 Algolia 同步
 
 - 每次发布页面后，同一工作流从同一批 `build/webHelpKR2.zip`、`build/webHelpMPD2.zip` 自动运行 `python tools/search_index.py --publish`。语言站使用 `kotlin_docs_cn`，多平台站使用 `kotlin_multiplatform_cn`。两个模块的 `cfg/buildprofiles.xml` 仅使用公开查询密钥。写入密钥使用 Actions Secret `ALGOLIA_WRITE_KEY`，限这两个索引及各自的 `_staging` 索引。
-- 索引脚本读取页面标题、章节、正文、导航、链接、产品和版本。先更新临时索引，校验记录数和带产品、版本过滤的中文查询，再替换对应正式索引并复核。禁止并发发布或直接清空正式索引。本地安装 `lxml` 后可用 `python tools/search_index.py` 离线检查，不加 `--publish`。
+- `tools/stabilize_site.py` 使用源文件最后一次 Git 提交日期生成页面和站点地图日期，移除构建时间，统一自动 ID 及其引用、目录和映射顺序、文本换行及 ZIP 元数据。Actions 检出完整历史。保留显式锚点及导航数组顺序。检查报告附件里的 `sha256.json`，其中按包列出了每个文件的 SHA-256。
+- 索引脚本按 `parent` 分组读取正式索引，关闭结果去重，核对读取总数。按 `objectID` 比较完整记录，先批量写入新增和修改项，再删除失效项。仅更新变化的设置，不清空或全量替换索引。部分失败时重跑会从远端实际状态继续。禁止并发发布。安装 `lxml` 后可用 `python tools/search_index.py` 离线检查，不加 `--publish`。
+- 验证可复现性时，在第一次部署成功后对同一 `main` 提交手动触发第二次完整构建。核对两次清单和 ZIP 的 SHA-256，第二次四路 rsync 合计应为 0 个文件，两个 Algolia 索引的 added、updated、deleted、settings 都应为 0。即使无变化仍须验证中文查询。传输校验信息和保存 Actions 报告不计入站点文件数。
 - 部署与搜索都成功才算发布完成。索引失败时页面可能已更新，检查失败步骤及密钥权限，修复后重跑当前版本的工作流。避免重跑已过时的提交。
 - 核对本次提交的 Actions 结果，访问[首页](https://docs.namichong.com/kotlin/)、[同步记录](https://docs.namichong.com/kotlin/translator-says.html#current-commit-id) 和[多平台入口](https://docs.namichong.com/kotlin/multiplatform/get-started.html)，检查七个 SHA、双站目录、图片、切换和变更页面。分别搜索“协程基础”和“共享代码”，确认结果跳转到中文页面及正确章节。

@@ -15,7 +15,7 @@ from lxml import html
 APP = "HKCKA4W6XK"
 BOOKS = {"KR": ("kotlin_docs_cn", "协程"), "MPD": ("kotlin_multiplatform_cn", "共享代码")}
 SETTINGS = {
-    "attributesForFaceting": ["searchable(product)", "searchable(version)"],
+    "attributesForFaceting": ["searchable(product)", "searchable(version)", "parent"],
     "searchableAttributes": ["pageTitle", "content"],
     "indexLanguages": ["zh", "en"],
     "queryLanguages": ["zh", "en"],
@@ -99,49 +99,77 @@ def verify(key, index, cfg, query):
     print(index, query, result["nbHits"], result["hits"][0]["url"], flush=True)
 
 
+def snapshot(key, index):
+    """Enumerate all records with the existing search ACL, without a browse key."""
+    # One query shouldn't paginate past Algolia's first 1000 hits. Partition
+    # by topic, including topics no longer present in the local build.
+    def query(**params):
+        return api(key, index + "/query", dict(query="", distinct=False, analytics=False,
+                                               attributesToHighlight=[], **params))
+
+    totals = query(facets=["parent"], maxValuesPerFacet=1000, hitsPerPage=0)
+    counts = totals.get("facets", {}).get("parent", {})
+    groups = []
+    group, size = [], 0
+    for parent, count in sorted(counts.items()):
+        if count > 1000:
+            raise ValueError(f"{index}: too many records in {parent}")
+        if size + count > 1000:
+            groups.append(group)
+            group, size = [], 0
+        group.append("parent:" + parent)
+        size += count
+    if group:
+        groups.append(group)
+
+    def read(filters):
+        return query(facetFilters=[filters], hitsPerPage=1000)["hits"]
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        remote = {row["objectID"]: row for hits in pool.map(read, groups) for row in hits}
+    if len(remote) != totals["nbHits"]:
+        raise ValueError(f"{index}: incomplete snapshot ({len(remote)}/{totals['nbHits']})")
+    return remote
+
+
+def changes(remote, desired):
+    upserts = [{"action": "addObject", "body": row} for oid, row in desired.items()
+               if remote.get(oid) != row]
+    deletes = [{"action": "deleteObject", "body": {"objectID": oid}}
+               for oid in sorted(remote.keys() - desired.keys())]
+    return upserts, deletes
+
+
 def publish(index, rows, cfg, query):
     key = os.environ["ALGOLIA_WRITE_KEY"]
-    # Only replace the live index after a filtered search succeeds on the new data.
-    temp = index + "_staging"
     try:
-        current = api(key, temp + "/settings")
+        current = api(key, index + "/settings")
     except HTTPError as error:
         if error.code != 404:
             raise
         current = {}
-    if any(current.get(k) != v for k, v in SETTINGS.items()):
-        wait(key, temp, api(key, temp + "/settings", SETTINGS, "PUT"))
-    count_query = {"query": "", "hitsPerPage": 0, "distinct": False}
-    if api(key, temp + "/query", count_query)["nbHits"]:
-        wait(key, temp, api(key, temp + "/clear", {}))
+    changed = {k: v for k, v in SETTINGS.items() if current.get(k) != v}
+    if changed:
+        wait(key, index, api(key, index + "/settings", changed, "PUT"))
 
-    def upload(start):
-        batch = [{"action": "addObject", "body": row} for row in rows[start:start+500]]
-        wait(key, temp, api(key, temp + "/batch", {"requests": batch}))
-        print(temp, "uploaded batch", start // 500 + 1, flush=True)
-
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        list(pool.map(upload, range(0, len(rows), 500)))
-    activate(key, index, cfg, query, len(rows))
-
-
-def wait_count(key, index, expected):
-    # A search replica can lag behind a completed indexing task.
-    for _ in range(15):
-        count = api(key, index + "/query", {"query": "", "hitsPerPage": 0, "distinct": False})["nbHits"]
-        if count == expected:
-            break
-        time.sleep(2)
-    else:
-        raise ValueError(f"{index} 记录数与部署包不符 ({count}/{expected})")
-
-
-def activate(key, index, cfg, query, expected):
-    temp = index + "_staging"
-    wait_count(cfg["searchAlgoliaApiKey"], temp, expected)
-    verify(cfg["searchAlgoliaApiKey"], temp, cfg, query)
-    wait(key, index, api(key, temp + "/operation", {"operation": "move", "destination": index}))
-    wait_count(cfg["searchAlgoliaApiKey"], index, expected)
+    desired = {r["objectID"]: r for r in rows}
+    remote = snapshot(key, index)
+    upserts, deletes = changes(remote, desired)
+    added = len(desired.keys() - remote.keys())
+    print(f"{index}: added={added} updated={len(upserts)-added} deleted={len(deletes)} "
+          f"unchanged={len(desired)-len(upserts)} settings={len(changed)}", flush=True)
+    # Do not remove obsolete URLs until all replacements have been accepted.
+    for requests in (upserts, deletes):
+        for start in range(0, len(requests), 500):
+            batch = {"requests": requests[start:start + 500]}
+            wait(key, index, api(key, index + "/batch", batch))
+    if upserts or deletes:
+        for attempt in range(4):
+            if snapshot(key, index) == desired:
+                break
+            time.sleep(2 ** attempt)
+        else:
+            raise ValueError(f"{index}: remote records differ from deployment")
     verify(cfg["searchAlgoliaApiKey"], index, cfg, query)
 
 

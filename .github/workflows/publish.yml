@@ -25,6 +25,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -40,11 +42,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: writerside-reports
-          path: build/*-report.*
+          path: |
+            build/*-report.*
+            build/sha256.json
           retention-days: 7
       - name: Validate archives and search records
         run: |
           for file in build/webHelp{KR2,Images,MPD2}.zip; do unzip -tq "$file"; done
+          sha256sum build/sha256.json build/webHelp*.zip
           python tools/search_index.py
       - name: Check publishing credentials
         env:
