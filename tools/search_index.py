@@ -140,6 +140,22 @@ def changes(remote, desired):
     return upserts, deletes
 
 
+def read_ids(key, index, ids):
+    # Group searches can temporarily return pre-update hits. Check candidate
+    # changes directly by objectID before writing and when confirming a batch.
+    result = {}
+    for start in range(0, len(ids), 500):
+        chunk = ids[start:start + 500]
+        requests = [{"indexName": index, "objectID": oid} for oid in chunk]
+        rows = api(key, "*/objects", {"requests": requests})["results"]
+        for oid, row in zip(chunk, rows, strict=True):
+            if row is not None:
+                if row["objectID"] != oid:
+                    raise ValueError("Unexpected objectID in Algolia response")
+                result[oid] = row
+    return result
+
+
 def publish(index, rows, cfg, query):
     key = os.environ["ALGOLIA_WRITE_KEY"]
     try:
@@ -154,6 +170,13 @@ def publish(index, rows, cfg, query):
 
     desired = {r["objectID"]: r for r in rows}
     remote = snapshot(key, index)
+    candidates = sorted(oid for oid in desired.keys() | remote.keys()
+                        if desired.get(oid) != remote.get(oid))
+    if candidates:
+        actual = read_ids(key, index, candidates)
+        for oid in candidates:
+            remote.pop(oid, None)
+        remote.update(actual)
     upserts, deletes = changes(remote, desired)
     added = len(desired.keys() - remote.keys())
     print(f"{index}: added={added} updated={len(upserts)-added} deleted={len(deletes)} "
@@ -164,13 +187,23 @@ def publish(index, rows, cfg, query):
             batch = {"requests": requests[start:start + 500]}
             wait(key, index, api(key, index + "/batch", batch))
     if upserts or deletes:
-        for attempt in range(4):
-            if snapshot(key, index) == desired:
+        expected = {oid: desired[oid] for oid in candidates if oid in desired}
+        for attempt in range(6):
+            if read_ids(key, index, candidates) == expected:
                 break
             time.sleep(2 ** attempt)
         else:
             raise ValueError(f"{index}: remote records differ from deployment")
-    verify(cfg["searchAlgoliaApiKey"], index, cfg, query)
+    public = cfg["searchAlgoliaApiKey"]
+    for attempt in range(6):
+        count = api(public, index + "/query", {"query": "", "distinct": False,
+                                                "analytics": False, "hitsPerPage": 0})["nbHits"]
+        if count == len(desired):
+            break
+        time.sleep(2 ** attempt)
+    else:
+        raise ValueError(f"{index}: expected {len(desired)} records, got {count}")
+    verify(public, index, cfg, query)
 
 
 def main():

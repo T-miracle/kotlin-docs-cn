@@ -70,9 +70,21 @@ class IndexTest(unittest.TestCase):
     def test_unchanged_index_is_read_only(self, api):
         row = {"objectID": "a", "url": "a.html", "parent": "a"}
         api.side_effect = [search.SETTINGS, {"nbHits": 1, "facets": {"parent": {"a": 1}}},
-                           {"hits": [row]}, {"hits": [row], "nbHits": 1}]
+                           {"hits": [row]}, {"nbHits": 1}, {"hits": [row], "nbHits": 1}]
         search.publish("index", [row], dict(searchAlgoliaApiKey="public", productId="x",
                                             productVersion="v1"), "query")
         self.assertEqual([call.args[1] for call in api.call_args_list],
-                         ["index/settings"] + ["index/query"] * 3)
+                         ["index/settings"] + ["index/query"] * 4)
         self.assertEqual(len(api.call_args_list[0].args), 2)
+
+    @patch.dict("os.environ", ALGOLIA_WRITE_KEY="test")
+    @patch("search_index.snapshot", return_value={"old": {"objectID": "old"}})
+    @patch("search_index.api")
+    def test_stale_search_does_not_trigger_rewrites(self, api, snapshot):
+        row = {"objectID": "new", "url": "new.html"}
+        api.side_effect = [search.SETTINGS, {"results": [row, None]}, {"nbHits": 1},
+                           {"hits": [row], "nbHits": 1}]
+        search.publish("index", [row], dict(searchAlgoliaApiKey="public", productId="x",
+                                            productVersion="v1"), "query")
+        self.assertEqual([call.args[1] for call in api.call_args_list],
+                         ["index/settings", "*/objects", "index/query", "index/query"])
