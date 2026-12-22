@@ -49,3 +49,7 @@ python tools/search_index.py
 ## 当前同步官方提交修订记录
 
 非Fork分支，[点击查看当前修订号](https://docs.namichong.com/kotlin/translator-says.html#current-commit-id)
+
+## 许可范围
+
+T-miracle 为本站独立编写的构建、部署和维护工具采用 [MITNC-1.0](LICENSE-MITNC)。此许可不涵盖上游文档、译文、示例和图片。各上游项目和第三方材料保留各自的许可及版权声明。
